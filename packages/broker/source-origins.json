@@ -1,0 +1,22 @@
+[
+  {
+    "adaptation": "Selected explicit custom HTTP request and nonempty text validation block; replaced upstream environment/autopick/fallback/retry with immutable native LM Studio and Ollama route, exact instance response validation and measured usage.",
+    "sourceSha256": "1445ed7a26e67854b2c0362d74fa9034fb1231dde647f4fa840bdde6d26fe94a",
+    "destination": "packages/broker/text-adapter.ts",
+    "project": "wigolo",
+    "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+    "repository": "https://github.com/KnockOutEZ/wigolo",
+    "license": "AGPL-3.0-only",
+    "source": "src/integrations/cloud/llm/run.ts"
+  },
+  {
+    "adaptation": "Reuse real readLimitedBytes directly from already imported packages/discovery/vendor/wagalo/http.ts for every model response; trusted model origins intentionally do not use public-source SSRF policy.",
+    "sourceSha256": "07a9143d61b0bc425beca5e6b654e2f44220c4723bc65bcaf0ff6cefb8e8f832",
+    "destination": "packages/broker/index.ts",
+    "project": "wagalo",
+    "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+    "repository": "https://github.com/scottconverse/wagalo",
+    "license": "AGPL-3.0-or-later",
+    "source": "src/lib/wagalo/http.ts"
+  }
+]

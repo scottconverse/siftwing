@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "imports": [
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/daemon/rest/limits.ts#ConcurrencySlots",
+      "target": "packages/hardware/vendor/concurrency.ts",
+      "adaptations": [
+        "Extract actual counting semaphore only; replace TS parameter property with explicit property for native Node type stripping.",
+        "Retain upstream settle-before-release behavior; new FIFO per-GPU glue and cancellation receipts."
+      ],
+      "sourceSha256": "f8ffac21d7158cb4527c64c76a56f8e93c110703b8b8da2ccece223f2be060c6",
+      "targetSha256": "751682ac93e40f78091716bf287191308c4a3b59d5afa9bb0d112c89267418fa"
+    }
+  ],
+  "reviewed": [
+    {
+      "project": "wagalo",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "source": "src/lib/wagalo/execution.ts and profile.ts",
+      "decision": "Execution signals informed adapter design; direct abortable race would release GPU before worker settles. Existing tool profiles are not hardware profiles."
+    },
+    {
+      "project": "wigolo",
+      "source": "local-tier.ts and rerankerTransformers.ts",
+      "decision": "Automatic model selection/warmup conflicts with explicit residency policy; not reused."
+    },
+    {
+      "project": "crawlee-cloud",
+      "commit": "4b2ede3657ead4f62b1cda5c90fbcd81583bb7ad",
+      "decision": "Container resource orchestration is not local GPU residency policy; retained existing Actor runtime integration, no copied GPU code."
+    }
+  ],
+  "newGlue": [
+    "profiles.ts: hardware policy, explicit override receipts, GPU estimates and RAM/virtual admission",
+    "probe.ts: bounded readonly active Windows adapter registry/CIM and NVIDIA telemetry",
+    "scheduler.ts: FIFO shared GPU coordination and honest cancellation"
+  ],
+  "hashBasis": "Target hashes describe canonical Git blobs with LF line endings; source hashes describe pinned upstream bytes."
+}

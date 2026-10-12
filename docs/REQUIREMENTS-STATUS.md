@@ -12,8 +12,9 @@ The named OCR/model dependencies and dated source claims remain candidates until
 
 - Native Actor development gate: docs/ENGINEERING-GATE.md; published ed47049; real local Windows checks and Windows/Linux CI run 38201847627 passed all 23 tests. This proves only its documented subset.
 - Fresh integration baseline: outputs outside the repository, Siftwing-M3-baseline.txt, 23 passed, 0 failed/skipped, 21391.1072 ms.
-- Next research milestone is in progress: selected Wagalo engine imports, Wigolo search/extraction, durable research jobs, full-document evidence search and collections.
-- No original two-machine acceptance row is certified complete yet. No installer, OCR, final synthesis/picker, Python SDK, DSH integration or Mission Control integration has been claimed delivered.
+- Research checkpoint e01e427 is published: selected Wagalo engine imports, Wigolo search/extraction, durable research jobs, full-document evidence search and collections. All 54 committed checkpoint tests passed locally and GitHub CI run 38205406786 completed successfully on Windows/Linux.
+- Local next-slice evidence: a Wigolo-derived Python SDK passes authenticated real-service fixture checks and builds a wheel; local-model broker/hardware operations pass fixture gates. A one-page CPU Docling/RapidOCR check passed with an observed peak worker RSS of 824352768 bytes. These results are recorded in component verification reports and do not close their full original rows.
+- No original two-machine acceptance row is certified complete yet. Installer, full mixed-document OCR/quality, integrated cited synthesis, final provider/picker coverage, DSH and Mission Control remain open. The selected local 27B model load and larger OCR runs are deferred while Scott is gaming; other implementation continues.
 
 ## Original acceptance rows
 

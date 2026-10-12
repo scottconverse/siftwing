@@ -1,0 +1,24 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+import {Platform} from '../packages/platform/index.mjs';
+import {createModelBroker} from '../packages/broker/index.ts';
+const metadata={models:[{type:'llm',key:'selected',max_context_length:32000,loaded_instances:[{id:'exact-instance',config:{context_length:4096}}]}]};
+function setup(response,{secretResolver,scheduler}={}){const dir=mkdtempSync(join(tmpdir(),'siftwing-broker-'));const platform=new Platform({dataDir:dir,actorRoot:resolve('fixtures/actors')});const calls=[];const fetchImpl=async(url,opts)=>{calls.push({url,opts});return new URL(url).pathname.endsWith('/models')?new Response(JSON.stringify(metadata)):response(opts);};const broker=createModelBroker({platform,fetchImpl,secretResolver,scheduler});const c=broker.addConnection({family:'lmstudio',endpoint:'http://127.0.0.1:1234',label:'verified fixture',...(secretResolver?{secretRef:'test-reference'}:{})});return {dir,platform,broker,c,calls,async close(){await broker.close();await platform.close();rmSync(dir,{recursive:true});}};}
+test('broker persists route and receipt in the existing platform DB across a genuine close/reopen',async()=>{
+ const fixture=setup(()=>new Response(JSON.stringify({model_instance_id:'exact-instance',output:[{type:'message',content:'durable response'}]})));let platform2,broker2;
+ try{const route=await fixture.broker.freezeRoute({connectionId:fixture.c.id,modelId:'selected'});const result=await fixture.broker.generate({routeId:route.id,prompt:'private fixture prompt',maxTokens:32,timeoutMs:1000});await fixture.broker.close();await fixture.platform.close();platform2=new Platform({dataDir:fixture.dir,actorRoot:resolve('fixtures/actors')});broker2=createModelBroker({platform:platform2});assert.equal(broker2.getRoute(route.id).instanceId,'exact-instance');assert.equal(broker2.getReceipt(result.receipt.id).status,'SUCCEEDED');assert.equal(broker2.getReceipt(result.receipt.id).usage.inputTokens,null);assert.ok(!JSON.stringify(broker2.listReceipts()).includes('private fixture prompt'));}finally{await broker2?.close();await platform2?.close();await fixture.close();}
+});
+test('provider body cap and credential-safe HTTP failure retain failed receipts without response or token leakage',async()=>{
+ for(const mode of ['large','error']){const fixture=setup(()=>mode==='large'?new Response('x'.repeat(1_000_001)):new Response('provider-secret and private server details',{status:503}),{secretResolver:async()=> 'fixture-auth-token'});
+ try{const route=await fixture.broker.freezeRoute({connectionId:fixture.c.id,modelId:'selected'});await assert.rejects(fixture.broker.generate({routeId:route.id,prompt:'hello',maxTokens:32,timeoutMs:1000}),{code:mode==='large'?'BODY_LIMIT':'MODEL_HTTP_ERROR'});const receipt=fixture.broker.listReceipts().at(-1);assert.equal(receipt.status,'FAILED');assert.equal(receipt.hardware.resourceKey,'local-gpu');assert.ok(!JSON.stringify(receipt).includes('fixture-auth-token'));assert.ok(!JSON.stringify(receipt).includes('provider-secret'));assert.equal(fixture.calls.at(-1).opts.headers.authorization,'Bearer fixture-auth-token');assert.equal(fixture.calls.at(-1).opts.redirect,'error');}finally{await fixture.close();}}
+});
+test('wrong actual route and unexpected tool output are rejected rather than displayed as text',async()=>{
+ for(const [response,code] of [[{model_instance_id:'different-instance',output:[{type:'message',content:'wrong'}]},'MODEL_ROUTE_MISMATCH'],[{model_instance_id:'exact-instance',output:[{type:'message',content:'answer'},{type:'tool_call',tool:'shell',output:'command output'}]},'MODEL_TOOL_CALL']]){const fixture=setup(()=>new Response(JSON.stringify(response)));try{const route=await fixture.broker.freezeRoute({connectionId:fixture.c.id,modelId:'selected'});await assert.rejects(fixture.broker.generate({routeId:route.id,prompt:'hello',maxTokens:10,timeoutMs:1000}),{code});assert.equal(fixture.broker.listReceipts().at(-1).status,'FAILED');}finally{await fixture.close();}}
+});
+test('overall deadline aborts a noncooperative late provider and records TIMED-OUT rather than success',async()=>{
+ let observedAbort=0;const fixture=setup(async opts=>{opts.signal.addEventListener('abort',()=>observedAbort++,{once:true});await new Promise(r=>setTimeout(r,80));return new Response(JSON.stringify({model_instance_id:'exact-instance',output:[{type:'message',content:'late'}]}));});
+ try{const route=await fixture.broker.freezeRoute({connectionId:fixture.c.id,modelId:'selected'});await assert.rejects(fixture.broker.generate({routeId:route.id,prompt:'hello',maxTokens:10,timeoutMs:30}),{code:'TIMEOUT'});assert.equal(observedAbort,1);assert.equal(fixture.broker.listReceipts().at(-1).status,'TIMED-OUT');}finally{await fixture.close();}
+});

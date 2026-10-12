@@ -7,6 +7,7 @@ import { Platform } from '../packages/platform/index.mjs';
 import { executeOperation, TOOLS, VERSION } from './operations.mjs';
 import { createMcpHttp } from './mcp-adapter.mjs';
 import { createEvidenceStore } from '../packages/evidence/index.ts';
+import { probeHardware, resolveHardwareProfile } from '../packages/hardware/index.ts';
 const appDir = fileURLToPath(new URL('.', import.meta.url));
 
 export function loadToken(dataDir) {
@@ -32,7 +33,7 @@ async function readBody(req) {
 }
 function json(res, status, data) { res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(data)); }
 
-export async function createHttpService({ platform, token, discovery, research, port = 0, host = '127.0.0.1', schedulerIntervalMs = 1000 }) {
+export async function createHttpService({ platform, token, discovery, research, broker, hardwareProbe = probeHardware, port = 0, host = '127.0.0.1', schedulerIntervalMs = 1000 }) {
   if (!['127.0.0.1', '::1'].includes(host)) throw new Error('Service must bind to loopback');
   if (!token || token.length < 24) throw new Error('API token must contain at least 24 characters');
   const ownsEvidence = !platform.evidenceStore && !platform.evidence;
@@ -41,6 +42,11 @@ export async function createHttpService({ platform, token, discovery, research, 
   platform.discovery = discovery ?? platform.discovery ?? (await import('../packages/discovery/service.ts')).createDiscovery({ dataDir: platform.dataDir, evidenceStore: platform.evidenceStore });
   const ownsResearch = !research && !platform.research;
   platform.research = research ?? platform.research ?? (await import('../packages/research/index.ts')).createResearchService({ platform, discovery: platform.discovery, evidenceStore: platform.evidenceStore });
+  const ownsBroker = !broker && !platform.broker;
+  // Registering the broker performs no inventory, model load, hardware probe or generation.
+  platform.broker = broker ?? platform.broker ?? (await import('../packages/broker/index.ts')).createModelBroker({ platform, secretResolver: async ref => /^[A-Za-z0-9_]{1,100}$/.test(ref) ? process.env[`SIFTWING_SECRET_${ref}`] : undefined });
+  const previousDoctor = platform.hardwareDoctor;
+  platform.hardwareDoctor = async overrides => resolveHardwareProfile(await hardwareProbe(), overrides);
   const previousHook = platform.onRunComplete;
   platform.onRunComplete = async (run, rows) => {
     const prior = previousHook ? await previousHook(run, rows) : [];
@@ -64,7 +70,7 @@ export async function createHttpService({ platform, token, discovery, research, 
       if (!/^(127\.0\.0\.1|localhost|\[::1\])(?::\d+)?$/.test(authority)) return json(res, 403, { error: 'Invalid Host' });
       if (req.headers.origin && req.headers.origin !== `http://${authority}`) return json(res, 403, { error: 'Cross-origin requests are forbidden' });
       const path = new URL(req.url, `http://${authority}`).pathname;
-      if (req.method === 'GET' && ['/', '/console.js', '/research-console.js'].includes(path)) {
+      if (req.method === 'GET' && ['/', '/console.js', '/research-console.js', '/model-console.js'].includes(path)) {
         res.setHeader('content-security-policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'");
         res.writeHead(200, { 'content-type': path === '/' ? 'text/html; charset=utf-8' : 'text/javascript; charset=utf-8', 'cache-control': 'no-store' });
         res.end(readFileSync(join(appDir, path === '/' ? 'console.html' : path.slice(1)))); return;
@@ -94,13 +100,13 @@ export async function createHttpService({ platform, token, discovery, research, 
       if (schedule && req.method === 'PATCH') return json(res, 200, { data: await executeOperation(platform, 'schedule_update', { scheduleId: schedule[1], patch: body ?? {} }) });
       if (path === '/v1/webhook-deliveries' && req.method === 'GET') return json(res, 200, { data: await executeOperation(platform, 'webhook_deliveries') });
       return json(res, 404, { error: 'Unknown endpoint' });
-    } catch (error) { if (!res.headersSent) json(res, error.statusCode ?? 400, { error: error.message, code: error.code ?? 'OPERATION_FAILED' }); else res.end(); }
+    } catch (error) { if (!res.headersSent) json(res, error.statusCode ?? 400, { error: error.message, code: error.code ?? 'OPERATION_FAILED', ...(error.receiptId ? { receiptId: error.receiptId } : {}), ...(error.admission ? { admission: error.admission } : {}), ...(error.hardware ? { hardware: error.hardware } : {}) }); else res.end(); }
   });
   let tickBusy = false;
   const tick = setInterval(async () => { if (tickBusy) return; tickBusy = true; try { await platform.tickSchedules(); await platform.deliverWebhooks(); } catch (error) { console.error(`Scheduler: ${error.message}`); } finally { tickBusy = false; } }, schedulerIntervalMs); tick.unref();
   await new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, host, resolve); });
   const address = server.address();
-  return { server, url: `http://${host === '::1' ? '[::1]' : host}:${address.port}`, async close() { clearInterval(tick); await mcp.close(); server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); if (ownsResearch) { await platform.research.close(); delete platform.research; } if (ownsDiscovery) { await platform.discovery.close(); delete platform.discovery; } platform.onRunComplete = previousHook; if (ownsEvidence) { platform.evidenceStore.close(); delete platform.evidenceStore; } } };
+  return { server, url: `http://${host === '::1' ? '[::1]' : host}:${address.port}`, async close() { clearInterval(tick); await mcp.close(); server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); if (ownsBroker) { await platform.broker.close(); delete platform.broker; } if (ownsResearch) { await platform.research.close(); delete platform.research; } if (ownsDiscovery) { await platform.discovery.close(); delete platform.discovery; } platform.onRunComplete = previousHook; platform.hardwareDoctor = previousDoctor; if (ownsEvidence) { platform.evidenceStore.close(); delete platform.evidenceStore; } } };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

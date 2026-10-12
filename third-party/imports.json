@@ -479,6 +479,56 @@
       "license": "AGPL-3.0-or-later",
       "adaptation": "Adapted Ajv compiled schema map and invalid-argument handling, originally lines 437-438 and 1107-1110. New operation names dispatch existing source-backed research/discovery/evidence services.",
       "sourceSha256": "e8258d32665edf1b0ce8ef7ca23b73cedc166ff4c09e928655c55eaa1ca76181"
+    },
+    {
+      "adaptation": "Selected explicit custom HTTP request and nonempty text validation block; replaced upstream environment/autopick/fallback/retry with immutable native LM Studio and Ollama route, exact instance response validation and measured usage.",
+      "sourceSha256": "1445ed7a26e67854b2c0362d74fa9034fb1231dde647f4fa840bdde6d26fe94a",
+      "destination": "packages/broker/text-adapter.ts",
+      "project": "wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "license": "AGPL-3.0-only",
+      "source": "src/integrations/cloud/llm/run.ts"
+    },
+    {
+      "adaptation": "Reuse real readLimitedBytes directly from already imported packages/discovery/vendor/wagalo/http.ts for every model response; trusted model origins intentionally do not use public-source SSRF policy.",
+      "sourceSha256": "07a9143d61b0bc425beca5e6b654e2f44220c4723bc65bcaf0ff6cefb8e8f832",
+      "destination": "packages/broker/index.ts",
+      "project": "wagalo",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "repository": "https://github.com/scottconverse/wagalo",
+      "license": "AGPL-3.0-or-later",
+      "source": "src/lib/wagalo/http.ts"
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/daemon/rest/limits.ts#ConcurrencySlots",
+      "sourceSha256": "f8ffac21d7158cb4527c64c76a56f8e93c110703b8b8da2ccece223f2be060c6",
+      "destination": "packages/hardware/vendor/concurrency.ts",
+      "adaptation": "Extract actual counting semaphore only; replace TS parameter property with explicit property for native Node type stripping. Retain upstream settle-before-release behavior; new FIFO per-GPU glue and cancellation receipts."
+    },
+    {
+      "license": "AGPL-3.0-only",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "project": "wigolo",
+      "source": "sdks/python/src/wigolo/_client.py",
+      "sourceSha256": "a58d29bcd59fa30b7374f7faabfc707c721f2fa60f695c9059c68484995f275a",
+      "destination": "sdks/python/src/siftwing/_client.py",
+      "adaptation": "Adapt actual urllib Request/opener/header/request/error/context-manager/optional-parameter dispatch flow; keep loopback proxy bypass and thin server-owned semantics. Remove Wigolo manifest and daemon-autospawn; use shared Siftwing tools endpoint and unwrap data; map stable helper arguments. Add no-redirect policy, bounded JSON reads/requests, configuration validation, env/file secret references; omit raw error body and unsanitized connection causes. Socket timeout remains documented connect/read inactivity, no invented total cancellation."
+    },
+    {
+      "license": "AGPL-3.0-only",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "project": "wigolo",
+      "source": "sdks/python/src/wigolo/_errors.py",
+      "sourceSha256": "7430c6a5089804d919b4fa3d4ce5249115461d9beb5f9232fa1651f6b348d4d9",
+      "destination": "sdks/python/src/siftwing/_errors.py",
+      "adaptation": "Rename exception hierarchy, retain status and Retry-After fields; adapt server code metadata; remove raw-body/provider detail fields to avoid credential reflection."
     }
   ],
   "schemaVersion": 1

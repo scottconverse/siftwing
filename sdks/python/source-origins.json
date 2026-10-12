@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "upstream": {
+    "license": "AGPL-3.0-only",
+    "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+    "repository": "https://github.com/KnockOutEZ/wigolo",
+    "project": "wigolo"
+  },
+  "imports": [
+    {
+      "adaptations": [
+        "Adapt actual urllib Request/opener/header/request/error/context-manager/optional-parameter dispatch flow; keep loopback proxy bypass and thin server-owned semantics.",
+        "Remove Wigolo manifest and daemon-autospawn; use shared Siftwing tools endpoint and unwrap data; map stable helper arguments.",
+        "Add no-redirect policy, bounded JSON reads/requests, configuration validation, env/file secret references; omit raw error body and unsanitized connection causes.",
+        "Socket timeout remains documented connect/read inactivity, no invented total cancellation."
+      ],
+      "target": "sdks/python/src/siftwing/_client.py",
+      "sourceSha256": "a58d29bcd59fa30b7374f7faabfc707c721f2fa60f695c9059c68484995f275a",
+      "source": "sdks/python/src/wigolo/_client.py",
+      "targetSha256": "ea4a517ec4245d0c5efbcbe673bda1f512872494d026476707df8d3fac3f7d54"
+    },
+    {
+      "adaptations": [
+        "Rename exception hierarchy, retain status and Retry-After fields; adapt server code metadata; remove raw-body/provider detail fields to avoid credential reflection."
+      ],
+      "target": "sdks/python/src/siftwing/_errors.py",
+      "sourceSha256": "7430c6a5089804d919b4fa3d4ce5249115461d9beb5f9232fa1651f6b348d4d9",
+      "source": "sdks/python/src/wigolo/_errors.py",
+      "targetSha256": "65e88cca83435dad859f08ab40dc39213f54e72bd5749a8f5b9aa51a451d5f7c"
+    }
+  ],
+  "newGlue": [
+    "Siftwing stable tool helper mappings; data envelopes; bounded no-redirect configuration policy; package version and installation docs."
+  ],
+  "runtimeDependencies": [],
+  "hashBasis": "Target hashes describe canonical Git blobs with LF line endings; source hashes describe pinned upstream bytes."
+}

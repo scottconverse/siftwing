@@ -48,6 +48,18 @@ export const TOOLS = [
   ['collection_add', 'Add existing evidence identities to a named collection.', object({ collectionId: id, evidenceIds: { type: 'array', items: id, minItems: 1, maxItems: 500, uniqueItems: true } }, ['collectionId', 'evidenceIds'])],
   ['collection_pin', 'Set a named collection pin state.', object({ collectionId: id, pinned: { type: 'boolean' } }, ['collectionId', 'pinned'])],
   ['collection_export', 'Export a named collection with retained source text and provenance, without network access.', object({ collectionId: id, format: { type: 'string', enum: ['json', 'markdown'] } }, ['collectionId'])],
+  ['model_connection_create', 'Register an explicit model server origin and optional environment secret reference. Performs no model load.', object({ family: { type: 'string', enum: ['ollama', 'lmstudio'] }, endpoint: str, label: { ...str, maxLength: 200 }, secretRef: { ...str, pattern: '^[A-Za-z0-9_]{1,100}$' }, gpuId: { ...str, maxLength: 100 } }, ['family', 'endpoint', 'label'])],
+  ['model_connections_list', 'List explicitly registered model connections. Does not discover or modify other app settings.', object()],
+  ['model_inventory', 'Read native downloaded models, actual loaded instances, contexts and advertised effort values. Performs no load.', object({ connectionId: id }, ['connectionId'])],
+  ['model_route_create', 'Freeze an exact resident model instance, actual context and advertised reasoning value. Atomic residency is unsupported by these providers.', object({ connectionId: id, modelId: str, instanceId: str, effort: { anyOf: [{ type: 'string' }, { type: 'boolean' }] }, requireResidency: { type: 'string', enum: ['atomic', 'preflight-only'] } }, ['connectionId', 'modelId'])],
+  ['model_route_get', 'Read an immutable retained model route.', object({ routeId: id }, ['routeId'])],
+  ['model_generate', 'Generate through an explicitly frozen resident route and retain an invocation receipt. No automatic load, unload, swap or fallback.', object({ routeId: id, prompt: { type: 'string', minLength: 1, maxLength: 200000 }, maxTokens: { type: 'integer', minimum: 1, maximum: 8192 }, timeoutMs: { type: 'integer', minimum: 1, maximum: 300000 }, evidenceIds: { type: 'array', items: id, maxItems: 1000 } }, ['routeId', 'prompt', 'maxTokens', 'timeoutMs'])],
+  ['model_load_preflight', 'Read fresh memory/residency telemetry and evaluate explicit load estimates without loading a model. Unknown capacity or estimates deny admission.', object({ connectionId: id, modelId: str, contextLength: { type: 'integer', minimum: 1, maximum: 2000000 }, timeoutMs: { type: 'integer', minimum: 1, maximum: 300000 }, runtimeOverheadBytes: { type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER }, kvCacheBytes: { type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER } }, ['connectionId', 'modelId'])],
+  ['model_load', 'Explicitly load the operator-selected model only after fresh memory/residency admission. Never unloads or swaps another model.', object({ connectionId: id, modelId: str, contextLength: { type: 'integer', minimum: 1, maximum: 2000000 }, timeoutMs: { type: 'integer', minimum: 1, maximum: 300000 }, runtimeOverheadBytes: { type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER }, kvCacheBytes: { type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER } }, ['connectionId', 'modelId'])],
+  ['model_unload', 'Explicitly unload the named resident instance at the caller request.', object({ connectionId: id, instanceId: str, timeoutMs: { type: 'integer', minimum: 1, maximum: 300000 } }, ['connectionId', 'instanceId'])],
+  ['model_receipt_get', 'Read a durable invocation receipt; unreported actual model attributes remain unknown.', object({ receiptId: id }, ['receiptId'])],
+  ['model_receipts_list', 'List retained model invocation receipts.', object()],
+  ['hardware_doctor', 'Read current hardware telemetry and distinguish detected from explicitly overridden policy. Does not change hardware, load models or verify a GPU path.', object({ overrides: object({ profile: { type: 'string', enum: ['generic', 'strix-halo-128', 'nvidia-16gb'] }, residentOcr: { type: 'boolean' }, cpuOcrWorkers: { type: 'integer', minimum: 1 }, contextTokens: { type: 'integer', minimum: 1, maximum: 131072 }, modelClass: { ...str, maxLength: 200 }, strongerEngine: { type: 'string', enum: ['none', 'paddle', 'chandra'] } }) })],
 ].map(([name, description, inputSchema]) => ({ name, description, inputSchema }));
 
 // Adapted from Wagalo mcp.ts:437-438 and executeTool:1107-1110.
@@ -112,5 +124,17 @@ export async function executeOperation(platform, name, args = {}, { signal } = {
     case 'collection_add': return platform.evidenceStore.addToCollection(args.collectionId, args.evidenceIds);
     case 'collection_pin': return platform.evidenceStore.pinCollection(args.collectionId, args.pinned);
     case 'collection_export': return platform.evidenceStore.exportCollection(args.collectionId, args.format ?? 'json');
+    case 'model_connection_create': return platform.broker.addConnection(args);
+    case 'model_connections_list': return platform.broker.listConnections();
+    case 'model_inventory': return platform.broker.inventory(args.connectionId, { signal });
+    case 'model_route_create': return platform.broker.freezeRoute(args, { signal });
+    case 'model_route_get': return platform.broker.getRoute(args.routeId);
+    case 'model_generate': return platform.broker.generate(args, { signal });
+    case 'model_load_preflight': return platform.broker.preflightLoad(args, { signal });
+    case 'model_load': return platform.broker.load(args, { signal });
+    case 'model_unload': return platform.broker.unload(args, { signal });
+    case 'model_receipt_get': return platform.broker.getReceipt(args.receiptId);
+    case 'model_receipts_list': return platform.broker.listReceipts();
+    case 'hardware_doctor': return platform.hardwareDoctor(args.overrides ?? {});
   }
 }
