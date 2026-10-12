@@ -1,0 +1,22 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{mkdtempSync,rmSync}from'node:fs';import{tmpdir}from'node:os';import{join,resolve}from'node:path';
+import{Platform}from'../packages/platform/index.mjs';import{createEvidenceStore}from'../packages/evidence/index.ts';import{createResearchService}from'../packages/research/index.ts';
+test('explicit research DOM keeps original provenance, aggregate quota and physically settled interruption without replay',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'research-browser-')),evidence=createEvidenceStore(dir),platform=new Platform({dataDir:dir,actorRoot:resolve('fixtures/actors')});let service,calls=0,staticCalls=0,mode='capture',started,release;
+ const urls=['https://example.org/render','https://example.org/other'];
+ platform.browserRenderer={async render(args,{signal,runId}){calls++;if(mode==='wait'){started();await new Promise(r=>{release=r;});signal.throwIfAborted();}const bytes=Buffer.from('<html>original</html>'),original=evidence.acquire({sourceUrl:args.url,bytes,text:'',runId,completeness:'partial'}),dom=evidence.acquire({sourceUrl:args.url,bytes:Buffer.from('<html>hydrated finding</html>'),text:'Hydrated budget finding.',runId,completeness:'partial'});return{ok:true,evidenceId:dom.id,artifact:'rendered-dom',originalResponses:[{evidenceId:original.id,bytesHash:original.bytesHash,bytes:bytes.length,artifact:'original-http-response'}],requests:{intercepted:1,totalResponseBytes:bytes.length},warnings:['BROWSER_RENDER_NOT_FACT_CHECKED']};}};
+ const discovery={async search(){return{ok:true,items:[]};},async fetch(){staticCalls++;throw Error('static path must not run');}};
+ const wait=async id=>{for(let i=0;i<300;i++){if(!['RUNNING','READY'].includes(service.get(id).status))return service.result(id);await new Promise(r=>setTimeout(r,5));}throw Error('research not settled');};
+ try{
+  service=createResearchService({platform,discovery,evidenceStore:evidence});
+  assert.throws(()=>service.create({question:'budget',browser:{urls:['http://127.0.0.1/']}}),'private browser plan rejected before persistence/dispatch');
+  assert.throws(()=>service.create({question:'budget',browser:{urls,headers:{}}}),'request-policy overrides rejected');
+  const input={question:'budget',maxSearches:1,maxFetches:2,browser:{urls,maxTotalBytes:21}};
+  const first=await wait(service.create(input).id);assert.equal(calls,1);assert.equal(staticCalls,0);assert.equal(first.outcome,'PARTIAL');assert.equal(first.sources[0].browserProvenance.artifact,'rendered-dom');assert.equal(first.sources[0].browserProvenance.originalResponses.length,1);assert.ok(first.passages.some(p=>p.text.includes('Hydrated')));assert.equal(first.browser.chargedResponseBytes,21);assert.ok(first.accessGaps.some(g=>g.code==='BROWSER_BYTE_BUDGET'));
+  assert.equal(evidence.get(first.sources[0].browserProvenance.originalResponses[0].evidenceId).text,'');
+  delete platform.browserRenderer;const missing=await wait(service.create({...input,maxFetches:1}).id);assert.ok(missing.accessGaps.some(g=>g.code==='BROWSER_NOT_CONFIGURED'));assert.equal(staticCalls,0);
+  mode='wait';let renderer=async(args,{signal})=>{calls++;started();await new Promise(r=>{release=r;});signal.throwIfAborted();};platform.browserRenderer={render:renderer};
+  const entered=new Promise(r=>{started=r;});const interrupted=service.create({...input,maxFetches:1});await entered;let settled=false;const stopping=service.close().then(()=>{settled=true;});await new Promise(r=>setTimeout(r,10));assert.equal(settled,false,'close waits actual renderer settlement');release();await stopping;
+  const priorCalls=calls;service=createResearchService({platform,discovery,evidenceStore:evidence});const recovered=await wait(interrupted.id);assert.equal(calls,priorCalls,'restart must not rerender uncertain attempt');assert.equal(recovered.browser.attempts[0].status,'UNCERTAIN');assert.equal(recovered.browser.chargedResponseBytes,21);assert.equal(recovered.budget.fetchesUsed,1,'interrupted attempt still charges collector fetch budget');
+  const enteredCancel=new Promise(r=>{started=r;});const cancelling=service.create({...input,maxFetches:1});await enteredCancel;settled=false;const cancel=service.cancel(cancelling.id).then(()=>{settled=true;});await new Promise(r=>setTimeout(r,10));assert.equal(settled,false);release();await cancel;assert.equal(service.get(cancelling.id).status,'ABORTED');
+ }finally{await service?.close();await platform.close();evidence.close();rmSync(dir,{recursive:true});}
+});

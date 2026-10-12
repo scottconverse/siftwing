@@ -17,6 +17,11 @@ Selected reciprocal-rank-fusion implementation from KnockOutEZ/wigolo,
 AGPL-3.0-only. The upstream license is preserved in `third-party/licenses`.
 Its algorithm is exercised through Siftwing's discovery adapter.
 
+The offset-aware `splitIntoPassages` function from `src/search/highlights.ts`
+is also reused verbatim at commit da59eee72ee5e6c6a79a290e9c0f6d3720588711.
+A local bounded-block adapter supplies context repair after Wagalo passage
+selection; exact source selection and destination hashes are in the import inventory.
+
 ## Crawlee Cloud
 
 Copyright (c) 2025 Crawlee Cloud. Selected Actor/run/schedule/webhook schemas and
@@ -30,3 +35,15 @@ licenses retained in their distributions. The Actor fixture uses the official SD
 it is not a copy of a proprietary Actor. Lockfile dependency versions are part of
 the reproducible development checkout. Additional code/assets require their own
 inventory entries before integration.
+
+## Browser runtime dependencies
+
+Playwright Core1.62.1 is Apache-2.0; its complete license is retained at `third-party/licenses/Playwright-Apache-2.0.txt`. Koffi3.2.1 is MIT; its complete notice is retained at `third-party/licenses/Koffi-MIT.txt`. Browser containment and DOM settling source attribution is recorded in `packages/browser/source-origins.json`.
+
+## Persistent configuration
+
+The configuration loader reuses Wigolo's attributed TOML parsing block, pinned at da59eee72ee5e6c6a79a290e9c0f6d3720588711, under AGPL-3.0-only. Exact source and target hashes are in `packages/config/source-origins.json`. Its existing parser dependency is pinned to `@iarna/toml`2.2.5 (ISC); the complete notice is retained at `third-party/licenses/Iarna-TOML-ISC.txt`.
+
+## Directional OCR adaptation
+
+The CPU document worker adapts Docling2.137.0's MIT-licensed OCR conversion loop and reuses RapidOCR3.10.0's Apache-2.0 crop, classifier, filtering and native sorting contracts. Source attribution, actual installed-file hashes and canonical target hashes are recorded in packages/documents/source-origins.json and third-party/imports.json. These pins identify installed distribution bytes; repository-commit equivalence is not claimed. Complete notices are retained in third-party/licenses/Docling-MIT.txt and third-party/licenses/RapidOCR-Apache-2.0.txt. The adapter retains direction metadata from the existing inference and preserves original text/geometry; it does not introduce another OCR engine or inference pass.

@@ -1,5 +1,7 @@
 # Model and SDK development checkpoint
 
+Published commit: `44350f8e22d2508bdda85dd1b1e017a5442decf6`. [GitHub CI run 38206932344](https://github.com/scottconverse/siftwing/actions/runs/38206932344) completed successfully on Windows and Linux.
+
 Shared operations now expose explicit LM Studio/Ollama connections, native downloaded/resident inventories, exact frozen routes, generation receipts, fresh load admission, owner load/unload and read-only hardware policy inspection. The local console has an explicit model/instance/effort picker. Python clients use the same authenticated service and durable jobs through Wigolo-derived transport code.
 
 The checkpoint retains selected upstream code first: Wigolo text-request validation, concurrency semaphore and Python client/error flow; Wagalo's already imported bounded response reader; existing shared platform storage and operation contracts. Five new origin entries were verified against pinned source bytes, bringing the manifest to 53 entries. New code supplies integration and policy glue, with no root runtime dependency added.

@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "version": "hard-page-gold-v1",
+  "frozenAt": "2026-10-12T18:08:53Z",
+  "status": "INCOMPLETE_NOT_ACCEPTANCE_READY",
+  "freezeScope": "New bounded gold after prior implementation; no pre-tuning or blind-review claim",
+  "sources": [
+    {
+      "id": "records-minutes-2023",
+      "bytes": 962730,
+      "sha256": "d12e76cf40a8188144bc5f5685bf68599cbd08227461de81a8ab8852104d9e5f",
+      "sourceUrl": "https://records.longmontcolorado.gov/publicaccessnextgen/api/Document/2630615/?ForceDownload=true",
+      "retrievedAt": "2026-10-12T16:53:49.926Z",
+      "evidenceId": "E6c090bb4-1fa4-4e62-a0f7-872c828ae8fe",
+      "sourceCompleteness": "partial",
+      "annotationBasis": "retained original bytes; no new acquisition",
+      "retainedPath": "work/records-native-2026-10-12T16-53-44.424Z/evidence/blobs/d12e76cf40a8188144bc5f5685bf68599cbd08227461de81a8ab8852104d9e5f",
+      "includedInTrackedCorpus": false
+    },
+    {
+      "id": "monthly-financial-pdf",
+      "sourceUrl": "https://longmontcolorado.gov/wp-content/uploads/2026/08/July-2026-Financial-Statements.pdf",
+      "finalUrl": "https://longmontcolorado.gov/wp-content/uploads/2026/08/July-2026-Financial-Statements.pdf",
+      "retrievedAt": "2026-10-12T17:24:55.812Z",
+      "evidenceId": "E63b27c60-5dd9-42ed-84c0-4cc64d4f50e3",
+      "sha256": "acbf480bed03dc7e69e72c7602a688a7267099aa76d63cba715d3a174e850196",
+      "bytes": 1627594,
+      "sourceCompleteness": "partial",
+      "retainedPath": "work/quality-source-expansion-2026-10-12T17-24-28.458Z/evidence/blobs/acbf480bed03dc7e69e72c7602a688a7267099aa76d63cba715d3a174e850196",
+      "includedInTrackedCorpus": false,
+      "annotationBasis": "retained pages1/2 visually inspected; selected general sales/use tax row, columns, heading/unaudited period only; other36pages unreviewed"
+    }
+  ],
+  "pages": [
+    {
+      "sourceId": "records-minutes-2023",
+      "page": 11,
+      "sha256": "96a14e04bafa88e071cee30c4adab18e26c675435d356fb07e6aee46a4c4f174",
+      "bytes": 435981,
+      "visualInspection": "annotating-agent reviewed retained image on2026-10-12; not independent human annotation",
+      "retainedPath": "work/records-native-2026-10-12T16-53-44.424Z/documents/Db98a4f27-ce02-4f2b-a43a-271485fc1cc3/page-11.png",
+      "includedInTrackedCorpus": false,
+      "imageDimensions": [
+        1217,
+        1580
+      ],
+      "inspectionScope": "Selected bounded text/columns viewed2026-10-12; not whole-page transcription, independent review or scoring"
+    },
+    {
+      "sourceId": "monthly-financial-pdf",
+      "page": 1,
+      "sha256": "ea9591c0c02c5e23ee23eb0b5300106fc2b0c9d81baf08dd7d3d810c9ea8e094",
+      "bytes": 28986,
+      "retainedPath": "work/quality-source-expansion-2026-10-12T17-24-28.458Z/finance-page-inspection/page-1.png",
+      "includedInTrackedCorpus": false,
+      "visualInspection": "annotating agent viewed retained pixels2026-10-12; selected critical facts only; not independent adjudication",
+      "imageDimensions": [
+        918,
+        1188
+      ],
+      "inspectionScope": "Selected bounded text/columns viewed2026-10-12; not whole-page transcription, independent review or scoring"
+    },
+    {
+      "sourceId": "monthly-financial-pdf",
+      "page": 2,
+      "sha256": "0f55f24106ec95f3d3a8dd5c0647d5acbc2b0d3d79725bad18a662067338f913",
+      "bytes": 215387,
+      "retainedPath": "work/quality-source-expansion-2026-10-12T17-24-28.458Z/finance-page-inspection/page-2.png",
+      "includedInTrackedCorpus": false,
+      "visualInspection": "annotating agent viewed retained pixels2026-10-12; selected critical facts only; not independent adjudication",
+      "imageDimensions": [
+        918,
+        1188
+      ],
+      "inspectionScope": "Selected bounded text/columns viewed2026-10-12; not whole-page transcription, independent review or scoring"
+    }
+  ],
+  "visualRegionAnnotations": 3,
+  "syntheticLedgerAnnotations": 1,
+  "physicalSourceCoverage": {
+    "digitalFinancialPdf": {
+      "totalPages": 38,
+      "selectedPages": [
+        1,
+        2
+      ],
+      "remainingPagesUnreviewed": 36
+    },
+    "imageOnlyCivicPdf": {
+      "totalPages": 14,
+      "selectedPage": 11,
+      "scope": "One previously reviewed conditional clause only"
+    },
+    "ownedMixedPdf": false
+  },
+  "metricsMeasured": false,
+  "fullPageCerWerReady": false,
+  "fullTableGoldReady": false,
+  "independentHoldoutReady": false,
+  "independentAdjudication": false,
+  "gaps": [
+    "Actual retained mixed PDFs, rotated/noisy pages, multi-column pages and forms with visual annotations missing",
+    "Full-page transcription with Unicode/layout scoring normalization missing",
+    "Whole-page/table reading order and full cell geometry/text gold missing",
+    "Page-failure/omission/latency/memory measurements on hard-page corpus and Box B missing",
+    "Corpus independently adjudicated holdout missing; all selected images previously exposed"
+  ],
+  "reproducibilityGap": "Municipal PDF/PNG originals remain in ignored retained stores; public annotation pins URLs/SHA/page/path but matching snapshots must be transferred or controlled-reacquired.",
+  "targets": "targets.toml",
+  "priorCorpus": "../retained-v5/manifest.json",
+  "fileHashes": {
+    "synthetic-ledger.json": "4fd058de569618b0d46ff63ed6b3994e05c6cba4918b0caeff97bdeeeeefb5d4",
+    "targets.toml": "f49aa178df0c1f6c8bf3da14c7cea0dd9e789157a96f688fa310cbb061480edd",
+    "visual-regions.json": "791f19d3605253fc1b54e04441e7a225b9ae1f58d0635f193b2e2cb93b7c6c99"
+  }
+}

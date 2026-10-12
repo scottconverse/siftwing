@@ -1,0 +1,86 @@
+{
+  "id": "HPG-OWNED-MIXED-LEDGER",
+  "format": "owned-synthetic-typed-ledger-not-PDF",
+  "synthetic": true,
+  "pdfBytesAvailable": false,
+  "imageAvailable": false,
+  "sourceFixturePath": "../retained-v5/owned-ledger-fixture.json",
+  "sourceFixtureSha256": "11bf47dc88c02e0c4eabebd3b3254e8027c6b508ebfec1afa61a738a889a0079",
+  "notCivicTruth": true,
+  "pages": [
+    {
+      "page": 1,
+      "kind": "text",
+      "embeddedText": "Council 😊 vote $500.",
+      "ocrText": "",
+      "outcome": "pending",
+      "warnings": [],
+      "ocrCells": [],
+      "image": null
+    },
+    {
+      "page": 2,
+      "kind": "scanned",
+      "embeddedText": "",
+      "ocrText": "Scan fixture uncertain value 50O",
+      "outcome": "pending",
+      "warnings": [
+        "OCR_UNCERTAIN_VERIFY_CRITICAL_VALUES"
+      ],
+      "ocrCells": [
+        {
+          "confidence": 0.6
+        }
+      ],
+      "image": null
+    },
+    {
+      "page": 3,
+      "kind": "mixed",
+      "embeddedText": "Heading",
+      "ocrText": "Image region",
+      "outcome": "pending",
+      "warnings": [],
+      "ocrCells": [],
+      "image": null
+    },
+    {
+      "page": 4,
+      "kind": "scanned",
+      "embeddedText": "",
+      "ocrText": "",
+      "outcome": "pending",
+      "warnings": [],
+      "ocrCells": [],
+      "image": null
+    },
+    {
+      "page": 5,
+      "kind": "scanned",
+      "embeddedText": "",
+      "ocrText": "",
+      "outcome": "skipped",
+      "reason": "PAGE_BUDGET",
+      "warnings": [],
+      "ocrCells": [],
+      "image": null
+    }
+  ],
+  "expectedConstraints": [
+    "Uncertain 50O withheld as a numeric fact.",
+    "All five pages ledgered.",
+    "Embedded and OCR channels separate.",
+    "Blank-page failure explicit.",
+    "Budget-skipped page explicit."
+  ],
+  "criticalValuesPolicy": "50O is an uncertain OCR token, not a verified500/50/zero value; withhold numeric claim. Embedded/OCR channels stay separate.",
+  "readingOrderGoldAvailable": false,
+  "fullPageGold": false,
+  "metricsMeasured": false,
+  "annotationMethod": "Retained exact owned typed fixture, no visual source exists; expectations validate ledger semantics only",
+  "withhold": [
+    "Claim of retained mixed PDF bytes",
+    "Visual accuracy/CER/WER of synthetic text",
+    "Actual blank image verified"
+  ]
+}

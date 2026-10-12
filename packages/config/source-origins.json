@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "hashBasis": "sourceSha256 hashes raw upstream bytes; targetSha256 hashes UTF-8 source normalized to LF, matching Git canonical content",
+  "imports": [
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/cli/tui/config-writer-toml.ts",
+      "target": "packages/config/index.mjs",
+      "sourceSha256": "de325a7b35ba1bbb171fe724cf934832d9170d32bfdfaf0a40c9a345e33442af",
+      "targetSha256": "9634e5863ceb810911fd2343fb59616dc3f09bb608556201bc7b5b8b5b40caf9",
+      "adaptations": [
+        "Adapted only writeTomlConfig's @iarna/toml parse import, empty-object initialization and raw.trim() nonempty parse guard; no writer, backup, default-path lookup or mutations imported.",
+        "New Siftwing glue bounds reads to 64 KiB, validates strict hardware/discovery policy with existing Zod, normalizes keys and emits safe hashed receipt."
+      ]
+    }
+  ],
+  "reviewed": [
+    "Wigolo src/cli/tui/status-agents.ts and src/cli/agents/codex.ts: home-directory discovery, write behavior and swallowed parse failures do not fit an explicit read-only fail-fast loader.",
+    "Wagalo and Crawlee Cloud: no reusable TOML configuration parser found in bounded source/dependency inspection."
+  ],
+  "newGlue": [
+    "Strict Siftwing hardware/discovery schemas, bounded file read and sanitized policy receipt."
+  ],
+  "runtimeComposition": [
+    {
+      "path": "apps/server.mjs",
+      "sha256": "1e124c697e0c0032772e4c4791c65f558f55038f7dd285de60924a371231e273",
+      "reuse": "Existing shared factory/operations, source-backed discovery and diagnostic/status services consume the strict config snapshot; no additional upstream source copied."
+    },
+    {
+      "path": "apps/operations.mjs",
+      "sha256": "f04003059ab8759fb82d8419072c312bccd3315c2e96e938620b20714476b66c",
+      "reuse": "Existing shared factory/operations, source-backed discovery and diagnostic/status services consume the strict config snapshot; no additional upstream source copied."
+    },
+    {
+      "path": "packages/discovery/service.ts",
+      "sha256": "0e71703f9713a0951e1213b659e96621ef600d37f233372332239c9deee00a21",
+      "reuse": "Existing shared factory/operations, source-backed discovery and diagnostic/status services consume the strict config snapshot; no additional upstream source copied."
+    },
+    {
+      "path": "packages/diagnostics/index.mjs",
+      "sha256": "da22cb3f401c3380b6c0062b94a61172443f2e8242944f3c5ff89b7b4281ee11",
+      "reuse": "Existing shared factory/operations, source-backed discovery and diagnostic/status services consume the strict config snapshot; no additional upstream source copied."
+    },
+    {
+      "path": "packages/diagnostics/status.mjs",
+      "sha256": "721c30e1456bfd99d947a1dcc3a943ebe0136396f199e49fa7756f77e283de93",
+      "reuse": "Existing shared factory/operations, source-backed discovery and diagnostic/status services consume the strict config snapshot; no additional upstream source copied."
+    }
+  ]
+}

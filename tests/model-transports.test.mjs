@@ -73,7 +73,7 @@ test('real MCP advertises and executes the same model catalog without residency 
   const client = new Client({ name: 'model-transport-fixture', version: '1' });
   await client.connect(new StreamableHTTPClientTransport(new URL(`${service.url}/mcp/stateless`), { requestInit: { headers: { authorization: `Bearer ${token}` } } }));
   t.after(() => client.close());
-  assert.ok((await client.listTools()).tools.some(tool => tool.name === 'model_inventory'));
+  assert.ok((await client.listTools()).tools.some(tool => tool.name === 'siftwing_model_inventory'));
   const result = await client.callTool({ name: 'model_connection_create', arguments: { family: 'ollama', endpoint: 'http://127.0.0.1:11434', label: 'Explicit fixture connection' } });
   assert.equal(result.isError, false);
   const connections = await client.callTool({ name: 'model_connections_list', arguments: {} });

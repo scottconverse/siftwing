@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "hashBasis": "Canonical LF Git source bytes",
+  "glue": [
+    {
+      "file": "packages/research/records-route.ts",
+      "sha256": "915c4b08a44b8cf6808d9a1644064127b58e2686dfa9e75722c17401e3eb0919",
+      "reason": "New bounded provider selection glue; existing Wagalo collector/planner/state unchanged. Calls source-attributed Wagalo/Wigolo discovery and durable native records methods. Reuse Wagalo canonicalUrl for selected-record identity comparison; preserve exact original query/origin and pinned native snapshot/download URL."
+    }
+  ],
+  "reuse": [
+    "packages/research/collect.ts",
+    "packages/research/research-state.ts",
+    "packages/research/research-planner.ts",
+    "packages/discovery/records.ts",
+    "packages/discovery/service.ts"
+  ],
+  "upstreamAttribution": "Existing packages/research/source-origins.json and packages/discovery/source-origins.json"
+}

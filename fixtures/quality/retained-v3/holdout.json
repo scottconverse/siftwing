@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "split": "reserved-distinct-material-subset",
+  "notBlindAgainstEarlierImplementation": true,
+  "excludeFromTuning": true,
+  "entries": [
+    {
+      "id": "RLC-H03",
+      "question": "What does the retained native records query catalog require for selecting Boards, Committees and Commissions documents, and does that catalog supply actual board minutes?",
+      "categories": [
+        "records",
+        "ambiguous-entities",
+        "attachments",
+        "open-evidence"
+      ],
+      "primarySources": [
+        "records-custom-query"
+      ],
+      "expectedFacts": [
+        "Query ID 112 is Boards Committees and Commissions.",
+        "Instructions require selecting a BCC document type and a BCC name.",
+        "Catalog instructions are not board minutes or City Council minutes."
+      ],
+      "locators": [
+        {
+          "sourceId": "records-custom-query",
+          "kind": "json-pointer",
+          "pointer": "/Data/2/ID",
+          "expectedValue": "112"
+        },
+        {
+          "sourceId": "records-custom-query",
+          "kind": "json-pointer",
+          "pointer": "/Data/2/Instructions",
+          "expectedValue": "Select a BCC Doc Type and a BCC name to retrieve documents."
+        }
+      ],
+      "withhold": [
+        "Actual board actions or votes without corresponding retained document bytes."
+      ],
+      "annotationStatus": "agent-hand-checked-not-independent-review",
+      "frozenForFutureTuning": true,
+      "previouslyExposedSource": true,
+      "unseenBeforeExistingImplementation": false,
+      "handCheckMethod": "PDF retained-image visual inspection for selected critical facts; original HTML/JSON source text inspection for structured facts. Not independent human adjudication."
+    }
+  ],
+  "sourceFamilyOverlap": true,
+  "independentHoldoutReady": false,
+  "limitation": "Different retained CustomQuery response material, but same records portal family as baseline; independent source/topic holdout acquisition still required."
+}

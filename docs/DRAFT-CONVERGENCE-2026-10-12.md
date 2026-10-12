@@ -1,0 +1,17 @@
+# Current draft convergence, October 12
+
+This is unpublished development evidence, not original-spec completion or release qualification.
+
+- Native receipts now include actual loaded Torch layout inference and bounded failed/interrupted journal projection through document_get. One retained-PDF run observed 32 calls: 30 ONNX and two layout batches. TableFormer has fixture coverage only; N17 stays incomplete. See native-inference-receipts-verification.md.
+- Separate stronger OCR variants have hash-bound explicit review, revocation and synthesis admission through enhancementRunIds. Reviews revoked during generation cause the answer to be withheld. Baseline artifacts are preserved; artifacts remain unreviewed outside admitted exact spans and semantic support is unverified. No optional engine was run. See stronger-ocr-verification.md.
+- The owned installed CLI shim passed actual idle start/status/health/graceful stop/restart/graceful stop. Final installer provisioning/removal changes are covered by the combined suite below. In-flight settlement, deliberate crash recovery and clean-machine installation remain unqualified. The application ZIP was not rebuilt. See installed-lifecycle-verification.md.
+- PrimeGov JSON has bounded schedule extraction, source-supplied dates, document relationships and distinct empty/malformed results. Its shell remains partial. Actual guarded acquisition failed ROBOTS_DENIED; current robots policy disallows all paths. No bypass, agenda acquisition or native completeness claim. See primegov-acquisition-verification.md.
+- The monitor recognizes document-enhancement/ocr without leaking source/authority or claiming physical worker liveness. No Mission Control or DSH activation occurred. See status-projection-verification.md.
+
+One native `npm test` convergence run completed: **270 tests, 269 passed, one failed, zero cancelled/skipped/todo, 62791.2759 ms**. The suite included existing real OCR checks, contrary to the parent's fixture-only expectation; a stop was sent after it had already completed. Native process inspection found no owned test/OCR worker remaining. No repeat aggregate suite or added OCR workload followed.
+
+The sole failure was the existing hosted MCP catalog expectation omitting the implemented openai-compatible gateway family. The expected exact enum was updated to the current supported contract; no implementation or assertion was weakened. One affected fixture command, `node --test tests/hosted-transports.test.mjs`, then completed **four passed, zero failed/cancelled/skipped/todo, 819.8712 ms**, with no real provider or OCR requests. This is broad-run evidence plus a targeted contract correction, not a claim that an unchanged final full suite ran green.
+
+Logs outside the repository: `../outputs/Siftwing-draft-convergence-2026-10-12.txt` and `../outputs/Siftwing-hosted-catalog-convergence-2026-10-12.txt`. Current document/installer canonical source target hashes passed the existing 17-entry merge checker; the aggregate manifest retains 68 imported entries. This does not claim every new glue module is an upstream import.
+
+Quality targets remain unchanged. All original acceptance rows, native stronger selection, local resident generation, UI stronger controls, host activation, packaged quality and both-machine qualification remain open. No commit, push, release, global model/default, host-access or driver allocation change was made in this slice.

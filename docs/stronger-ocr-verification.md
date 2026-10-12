@@ -1,0 +1,72 @@
+# Explicit stronger OCR adapters
+
+Checked 2026-10-12. `packages/documents/stronger.ts` supplies a configured route registry and a one-page executor for the document-job owner. It does not replace the baseline Docling/RapidOCR text, page ledger or reviews. Stronger output is a separate, initially unreviewed variant. Synthesis can admit only explicitly attested, hash-bound spans; citation references and operator attestation do not establish semantic fact verification.
+
+## Routes and exact selection
+
+`createStrongerOcrAdapters({routes, scheduler, fetchImpl?, secretResolver?})` exposes `list()`, `readiness(id)` and `processPage(routeId, {page, originalBytesHash, pageImageHash, bytes}, {signal?, timeoutMs?, maxTokens?, maxResponseBytes?})`. Inject the **same scheduler instance** used by the model broker. The adapter refuses execution without it and never creates an independent inference queue. The document service owns validation of the completed baseline job, original PDF and retained image; this boundary checks PNG signature, image SHA-256 and bounds again.
+
+Each route declares `id`, `engine` (`paddle` or `chandra`), `transport` (`http` or `native`), immutable `modelId` and `resourceKey`. HTTP routes additionally declare `endpoint`; optional `secretRef` is resolved server-side and never retained in the output. HTTPS is required except on loopback; credentials in URLs, query strings, fragments and redirects are rejected. Neither adapter probes catalogs or chooses a default model.
+
+For Paddle, the endpoint is the full pipeline service base. The adapter sends one retained PNG as base64 to **`/layout-parsing`**, sets `fileType: 1` and `useLayoutDetection: true`, and requires exactly one successful layout-parsing result. The full pipeline includes layout detection and VLM recognition; a direct VLM chat endpoint does not qualify as this pipeline. The documented API does not accept a model-selection field, so the configured model binding remains **operator-declared and unverified** unless the native response supplies identity. A returned identity different from the declared model is rejected. [Official PaddleOCR-VL API and deployment documentation](https://www.paddleocr.ai/latest/en/version3.x/pipeline_usage/PaddleOCR-VL.html).
+
+For Chandra, the endpoint includes `/v1`. The adapter uses the official vLLM image-chat protocol, explicit `model`, a PNG data URI, bounded `max_tokens`, temperature 0 and top-p 0.1. Its abbreviated layout prompt requests the native HTML/table/bounding-box contract without importing upstream chart reconstruction or concurrent/retry behavior. Native reported identity must match the selected model. `licenseAcceptanceRef` must refer to an operator-retained acceptance record; the adapter does not accept terms on the operator's behalf or establish whether that record is valid. [Official Chandra vLLM client](https://github.com/datalab-to/chandra/blob/master/chandra/model/vllm.py), [layout prompt](https://github.com/datalab-to/chandra/blob/master/chandra/prompts.py), [weight terms](https://huggingface.co/datalab-to/chandra-ocr-2).
+
+The raw bounded native response is retained as data. Layout blocks and native cell boxes remain separate; missing or malformed boxes remain null. Table row/column positions derived from HTML are labeled structural positions. No confidence score is inferred. Chandra coordinates retain their native normalized 0–1000 frame; Paddle coordinates remain native and unverified. Every result is `EXTRACTED_UNREVIEWED`, with `eligibleForSynthesis: false` and `criticalValuesVerified: false`. Model effort, context, native GPU execution and remote cancellation remain unknown where the protocol does not expose them. Missing/incomplete native output or tool calls fail rather than producing invented text.
+
+## Native readiness observation
+
+One bounded read-only probe ran in the existing isolated CPU environment:
+
+```powershell
+& work/documents-venv/Scripts/python.exe -I -c "import importlib.util,json,sys; names=['paddle','paddleocr','chandra','torch','transformers']; print(json.dumps({'python':sys.version.split()[0],'packages':{n:importlib.util.find_spec(n) is not None for n in names},'scope':'package-discovery-only','modelsLoaded':False}))"
+```
+
+Observed Python **3.12.10**; `paddle`, `paddleocr`, `chandra` absent; `torch`, `transformers` present. No package was installed, imported for inference or initialized with model weights. This is a package-discovery result for this environment. HTTP route availability was **not attempted**. Chandra's HuggingFace manager constructs and loads its model immediately; it was deliberately not invoked for readiness. A configured native route is reported as `native-package-missing` when its supplied probe proves that, otherwise `native-executor-not-qualified`. An absent route is `unconfigured`; a configured HTTP route is `not-attempted`, never automatically verified. [Official Chandra model manager](https://github.com/datalab-to/chandra/blob/master/chandra/model/__init__.py).
+
+## Reuse and verification
+
+Actual imports reuse Wagalo's `readLimitedBytes` and HTML text handling through the existing vendor module, the broker's strict OpenAI text envelope parser, and the existing shared inference scheduler. Scheduler lanes are backed by Wagalo concurrency slots. Existing document-job/worker lifecycle and source hashes remain document-service owned. Wigolo's embedded PDF extractor and Crawlee Cloud's Actor lifecycle were inspected previously and supply no full stronger OCR protocol; copying them again would not add this capability. New code is protocol glue, native-output interpretation and explicit gates.
+
+Baseline `node --test tests/documents-config.test.mjs`: **5 passed, 0 failed, 0 skipped**, 918.2 ms. Assertion RED: the adapter scaffold returned `NOT_IMPLEMENTED` where exact-model drift must return `MODEL_IDENTITY_MISMATCH`; **1 failed**, 134.1166 ms, `work/stronger-ocr-RED.txt`. Initial GREEN: **1 passed**, 315.466 ms. Final focused run `node --test tests/stronger-ocr.test.mjs tests/documents-config.test.mjs`: **6 passed, 0 failed, 0 skipped**, 935.2807 ms, `work/stronger-ocr-final-GREEN.txt`. No warnings were emitted in these test logs.
+
+The single boundary case uses small injected HTTP responses with the real shared scheduler. It verifies native identity drift rejection, exact selected model dispatch, image/hash/page preservation, native cell coordinates, Paddle full-pipeline request shape, unknown Paddle identity and continued exclusion from synthesis. It does **not** establish native OCR quality, endpoint availability, optional model residency, accepted Chandra terms or server-side cancellation. Queue cancellation uses the established scheduler; abort is propagated to HTTP/body reading and the lane stays held until the local request settles. A cancelled HTTP connection cannot prove that a remote inference server stopped GPU work.
+
+No optional weights, model loads, unloads, swaps, cloud OCR requests or provider calls occurred in this slice. The adapter alone is not a completed stronger-engine installation.
+
+## Consumable durable document enhancement workflow
+
+`packages/documents/enhancement-jobs.ts` now adapts the existing document/synthesis job lifecycle: shared Platform persistence, atomic key-value OUTPUT, cancellation settlement and interrupted-output quarantine. The HTTP service owns this wrapper and closes it before the broker or document services. It injects the broker's actual internal scheduler, with no second GPU queue.
+
+Authenticated HTTP, canonical CLI operations and prefixed MCP expose:
+
+- `stronger_route_create`, `stronger_route_list`: persist immutable `ocrRoute` configurations, without endpoint probing or automatic model/engine selection. API registration accepts HTTP routes only; no caller-selected executable or arbitrary filesystem path.
+- `document_stronger_create`, `document_stronger_get`, `document_stronger_list`, `document_stronger_result`, `document_stronger_cancel`: create/read/cancel a separate `document-enhancement` run. Generic `run_abort` also dispatches correctly.
+
+Creation requires a **SUCCEEDED baseline document run**, matching document/evidence/original hash, an explicit registered route, and 1–4 distinct retained pages. Each selected page is validated by the baseline image operation before work begins and again at dispatch. Overall deadline is bounded to 150 seconds; remaining time is passed to each sequential request. Defaults are 90 seconds, 2,048 output tokens per page and 1 MB native response per page. Failed pages and unattempted remaining pages are recorded separately, including their source/image hashes. Cancellation retains its journal and does not claim that the remote GPU stopped.
+
+Successful artifacts receive variant IDs plus text/native-response SHA-256 hashes. They remain under the new run's storage; no baseline text, canonical offsets, OCR channel, page ledger, source bytes or review record is replaced. Usable extraction has general outcome `PARTIAL` and separate `artifactState: OCR_UNREVIEWED`; extraction alone never establishes verified completion. A stopped/interrupted job cannot expose its retained draft as confirmed successful. A baseline OCR review does not qualify a stronger variant.
+
+Example calls, after explicitly configuring the actual full-pipeline endpoint:
+
+```powershell
+node apps/cli.mjs stronger_route_create '{"engine":"paddle","transport":"http","endpoint":"http://127.0.0.1:9001","modelId":"OPERATOR_EXACT_CONFIGURED_MODEL","resourceKey":"local-gpu"}'
+node apps/cli.mjs document_stronger_create '{"documentRunId":"COMPLETED_BASELINE_RUN","routeId":"RETAINED_OCR_ROUTE","pages":[1],"timeoutMs":90000}'
+node apps/cli.mjs document_stronger_result '{"runId":"ENHANCEMENT_RUN"}'
+```
+
+For MCP, use the same arguments with `siftwing_stronger_route_create`, `siftwing_document_stronger_create` and the other corresponding prefixed names. These operations already appear in native stdio and HTTP MCP catalogs; the generic CLI and Python client call the same canonical operations. No console picker was added in this slice.
+
+The new single integration case reuses real Platform persistence, HTTP service, shared scheduler and MCP SDK with tiny injected native-response fixtures. Its assertion RED was **404 !== 200** for authenticated route registration, **1 failed**, 616.7643 ms (`work/stronger-jobs-RED.txt`). The first sandbox attempt hit loopback `EACCES`; the approved loopback-only execution then reached the meaningful RED. Initial GREEN: **1 passed**, 744.8657 ms. Final focused adapter + workflow + existing config run: **7 passed, 0 failed, 0 skipped**, 797.1911 ms (`work/stronger-workflow-final-GREEN.txt`); no warnings emitted. This proves API wiring, native catalog advertisement, withholding, immutable baseline behavior, hash linkage and awaited local cancellation in fixtures. It does not qualify a real optional engine, model, remote endpoint or OCR accuracy.
+
+## Separate variant review and synthesis admission
+
+`document_stronger_review` appends a `strongerReview` receipt. It reuses the baseline review field constraints and visual-comparison contract, while additionally requiring the variant's `nativeResponseHash` and the frozen `routeHash`. Required arguments are `runId`, `page`, `start`, `end`, `textHash`, `nativeResponseHash`, `routeHash`, `pageImageHash`, `originalBytesHash`, `decision`, `reviewer`, `reviewerKind`, `method: visual-comparison` and `criticalValuesChecked`; notes are optional. Offsets refer to the **retained stronger page text**, not the baseline document text. An exact attestation is limited to 12,000 characters, and requires critical values checked. No text correction or new OCR is performed.
+
+Both record creation and admission recheck successful job linkage, the current baseline document, source/image bytes, frozen route hash, native response hash and exact text/slice hashes. Reviewer kind is an authenticated caller assertion, not proof of human identity. `document_stronger_review_get` reads the latest overlapping decision. A newer overlapping uncertain/rejected record revokes an older verified span; a later exact subset can supersede earlier uncertainty. Current admissible spans are bounded to 16 per page and 32 per enhancement job. Unreviewed residual ranges remain explicit omissions.
+
+`synthesis_create` accepts separate explicit `enhancementRunIds` (1–4 distinct IDs). It does not auto-select variants or reuse baseline attestations. It requires the enhancement's original evidence to be present in the completed research packet, revalidates original PDF bytes, then admits only current exact reviewed spans. Sources carry the enhancement/variant ID, separate offset scope, route/native/text hashes, page image linkage and review receipt. Native page/cell coordinates remain unverified; page-level locator metadata is preserved without leaking unreviewed block/cell text into the prompt. Full native output remains available only in the retained enhancement result.
+
+Synthesis checks reviews again after generation; an overlapping review change while queued/in flight withholds the draft and preserves the invocation receipt. Subsequent synthesis after revocation does not dispatch a model when no eligible passages remain. Retained past drafts remain historical snapshots with their review receipts; this slice does not rewrite old exports or certify them as current facts. The stronger enhancement stays `PARTIAL`, so admission does not turn it into a complete verified source. `semanticSupportVerified` and artifact immutability verification remain false.
+
+The existing single workflow case was extended substantively: unreviewed withholding with zero fixture generations, exact reviewed-span citation, hash mismatch rejection, revocation before and during generation, native unreviewed-cell text exclusion and unchanged baseline. Its outcome normalization assertion RED was `OCR_UNREVIEWED !== PARTIAL`, **1 failed**, 656.7477 ms (`work/stronger-variant-review-RED.txt`). Initial review GREEN **1 passed**, 963.1895 ms. Final focused run with the adapter and existing baseline review/document citation fixtures: **13 passed, 0 failed, 0 skipped**, 792.0528 ms (`work/stronger-variant-review-final-GREEN.txt`), no warnings. All OCR/provider responses in this verification were fixtures; no optional engine/model was installed, loaded or called and no real visual attestation was fabricated.

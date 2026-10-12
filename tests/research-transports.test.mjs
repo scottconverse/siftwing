@@ -72,8 +72,8 @@ test('real MCP exposes discovery/research and sends invalid inputs as tool error
   const client = new Client({ name: 'siftwing-research-transport', version: '1' });
   await client.connect(new StreamableHTTPClientTransport(new URL(`${service.url}/mcp/stream`), { requestInit: { headers: { authorization: `Bearer ${token}` } } }));
   t.after(() => client.close());
-  const list = await client.listTools(); assert.ok(list.tools.some(tool => tool.name === 'research_create'));
-  assert.ok(list.tools.some(tool => tool.name === 'document_extract'));
+  const list = await client.listTools(); assert.ok(list.tools.some(tool => tool.name === 'siftwing_research'));
+  assert.ok(list.tools.some(tool => tool.name === 'siftwing_extract'));
   const call = await client.callTool({ name: 'web_search', arguments: { query: 'sources' } }); assert.equal(call.isError, false); assert.equal(call.structuredContent.data.query, 'sources');
   const bad = await client.callTool({ name: 'web_search', arguments: { query: 'sources', category: 'invalid' } }); assert.equal(bad.isError, true);
 });
@@ -99,7 +99,7 @@ test('MCP cancellation aborts direct discovery work rather than merely dropping 
   await client.connect(new StreamableHTTPClientTransport(new URL(`${service.url}/mcp/stream`), { requestInit: { headers: { authorization: `Bearer ${token}` } } }));
   t.after(() => client.close());
   const controller = new AbortController();
-  const pending = client.callTool({ name: 'web_fetch', arguments: { url: 'https://example.com/slow' } }, undefined, { signal: controller.signal });
+  const pending = client.callTool({ name: 'siftwing_web_fetch', arguments: { url: 'https://example.com/slow' } }, undefined, { signal: controller.signal });
   const rejected = assert.rejects(pending);
   for (let n = 0; n < 100 && !acquired; n++) await new Promise(resolve => setTimeout(resolve, 10));
   assert.equal(acquired, true); controller.abort(new Error('Cancel direct fetch')); await rejected;

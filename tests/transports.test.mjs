@@ -59,7 +59,7 @@ test('real MCP SDK initialization, tools/list, calls and errors over Streamable 
   const client = new Client({ name: 'siftwing-verification', version: '1' });
   await client.connect(new StreamableHTTPClientTransport(new URL(`${service.url}/mcp/stream`), { requestInit: { headers: { authorization: `Bearer ${token}` } } }));
   t.after(() => client.close());
-  const list = await client.listTools(); assert.ok(list.tools.some(tool => tool.name === 'actor_run')); assert.ok(list.tools.some(tool => tool.name === 'schedule_create'));
+  const list = await client.listTools(); assert.ok(list.tools.some(tool => tool.name === 'siftwing_actor_run')); assert.ok(list.tools.some(tool => tool.name === 'siftwing_schedule_create'));
   const call = await client.callTool({ name: 'actors_list', arguments: {} }); assert.equal(call.isError, false); assert.deepEqual(call.structuredContent.data, []);
   const invalid = await client.callTool({ name: 'actor_run', arguments: {} }); assert.equal(invalid.isError, true);
 });

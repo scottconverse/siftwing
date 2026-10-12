@@ -1,0 +1,38 @@
+{
+  "slice": "N13 bounded model claim assessment",
+  "reuse": [
+    {
+      "project": "wagalo",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "source": "src/lib/wagalo/synthesis.ts",
+      "sourceSha256": "c1ccbaf1bda6ca4fd8e9441bc61de5bf49d47477b762558284d936469c5304e5",
+      "reusedTarget": "packages/synthesis/vendor/wagalo/claims.ts",
+      "license": "AGPL-3.0-or-later",
+      "adaptation": "Import actual unchanged validateClaims for mechanical draft reference validation. Reuse untrusted-source instructions; exclude direct endpoint/env fetching."
+    },
+    {
+      "project": "wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "source": "src/research/citation-graph.ts",
+      "sourceSha256": "a0863c4a23810fcf0bcb7dde82bb30853decabdc7a09ff264d6c2e07afd60f7b",
+      "reusedTarget": "packages/synthesis/vendor/wigolo/research/citation-graph.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Import actual implementation only as labelled marker/Jaccard lexical candidates, never semantic certainty."
+    },
+    {
+      "project": "wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "source": "src/research/synthesis-local.ts",
+      "adaptation": "Inspected actual source-count/text budgets. New scope rejects oversized whole passages rather than silently truncating; automatic sampling/fallback is excluded."
+    },
+    {
+      "project": "siftwing",
+      "sources": ["packages/synthesis/jobs.ts", "packages/synthesis/service.ts", "packages/documents/enhancement-jobs.ts"],
+      "targets": ["packages/synthesis/support-jobs.ts", "packages/synthesis/support-snapshot.ts"],
+      "adaptation": "Adapt existing Platform INPUT/OUTPUT lifecycle, durable run state, storage failure handling, broker cancellation/receipt, and actual canonical passage/page/review validation. No new queue or source store."
+    }
+  ],
+  "newGlue": "Independent bounded semantic response contract and exact claim/source/scope binding: inspected upstream sources provide mechanical/lexical citations but no N13 semantic judgement workflow.",
+  "thirdPrimaryProject": "Existing shared Platform/broker/evidence infrastructure retains prior Crawlee/Apify provenance; no additional Crawlee component imported for semantic judgement.",
+  "hashBasis": "sourceSha256 is raw upstream file bytes; existing vendor target hashes remain in source-origins.json"
+}

@@ -1,0 +1,44 @@
+# Numeric targets below copied unchanged from existing declaration; this new retained corpus freezes AFTER prior implementation.
+version = 1
+declared_on = "2026-10-11"
+status = "declared_before_quality_tuning"
+# These are acceptance targets, not measured results. Changes need a recorded
+# reason and a new version; do not lower them to obtain a passing result.
+
+[discovery]
+result_limit = 10
+known_source_recall_all_min = 0.75
+known_source_recall_accessible_min = 0.85
+precision_min = 0.60
+report_total_and_accessible_denominators = true
+report_fresh_and_warm_separately = true
+
+[evidence]
+citation_resolution_rate_min = 1.0
+exact_passage_offset_rate_min = 1.0
+accepted_hash_mismatches_max = 0
+blocked_sources_mislabeled_full_max = 0
+
+[answers]
+unsupported_critical_claims_max = 0
+unresolved_contradictions_hidden_max = 0
+agenda_items_promoted_to_completed_actions_max = 0
+
+[ocr]
+unflagged_wrong_critical_values_max = 0
+silent_page_omissions_max = 0
+character_error_rate_max = 0.05
+word_error_rate_max = 0.10
+report_reading_order_tables_latency_memory = true
+
+[evaluation]
+holdout_may_inform_tuning = false
+live_access_failure_is_not_discovery_absence = true
+both_windows_machines_required_for_final_acceptance = true
+
+[hard_page_gold]
+version = "hard-page-gold-v1"
+status = "bounded_partial_annotations_not_acceptance_ready"
+full_page_cer_wer_ready = false
+independent_adjudication = false
+retroactive_before_tuning_claim = false

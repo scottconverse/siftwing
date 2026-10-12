@@ -1,0 +1,25 @@
+✔ failed cited responses retain invocation receipt and failure output through shared platform reopen (32.8101ms)
+✔ repeated synthesis job close awaits actual fixture settlement and blocks new jobs (18.6461ms)
+✔ interrupted synthesis recovery does not publish an unconfirmed successful output as an answer (19.3868ms)
+✔ HTTP synthesis jobs retain explicit route receipt and cited draft in shared history (366.0379ms)
+✔ MCP cancel waits for fixture settlement and CLI exports the same retained failure receipt (404.7928ms)
+✔ synthesis deadline and repeated server close persist terminal outcome and preserve injected ownership (170.1335ms)
+✔ synthesis binds cited claims to exact retained passages and actual receipt without semantic certification (3.5875ms)
+✔ unknown evidence or passage citations fail closed and preserve the invocation receipt (0.5897ms)
+✔ retained passage corruption and unfinished research reject before model dispatch (0.2219ms)
+✔ prompt and output budgets reject or explicitly mark omissions instead of silently losing coverage (0.2514ms)
+✔ malformed model JSON and uncited claims fail without fallback dispatch or source mutation (0.927ms)
+✔ cancellation waits for broker settlement and returns its receipt without a late answer (3.5875ms)
+✔ source budgeting preserves exact passages and records omitted coverage as PARTIAL (0.4317ms)
+✔ wrong route receipt fails closed while retaining provider-reported unknown attributes (0.2358ms)
+✔ concurrent synthesis close callers wait for broker settlement without closing shared broker (0.9277ms)
+✔ receipt requested model must match the explicit frozen route (0.4041ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1492.5539
+

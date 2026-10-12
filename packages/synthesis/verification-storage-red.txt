@@ -1,0 +1,35 @@
+✖ output storage failure still settles cancellation and retains the invocation link in run history (19.369ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 261.138
+
+✖ failing tests:
+
+test at tests\synthesis-jobs.test.mjs:9:1
+✖ output storage failure still settles cancellation and retains the invocation link in run history (19.369ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted rejection.
+  Actual message: "ENOENT: no such file or directory, open 'C:\Users\scott\AppData\Local\Temp\siftwing-synthesis-storage-jZwNsD\runs\3ddc4c6d-c91f-48ef-a52d-3d69a4a580a0\key_value_stores\default\OUTPUT.json.tmp'"
+      at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/synthesis-jobs.test.mjs:9:657)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: Error: ENOENT: no such file or directory, open 'C:\Users\scott\AppData\Local\Temp\siftwing-synthesis-storage-jZwNsD\runs\3ddc4c6d-c91f-48ef-a52d-3d69a4a580a0\key_value_stores\default\OUTPUT.json.tmp'
+        at writeFileSync (node:fs:2482:20)
+        at saveOutput (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/synthesis/jobs.ts:12:114)
+        at file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/synthesis/jobs.ts:25:286
+        at async Object.cancel (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/synthesis/jobs.ts:29:158)
+        at async waitForActual (node:assert:646:5)
+        at async strict.doesNotReject (node:assert:789:33)
+        at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/synthesis-jobs.test.mjs:9:657)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3),
+    expected: undefined,
+    operator: 'doesNotReject',
+    diff: 'simple'
+  }

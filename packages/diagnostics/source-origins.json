@@ -1,0 +1,30 @@
+[
+  {
+    "sha256": "6eb48a8a037bec321cef9a314ab2284318d79a59748142ed97313f7a09a808c6",
+    "path": "src/lib/wagalo/diagnostics.ts",
+    "reuse": "Adapted diagnostics() node/platform fields and providers catalog-map plus explicit lastRequest telemetry distinction. New aggregation adapters required because upstream globals/store/profile/engines do not match shared platform. Project sanitized stronger-engine historical receipt results without treating imports as current executor qualification.",
+    "localPath": "packages/diagnostics/index.mjs",
+    "upstream": "wagalo",
+    "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+    "license": "AGPL-3.0-or-later",
+    "targetSha256": "da22cb3f401c3380b6c0062b94a61172443f2e8242944f3c5ff89b7b4281ee11",
+    "hashBasis": {
+      "sha256": "raw upstream file bytes",
+      "targetSha256": "UTF-8 LF-normalized Git content"
+    }
+  },
+  {
+    "sha256": "2a34a951060ebe89fdb55b70bd725d00b612295b5f52a16ac1c562f02193109e",
+    "path": "src/search/core/engine-health.ts",
+    "reuse": "Read-only assessment; no source block copied. Registry-only scope retained, but ok roster label and raw breaker lastError deliberately not reused as health or safe error proof.",
+    "localPath": "packages/diagnostics/index.mjs",
+    "upstream": "wigolo",
+    "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+    "license": "AGPL-3.0-only",
+    "targetSha256": "da22cb3f401c3380b6c0062b94a61172443f2e8242944f3c5ff89b7b4281ee11",
+    "hashBasis": {
+      "sha256": "raw upstream file bytes",
+      "targetSha256": "UTF-8 LF-normalized Git content"
+    }
+  }
+]

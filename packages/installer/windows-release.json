@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "version": "0.1.0-dev.2",
+  "qualification": "candidate-missing-reviewed-archives",
+  "platform": "win32",
+  "architecture": "x64",
+  "assets": {
+    "node": {
+      "id": "node-windows-x64",
+      "version": "24.21.0",
+      "url": "https://nodejs.org/dist/v24.21.0/node-v24.21.0-win-x64.zip",
+      "bytes": 37618919,
+      "sha256": "158f7685b44de51f6c0df1d153526cbcd3e1bc739a8dfc607721cef75de9e541",
+      "format": "zip",
+      "checksumSource": "https://nodejs.org/dist/v24.21.0/SHASUMS256.txt"
+    },
+    "python": null,
+    "application": null,
+    "documents": null
+  },
+  "baseline": {
+    "device": "cpu",
+    "cpuWorkers": 1,
+    "optionalEngines": false
+  },
+  "layout": {
+    "nodeExecutable": "node/node-v24.21.0-win-x64/node.exe",
+    "pythonExecutable": "python/python.exe",
+    "serverEntry": "application/apps/server.mjs",
+    "documentArtifacts": "documents",
+    "documentArtifactManifest": "application/packages/documents/artifacts-manifest.json"
+  },
+  "documentArtifactManifestSha256": "9525eac339e20794231fe5ef2a7563b8ffe88b7056c94536d4016b028bd6a62d",
+  "readinessGaps": [
+    "Review relocatable isolated Python ZIP including exact baseline dependency bytes; existing work venv is not a relocatable release",
+    "Publish reviewed application ZIP with locked production Node dependencies and license notices; no npm install fallback",
+    "Publish reviewed CPU document ZIP and pin its existing per-file manifest hash; no model download during worker execution",
+    "Native managed Node/Python imports and baseline document run remain unqualified"
+  ],
+  "optionalEngines": {
+    "paddle": "not included; explicit opt-in required",
+    "chandra": "not included; explicit opt-in and weights-license acceptance required"
+  },
+  "bootstrap": {
+    "entryPoint": "Bootstrap-Siftwing.ps1",
+    "minimumPowerShell": "5.1",
+    "preinstalledNodeRequired": false,
+    "powerShell7Required": false,
+    "qualification": "offline official-cache bootstrap verified; online branch and clean VM unverified"
+  }
+}

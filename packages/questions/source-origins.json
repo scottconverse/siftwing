@@ -1,0 +1,28 @@
+{
+  "description": "In-repository orchestration glue over already attributed Wagalo/Wigolo/Crawlee-derived modules; no additional upstream program or SDK.",
+  "target": "packages/questions/jobs.ts",
+  "targetSha256": "e46d55116e64aad3d300042a8dc8b7190c2646e450823462cf4b42d72df8b134",
+  "origins": [
+    {
+      "source": "packages/documents/jobs.ts",
+      "sha256": "4954e5322d08ede9e4ebbca468b7bc26474a82e7fa739dc1a524910a6054c7bc",
+      "adaptation": "Shared Platform run rows, bounded detached execution, INPUT/OUTPUT atomic rename, cancel and repeated close settlement."
+    },
+    {
+      "source": "packages/synthesis/jobs.ts",
+      "sha256": "d7aae6cb14d82e524b8cfccfbe8b44fed3e1e725559609ae976a195d86d0bdc1",
+      "adaptation": "Exact frozen-route prerequisite, receipt links, failed/interrupted result quarantine and immutable child result forwarding."
+    }
+  ],
+  "invokedExistingModules": [
+    "packages/research/index.ts",
+    "packages/evidence/index.ts",
+    "packages/documents/jobs.ts",
+    "packages/synthesis/jobs.ts",
+    "packages/research/browser-plan.ts"
+  ],
+  "browserPlanReuse": {
+    "source": "packages/research/browser-plan.ts",
+    "adaptation": "Import the research-owned strict browserResearchSchema unchanged; persist its parsed optional plan in Ask INPUT and forward it to the existing research child. Public URL policy and renderer budget accounting remain research-owned."
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "kind": "native-host-glue",
+  "sources": [
+    {
+      "path": "C:/Users/scott/Desktop/Code/wigolo/src/cli/agents/utils.ts",
+      "use": "Owned registration marker, exact backup and sibling preservation patterns; YAML is preserved rather than JSON merge reused blindly.",
+      "sha256": "4da734374cbac5de0864ef43e769d608a3a41f3b3dd462d8631baa18c5c5dc81"
+    },
+    {
+      "path": "C:/Users/scott/Desktop/Code/dsh-halo-research/stack/provider-integration/cli-provider.mjs",
+      "use": "Native Cordis LlmAdapter providerInfo/listModels/resolveModel/prepareCall and block stream envelope adapted; no CLI runtime or authentication reuse.",
+      "sha256": "425a95335b9e7366cd8ff2431239ae6e439f3c99ab09e2d0aaa135851efa7a93"
+    },
+    {
+      "path": "C:/Users/scott/.dsh-stock/profiles/node_modules/.pnpm/@deepseek-ai+dsh-mcp-client_086d9d508776e8c056d9aa30d115af11/node_modules/@deepseek-ai/dsh-mcp-client/lib/index.js",
+      "use": "Actual installed native MCP adapter reused directly in runtime qualification and registered by package name; model-visible namespace verified.",
+      "sha256": "758d8fc473b700b5d351158d06ce9f9e92c16e8b25497b08bb7bd2122a87f5dd"
+    },
+    {
+      "path": "apps/mcp.mjs",
+      "use": "Existing Wagalo-derived single-owner stdio proxy reused unchanged as native DSH transport.",
+      "sha256": "c643f9836463924a12b0c8ccc6807e7152144e6f6c2a8c1a157947bb83fd5e44"
+    }
+  ],
+  "newGlue": [
+    "index.mjs registration builder, original-byte YAML append and private service caller",
+    "text-only exact frozen-route provider binding"
+  ],
+  "noCopiedCredentials": true
+}

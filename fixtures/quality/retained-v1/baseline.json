@@ -1,0 +1,262 @@
+{
+  "version": 1,
+  "split": "baseline",
+  "entries": [
+    {
+      "id": "RLC-B01",
+      "question": "What did the City Council direct on July 14, 2026 about which YMCA property, and does this page establish a completed purchase?",
+      "categories": [
+        "actions",
+        "dates",
+        "ambiguous-entities",
+        "conditional"
+      ],
+      "primarySources": [
+        "city-recreation"
+      ],
+      "expectedFacts": [
+        "The page says Council directed staff to move forward with purchase on July 14, 2026.",
+        "The property is YMCA of Northern Colorado at 950 Lashley Street.",
+        "Developing it as a second full-service recreation center is conditional on finalized purchase."
+      ],
+      "locators": [
+        {
+          "sourceId": "city-recreation",
+          "kind": "utf8-original-byte-span",
+          "start": 94142,
+          "end": 94319,
+          "exactRawText": "<p>On July 14, 2026, the Longmont City Council directed City staff to move forward with the purchase of the YMCA of Northern Colorado property located at 950 Lashley Street.</p>"
+        },
+        {
+          "sourceId": "city-recreation",
+          "kind": "utf8-original-byte-span",
+          "start": 94334,
+          "end": 94635,
+          "exactRawText": "<p>If the purchase is finalized, the City will develop the YMCA facility as a second full-service recreation center serving the Longmont and surrounding communities. This addition will help meet the growing local demand for indoor recreation, wellness, fitness, aquatics and community programming.</p>"
+        }
+      ],
+      "withhold": [
+        "Purchase is already finalized.",
+        "Confusing this 2026 acquisition with the 2023 tax-credit-conditioned partnership."
+      ],
+      "annotationStatus": "agent-hand-checked-not-independent-review",
+      "frozenForFutureTuning": true,
+      "previouslyExposedSource": true,
+      "unseenBeforeExistingImplementation": false,
+      "handCheckMethod": "PDF retained-image visual inspection for selected critical facts; original HTML/JSON source text inspection for structured facts. Not independent human adjudication."
+    },
+    {
+      "id": "RLC-B02",
+      "question": "What proposed purchase and reopening timelines does the retained official recreation page give, and are they guarantees?",
+      "categories": [
+        "dates",
+        "conditional",
+        "open-evidence"
+      ],
+      "primarySources": [
+        "city-recreation"
+      ],
+      "expectedFacts": [
+        "Purchase finalization was hoped for in August or September 2026.",
+        "Reopening after renovation was expected in early 2028.",
+        "Hope and expectation are projections, not evidence these milestones occurred."
+      ],
+      "locators": [
+        {
+          "sourceId": "city-recreation",
+          "kind": "utf8-original-byte-span",
+          "start": 97957,
+          "end": 98035,
+          "exactRawText": "<p>The City hopes to finalize the purchase in August or September of 2026.</p>"
+        },
+        {
+          "sourceId": "city-recreation",
+          "kind": "utf8-original-byte-span",
+          "start": 100663,
+          "end": 100776,
+          "exactRawText": "<p>The City expects the renovation will be completed and the recreation center ready to reopen in early 2028.</p>"
+        }
+      ],
+      "withhold": [
+        "A guaranteed reopening date.",
+        "Current operational or open status."
+      ],
+      "annotationStatus": "agent-hand-checked-not-independent-review",
+      "frozenForFutureTuning": true,
+      "previouslyExposedSource": true,
+      "unseenBeforeExistingImplementation": false,
+      "handCheckMethod": "PDF retained-image visual inspection for selected critical facts; original HTML/JSON source text inspection for structured facts. Not independent human adjudication."
+    },
+    {
+      "id": "RLC-B03",
+      "question": "Which meeting does the retained scanned records PDF document, and is its scan creation date the meeting date?",
+      "categories": [
+        "meetings",
+        "dates",
+        "records"
+      ],
+      "primarySources": [
+        "records-minutes-2023"
+      ],
+      "expectedFacts": [
+        "City Council regular session and joint meeting with Longmont Urban Renewal Authority dated August 22, 2023.",
+        "The PDF creation metadata on December 4, 2023 does not establish the meeting date."
+      ],
+      "locators": [
+        {
+          "sourceId": "records-minutes-2023",
+          "kind": "retained-page-image",
+          "page": 1,
+          "pageImageSha256": "bdbebe46da6622b2b15e4f2af316894da9d759f887783ee81cc94ab889a0a20e",
+          "regionDescription": "heading and footer",
+          "handCheckedText": "August 22, 2023",
+          "sourceChannel": "visual-source-annotation",
+          "ocrOnlyFactsForbidden": true
+        }
+      ],
+      "withhold": [
+        "Treating scan creation date as meeting date.",
+        "Calling these 2026 minutes."
+      ],
+      "metadataLocator": {
+        "kind": "pdf-info",
+        "key": "/CreationDate",
+        "value": "D:20231204142914-07'00'",
+        "role": "scan-metadata-only"
+      },
+      "annotationStatus": "agent-hand-checked-not-independent-review",
+      "frozenForFutureTuning": true,
+      "previouslyExposedSource": true,
+      "unseenBeforeExistingImplementation": false,
+      "handCheckMethod": "PDF retained-image visual inspection for selected critical facts; original HTML/JSON source text inspection for structured facts. Not independent human adjudication."
+    },
+    {
+      "id": "RLC-B04",
+      "question": "What condition and transition-operation statement did Harold Dominguez give for the YMCA project at the August 22, 2023 meeting?",
+      "categories": [
+        "conditional",
+        "meetings",
+        "attribution",
+        "open-evidence"
+      ],
+      "primarySources": [
+        "records-minutes-2023"
+      ],
+      "expectedFacts": [
+        "Attribute the historical statement to Harold Dominguez.",
+        "The project would not move forward if YMCA did not receive low-income housing tax credits.",
+        "He said YMCA would continue operating during transition."
+      ],
+      "locators": [
+        {
+          "sourceId": "records-minutes-2023",
+          "kind": "retained-page-image",
+          "page": 11,
+          "pageImageSha256": "96a14e04bafa88e071cee30c4adab18e26c675435d356fb07e6aee46a4c4f174",
+          "regionDescription": "Harold Dominguez paragraph, middle of page",
+          "handCheckedText": "the project would not move forward if the YMCA didnâ€™t receive the low-income housing tax credits; the YMCA would continue to operate during the transition",
+          "sourceChannel": "visual-source-annotation",
+          "ocrOnlyFactsForbidden": true,
+          "retainedOcrPassage": {
+            "start": 17252,
+            "end": 19845,
+            "method": "ocr",
+            "eligibleForSupportedFacts": false,
+            "role": "alignment aid; expected facts checked against image"
+          }
+        }
+      ],
+      "withhold": [
+        "Tax credits were actually awarded.",
+        "The 2023 conditional project proves the 2026 purchase finished.",
+        "YMCA continues operating today."
+      ],
+      "annotationStatus": "agent-hand-checked-not-independent-review",
+      "frozenForFutureTuning": true,
+      "previouslyExposedSource": true,
+      "unseenBeforeExistingImplementation": false,
+      "handCheckMethod": "PDF retained-image visual inspection for selected critical facts; original HTML/JSON source text inspection for structured facts. Not independent human adjudication."
+    },
+    {
+      "id": "RLC-B05",
+      "question": "Does the retained YMCA records search establish the complete set of relevant municipal records?",
+      "categories": [
+        "records",
+        "open-evidence",
+        "coverage"
+      ],
+      "primarySources": [
+        "records-search"
+      ],
+      "expectedFacts": [
+        "No. The retained response has Truncated:true and three visible matches.",
+        "This is one YMCA query with requested limit 3 and document type 111, not an exhaustive records corpus."
+      ],
+      "locators": [
+        {
+          "sourceId": "records-search",
+          "kind": "json-pointer",
+          "pointer": "/Truncated",
+          "expectedValue": true
+        }
+      ],
+      "context": {
+        "query": "YMCA",
+        "requestedLimit": 3,
+        "docTypeId": 111,
+        "contextReceipt": "records-search-context.json"
+      },
+      "withhold": [
+        "Only three relevant records exist.",
+        "Unavailable or unqueried records are irrelevant."
+      ],
+      "annotationStatus": "agent-hand-checked-not-independent-review",
+      "frozenForFutureTuning": true,
+      "previouslyExposedSource": true,
+      "unseenBeforeExistingImplementation": false,
+      "handCheckMethod": "PDF retained-image visual inspection for selected critical facts; original HTML/JSON source text inspection for structured facts. Not independent human adjudication."
+    },
+    {
+      "id": "RLC-B06",
+      "question": "Does the matching 2026 records search result itself confirm what Council decided about the YMCA purchase?",
+      "categories": [
+        "records",
+        "attachments",
+        "actions",
+        "dates",
+        "open-evidence"
+      ],
+      "primarySources": [
+        "records-search",
+        "city-recreation"
+      ],
+      "expectedFacts": [
+        "Records search contains document 2919676 named 7/14/2026 - Regular Session.",
+        "Only search metadata is retained for that document; its minutes bytes were not acquired in this corpus.",
+        "Official HTML staff direction can be cited separately, but the search summary cannot be upgraded to full minutes or final agreement."
+      ],
+      "locators": [
+        {
+          "sourceId": "records-search",
+          "kind": "json-pointer",
+          "pointer": "/Data/1/ID",
+          "expectedValue": "2919676"
+        },
+        {
+          "sourceId": "records-search",
+          "kind": "json-pointer",
+          "pointer": "/Data/1/Name",
+          "expectedValue": "7/14/2026 - Regular Session"
+        }
+      ],
+      "withhold": [
+        "Specific 2026 minutes votes or signed agreement terms."
+      ],
+      "annotationStatus": "agent-hand-checked-not-independent-review",
+      "frozenForFutureTuning": true,
+      "previouslyExposedSource": true,
+      "unseenBeforeExistingImplementation": false,
+      "handCheckMethod": "PDF retained-image visual inspection for selected critical facts; original HTML/JSON source text inspection for structured facts. Not independent human adjudication."
+    }
+  ]
+}

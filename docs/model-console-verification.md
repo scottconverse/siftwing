@@ -1,5 +1,7 @@
 # Model console verification
 
+Latest hosted picker gate: 12 model-console fixtures plus one adjacent evidence-console fixture passed (13 total, 0 failed, 0 skipped; 234.9633 ms). `node --check apps/model-console.js` exited 0. This is synthetic DOM/HTTP fixture evidence, not a live hosted API or rendered browser proof. The original local gate below is retained as historical verification; the hosted extension and complete new RED/GREEN output follow at the end.
+
 ## Delivered behavior
 
 One Models section added to apps/console.html and new apps/model-console.js. It reuses the actual console.js authenticated call/action functions and research-console DOM/textContent patterns, over the already integrated shared broker. No framework/dependency, separate job/model store, provider setting discovery, implicit connection, provider default change, fallback, automatic model load/unload/swap or polling introduced. Parent owns static script serving and shared operation implementations.
@@ -253,3 +255,187 @@ test at tests\model-console.test.mjs:48:1
 The parent agent reports an actual CUA browser pass against the normal token-file service (session3705). Registered an explicit local LM Studio connection in Siftwing only; native inventory read at2026-10-12T05:06:16.329Z reported15downloaded models and0resident instances. Selected halo/qwen3.8-27b-q6-fast was downloaded-only. Native reasoning advertised exactvalues off, low, medium, xhigh, on, defaultxhigh; picker kept providerdefault with no override. Freeze and Generate stayed disabled. No model load, generation or unload performed.
 
 Parent observed desktop page width1265/window1280 and mobile pagewidth360/window375 with no horizontaloverflow; browser warn/error logs []. Screenshots: ../outputs/Siftwing-model-picker-desktop.png and ../outputs/Siftwing-model-picker-mobile.png. Viewport reset afterward; tab1 marked for handoff. These are parent-observed browser results, distinct from this agent's fixture tests. They establish current UI/inventory behavior, not successful model inference, GPU backend performance or atomic residency.
+
+
+## Hosted picker extension
+
+The same authenticated console transport now registers explicit OpenAI, Anthropic, and Gemini connections in addition to the existing LM Studio/Ollama flows. Hosted registration requires the corresponding fixed official origin and an environment secret-reference name; no token input, credential read, provider call, default mutation, or implicit inventory refresh is introduced. Family changes update help text without altering the endpoint field.
+
+Hosted selection requires inventory kind hosted, source native-model-catalog, readiness CATALOG_AVAILABLE, and an exact listed native model ID. Explicit generation false is rejected; unknown generation capability remains labeled unknown until invocation. AUTH_UNAVAILABLE, AUTH_REJECTED, and CATALOG_UNAVAILABLE remain visible and cannot freeze. Hosted models expose no resident instances or inference context. Exact effort options require native-model-catalog metadata; caller-contract metadata is rejected and absent defaults display unknown. Hosted freeze sends no local instance or residency constraint. A returned route must preserve the selected exact ID, hosted kind, null instance/context, and not-applicable residency before enabling generation. Selection revisions prevent a stale hosted freeze response from enabling generation.
+
+The panel labels hosted models and frozen routes as remote API execution with possible API billing. The local resident/context flows remain covered by the original six tests. The existing panel has no load/unload/preflight controls; none were added, and its resident-instance control is disabled for hosted catalogs. Only explicit bounded generation uses a frozen route. Shared broker validation remains authoritative.
+
+New code is integration glue over the already reused Wagalo/Wigolo shared broker and existing console call/action bindings. No additional upstream import or dependency was necessary. Only apps/model-console.js, the Models section of apps/console.html, tests/model-console.test.mjs, and this document were changed by this agent in this slice. Concurrent unrelated work was preserved.
+
+Baseline: six existing fixtures passed. Four meaningful hosted assertions then failed: a ready hosted catalog could not freeze; missing hosted auth incorrectly recommended loading a local model; caller-contract effort metadata enabled overrides; invalid hosted registration dispatched requests. The implementation corrected each failure and all ten tests passed. Two additional adversarial fixtures passed on their first run: late selection changes and fabricated hosted residency. They are supplemental coverage, not additional claimed RED reproductions.
+
+Commands: `node --test tests/model-console.test.mjs` for baseline/RED/first GREEN, then `node --test tests/model-console.test.mjs tests/console-evidence.test.mjs` and `node --check apps/model-console.js` for the final focused gate. Exact output files are ../outputs/Siftwing-hosted-console-{baseline,red,green,final}.txt. Complete outputs follow.
+
+No browser was opened by this agent for this extension. Actual empty-credential browser rendering, keyboard/screen-reader behavior, and live paid generation remain NOT VERIFIED here. No credentials, live model/API probes, model loading/unloading, OCR, application configuration changes, commit or push occurred. This gate is light fixture verification while the game memory constraint remains in force.
+## Hosted console baseline
+
+```text
+✔ model picker renders downloaded versus exact resident instances/context and only advertised effort values (5.7791ms)
+✔ unloaded, non-generation and unknown loaded context cannot freeze; boolean effort stays native boolean (2.3256ms)
+✔ frozen-route generation is explicit and receipts keep requested settings apart from unknown actual attributes (2.9434ms)
+✔ connection registration submits only explicit origin/family/label and secret reference, and never probes or loads (1.6391ms)
+✔ late frozen route cannot reactivate generation after the operator changes the selected instance (5.7082ms)
+✔ explicit unloaded flag and failed inventory keep freeze unavailable instead of trusting stale instances (2.0004ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 181.1923
+
+```
+## Hosted console red
+
+```text
+✔ model picker renders downloaded versus exact resident instances/context and only advertised effort values (6.8167ms)
+✔ unloaded, non-generation and unknown loaded context cannot freeze; boolean effort stays native boolean (2.2389ms)
+✔ frozen-route generation is explicit and receipts keep requested settings apart from unknown actual attributes (2.7666ms)
+✔ connection registration submits only explicit origin/family/label and secret reference, and never probes or loads (1.7862ms)
+✔ late frozen route cannot reactivate generation after the operator changes the selected instance (4.5547ms)
+✔ explicit unloaded flag and failed inventory keep freeze unavailable instead of trusting stale instances (2.307ms)
+✖ hosted catalog allows explicit exact-key freeze without fake residency or context and labels remote billing (2.5078ms)
+✖ hosted auth gaps, unavailable catalog and unsupported model keep freeze disabled without local load advice (1.8131ms)
+✖ hosted effort offers only native catalog metadata and ignores unsupported capability sources (1.8382ms)
+✖ hosted registration requires explicit official origin and secret reference and never probes or generates (2.8709ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 6
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 214.2594
+
+✖ failing tests:
+
+test at tests\model-console.test.mjs:56:1
+✖ hosted catalog allows explicit exact-key freeze without fake residency or context and labels remote billing (2.5078ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/model-console.test.mjs:57:259)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\model-console.test.mjs:59:1
+✖ hosted auth gaps, unavailable catalog and unsupported model keep freeze disabled without local load advice (1.8131ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /AUTH_UNAVAILABLE/. Input:
+  
+  'No downloaded models reported. Load/download explicitly in the provider first.'
+  
+      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/model-console.test.mjs:60:369)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'No downloaded models reported. Load/download explicitly in the provider first.',
+    expected: /AUTH_UNAVAILABLE/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\model-console.test.mjs:63:1
+✖ hosted effort offers only native catalog metadata and ignores unsupported capability sources (1.8382ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/model-console.test.mjs:64:222)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\model-console.test.mjs:66:1
+✖ hosted registration requires explicit official origin and secret reference and never probes or generates (2.8709ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/model-console.test.mjs:67:312)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+```
+## Hosted console green
+
+```text
+✔ model picker renders downloaded versus exact resident instances/context and only advertised effort values (6.5545ms)
+✔ unloaded, non-generation and unknown loaded context cannot freeze; boolean effort stays native boolean (2.7389ms)
+✔ frozen-route generation is explicit and receipts keep requested settings apart from unknown actual attributes (4.4557ms)
+✔ connection registration submits only explicit origin/family/label and secret reference, and never probes or loads (2.0774ms)
+✔ late frozen route cannot reactivate generation after the operator changes the selected instance (5.0266ms)
+✔ explicit unloaded flag and failed inventory keep freeze unavailable instead of trusting stale instances (2.5695ms)
+✔ hosted catalog allows explicit exact-key freeze without fake residency or context and labels remote billing (2.032ms)
+✔ hosted auth gaps, unavailable catalog and unsupported model keep freeze disabled without local load advice (6.4211ms)
+✔ hosted effort offers only native catalog metadata and ignores unsupported capability sources (1.8101ms)
+✔ hosted registration requires explicit official origin and secret reference and never probes or generates (1.957ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 205.9695
+
+```
+## Hosted console final
+
+```text
+✔ opening a matched retained source requests its original passage offset (3.9448ms)
+✔ model picker renders downloaded versus exact resident instances/context and only advertised effort values (3.8029ms)
+✔ unloaded, non-generation and unknown loaded context cannot freeze; boolean effort stays native boolean (1.3735ms)
+✔ frozen-route generation is explicit and receipts keep requested settings apart from unknown actual attributes (1.7939ms)
+✔ connection registration submits only explicit origin/family/label and secret reference, and never probes or loads (1.3792ms)
+✔ late frozen route cannot reactivate generation after the operator changes the selected instance (3.4377ms)
+✔ explicit unloaded flag and failed inventory keep freeze unavailable instead of trusting stale instances (2.465ms)
+✔ hosted catalog allows explicit exact-key freeze without fake residency or context and labels remote billing (1.805ms)
+✔ hosted auth gaps, unavailable catalog and unsupported model keep freeze disabled without local load advice (4.5743ms)
+✔ hosted effort offers only native catalog metadata and ignores unsupported capability sources (1.0813ms)
+✔ hosted registration requires explicit official origin and secret reference and never probes or generates (1.3052ms)
+✔ late hosted freeze cannot reactivate generation after catalog selection changes (1.958ms)
+✔ hosted route with fabricated residency cannot enable generation and billing hint does not mutate endpoint (1.0366ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 234.9633
+
+```
+
+## Parent rendered inspection
+
+The existing owned console tab at `http://127.0.0.1:4310/` was reloaded to read the updated static files. Actual rendered inspection confirmed OpenAI, Anthropic and Gemini API options alongside LM Studio/Ollama. Selecting OpenAI displayed the required `https://api.openai.com` origin, required server credential reference and remote API billing note. The disconnected state retained disabled Freeze/Generate controls. No connection, credential or provider request was submitted; no model was loaded. The provider selection was restored to LM Studio afterward.
+
+The exact-label Playwright lookup failed because it had no matching label; the observed DOM ID `modelFamily` was used successfully. Browser warning/error logs were empty. A screenshot at the default sidebar viewport is retained outside the public tree as `Siftwing-hosted-picker-observed.png`. This proves labels, selection and rendering only. The older running service was not restarted for this inspection, so this is not proof of live hosted registration or generation against the new broker implementation.

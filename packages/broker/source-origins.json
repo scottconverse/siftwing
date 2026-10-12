@@ -18,5 +18,32 @@
     "repository": "https://github.com/scottconverse/wagalo",
     "license": "AGPL-3.0-or-later",
     "source": "src/lib/wagalo/http.ts"
+  },
+  {
+    "adaptation": "Selected actual callOpenAIText/callAnthropicText/callGeminiText explicit request and text extraction blocks; replaced SDK transport with documented REST HTTP, retained no implicit model choice, expanded text-block validation and truthful reported model/usage attributes, rejected tools and incomplete responses.",
+    "sourceSha256": "4b773f306fed209a2466cc2644b43a91b5eaa4b0880b1326968b1e56aa39347f",
+    "destination": "packages/broker/hosted-adapters.ts",
+    "project": "wigolo",
+    "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+    "repository": "https://github.com/KnockOutEZ/wigolo",
+    "license": "AGPL-3.0-only",
+    "source": "src/integrations/cloud/llm/text-adapters.ts"
+  },
+  {
+    "adaptation": "Reuse actual readLimitedBytes from existing Wagalo vendor for the hosted response cap; signal-bound stream wrapper adds stalled-body cancellation without replacing the upstream reader.",
+    "sourceSha256": "07a9143d61b0bc425beca5e6b654e2f44220c4723bc65bcaf0ff6cefb8e8f832",
+    "destination": "packages/broker/hosted-adapters.ts",
+    "project": "wagalo",
+    "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+    "repository": "https://github.com/scottconverse/wagalo",
+    "license": "AGPL-3.0-or-later",
+    "source": "src/lib/wagalo/http.ts"
+  },
+  {
+    "project": "siftwing-glue",
+    "source": "packages/hardware/profiles.ts + packages/hardware/scheduler.ts",
+    "destination": "packages/broker/index.ts",
+    "adaptation": "Reuse existing hardware probe/profile/preflight and Wigolo semaphore-backed inference scheduler; immutable constructor override snapshot and fresh per-operation local hardware receipt. No native model/context/default changes.",
+    "targetSha256": "2918a345dc144d419b0e7a9f9d30d199ceaf7dab7db6978d994619e522eb39e2"
   }
 ]

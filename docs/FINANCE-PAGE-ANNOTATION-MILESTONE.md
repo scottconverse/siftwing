@@ -1,0 +1,9 @@
+# Retained financial-page annotation — 2026-10-12
+
+The already acquired official July2026 financial PDF, SHA256 `acbf480bed03dc7e69e72c7602a688a7267099aa76d63cba715d3a174e850196`, has38 pages. A read-only pypdf/pdfium inspection extracted embedded text and rendered only pages1–2. This was not a product document job, OCR run, layout/table inference or answer assessment; it used zero network/model/OCR calls. The isolated existing document Python environment was reused without package changes.
+
+The parent and annotation agent independently inspected both retained image files. Page1 explicitly says month ending July31,2026, UNAUDITED. Page2's General Fund general sales/use tax row has budget53,127,892;2026 YTD actual25,708,068; negative variance(27,419,824);48.4% of budget. The2025 actual and prior-year percentage occupy different columns and must not be substituted. These are observations of the published unaudited table, not independently audited financial truth or full-year results.
+
+Page1 image SHA256 `ea9591c0c02c5e23ee23eb0b5300106fc2b0c9d81baf08dd7d3d810c9ea8e094`; page2 `0f55f24106ec95f3d3a8dd5c0647d5acbc2b0d3d79725bad18a662067338f913`. Private inspection receipt: `work/quality-source-expansion-2026-10-12T17-24-28.458Z/finance-page-inspection/inspection.json`. Embedded-text ordering differs from visual order; exact text offsets are alignment aids and do not establish table column geometry.
+
+Version3 of the corpus adds one substantive column-sensitive question and preserves earlier versions. It has11 baseline plus one correlated reserved question,12 total. Eight broader questions and an independent holdout remain missing. Other36 pages are unreviewed. The selected table facts are not full transcription, OCR-error ground truth, a complete table benchmark or product coordinate accuracy proof. Originals and images remain in ignored private storage; public annotations pin the source and exact image/region/text locators.

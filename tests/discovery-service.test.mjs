@@ -51,6 +51,36 @@ test('cancelled source stream is physically cancelled, byte limit is explicit an
 });
 
 const html=`<!doctype html><html><head><title>Budget record</title><meta name="author" content="City Clerk"><meta property="article:published_time" content="2026-10-01"><script type="application/ld+json">{"@type":"Article","headline":"Budget record"}</script></head><body><article><h1>Budget record</h1><p>${'The council approved a public budget record. '.repeat(20)}</p><table><tr><th>Year</th><th>Total</th></tr><tr><td>2026</td><td>$500</td></tr></table><a href="/appendix">Appendix</a></article></body></html>`;
+
+test('explicit schema completion uses the shared broker and rejects controls before acquisition',async()=>{
+ const {executeOperation}=await import('../apps/operations.mjs');
+ const dir=await mkdtemp(join(tmpdir(),'siftwing-schema-completion-')),evidence=createEvidenceStore(dir);let network=0,calls=0;
+ const discovery=createDiscovery({dataDir:dir,evidenceStore:evidence,testTransport:async()=>{network++;throw Error('Unexpected acquisition');}});
+ const body='<html><body><article><dl><dt>city</dt><dd>Longmont</dd><dt>year</dt><dd>2026</dd></dl></article></body></html>';
+ const retained=evidence.acquire({sourceUrl:'https://source.example/schema',contentType:'text/html',bytes:Buffer.from(body),text:'city Longmont year 2026',completeness:'full'});
+ const schema={type:'object',properties:{city:{type:'string'},year:{type:'number'}},required:['city','year'],additionalProperties:false};
+ const broker={getRoute:id=>{if(id!=='explicit')throw Error('Unknown route');return {id,modelId:'fixture'};},generate:async(request)=>{calls++;assert.equal(request.routeId,'explicit');assert.deepEqual(request.evidenceIds,[retained.id]);return {text:'{"year":2026}',receipt:{id:'fixture-receipt'}};}};
+ try{
+  const result=await executeOperation({discovery,broker},'document_extract',{evidenceId:retained.id,schema,routeId:'explicit',maxTokens:8192,timeoutMs:150000,maxPromptChars:100000,maxSourceChars:12000,maxRepairs:0});
+  assert.equal(result.status,'COMPLETE');assert.deepEqual(result.data,{city:'Longmont',year:2026});assert.equal(result.modelAssisted,true);assert.equal(result.semanticSupportVerified,false);assert.equal(result.modelCalls,1);assert.equal(result.attempts[0].receipt.id,'fixture-receipt');
+  for(const locator of result.locators){assert.equal(locator.evidenceId,retained.id);assert.equal(retained.text.slice(locator.start,locator.end),locator.text);assert.equal(locator.textHash,retained.textHash);}
+  await assert.rejects(()=>executeOperation({discovery,broker},'document_extract',{url:'https://source.example/invalid',schema,maxRepairs:0}));
+  await assert.rejects(()=>executeOperation({discovery,broker},'document_extract',{url:'https://source.example/invalid',schema,routeId:'missing'}));
+  await assert.rejects(()=>executeOperation({discovery,broker},'document_extract',{url:'https://source.example/invalid',mode:'text',routeId:'explicit'}));
+  assert.equal(calls,1);assert.equal(network,0);
+ }finally{discovery.close();evidence.close();await rm(dir,{recursive:true,force:true});}
+});
+
+test('PDF acquisition retains original bytes for document processing without treating binary content as source passages',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'siftwing-pdf-acquisition-')),evidence=createEvidenceStore(dir),pdf=Buffer.from('%PDF-1.7\nBinary fixture council approved $500\xff\x00','latin1');
+ const d=createDiscovery({dataDir:dir,evidenceStore:evidence,minIntervalMs:0,testResolveHost:async()=>['8.8.8.8'],testTransport:async url=>new Response(url.pathname==='/robots.txt'?'User-agent: *\nAllow: /':pdf,{headers:{'content-type':url.pathname==='/robots.txt'?'text/plain':'application/pdf'}})});
+ try{
+  let acquired;try{acquired=await d.fetch({url:'https://source.example/record.pdf'});}catch{}
+  assert.ok(acquired?.evidenceId,'PDF original must reach retained document evidence');
+  assert.deepEqual(evidence.readBytes(acquired.evidenceId),pdf);assert.equal(acquired.text,'');assert.equal(evidence.get(acquired.evidenceId).text,'');assert.equal(acquired.method,'retained-pdf');assert.equal(acquired.sourceCompleteness,'partial');assert.ok(acquired.warnings.includes('DOCUMENT_REQUIRES_EXTRACTION'));
+  const cached=await d.fetch({url:'https://source.example/record.pdf'});assert.equal(cached.evidenceId,acquired.evidenceId);assert.equal(cached.text,'');assert.ok(cached.warnings.includes('DOCUMENT_REQUIRES_EXTRACTION'));
+ }finally{d.close();evidence.close();await rm(dir,{recursive:true,force:true});}
+});
 test('fetch retains original bytes and full text before excerpts; extraction reads retained source offline',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'siftwing-acquisition-')),evidence=createEvidenceStore(dir);const calls=[];let offline=false;
  const transport=async(url)=>{calls.push(url.pathname);if(offline)throw new Error('offline');return new Response(url.pathname==='/robots.txt'?'User-agent: *\nAllow: /':html,{headers:{'content-type':url.pathname==='/robots.txt'?'text/plain':'text/html'}});};
@@ -58,4 +88,25 @@ test('fetch retains original bytes and full text before excerpts; extraction rea
  try{assert.equal(typeof d.fetch,'function');const acquired=await d.fetch({url:'https://source.example/budget',maxChars:40});assert.equal(acquired.text.length,40);assert.equal(acquired.truncated,true);assert.ok(evidence.get(acquired.evidenceId).text.length>40);assert.equal(evidence.readBytes(acquired.evidenceId).toString(),html);assert.equal(acquired.sourceCompleteness,'full');offline=true;
   const meta=await d.extract({evidenceId:acquired.evidenceId,mode:'metadata'});assert.equal(meta.data.author,'City Clerk');assert.equal(meta.data.date,'2026-10-01');const tables=await d.extract({evidenceId:acquired.evidenceId,mode:'tables'});assert.equal(tables.data[0].rows[0].Year,'2026');const ld=await d.extract({evidenceId:acquired.evidenceId,mode:'jsonld'});assert.equal(ld.data[0].type,'Article');assert.equal(calls.length,2);
  }finally{d.close();evidence.close();await rm(dir,{recursive:true,force:true});}
+});
+
+test('caller schema extraction shares strict operation validation and retained evidence without network',async()=>{
+ const {executeOperation}=await import('../apps/operations.mjs');
+ const dir=await mkdtemp(join(tmpdir(),'siftwing-schema-operation-')),evidence=createEvidenceStore(dir);let network=0;
+ const discovery=createDiscovery({dataDir:dir,evidenceStore:evidence,minIntervalMs:0,testResolveHost:async()=>['8.8.8.8'],testTransport:async()=>{network++;throw Error('Unexpected acquisition');}});
+ const body='<html><body><article><dl><dt>city</dt><dd>Longmont</dd><dt>year</dt><dd>2026</dd></dl></article></body></html>';
+ const retained=evidence.acquire({sourceUrl:'https://source.example/schema',contentType:'text/html',bytes:Buffer.from(body),text:'city Longmont year 2026',completeness:'full'});
+ const schema={type:'object',properties:{city:{type:'string'},year:{type:'number'}},required:['city','year'],additionalProperties:false};
+ try{
+  const result=await executeOperation({discovery},'document_extract',{evidenceId:retained.id,schema});
+  assert.equal(result.mode,'schema');assert.equal(result.modelAssisted,false);assert.deepEqual(result.data,{city:'Longmont'});assert.equal(result.status,'PARTIAL');assert.equal(result.semanticSupportVerified,false);
+  assert.equal(result.rejected.find(field=>field.field==='year').reason,'SCHEMA_TYPE_OR_CONSTRAINT','A DOM string is not silently coerced into a number');
+  const stringSchema={...schema,properties:{city:{type:'string'},year:{type:'string'}}};
+  const complete=await executeOperation({discovery},'document_extract',{evidenceId:retained.id,schema:stringSchema});assert.equal(complete.status,'COMPLETE');assert.deepEqual(complete.data,{city:'Longmont',year:'2026'});
+  assert.equal(result.locators.length,1);assert.equal(complete.locators.length,2);for(const locator of complete.locators){assert.equal(locator.evidenceId,retained.id);assert.equal(retained.text.slice(locator.start,locator.end),locator.text);assert.equal(locator.textHash,retained.textHash);}
+  await assert.rejects(()=>executeOperation({discovery},'document_extract',{url:'https://source.example/invalid',mode:'schema',schema:{type:'object',properties:{city:{$ref:'https://private.example/schema'}}}}));
+  await assert.rejects(()=>executeOperation({discovery},'document_extract',{url:'https://source.example/invalid',mode:'schema'}));
+  await assert.rejects(()=>executeOperation({discovery},'document_extract',{evidenceId:retained.id,mode:'text',schema}));
+  assert.equal(network,0,'Invalid schemas reject before any acquisition; retained extraction is offline');
+ }finally{discovery.close();evidence.close();await rm(dir,{recursive:true,force:true});}
 });

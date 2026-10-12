@@ -1,0 +1,13 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {fork} from 'node:child_process';import {mkdtempSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';
+import {createEvidenceStore} from '../packages/evidence/index.ts';import {createBrowserRenderer} from '../packages/browser/index.ts';
+test('owned renderer bridge retains original bytes separately, bounds requests and physically settles cancellation without a real browser',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'siftwing-browser-')),evidenceStore=createEvidenceStore(dir),workers=[],requests=[];let block=false;
+ const requestBytes=async(url,options)=>{requests.push({url,options});assert.equal(options.requireRobots,true);if(block)await new Promise((resolve,reject)=>options.signal.addEventListener('abort',()=>reject(options.signal.reason),{once:true}));return {bytes:Buffer.from('<html>original bytes</html>'),contentType:'text/html',status:200,finalUrl:url,headers:{'content-type':'text/html'}};};
+ const renderer=createBrowserRenderer({evidenceStore,requestBytes,workerFactory:()=>{const worker=fork(new URL('../packages/browser/fixture-worker.mjs',import.meta.url),[],{execArgv:[],windowsHide:true,serialization:'advanced',stdio:['ignore','ignore','ignore','ipc']});workers.push(worker);return worker;},attachWorker:async()=>({ok:true,warning:'FIXTURE_WITHOUT_BROWSER_DESCENDANTS'})});
+ try{
+  const output=await renderer.render({url:'https://fixture.example/render',timeoutMs:1000,maxRequests:1,maxTotalBytes:1000,maxResponseBytes:1000});assert.equal(output.status,'PARTIAL');assert.equal(output.semanticSupportVerified,false);assert.equal(output.originalResponses.length,1);assert.notEqual(output.evidenceId,output.originalResponses[0].evidenceId);assert.equal(evidenceStore.readBytes(output.originalResponses[0].evidenceId).toString(),'<html>original bytes</html>');assert.equal(workers[0].exitCode,0);assert.equal(requests.length,1);
+  await assert.rejects(renderer.render({url:'https://fixture.example/over',timeoutMs:1000,maxTotalBytes:5,maxResponseBytes:1000}),error=>error.code==='BROWSER_BYTE_BUDGET');assert.notEqual(workers[1].exitCode,null);
+  block=true;const controller=new AbortController(),pending=renderer.render({url:'https://fixture.example/wait',timeoutMs:1000},{signal:controller.signal});for(let n=0;n<100&&requests.length<3;n++)await new Promise(resolve=>setTimeout(resolve,5));controller.abort(Error('Fixture cancel'));await assert.rejects(pending,error=>error.code==='BROWSER_CANCELLED');assert.notEqual(workers[2].exitCode,null,'Cancellation resolves only after owned worker exit');
+ }finally{await renderer.close?.();evidenceStore.close();rmSync(dir,{recursive:true});}
+});

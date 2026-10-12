@@ -8,6 +8,8 @@ import { executeOperation, TOOLS, VERSION } from './operations.mjs';
 import { createMcpHttp } from './mcp-adapter.mjs';
 import { createEvidenceStore } from '../packages/evidence/index.ts';
 import { probeHardware, resolveHardwareProfile } from '../packages/hardware/index.ts';
+import { availableParallelism } from 'node:os';
+import { loadSiftwingConfig } from '../packages/config/index.mjs';
 const appDir = fileURLToPath(new URL('.', import.meta.url));
 
 export function loadToken(dataDir) {
@@ -33,20 +35,57 @@ async function readBody(req) {
 }
 function json(res, status, data) { res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(data)); }
 
-export async function createHttpService({ platform, token, discovery, research, broker, hardwareProbe = probeHardware, port = 0, host = '127.0.0.1', schedulerIntervalMs = 1000 }) {
+export async function createHttpService({ platform, token, discovery, research, broker, documents, synthesis, supportJobs, supportAdmission, questionJobs, enhancementJobs, browserRenderer, browserJobs, browserExecutablePath = process.env.SIFTWING_BROWSER_EXECUTABLE, strongerFetchImpl, documentPythonPath, documentArtifactsPath, documentEnv, hardwareProbe = probeHardware, hardwareOverrides = {}, configPath = join(platform.dataDir, 'siftwing.toml'), configRequired = false, port = 0, host = '127.0.0.1', schedulerIntervalMs = 1000 }) {
   if (!['127.0.0.1', '::1'].includes(host)) throw new Error('Service must bind to loopback');
   if (!token || token.length < 24) throw new Error('API token must contain at least 24 characters');
+  const configuration = loadSiftwingConfig({ path: configPath, required: configRequired });
+  const policyOverrides = Object.freeze({ ...configuration.hardwareOverrides, ...hardwareOverrides });
+  // Structural policy validation uses actual CPU availability, without a GPU probe.
+  // This temporary observation is never retained or claimed as hardware detection.
+  resolveHardwareProfile({ gpus: [], logicalCores: availableParallelism() }, policyOverrides);
+  const previousConfiguration = platform.runtimeConfiguration;
+  platform.runtimeConfiguration = Object.freeze({ ...configuration.receipt, hardwareOverrides: { ...policyOverrides }, scope: 'service-start snapshot; diagnostic request overrides are temporary', autoLoad: false, autoUnload: false, autoSwap: false, preferencesChooseNoModel: true });
   const ownsEvidence = !platform.evidenceStore && !platform.evidence;
   platform.evidenceStore ??= platform.evidence ?? createEvidenceStore(platform.dataDir);
   const ownsDiscovery = !discovery && !platform.discovery;
-  platform.discovery = discovery ?? platform.discovery ?? (await import('../packages/discovery/service.ts')).createDiscovery({ dataDir: platform.dataDir, evidenceStore: platform.evidenceStore });
+  platform.discovery = discovery ?? platform.discovery ?? (await import('../packages/discovery/service.ts')).createDiscovery({ dataDir: platform.dataDir, evidenceStore: platform.evidenceStore, ...(configuration.discoveryEngineOrder.length ? { engineOrder: configuration.discoveryEngineOrder } : {}) });
+  const previousBrowserRenderer = platform.browserRenderer, previousBrowserJobs = platform.browserJobs;
+  const ownsBrowserRenderer = !browserRenderer && !previousBrowserRenderer;
+  platform.browserRenderer = browserRenderer ?? previousBrowserRenderer ?? (await import('../packages/browser/index.ts')).createBrowserRenderer({ evidenceStore: platform.evidenceStore, requestBytes: (url, opts) => platform.discovery.guardedBrowserRequest(url, opts), executablePath: browserExecutablePath });
+  const ownsBrowserJobs = !browserJobs && !previousBrowserJobs;
+  platform.browserJobs = browserJobs ?? previousBrowserJobs ?? (await import('../packages/browser/jobs.ts')).createBrowserJobs({ platform, renderer: platform.browserRenderer });
+  const { createQuestionJobs, quarantineInterruptedQuestionChildren } = await import('../packages/questions/jobs.ts');
+  quarantineInterruptedQuestionChildren(platform);
   const ownsResearch = !research && !platform.research;
   platform.research = research ?? platform.research ?? (await import('../packages/research/index.ts')).createResearchService({ platform, discovery: platform.discovery, evidenceStore: platform.evidenceStore });
   const ownsBroker = !broker && !platform.broker;
   // Registering the broker performs no inventory, model load, hardware probe or generation.
-  platform.broker = broker ?? platform.broker ?? (await import('../packages/broker/index.ts')).createModelBroker({ platform, secretResolver: async ref => /^[A-Za-z0-9_]{1,100}$/.test(ref) ? process.env[`SIFTWING_SECRET_${ref}`] : undefined });
+  platform.broker = broker ?? platform.broker ?? (await import('../packages/broker/index.ts')).createModelBroker({ platform, hardwareProbe, hardwareOverrides: policyOverrides, secretResolver: async ref => /^[A-Za-z0-9_]{1,100}$/.test(ref) ? process.env[`SIFTWING_SECRET_${ref}`] : undefined });
+  const previousDocuments = platform.documents, previousDocumentJobs = platform.documentJobs;
+  const ownsDocuments = !documents && !previousDocuments;
+  platform.documents = documents ?? previousDocuments ?? (await import('../packages/documents/service.ts')).createDocuments({ platform, dataDir: platform.dataDir, evidenceStore: platform.evidenceStore, hardwareProbe, hardwareOverrides: policyOverrides, pythonPath: documentPythonPath, artifactsPath: documentArtifactsPath, env: documentEnv });
+  const ownsDocumentJobs = !!documents || !previousDocumentJobs;
+  platform.documentJobs = ownsDocumentJobs ? (await import('../packages/documents/jobs.ts')).createDocumentJobs({ platform, documents: platform.documents, evidenceStore: platform.evidenceStore }) : previousDocumentJobs;
+  const previousEnhancementJobs = platform.enhancementJobs;
+  const previousOcrQualifications = platform.ocrQualifications;
+  platform.ocrQualifications ??= (await import('../packages/documents/stronger-qualification.ts')).createStrongerQualificationStore({ platform });
+  const ownsEnhancementJobs = !enhancementJobs && !previousEnhancementJobs;
+  platform.enhancementJobs = enhancementJobs ?? previousEnhancementJobs ?? (await import('../packages/documents/enhancement-jobs.ts')).createDocumentEnhancementJobs({ platform, documentJobs: platform.documentJobs, fetchImpl: strongerFetchImpl, secretResolver: async ref => /^[A-Za-z0-9_]{1,100}$/.test(ref) ? process.env[`SIFTWING_SECRET_${ref}`] : undefined });
+  const previousSynthesis = platform.synthesis, previousSynthesisJobs = platform.synthesisJobs;
+  const ownsSynthesis = !synthesis && !previousSynthesis;
+  platform.synthesis = synthesis ?? previousSynthesis ?? (await import('../packages/synthesis/service.ts')).createSynthesisService({ research: platform.research, evidenceStore: platform.evidenceStore, broker: platform.broker, documentJobs: platform.documentJobs, documents: platform.documents, enhancementJobs: platform.enhancementJobs });
+  const ownsSynthesisJobs = !!synthesis || !previousSynthesisJobs;
+  platform.synthesisJobs = ownsSynthesisJobs ? (await import('../packages/synthesis/jobs.ts')).createSynthesisJobs({ platform, synthesis: platform.synthesis, research: platform.research, broker: platform.broker }) : previousSynthesisJobs;
+  const previousSupportJobs = platform.supportJobs;
+  const ownsSupportJobs = !supportJobs && !previousSupportJobs;
+  platform.supportJobs = supportJobs ?? previousSupportJobs ?? (await import('../packages/synthesis/support-jobs.ts')).createSupportAssessmentJobs({ platform, synthesisJobs: platform.synthesisJobs, evidenceStore: platform.evidenceStore, broker: platform.broker, documentJobs: platform.documentJobs, documents: platform.documents, enhancementJobs: platform.enhancementJobs });
+  const previousSupportAdmission = platform.supportAdmission;
+  platform.supportAdmission = supportAdmission ?? previousSupportAdmission ?? (await import('../packages/synthesis/support-admission.ts')).createSupportAdmission({ synthesisJobs: platform.synthesisJobs, supportJobs: platform.supportJobs, evidenceStore: platform.evidenceStore, documentJobs: platform.documentJobs, documents: platform.documents, enhancementJobs: platform.enhancementJobs });
+  const previousQuestionJobs = platform.questionJobs;
+  const ownsQuestionJobs = !questionJobs && !previousQuestionJobs;
+  platform.questionJobs = questionJobs ?? previousQuestionJobs ?? createQuestionJobs({ platform, research: platform.research, documentJobs: platform.documentJobs, synthesisJobs: platform.synthesisJobs, evidenceStore: platform.evidenceStore, broker: platform.broker });
   const previousDoctor = platform.hardwareDoctor;
-  platform.hardwareDoctor = async overrides => resolveHardwareProfile(await hardwareProbe(), overrides);
+  platform.hardwareDoctor = async overrides => resolveHardwareProfile(await hardwareProbe(), { ...policyOverrides, ...overrides });
   const previousHook = platform.onRunComplete;
   platform.onRunComplete = async (run, rows) => {
     const prior = previousHook ? await previousHook(run, rows) : [];
@@ -70,8 +109,8 @@ export async function createHttpService({ platform, token, discovery, research, 
       if (!/^(127\.0\.0\.1|localhost|\[::1\])(?::\d+)?$/.test(authority)) return json(res, 403, { error: 'Invalid Host' });
       if (req.headers.origin && req.headers.origin !== `http://${authority}`) return json(res, 403, { error: 'Cross-origin requests are forbidden' });
       const path = new URL(req.url, `http://${authority}`).pathname;
-      if (req.method === 'GET' && ['/', '/console.js', '/research-console.js', '/model-console.js'].includes(path)) {
-        res.setHeader('content-security-policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'");
+      if (req.method === 'GET' && ['/', '/console.js', '/research-console.js', '/model-console.js', '/document-console.js', '/support-console.js', '/browser-console.js'].includes(path)) {
+        res.setHeader('content-security-policy', "default-src 'self'; script-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'");
         res.writeHead(200, { 'content-type': path === '/' ? 'text/html; charset=utf-8' : 'text/javascript; charset=utf-8', 'cache-control': 'no-store' });
         res.end(readFileSync(join(appDir, path === '/' ? 'console.html' : path.slice(1)))); return;
       }
@@ -106,15 +145,19 @@ export async function createHttpService({ platform, token, discovery, research, 
   const tick = setInterval(async () => { if (tickBusy) return; tickBusy = true; try { await platform.tickSchedules(); await platform.deliverWebhooks(); } catch (error) { console.error(`Scheduler: ${error.message}`); } finally { tickBusy = false; } }, schedulerIntervalMs); tick.unref();
   await new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, host, resolve); });
   const address = server.address();
-  return { server, url: `http://${host === '::1' ? '[::1]' : host}:${address.port}`, async close() { clearInterval(tick); await mcp.close(); server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); if (ownsBroker) { await platform.broker.close(); delete platform.broker; } if (ownsResearch) { await platform.research.close(); delete platform.research; } if (ownsDiscovery) { await platform.discovery.close(); delete platform.discovery; } platform.onRunComplete = previousHook; platform.hardwareDoctor = previousDoctor; if (ownsEvidence) { platform.evidenceStore.close(); delete platform.evidenceStore; } } };
+  let closing;
+  return { server, url: `http://${host === '::1' ? '[::1]' : host}:${address.port}`, async close() { return closing ??= (async () => { clearInterval(tick); await mcp.close(); server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); if (ownsBrowserJobs) await platform.browserJobs.close(); if (previousBrowserJobs) platform.browserJobs = previousBrowserJobs; else delete platform.browserJobs; if (ownsQuestionJobs) await platform.questionJobs.close(); if (previousQuestionJobs) platform.questionJobs = previousQuestionJobs; else delete platform.questionJobs; if (previousSupportAdmission) platform.supportAdmission = previousSupportAdmission; else delete platform.supportAdmission; if (ownsSupportJobs) await platform.supportJobs.close(); if (previousSupportJobs) platform.supportJobs = previousSupportJobs; else delete platform.supportJobs; if (ownsEnhancementJobs) await platform.enhancementJobs.close(); if (previousEnhancementJobs) platform.enhancementJobs = previousEnhancementJobs; else delete platform.enhancementJobs; if (ownsDocumentJobs) await platform.documentJobs.close(); if (ownsDocuments) await platform.documents.close(); if (previousDocuments) platform.documents = previousDocuments; else delete platform.documents; if (previousDocumentJobs) platform.documentJobs = previousDocumentJobs; else delete platform.documentJobs; if (ownsSynthesisJobs) await platform.synthesisJobs.close(); if (ownsSynthesis) await platform.synthesis.close(); if (previousSynthesis) platform.synthesis = previousSynthesis; else delete platform.synthesis; if (previousSynthesisJobs) platform.synthesisJobs = previousSynthesisJobs; else delete platform.synthesisJobs; if (ownsBroker) { await platform.broker.close(); delete platform.broker; } if (ownsResearch) { await platform.research.close(); delete platform.research; } if (ownsBrowserRenderer) await platform.browserRenderer.close(); if (previousBrowserRenderer) platform.browserRenderer = previousBrowserRenderer; else delete platform.browserRenderer; if (ownsDiscovery) { await platform.discovery.close(); delete platform.discovery; } if (previousOcrQualifications) platform.ocrQualifications = previousOcrQualifications; else delete platform.ocrQualifications; platform.onRunComplete = previousHook; platform.runtimeConfiguration = previousConfiguration; platform.hardwareDoctor = previousDoctor; if (ownsEvidence) { platform.evidenceStore.close(); delete platform.evidenceStore; } })(); } };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+export async function startService() {
   const dataDir = resolve(process.env.SIFTWING_DATA_DIR ?? '.siftwing');
   const platform = new Platform({ dataDir, ...(process.env.SIFTWING_ACTOR_ROOT ? { actorRoot: resolve(process.env.SIFTWING_ACTOR_ROOT) } : {}) });
-  const service = await createHttpService({ platform, token: process.env.SIFTWING_TOKEN ?? loadToken(dataDir), port: Number(process.env.SIFTWING_PORT ?? 4310) });
+  const service = await createHttpService({ platform, token: process.env.SIFTWING_TOKEN ?? loadToken(dataDir), port: Number(process.env.SIFTWING_PORT ?? 4310), configPath: process.env.SIFTWING_CONFIG ?? join(dataDir, 'siftwing.toml'), configRequired: process.env.SIFTWING_CONFIG !== undefined });
   console.log(`Siftwing console: ${service.url}. Token file: ${join(dataDir, 'api-token')}`);
   let stopping = false;
   const stop = async () => { if (stopping) return; stopping = true; await service.close(); await platform.close(); process.exit(0); };
   process.on('SIGINT', stop); process.on('SIGTERM', stop);
+  return {platform,service,stop};
 }
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) await startService();

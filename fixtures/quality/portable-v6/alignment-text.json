@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "originInspectionSha256": "bd1e4bfb8b79ebfe6a909b8a911c4327409594e9989fdf0036b62e61ab2be693",
+  "scope": "Exact embedded-text alignment aid for two selected pages; no private paths, OCR, model output or new annotation",
+  "pages": [
+    {
+      "sourceId": "monthly-financial-pdf",
+      "page": 1,
+      "imageSha256": "ea9591c0c02c5e23ee23eb0b5300106fc2b0c9d81baf08dd7d3d810c9ea8e094",
+      "embeddedText": "CITY OF LONGMONT \nFINANCIAL STATEMENTS \nMonth Ending \nJuly 31, 2026 \n(UNAUDITED) ",
+      "embeddedTextSha256": "76766d700b6fbec52a52df3f5d8b68552cfebdc2358c9677fd70332b4ebede4a"
+    },
+    {
+      "sourceId": "monthly-financial-pdf",
+      "page": 2,
+      "imageSha256": "0f55f24106ec95f3d3a8dd5c0647d5acbc2b0d3d79725bad18a662067338f913",
+      "embeddedText": "% \nIncrease \n2026   Variance 2025 (Decrease) 2026 \nYTD from Final YTD From as a % of \nBudget   Actual  Budget   Actual  Prior Year Budget \nTAXES \nGeneral property taxes: \nCurrent 31,212,599    29,494,890    (1,717,709)      29,084,833    1.4% 94.5% \nPrior years -                (58,693)          (58,693)           (3,699)            1486.8% 0.0% \nGeneral sales and use tax 53,127,892     25,708,068     (27,419,824)    24,248,111     6.0% 48.4% \nSelected sales and use tax -\n       Cigarette 150,000         43,581           (106,419)         50,208           -13.2% 29.1% \nFranchise taxes: \nGas 1,100,000      540,811          (559,189)         654,437          -17.4% 49.2% \nCable Television 560,000         123,418         (436,582)         126,111         0.0% 22.0% \nTelephone 100,000         54,752           (45,248)           56,380           -2.9% 54.8% \nElectric 7,849,821      4,220,970      (3,628,851)      4,371,574      -3.4% 53.8% \nTelecommunications 924,000         544,626         (379,374)         837                64982.0% 58.9% \nWater 714,028         416,514         (297,514)         388,325         7.3% 58.3% \nWastewater 866,359 505,379 (360,980)         494,081 2.3% 58.3% \n96,604,699    61,594,316    (35,010,383)   59,471,198    3.6% 63.8% \nLICENSES AND PERMITS \nBusiness licenses and permits: \nLiquor 12,000           6,654             (5,347)             8,321             -20.0% 55.4% \nMarijuana 60,000           60,000           -                 63,000           -4.8% 0.0% \nBusiness 4,500             2,530             (1,970)             4,280             -40.9% 56.2% \nSales Tax 20,000           14,850           (5,150)             13,225           12.3% 74.2% \nNon-Business licenses and permits: \nBuilding 2,854,076      1,613,299       (1,240,777)      1,495,195       7.9% 56.5% \nWood burning -                -                 -                 -                 0.0% 0.0% \nContractor 145,150         89,925            (55,225)           86,225            4.3% 62.0% \nParade / use of public places 9,100             5,750              (3,350)             6,525              -11.9% 63.2% \n3,104,826      1,793,008       (1,311,817)      1,676,771       6.9% 57.7% \nINTERGOVERNMENTAL REVENUE \nFederal revenue 237,538         588,115          350,577          252,157          0.0% 247.6% \nState shared revenue: \nSeverance tax 30,000           -                 (30,000)           -                 0.0% 0.0% \nGrants 302,465         139,342          (163,123)         4,668              2885.0% 0.0% \nNon-grant state revenue 110,800         42,567            (68,233)           121,191          -64.9% 0.0% \nLocal government shared revenue: \nShared Fines 57,000           21,781            (35,219)           38,975            -44.1% 38.2% \nHazmat Authority 40,000           14,629            (25,371)           25,802            0.0% 36.6% \nLongmont Housing Authority 1,069,041      532,279          (536,762)         573,440          -7.2% 49.8% \nGrants / School Resource Officer 5,136,402      4,943,518       (192,884)         193,653          2452.8% 96.2% \n6,983,246      6,282,229       (701,017)         1,209,886       419.2% 90.0% \nSCHEDULE OF REVENUES AND OTHER FINANCING SOURCES \nCOMPARED TO BUDGET \nYTD as of July 31, 2026 \nCITY OF LONGMONT \nGENERAL FUND ",
+      "embeddedTextSha256": "b41625e4eb2b88c014be21b4a983c38fc0f95884a5812b744a0f5b51f868e520"
+    }
+  ]
+}

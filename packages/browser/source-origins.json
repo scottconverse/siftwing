@@ -1,0 +1,108 @@
+{
+  "runtimeRequirements": {
+    "playwright-core": "1.62.1",
+    "koffi": "3.2.1",
+    "browserExecutable": "explicit existing Chromium path; compatibility unqualified"
+  },
+  "hashBasis": "sourceSha256: raw pinned upstream checkout bytes; sourceGitBlobSha256: pinned git blob (checkout verified equivalent after LF normalization); targetSha256: UTF8 canonical LF bytes",
+  "imports": [
+    {
+      "sourceSha256": "b1c34e159cef022ac8e82ce29ad31601a25ad92c8ee952820f9e679c59ec7172",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "adaptation": "Attribution header; settle imports adapted to .ts and existing logger/types",
+      "target": "packages/browser/vendor/wagalo/containment.ts",
+      "source": "src/lib/wagalo/containment.ts",
+      "targetSha256": "4343ced30d07ae21e2fe281e2f10fe102235888f8d28fd810b2de7631696631a",
+      "license": "AGPL-3.0-or-later",
+      "project": "wagalo",
+      "sourceGitBlobSha256": "3cab82cc9bdab472caae7113bb41091d1425cf24172356775acb056e9d100132",
+      "repository": "https://github.com/scottconverse/wagalo"
+    },
+    {
+      "sourceSha256": "0dbf3b00f1dd2285c12cb5dd023173a0b9987c34cf52a3ffc0d2ee3c3681f520",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "adaptation": "Attribution header; settle imports adapted to .ts and existing logger/types",
+      "target": "packages/browser/vendor/wigolo/fetch/settle.ts",
+      "source": "src/fetch/settle.ts",
+      "targetSha256": "b8632dc44743ca5dd6d9cb93e365690ab8c0c78dce8597bb73f30d1bbafe02ea",
+      "license": "AGPL-3.0-only",
+      "project": "wigolo",
+      "sourceGitBlobSha256": "0dbf3b00f1dd2285c12cb5dd023173a0b9987c34cf52a3ffc0d2ee3c3681f520",
+      "repository": "https://github.com/KnockOutEZ/wigolo"
+    },
+    {
+      "sourceSha256": "5b0ac965ee270197b8b96529be4da46b8d76287b0bd74ae89e14bc8e0a3120e6",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "adaptation": "Attribution header; settle imports adapted to .ts and existing logger/types",
+      "target": "packages/browser/vendor/wigolo/fetch/hydration-probe.ts",
+      "source": "src/fetch/hydration-probe.ts",
+      "targetSha256": "7979111dc104093c7fb86ff4d66f9a383ab722f684633c487b9e77280757eea8",
+      "license": "AGPL-3.0-only",
+      "project": "wigolo",
+      "sourceGitBlobSha256": "5b0ac965ee270197b8b96529be4da46b8d76287b0bd74ae89e14bc8e0a3120e6",
+      "repository": "https://github.com/KnockOutEZ/wigolo"
+    },
+    {
+      "sourceSha256": "d315b56a0f6f445113d881315de6d6b795a6864ff3394a0f73dd3312695fd63a",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "adaptation": "Actual abortRejection function only",
+      "target": "packages/browser/vendor/wigolo/util/abort.ts",
+      "source": "src/util/abort.ts",
+      "targetSha256": "142235afca6c7d87f1d14ea0d73c0ee90f0d2596ee80c5323d56a217a3cd9ed6",
+      "license": "AGPL-3.0-only",
+      "project": "wigolo",
+      "sourceGitBlobSha256": "d315b56a0f6f445113d881315de6d6b795a6864ff3394a0f73dd3312695fd63a",
+      "repository": "https://github.com/KnockOutEZ/wigolo"
+    }
+  ],
+  "adaptedPatterns": [
+    {
+      "project": "wagalo",
+      "adaptation": "Owned waiting fork, containment before launch, bounded IPC and physical worker settlement",
+      "target": "packages/browser/index.ts",
+      "sourceSha256": "1351969a1ff4df8e1674284e270d25ba5da58d08646bd61f07341ab684b42609",
+      "source": "src/lib/wagalo/browser-worker.ts",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "sourceGitBlobSha256": "07bf4256558575bc8c8d4cf3ab9026a28b11a2d06a72b4aa221bc02e4d323484",
+      "targetSha256": "00f7375c6193a64e829de93f932a4e2cf266a273f9c15bcce069b17472d064d4",
+      "repository": "https://github.com/scottconverse/wagalo",
+      "license": "AGPL-3.0-or-later"
+    },
+    {
+      "project": "wagalo",
+      "adaptation": "Owned launchServer IPC and close/disconnect lifecycle; direct browser egress excluded",
+      "target": "packages/browser/worker.mjs",
+      "sourceSha256": "669ddbd66b5569f6fd07d7a511ce8052497689be69e3118ec327f423c81bca9f",
+      "source": "bin/browser-worker.mjs",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "sourceGitBlobSha256": "0f62ba507c5976da43a7fb7da457df39f5453360ad2bb1a4e8f4c67c38366804",
+      "targetSha256": "fe793405cfae3ac543121257603d56b097c88591b0ec3337d21a7739ee00f5ed",
+      "repository": "https://github.com/scottconverse/wagalo",
+      "license": "AGPL-3.0-or-later"
+    },
+    {
+      "project": "wagalo",
+      "adaptation": "Fresh context capture and close order; stealth clearance and challenge interaction excluded",
+      "target": "packages/browser/worker.mjs",
+      "sourceSha256": "4a85273dc998c34b0ee1d5218761b0d6441f105ae6b8bc552fcd6de22a5d9c14",
+      "source": "src/lib/wagalo/browser-session.ts",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "sourceGitBlobSha256": "f0462f30f39337150ade25213b1c9bd9af6ee98bc5f954fc3c589632f125c649",
+      "targetSha256": "fe793405cfae3ac543121257603d56b097c88591b0ec3337d21a7739ee00f5ed",
+      "repository": "https://github.com/scottconverse/wagalo",
+      "license": "AGPL-3.0-or-later"
+    },
+    {
+      "adaptation": "Supplied guarded requestBytes bridge is sole admitted network path; no independent HTTP policy",
+      "project": "siftwing",
+      "source": "packages/discovery/vendor/wagalo/http.ts and packages/discovery/service.ts",
+      "target": "packages/browser/index.ts"
+    },
+    {
+      "adaptation": "Inspected stopRun ownership/abort-before-start; existing shared infrastructure reused without new Docker stack",
+      "project": "crawlee-cloud",
+      "source": "packages/runner/src/docker.ts",
+      "commit": "4b2ede3657ead4f62b1cda5c90fbcd81583bb7ad"
+    }
+  ]
+}

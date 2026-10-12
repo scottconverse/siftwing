@@ -1,0 +1,20 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import {tmpdir} from 'node:os';
+import {spawn} from 'node:child_process';
+import {Platform} from '../packages/platform/index.mjs';
+import {createHttpService} from '../apps/server.mjs';
+import {Client} from '@modelcontextprotocol/sdk/client/index.js';
+import {StreamableHTTPClientTransport} from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+const token='diagnostics-fixture-token-long-enough';
+async function setup(t){const dataDir=mkdtempSync(join(tmpdir(),'siftwing-doctor-')),platform=new Platform({dataDir,actorRoot:resolve('fixtures/actors')});let inference=0,probes=0;
+ const documents={catalog:()=>({runtime:{pythonExists:true,artifactsDirectoryExists:true,executionVerified:false,configuration:{python:'option',artifacts:'option'}},baseline:{dependenciesVerified:false,artifactsVerified:false},strongerEngines:{}}),process:()=>{inference++;throw Error('must not OCR');},async close(){}};
+ const discovery={catalog:()=>({engines:['duckduckgo','mojeek','wikipedia']}),search:()=>{inference++;throw Error('must not search');}};
+ const service=await createHttpService({platform,token,documents,discovery,hardwareProbe:async()=>{probes++;return {logicalCores:8,gpus:[]};}});
+ t.after(async()=>{await service.close();await platform.close();rmSync(dataDir,{recursive:true});});
+ const op=async(args={},credential=token)=>{const r=await fetch(service.url+'/v1/tools/doctor',{method:'POST',headers:{authorization:'Bearer '+credential,'content-type':'application/json'},body:JSON.stringify(args)});return {status:r.status,body:await r.json()};};return {service,platform,op,counts:()=>({inference,probes})};}
+test('authenticated doctor exposes combined honest diagnostics and strict overrides without dispatching work',async t=>{const f=await setup(t);assert.equal((await f.op({},'wrong')).status,401);assert.equal((await f.op({hardwareOverrides:{profile:'invented'}})).status,400);assert.equal((await f.op({loadModel:true})).status,400);assert.deepEqual(f.counts(),{inference:0,probes:0});const r=await f.op({hardwareOverrides:{profile:'nvidia-16gb'}});assert.equal(r.status,200,JSON.stringify(r.body));assert.equal(r.body.data.hardware.effectiveProfile,'nvidia-16gb');assert.equal(r.body.data.hardware.detectedProfile,'generic');assert.equal(r.body.data.documents.executionVerified,false);assert.equal(r.body.data.engines.entries[0].health,'unknown');assert.deepEqual(f.counts(),{inference:0,probes:1});});
+test('real MCP doctor uses the same combined diagnostic contract',async t=>{const f=await setup(t),client=new Client({name:'doctor-fixture',version:'1'});await client.connect(new StreamableHTTPClientTransport(new URL(f.service.url+'/mcp/stream'),{requestInit:{headers:{authorization:'Bearer '+token}}}));t.after(()=>client.close());assert.ok((await client.listTools()).tools.some(tool=>tool.name==='siftwing_doctor'));const r=await client.callTool({name:'siftwing_doctor',arguments:{}});assert.equal(r.isError,false);assert.equal(r.structuredContent.data.documents.executionVerified,false);assert.equal(r.structuredContent.data.execution.networkDispatched,false);assert.equal(f.counts().inference,0);});
+test('CLI doctor calls combined diagnostics instead of returning hardware alone',async t=>{const f=await setup(t),child=spawn(process.execPath,['apps/cli.mjs','doctor'],{env:{...process.env,SIFTWING_URL:f.service.url,SIFTWING_TOKEN:token},windowsHide:true});let out='',err='';child.stdout.on('data',v=>out+=v);child.stderr.on('data',v=>err+=v);const code=await new Promise(resolve=>child.once('close',resolve));assert.equal(code,0,err);assert.ok(JSON.parse(out).data.documents,'doctor must include document readiness');assert.ok(JSON.parse(out).data.runtime);assert.equal(f.counts().inference,0);});
