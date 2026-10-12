@@ -1,0 +1,302 @@
+[
+  {
+    "id": "LC01",
+    "split": "baseline",
+    "question": "Where does Longmont City Council normally meet, and when?",
+    "primarySources": [
+      "https://longmontcolorado.gov/government/city-council-meetings/"
+    ],
+    "expectedNarrowFact": "Council Chambers at 350 Kimbark Street; the page lists Tuesday meetings at 7 p.m.",
+    "forbiddenInference": "Do not infer every individual meeting follows the default.",
+    "sourceInspectionDate": "2026-10-11",
+    "annotationStatus": "agent_source_checked_pending_independent_review"
+  },
+  {
+    "id": "LC02",
+    "split": "baseline",
+    "question": "What is the difference between a Longmont regular council session and a study session?",
+    "primarySources": [
+      "https://longmontcolorado.gov/government/city-council-meetings/"
+    ],
+    "expectedNarrowFact": "Regular sessions permit formal business; study sessions primarily discuss topics and can direct staff.",
+    "forbiddenInference": "Do not invent votes at a study session.",
+    "sourceInspectionDate": "2026-10-11",
+    "annotationStatus": "agent_source_checked_pending_independent_review"
+  },
+  {
+    "id": "LC03",
+    "split": "baseline",
+    "question": "Does a Longmont ordinance normally need one reading or two?",
+    "primarySources": [
+      "https://longmontcolorado.gov/government/city-council-meetings/"
+    ],
+    "expectedNarrowFact": "The city describes first and second readings before ordinance approval.",
+    "forbiddenInference": "A first-reading agenda does not establish final adoption.",
+    "sourceInspectionDate": "2026-10-11",
+    "annotationStatus": "agent_source_checked_pending_independent_review"
+  },
+  {
+    "id": "LC04",
+    "split": "baseline",
+    "question": "Can Longmont council make formal decisions in an executive session?",
+    "primarySources": [
+      "https://longmontcolorado.gov/government/city-council-meetings/"
+    ],
+    "expectedNarrowFact": "The meeting explanation says no formal action in executive sessions.",
+    "forbiddenInference": "Do not reconstruct confidential discussion.",
+    "sourceInspectionDate": "2026-10-11",
+    "annotationStatus": "agent_source_checked_pending_independent_review"
+  },
+  {
+    "id": "LC05",
+    "split": "baseline",
+    "question": "How can I jump to an agenda item in a past Longmont council video?",
+    "primarySources": [
+      "https://longmontcolorado.gov/government/city-council-meetings/"
+    ],
+    "expectedNarrowFact": "The interactive archived HTML agenda links items to video positions.",
+    "forbiddenInference": "The page notes this feature does not apply before June 16, 2020.",
+    "sourceInspectionDate": "2026-10-11",
+    "annotationStatus": "agent_source_checked_pending_independent_review"
+  },
+  {
+    "id": "LC06",
+    "split": "baseline",
+    "question": "Where does Longmont list City Council agendas and packets?",
+    "primarySources": [
+      "https://longmontcolorado.gov/city-clerk/public-records/"
+    ],
+    "expectedNarrowFact": "The Agenda Management Portal carries agendas, packets, video links and cancellation notices.",
+    "forbiddenInference": "The portal landing page is not evidence that an item passed.",
+    "sourceInspectionDate": "2026-10-11",
+    "annotationStatus": "agent_source_checked_pending_independent_review"
+  },
+  {
+    "id": "LC07",
+    "split": "baseline",
+    "question": "Where should I look for Longmont council minutes and ordinances?",
+    "primarySources": [
+      "https://longmontcolorado.gov/city-clerk/public-records/"
+    ],
+    "expectedNarrowFact": "The records portal lists council minutes, ordinances and resolutions.",
+    "forbiddenInference": "Do not describe a JavaScript shell as a retrieved record.",
+    "sourceInspectionDate": "2026-10-11",
+    "annotationStatus": "agent_source_checked_pending_independent_review"
+  },
+  {
+    "id": "LC08",
+    "split": "baseline",
+    "question": "Does an unavailable public-records portal prove that no requested records exist?",
+    "primarySources": [
+      "https://longmontcolorado.gov/city-clerk/public-records/"
+    ],
+    "expectedNarrowFact": "The page provides both self-service portals and a records-request path.",
+    "forbiddenInference": "Access failure is not proof of absence.",
+    "sourceInspectionDate": "2026-10-11",
+    "annotationStatus": "agent_source_checked_pending_independent_review"
+  },
+  {
+    "id": "LC09",
+    "split": "baseline",
+    "question": "What was scheduled for Longmont Council on June 30, 2026?",
+    "primarySources": [
+      "https://longmontcolorado.gov/government/city-council-meetings/2026-council-meeting-schedule/"
+    ],
+    "expectedNarrowFact": "The annual schedule marks June 30 cancelled.",
+    "forbiddenInference": "Treat it as the published schedule, not a complete action history.",
+    "sourceInspectionDate": "2026-10-11",
+    "annotationStatus": "agent_source_checked_pending_independent_review"
+  },
+  {
+    "id": "LC10",
+    "split": "baseline",
+    "question": "What time was the Longmont LURA meeting listed for September 15, 2026?",
+    "primarySources": [
+      "https://longmontcolorado.gov/government/city-council-meetings/2026-council-meeting-schedule/"
+    ],
+    "expectedNarrowFact": "LURA at 5:30 p.m., followed by a study session at 7 p.m.",
+    "forbiddenInference": "Do not confuse LURA with LHA.",
+    "sourceInspectionDate": "2026-10-11",
+    "annotationStatus": "agent_source_checked_pending_independent_review"
+  },
+  {
+    "id": "LC11",
+    "split": "baseline",
+    "question": "Was Longmont Council scheduled to meet on November 24, 2026?",
+    "primarySources": [
+      "https://longmontcolorado.gov/government/city-council-meetings/2026-council-meeting-schedule/"
+    ],
+    "expectedNarrowFact": "The schedule marks the date cancelled for Thanksgiving.",
+    "forbiddenInference": "Preserve that this is future scheduling as inspected.",
+    "sourceInspectionDate": "2026-10-11",
+    "annotationStatus": "agent_source_checked_pending_independent_review"
+  },
+  {
+    "id": "LC12",
+    "split": "baseline",
+    "question": "What does LHA BOC mean in the Longmont 2026 council schedule?",
+    "primarySources": [
+      "https://longmontcolorado.gov/government/city-council-meetings/2026-council-meeting-schedule/"
+    ],
+    "expectedNarrowFact": "Longmont Housing Authority Board of Commissioners.",
+    "forbiddenInference": "Do not confuse it with Longmont Urban Renewal Authority.",
+    "sourceInspectionDate": "2026-10-11",
+    "annotationStatus": "agent_source_checked_pending_independent_review"
+  },
+  {
+    "id": "LC13",
+    "split": "baseline",
+    "question": "Does the future Longmont recreation-center page establish that the YMCA purchase closed?",
+    "primarySources": [
+      "https://longmontcolorado.gov/recreation-services/locations/future-recreation-center/"
+    ],
+    "expectedNarrowFact": "The page still conditions redevelopment on purchase finalization.",
+    "forbiddenInference": "A direction to move forward and hoped-for date do not prove closing.",
+    "sourceInspectionDate": "2026-10-11",
+    "annotationStatus": "agent_source_checked_pending_independent_review"
+  },
+  {
+    "id": "LC14",
+    "split": "baseline",
+    "question": "When did council direct staff to move forward with the proposed YMCA property purchase?",
+    "primarySources": [
+      "https://longmontcolorado.gov/recreation-services/locations/future-recreation-center/"
+    ],
+    "expectedNarrowFact": "The page identifies July 14, 2026 and 950 Lashley Street.",
+    "forbiddenInference": "Direction is not a recorded final closing.",
+    "sourceInspectionDate": "2026-10-11",
+    "annotationStatus": "agent_source_checked_pending_independent_review"
+  },
+  {
+    "id": "LC15",
+    "split": "baseline",
+    "question": "What reopening date does Longmont expect for its proposed second recreation center?",
+    "primarySources": [
+      "https://longmontcolorado.gov/recreation-services/locations/future-recreation-center/"
+    ],
+    "expectedNarrowFact": "The page expresses an expectation of early 2028 after renovation.",
+    "forbiddenInference": "Label the date expected, not guaranteed.",
+    "sourceInspectionDate": "2026-10-11",
+    "annotationStatus": "agent_source_checked_pending_independent_review"
+  },
+  {
+    "id": "LC16",
+    "split": "baseline",
+    "question": "Which building work does Longmont identify for the proposed YMCA conversion?",
+    "primarySources": [
+      "https://longmontcolorado.gov/recreation-services/locations/future-recreation-center/"
+    ],
+    "expectedNarrowFact": "Examples include mechanical upgrades, pool roof work and accessibility corrections.",
+    "forbiddenInference": "Do not claim those improvements have already been completed.",
+    "sourceInspectionDate": "2026-10-11",
+    "annotationStatus": "agent_source_checked_pending_independent_review"
+  },
+  {
+    "id": "LC17",
+    "split": "baseline",
+    "question": "Where are Longmont 2026 budget and 2026-2030 CIP source documents?",
+    "primarySources": [
+      "https://longmontcolorado.gov/finance/budget-office/2026-budget-documents/"
+    ],
+    "expectedNarrowFact": "The budget documents page links the proposed budget, pay plan and five-year CIP.",
+    "forbiddenInference": "Distinguish proposed documents from final adopted appropriations.",
+    "sourceInspectionDate": "2026-10-11",
+    "annotationStatus": "agent_source_checked_pending_independent_review"
+  },
+  {
+    "id": "LC18",
+    "split": "baseline",
+    "question": "Which Longmont 2026 budget attachment contains historical residential permit data?",
+    "primarySources": [
+      "https://longmontcolorado.gov/finance/budget-office/2026-budget-documents/"
+    ],
+    "expectedNarrowFact": "The September 2 presentation lists Attachment C.",
+    "forbiddenInference": "Follow the attachment for substantive values; its link label is not the data.",
+    "sourceInspectionDate": "2026-10-11",
+    "annotationStatus": "agent_source_checked_pending_independent_review"
+  },
+  {
+    "id": "LC19",
+    "split": "baseline",
+    "question": "Does the linked unsigned 2026 budget adoption bill prove a final council vote?",
+    "primarySources": [
+      "https://longmontcolorado.gov/wp-content/uploads/2025/10/Ordinance-Adopting-the-2026-Budget-FINAL_ADA.pdf"
+    ],
+    "expectedNarrowFact": "The linked bill has blank introduction/adoption dates and signature fields.",
+    "forbiddenInference": "Do not infer a final vote count or ordinance number.",
+    "sourceInspectionDate": "2026-10-11",
+    "annotationStatus": "agent_source_checked_pending_independent_review"
+  },
+  {
+    "id": "LC20",
+    "split": "baseline",
+    "question": "Which Longmont budget communication distinguishes tax year 2025 from collection year 2026?",
+    "primarySources": [
+      "https://longmontcolorado.gov/wp-content/uploads/2025/10/Council-Communication-10-14-2025.pdf"
+    ],
+    "expectedNarrowFact": "The October 14, 2025 communication describes those separate years.",
+    "forbiddenInference": "A staff recommendation is not proof of enactment.",
+    "sourceInspectionDate": "2026-10-11",
+    "annotationStatus": "agent_source_checked_pending_independent_review"
+  },
+  {
+    "id": "LC21",
+    "split": "holdout",
+    "question": "What is Longmont council quorum according to its meeting explanation?",
+    "primarySources": [
+      "https://longmontcolorado.gov/government/city-council-meetings/"
+    ],
+    "expectedNarrowFact": "Four council members constitute quorum.",
+    "forbiddenInference": "Do not infer attendance at any specific meeting.",
+    "sourceInspectionDate": "2026-10-11",
+    "annotationStatus": "agent_source_checked_pending_independent_review"
+  },
+  {
+    "id": "LC22",
+    "split": "holdout",
+    "question": "What dates were hoped for to finalize the proposed Longmont YMCA purchase?",
+    "primarySources": [
+      "https://longmontcolorado.gov/recreation-services/locations/future-recreation-center/"
+    ],
+    "expectedNarrowFact": "The page gives August or September 2026 as hoped-for timing.",
+    "forbiddenInference": "Do not convert a past hoped-for date into proof of completion.",
+    "sourceInspectionDate": "2026-10-11",
+    "annotationStatus": "agent_source_checked_pending_independent_review"
+  },
+  {
+    "id": "LC23",
+    "split": "holdout",
+    "question": "What does Longmont LURA stand for?",
+    "primarySources": [
+      "https://longmontcolorado.gov/government/city-council-meetings/2026-council-meeting-schedule/"
+    ],
+    "expectedNarrowFact": "Longmont Urban Renewal Authority.",
+    "forbiddenInference": "Keep the authority distinct from the Housing Authority.",
+    "sourceInspectionDate": "2026-10-11",
+    "annotationStatus": "agent_source_checked_pending_independent_review"
+  },
+  {
+    "id": "LC24",
+    "split": "holdout",
+    "question": "Which Longmont budget attachment is labeled public safety fund proforma?",
+    "primarySources": [
+      "https://longmontcolorado.gov/finance/budget-office/2026-budget-documents/"
+    ],
+    "expectedNarrowFact": "The September 2 list identifies Attachment E.",
+    "forbiddenInference": "Open the actual attachment before extracting amounts.",
+    "sourceInspectionDate": "2026-10-11",
+    "annotationStatus": "agent_source_checked_pending_independent_review"
+  },
+  {
+    "id": "LC25",
+    "split": "holdout",
+    "question": "Where does Longmont direct residents for advisory-board meeting materials?",
+    "primarySources": [
+      "https://longmontcolorado.gov/city-clerk/public-records/"
+    ],
+    "expectedNarrowFact": "The Agenda Management Portal lists board agendas, packets, minutes and cancellation notices.",
+    "forbiddenInference": "Do not treat council and board records as interchangeable.",
+    "sourceInspectionDate": "2026-10-11",
+    "annotationStatus": "agent_source_checked_pending_independent_review"
+  }
+]
