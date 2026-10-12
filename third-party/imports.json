@@ -1,0 +1,115 @@
+{
+  "imports": [
+    {
+      "repository": "https://github.com/scottconverse/wagalo",
+      "destination": "packages/evidence/cursors.ts",
+      "adaptation": "Inject per-store HMAC secret instead of global store access; reject extra cursor segments.",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "sourceSha256": "e8e6d48919fc13a884cb611259a96769762257d336ab0038879e06a068658af2",
+      "license": "AGPL-3.0-or-later",
+      "source": "src/lib/wagalo/cursors.ts",
+      "project": "wagalo"
+    },
+    {
+      "repository": "https://github.com/scottconverse/wagalo",
+      "destination": "packages/evidence/index.ts",
+      "adaptation": "Reuse pageBody verbatim and sqlite snapshot/WAL/master-key persistence pattern; node:sqlite replaces better-sqlite3. Add immutable raw-byte CAS, separate hashes and source completeness.",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "sourceSha256": "e929034e95fdc0e0eaee1f0c177e48ac695ca89d213c3ae2cc975972bc4decdb",
+      "license": "AGPL-3.0-or-later",
+      "source": "src/lib/wagalo/store.ts",
+      "project": "wagalo"
+    },
+    {
+      "repository": "https://github.com/scottconverse/wagalo",
+      "destination": "packages/evidence/index.ts",
+      "adaptation": "Adapt retained evidence metadata, SHA256 extraction and offline paging envelopes. Separate extraction completeness from presentation paging.",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "sourceSha256": "b5370758ed40fb19fd0c1ddef7f87c797d2b0252a3cdb5a7903ba93fed6d7e47",
+      "license": "AGPL-3.0-or-later",
+      "source": "src/lib/wagalo/evidence.ts",
+      "project": "wagalo"
+    },
+    {
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "destination": "packages/discovery/rrf.ts",
+      "adaptation": "Fusion/rank/sort algorithm preserved verbatim; upstream logger dependency replaced with quiet logging shim. Executed through discovery fuseSearchResults.",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "sourceSha256": "d2f761e0f814db588ad06cbe50ca85ef8863c82936fa453374929a3017ce6324",
+      "license": "AGPL-3.0-only",
+      "source": "src/search/rrf.ts",
+      "project": "wigolo"
+    },
+    {
+      "project": "crawlee-cloud",
+      "repository": "https://github.com/crawlee-cloud/crawlee-cloud",
+      "commit": "4b2ede3657ead4f62b1cda5c90fbcd81583bb7ad",
+      "source": "packages/api/src/schemas/actors.ts",
+      "sourceSha256": "aabc1b804646b92e54a7331cfa6b21b161b58899dd48eb6a4f00f322d7dd17b1",
+      "destination": "packages/platform/vendor/actors.ts",
+      "license": "MIT",
+      "adaptation": "Only sibling import extension .js to .ts for Node24 native TS execution"
+    },
+    {
+      "project": "crawlee-cloud",
+      "repository": "https://github.com/crawlee-cloud/crawlee-cloud",
+      "commit": "4b2ede3657ead4f62b1cda5c90fbcd81583bb7ad",
+      "source": "packages/api/src/schemas/runs.ts",
+      "sourceSha256": "7fbc0c66d714c5f65d6e9f07b0243705728045f799cd2f1afe8d1f5a0b6023da",
+      "destination": "packages/platform/vendor/runs.ts",
+      "license": "MIT",
+      "adaptation": "None; schema reference retained"
+    },
+    {
+      "project": "crawlee-cloud",
+      "repository": "https://github.com/crawlee-cloud/crawlee-cloud",
+      "commit": "4b2ede3657ead4f62b1cda5c90fbcd81583bb7ad",
+      "source": "packages/api/src/schemas/schedules.ts",
+      "sourceSha256": "c8fce3262bcab12f4105c323235c0f7287d608570944f91e302ba46173f5dd0a",
+      "destination": "packages/platform/vendor/schedules.ts",
+      "license": "MIT",
+      "adaptation": "None; original Actor-centric schema retained, Task adapter validates local schedule shape"
+    },
+    {
+      "project": "crawlee-cloud",
+      "repository": "https://github.com/crawlee-cloud/crawlee-cloud",
+      "commit": "4b2ede3657ead4f62b1cda5c90fbcd81583bb7ad",
+      "source": "packages/api/src/schemas/webhooks.ts",
+      "sourceSha256": "4be57bcf19ab70d856d9ebbe01cf02980e5139f2d239963b20084f636bc6574d",
+      "destination": "packages/platform/vendor/webhooks.ts",
+      "license": "MIT",
+      "adaptation": "None; UUID extension in local adapter"
+    },
+    {
+      "project": "crawlee-cloud",
+      "repository": "https://github.com/crawlee-cloud/crawlee-cloud",
+      "commit": "4b2ede3657ead4f62b1cda5c90fbcd81583bb7ad",
+      "source": "packages/api/src/webhooks/apply-template.ts",
+      "sourceSha256": "8a0d563b27c1188634bdce0530d55963b80cac31dc515b8e7fb7c0d87fde21a4",
+      "destination": "packages/platform/vendor/apply-template.ts",
+      "license": "MIT",
+      "adaptation": "None"
+    },
+    {
+      "project": "wagalo",
+      "repository": "https://github.com/scottconverse/wagalo",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "source": "src/lib/wagalo/streamable.ts",
+      "sourceSha256": "2f3449ee44744f9ed173204a2479f0d98a1ad270502904fadc19829146ae402b",
+      "destination": "apps/mcp-adapter.mjs",
+      "license": "AGPL-3.0-or-later",
+      "adaptation": "Adapt MCP SDK server/session registry, capacity and lifecycle to shared Siftwing operations."
+    },
+    {
+      "project": "wagalo",
+      "repository": "https://github.com/scottconverse/wagalo",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "source": "src/lib/wagalo/mcp.ts",
+      "sourceSha256": "e8258d32665edf1b0ce8ef7ca23b73cedc166ff4c09e928655c55eaa1ca76181",
+      "destination": "apps/mcp.mjs",
+      "license": "AGPL-3.0-or-later",
+      "adaptation": "Adapt SDK list/call handler pattern into a stdio-to-HTTP proxy."
+    }
+  ],
+  "schemaVersion": 1
+}

@@ -1,0 +1,37 @@
+
+> siftwing@0.1.0-dev.1 test
+> node --test tests/*.test.*
+
+(node:52760) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ public-tree scanner detects provider credentials without printing their values (7.4058ms)
+✔ public-tree scanner detects private keys but permits credential references (2.2168ms)
+✔ syntax check accepts executable native TypeScript and rejects malformed source (1521.9585ms)
+✔ discovery uses Wigolo reciprocal rank fusion and deduplicates per engine (2.8532ms)
+✔ evidence acquisition persists separate raw and extracted hashes and pages offline after restart (48.833ms)
+✔ evidence get and page detect modified extracted text without matching stored hash (34.2303ms)
+✔ evidence rejects forged, expired, wrong-scope cursors and detects raw-byte corruption (161.6794ms)
+✔ real acquired Actor source becomes retained evidence and resolves after offline service restart (2678.8096ms)
+✔ Actor registry is persistent across restart (70.4475ms)
+✔ Actor run refuses changed source revision (52.9904ms)
+✔ native Actor registration rejects unsupported runtime settings and secrets (46.9507ms)
+✔ a pending webhook survives restart and retries the same delivery to a real receiver (5087.9845ms)
+✔ forced supervisor death stops live Actor and its child, restart marks interrupted run (4634.2803ms)
+✔ abort and timeout stop live Actor and its child without late writes (12869.2004ms)
+✔ schedule fires once and webhook outbox retries after restart (2817.7437ms)
+✔ schedule disables across restart, skips overlapping work and atomically retains pending dispatch (3442.5368ms)
+✔ real Apify Actor persists dataset, records and task after restart (954.3097ms)
+✔ HTTP enforces auth/origin, validates arguments and exposes console without secrets (235.0854ms)
+✔ HTTP Actor execution returns persistent dataset and abort controls same run (6559.7146ms)
+✔ real MCP SDK initialization, tools/list, calls and errors over Streamable HTTP (273.6642ms)
+✔ HTTP evidence import preserves raw bytes and signed offline pagination (283.1649ms)
+✔ HTTP Actor fetch imports actual source bytes into retained evidence automatically (2691.7484ms)
+✔ real MCP SDK stdio proxy and CLI access the same authenticated platform (2142.3356ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32502.3751

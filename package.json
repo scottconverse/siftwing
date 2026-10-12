@@ -1,0 +1,23 @@
+{
+  "name": "siftwing",
+  "version": "0.1.0-dev.1",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "description": "Personal research and Actor platform built from Wagalo, Wigolo and Crawlee Cloud.",
+  "engines": { "node": ">=24.21.0 <25" },
+  "scripts": {
+    "start": "node apps/server.mjs",
+    "cli": "node apps/cli.mjs",
+    "mcp": "node apps/mcp.mjs",
+    "test": "node --test tests/*.test.*",
+    "check": "node scripts/check.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.1",
+    "apify": "3.7.2",
+    "cron-parser": "5.5.0",
+    "zod": "3.25.76"
+  },
+  "overrides": { "basic-ftp": "6.2.3" }
+}

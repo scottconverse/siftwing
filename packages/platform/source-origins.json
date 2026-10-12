@@ -1,0 +1,16 @@
+{
+  "project": "crawlee-cloud/crawlee-cloud",
+  "commit": "4b2ede3657ead4f62b1cda5c90fbcd81583bb7ad",
+  "license": "MIT",
+  "imports": [
+    {"upstream": "packages/api/src/schemas/actors.ts", "local": "packages/platform/vendor/actors.ts", "changes": "Only sibling import extension .js to .ts for Node24 native TS execution"},
+    {"upstream": "packages/api/src/schemas/runs.ts", "local": "packages/platform/vendor/runs.ts", "changes": "None; schema reference retained"},
+    {"upstream": "packages/api/src/schemas/schedules.ts", "local": "packages/platform/vendor/schedules.ts", "changes": "None; original Actor-centric schema retained, Task adapter validates local schedule shape"},
+    {"upstream": "packages/api/src/schemas/webhooks.ts", "local": "packages/platform/vendor/webhooks.ts", "changes": "None; UUID extension in local adapter"},
+    {"upstream": "packages/api/src/webhooks/apply-template.ts", "local": "packages/platform/vendor/apply-template.ts", "changes": "None"}
+  ],
+  "adaptations": [
+    {"local":"packages/platform/index.mjs","basis":"Upstream scheduler durable polling, run status vocabulary and runner lifecycle; SQLite/native execution adapter replaces PostgreSQL/Redis/Docker only for the first native gate"},
+    {"local":"fixtures/actors/collector.mjs","basis":"Official Apify SDK Actor.main lifecycle following apify/actor-scraper; application fixture, no copied scraper implementation"}
+  ]
+}

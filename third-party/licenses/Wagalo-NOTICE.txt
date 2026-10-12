@@ -1,0 +1,17 @@
+Wagalo
+Copyright (C) 2026
+
+This product is an independent implementation. It is not affiliated with,
+endorsed by, or a fork of wigolo.
+
+Ideas referenced (not copied source):
+
+- wigolo (Towhid Khan / KnockOutEZ), AGPL-3.0
+  Multi-engine dispatch, intent verticals, Reciprocal Rank Fusion,
+  engine quality tiers, MCP initialize instructions.
+
+- halo-research-gateway (Scott Converse)
+  Research-only scope, evidence envelopes, public/local split,
+  shared daemon budgets, specialty research tools.
+
+Wagalo reimplements those contracts in its own code.
