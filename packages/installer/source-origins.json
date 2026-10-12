@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "imports": [
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "packaging/install.sh#download,verify_sha256,install_runtime",
+      "target": "packages/installer/assets.mjs",
+      "sourceSha256": "51f97144d7a6531ffb40e2e54bdf1203e95b1247653b6ec312c4a275904756f0",
+      "targetSha256": "968203f047997adecb5d74fc5c4867d33da365c74b4aa0b6ad80146638930d2c",
+      "adaptations": [
+        "Translate pinned runtime download and complete SHA256 verification flow to Windows-compatible Node file operations.",
+        "Add bounded streaming, exclusive cache ownership, verified cache reuse, and interrupted-download recovery with exact HTTP Range and validator checks.",
+        "Require caller-supplied reviewed pins; no automatic runtime installation or executable launch.",
+        "Explicit local archive streaming into the same verified cache is new offline integration glue; local sources forbid URL ambiguity and direct UNC paths.",
+        "Installer/cache interruption locks adapt the existing lifecycle PID ownership pattern: bounded matching-owner records, definitively dead PID recovery and token-checked release; legacy/unknown/live locks remain untouched. No orphan staging cleanup."
+      ]
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "packaging/install.sh#install_runtime",
+      "target": "packages/installer/Expand-VerifiedRuntime.ps1",
+      "sourceSha256": "51f97144d7a6531ffb40e2e54bdf1203e95b1247653b6ec312c4a275904756f0",
+      "targetSha256": "2bfeec975173b252ee4c1ada506178271ae2dbca2a20364ae957f16b92820035",
+      "adaptations": [
+        "Adapt checksum-before-runtime-extraction and private runtime scope from the upstream shell installer.",
+        "Replace platform tar extraction with Windows ZIP validation and bounded copying to an owned staging directory, followed by atomic new-version publication.",
+        "Reject traversal, reparse parents, symbolic links, filename collisions and existing destinations; never execute extracted files."
+      ]
+    },
+    {
+      "project": "wigolo",
+      "source": "packaging/install.sh",
+      "target": "packages/installer/windows.mjs",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "sourceSha256": "51f97144d7a6531ffb40e2e54bdf1203e95b1247653b6ec312c4a275904756f0",
+      "targetSha256": "31d31c5936e857d62e10a56fdde8f244b86f89d742b64afcbe7a512cf9795388",
+      "adaptations": [
+        "Adapted per-user private runtime, fail-before-success and retain-user-data lifecycle; actual ensureAsset and verified ZIP extractor reused directly.",
+        "Excluded automatic warmup, PATH/global package writes, scheduled tasks and automatic app shutdown; staged immutable versions and explicit readiness are new glue.",
+        "Provision new owned lifecycle glue that invokes existing service.close and platform.close; require explicit managed stop before upgrade/uninstall and retain data/config.",
+        "Extend same verified ZIP/staging/layout lifecycle with strict optional browser role, exact executable bytes/hash, process-scoped managed path or inherited-path clearing, and exact legacy launcher migration; no default browser download or launch.",
+        "Installer/cache interruption locks adapt the existing lifecycle PID ownership pattern: bounded matching-owner records, definitively dead PID recovery and token-checked release; legacy/unknown/live locks remain untouched. No orphan staging cleanup."
+      ]
+    },
+    {
+      "project": "wagalo",
+      "source": "windows/Install.ps1",
+      "target": "packages/installer/Manage-Siftwing.ps1",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "license": "AGPL-3.0-or-later",
+      "sourceSha256": "fb6bd99b62379d2de63e808fa371a9ca80fb7290ae70dd2fa0798c3ebbc676fd",
+      "targetSha256": "6a43d5de3ab52771adc5ea635b7696e001b100f51beaac51ca7ef26bea1a2d83",
+      "adaptations": [
+        "Adapted per-user private runtime, fail-before-success and retain-user-data lifecycle; actual ensureAsset and verified ZIP extractor reused directly.",
+        "Excluded automatic warmup, PATH/global package writes, scheduled tasks and app shutdown; staged immutable versions and explicit readiness are new glue."
+      ]
+    },
+    {
+      "project": "wagalo",
+      "source": "windows/Uninstall.ps1",
+      "target": "packages/installer/windows.mjs",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "license": "AGPL-3.0-or-later",
+      "sourceSha256": "d43df7b8d4438cb9ed5b3ccd59b5899a5cc1c484bf1d68d15a17b7dfc3a7b09e",
+      "targetSha256": "31d31c5936e857d62e10a56fdde8f244b86f89d742b64afcbe7a512cf9795388",
+      "adaptations": [
+        "Adapted per-user private runtime, fail-before-success and retain-user-data lifecycle; actual ensureAsset and verified ZIP extractor reused directly.",
+        "Excluded automatic warmup, PATH/global package writes, scheduled tasks and automatic app shutdown; staged immutable versions and explicit readiness are new glue.",
+        "Provision new owned lifecycle glue that invokes existing service.close and platform.close; require explicit managed stop before upgrade/uninstall and retain data/config.",
+        "Extend same verified ZIP/staging/layout lifecycle with strict optional browser role, exact executable bytes/hash, process-scoped managed path or inherited-path clearing, and exact legacy launcher migration; no default browser download or launch.",
+        "Installer/cache interruption locks adapt the existing lifecycle PID ownership pattern: bounded matching-owner records, definitively dead PID recovery and token-checked release; legacy/unknown/live locks remain untouched. No orphan staging cleanup."
+      ]
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "packaging/install.sh#download,verify_sha256,install_runtime",
+      "target": "packages/installer/Bootstrap-Siftwing.ps1",
+      "sourceSha256": "51f97144d7a6531ffb40e2e54bdf1203e95b1247653b6ec312c4a275904756f0",
+      "targetSha256": "8254d1a97fe1588387c1ccdb492863e949a76528edddf93b09957f3c49f817c8",
+      "adaptations": [
+        "Adapt Wigolo pinned private-runtime download/checksum/extract flow to built-in Windows PowerShell5.1; reuse existing verified ZIP extractor directly.",
+        "Bootstrap without Node/Pwsh using bounded .NET streaming and owned cache/root, with no global installation, application activation or model execution."
+      ]
+    }
+  ],
+  "hashBasis": "Target hashes describe canonical Git blobs with LF line endings; source hashes describe pinned upstream bytes.",
+  "newGlue": {
+    "files": [
+      "packages/installer/lifecycle.mjs",
+      "packages/installer/runtime-host.mjs"
+    ],
+    "reusedLocalContracts": [
+      "apps/server.mjs:startService",
+      "service.close",
+      "platform.close",
+      "apps/cli.mjs"
+    ],
+    "purpose": "Private user-scope managed start/status/stop/restart and CLI dispatch; no upstream lifecycle control implementation matched the existing Siftwing service contract."
+  }
+}

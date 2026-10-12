@@ -1,0 +1,281 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "annotationMethod": "manual visual transcription from exact retained page pixels; no OCR output used as gold",
+      "independentAdjudication": false,
+      "priorExposure": true,
+      "fullPageGold": false,
+      "metricsMeasured": false,
+      "sourceVersusInterpretationSeparate": true,
+      "id": "HPG-FIN-COVER",
+      "format": "digital-pdf-cover-region",
+      "source": {
+        "sourceId": "monthly-financial-pdf",
+        "originalBytesSha256": "acbf480bed03dc7e69e72c7602a688a7267099aa76d63cba715d3a174e850196",
+        "sourceUrl": "https://longmontcolorado.gov/wp-content/uploads/2026/08/July-2026-Financial-Statements.pdf",
+        "page": 1,
+        "imageSha256": "ea9591c0c02c5e23ee23eb0b5300106fc2b0c9d81baf08dd7d3d810c9ea8e094",
+        "imageDimensions": [
+          918,
+          1188
+        ],
+        "retainedImagePath": "work/quality-source-expansion-2026-10-12T17-24-28.458Z/finance-page-inspection/page-1.png"
+      },
+      "regionPixelsXYXY": [
+        285,
+        648,
+        636,
+        886
+      ],
+      "regionBasis": "Existing retained-v3/v5 manually selected box reused unchanged, top-left pixel origin",
+      "visibleTranscription": "Month Ending\nJuly 31, 2026\n(UNAUDITED)",
+      "transcriptionPolicy": "Visible wording, punctuation and casing retained; blank vertical spacing omitted, logical line breaks retained",
+      "criticalValues": {
+        "period": "July 31, 2026",
+        "auditedStatus": "UNAUDITED"
+      },
+      "alignment": {
+        "sourceId": "monthly-financial-pdf",
+        "kind": "retained-pdf-page-image-with-embedded-alignment",
+        "page": 1,
+        "imageSha256": "ea9591c0c02c5e23ee23eb0b5300106fc2b0c9d81baf08dd7d3d810c9ea8e094",
+        "imageDimensions": [
+          918,
+          1188
+        ],
+        "regionPixelsXYXY": [
+          285,
+          648,
+          636,
+          886
+        ],
+        "regionConvention": "top-left origin; bounded manually selected area in retained rendered image",
+        "embeddedTextSha256": "76766d700b6fbec52a52df3f5d8b68552cfebdc2358c9677fd70332b4ebede4a",
+        "embeddedPageRelativeUtf16Start": 40,
+        "embeddedPageRelativeUtf16End": 80,
+        "exactEmbeddedText": "Month Ending \nJuly 31, 2026 \n(UNAUDITED)",
+        "alignmentSource": "ignored inspection.json inspectedPages entry; pypdf order is an alignment aid, visually checked page columns define meaning"
+      },
+      "withhold": [
+        "Audited accuracy",
+        "Other financial-report pages or later reporting periods"
+      ],
+      "readingOrderScope": "Only the three visible cover-region lines in top-to-bottom order"
+    },
+    {
+      "annotationMethod": "manual visual transcription from exact retained page pixels; no OCR output used as gold",
+      "independentAdjudication": false,
+      "priorExposure": true,
+      "fullPageGold": false,
+      "metricsMeasured": false,
+      "sourceVersusInterpretationSeparate": true,
+      "id": "HPG-FIN-ROW",
+      "format": "digital-pdf-table-bounded-row",
+      "source": {
+        "sourceId": "monthly-financial-pdf",
+        "originalBytesSha256": "acbf480bed03dc7e69e72c7602a688a7267099aa76d63cba715d3a174e850196",
+        "sourceUrl": "https://longmontcolorado.gov/wp-content/uploads/2026/08/July-2026-Financial-Statements.pdf",
+        "page": 2,
+        "imageSha256": "0f55f24106ec95f3d3a8dd5c0647d5acbc2b0d3d79725bad18a662067338f913",
+        "imageDimensions": [
+          918,
+          1188
+        ],
+        "retainedImagePath": "work/quality-source-expansion-2026-10-12T17-24-28.458Z/finance-page-inspection/page-2.png"
+      },
+      "regions": {
+        "heading": [
+          111,
+          18,
+          817,
+          145
+        ],
+        "columnHeaders": [
+          335,
+          157,
+          865,
+          252
+        ],
+        "selectedRow": [
+          42,
+          318,
+          863,
+          345
+        ]
+      },
+      "regionBasis": "Existing retained-v3/v5 image boxes reused unchanged; no invented per-cell pixel geometry",
+      "visibleHeadingTranscription": "CITY OF LONGMONT\nGENERAL FUND\nSCHEDULE OF REVENUES AND OTHER FINANCING SOURCES\nCOMPARED TO BUDGET\nYTD as of July 31, 2026",
+      "visibleRowLabel": "General sales and use tax",
+      "cells": [
+        {
+          "column": 1,
+          "visibleHeaderLines": "Budget",
+          "visibleCellText": "53,127,892"
+        },
+        {
+          "column": 2,
+          "visibleHeaderLines": "2026\nYTD\nActual",
+          "visibleCellText": "25,708,068"
+        },
+        {
+          "column": 3,
+          "visibleHeaderLines": "Variance\nfrom Final\nBudget",
+          "visibleCellText": "(27,419,824)"
+        },
+        {
+          "column": 4,
+          "visibleHeaderLines": "2025\nYTD\nActual",
+          "visibleCellText": "24,248,111"
+        },
+        {
+          "column": 5,
+          "visibleHeaderLines": "%\nIncrease\n(Decrease)\nFrom\nPrior Year",
+          "visibleCellText": "6.0%"
+        },
+        {
+          "column": 6,
+          "visibleHeaderLines": "2026\nas a % of\nBudget",
+          "visibleCellText": "48.4%"
+        }
+      ],
+      "criticalValues": {
+        "2026Budget": 53127892,
+        "2026YtdActual": 25708068,
+        "varianceFromFinalBudget": -27419824,
+        "2025YtdActual": 24248111,
+        "priorYearIncreasePercent": 6.0,
+        "2026ActualAsPercentOfBudget": 48.4
+      },
+      "interpretation": {
+        "signedVarianceBasis": "Visible parentheses denote negative variance; raw cell kept separately",
+        "scope": "Unaudited YTD actual compared to budget, not full-year actuals or inferred citywide deficit"
+      },
+      "transcriptionPolicy": "Manual visible header line grouping and raw row cells; layout spacing not gold",
+      "alignment": [
+        {
+          "sourceId": "monthly-financial-pdf",
+          "kind": "retained-pdf-page-image-with-embedded-alignment",
+          "page": 2,
+          "imageSha256": "0f55f24106ec95f3d3a8dd5c0647d5acbc2b0d3d79725bad18a662067338f913",
+          "imageDimensions": [
+            918,
+            1188
+          ],
+          "regionPixelsXYXY": [
+            335,
+            157,
+            865,
+            252
+          ],
+          "regionConvention": "top-left origin; bounded manually selected area in retained rendered image",
+          "embeddedTextSha256": "b41625e4eb2b88c014be21b4a983c38fc0f95884a5812b744a0f5b51f868e520",
+          "embeddedPageRelativeUtf16Start": 0,
+          "embeddedPageRelativeUtf16End": 137,
+          "exactEmbeddedText": "% \nIncrease \n2026   Variance 2025 (Decrease) 2026 \nYTD from Final YTD From as a % of \nBudget   Actual  Budget   Actual  Prior Year Budget",
+          "alignmentSource": "ignored inspection.json inspectedPages entry; pypdf order is an alignment aid, visually checked page columns define meaning"
+        },
+        {
+          "sourceId": "monthly-financial-pdf",
+          "kind": "retained-pdf-page-image-with-embedded-alignment",
+          "page": 2,
+          "imageSha256": "0f55f24106ec95f3d3a8dd5c0647d5acbc2b0d3d79725bad18a662067338f913",
+          "imageDimensions": [
+            918,
+            1188
+          ],
+          "regionPixelsXYXY": [
+            42,
+            318,
+            863,
+            345
+          ],
+          "regionConvention": "top-left origin; bounded manually selected area in retained rendered image",
+          "embeddedTextSha256": "b41625e4eb2b88c014be21b4a983c38fc0f95884a5812b744a0f5b51f868e520",
+          "embeddedPageRelativeUtf16Start": 349,
+          "embeddedPageRelativeUtf16End": 446,
+          "exactEmbeddedText": "General sales and use tax 53,127,892     25,708,068     (27,419,824)    24,248,111     6.0% 48.4%",
+          "alignmentSource": "ignored inspection.json inspectedPages entry; pypdf order is an alignment aid, visually checked page columns define meaning"
+        },
+        {
+          "sourceId": "monthly-financial-pdf",
+          "kind": "retained-pdf-page-image-with-embedded-alignment",
+          "page": 2,
+          "imageSha256": "0f55f24106ec95f3d3a8dd5c0647d5acbc2b0d3d79725bad18a662067338f913",
+          "imageDimensions": [
+            918,
+            1188
+          ],
+          "regionPixelsXYXY": [
+            111,
+            18,
+            817,
+            145
+          ],
+          "regionConvention": "top-left origin; bounded manually selected area in retained rendered image",
+          "embeddedTextSha256": "b41625e4eb2b88c014be21b4a983c38fc0f95884a5812b744a0f5b51f868e520",
+          "embeddedPageRelativeUtf16Start": 3183,
+          "embeddedPageRelativeUtf16End": 3308,
+          "exactEmbeddedText": "SCHEDULE OF REVENUES AND OTHER FINANCING SOURCES \nCOMPARED TO BUDGET \nYTD as of July 31, 2026 \nCITY OF LONGMONT \nGENERAL FUND",
+          "alignmentSource": "ignored inspection.json inspectedPages entry; pypdf order is an alignment aid, visually checked page columns define meaning"
+        }
+      ],
+      "withhold": [
+        "All other table rows/cells",
+        "Per-cell bounding boxes",
+        "Full-page reading order",
+        "Full-table extraction accuracy"
+      ],
+      "readingOrderScope": "This row only: label followed by six columns left to right, matched to visible headers; not whole-table reading-order gold"
+    },
+    {
+      "annotationMethod": "manual visual transcription from exact retained page pixels; no OCR output used as gold",
+      "independentAdjudication": false,
+      "priorExposure": true,
+      "fullPageGold": false,
+      "metricsMeasured": false,
+      "sourceVersusInterpretationSeparate": true,
+      "id": "HPG-RECORDS-CONDITION",
+      "format": "image-only-civic-scan-bounded-clause",
+      "source": {
+        "sourceId": "records-minutes-2023",
+        "originalBytesSha256": "d12e76cf40a8188144bc5f5685bf68599cbd08227461de81a8ab8852104d9e5f",
+        "sourceUrl": "https://records.longmontcolorado.gov/publicaccessnextgen/api/Document/2630615/?ForceDownload=true",
+        "page": 11,
+        "imageSha256": "96a14e04bafa88e071cee30c4adab18e26c675435d356fb07e6aee46a4c4f174",
+        "imageDimensions": [
+          1217,
+          1580
+        ],
+        "retainedImagePath": "work/records-native-2026-10-12T16-53-44.424Z/documents/Db98a4f27-ce02-4f2b-a43a-271485fc1cc3/page-11.png"
+      },
+      "regionDescription": "Existing reviewed Harold Dominguez paragraph, specifically clause beginning Dominguez stated that the City was expecting through operate during the transition. Other paragraph/title/motion facts excluded.",
+      "regionPixelsXYXY": null,
+      "regionBasis": "No exact pixel rectangle was recorded for this narrow earlier-reviewed clause; descriptive source region retained rather than invented coordinates",
+      "visibleTranscription": "Dominguez stated that the City was expecting a letter of intent in the\nnext month or so, noting that the project would not move forward if the\nYMCA didn't receive the low-income housing tax credits. Dominguez also said\nthat the YMCA would continue to operate during the transition.",
+      "transcriptionPolicy": "Bounded visible clause only; typographic apostrophe normalized to ASCII, so raw character-error scoring requires an explicit compatible normalization policy. First line begins partway across a printed line; preceding care. excluded.",
+      "criticalValues": {
+        "attributionWithinScope": "Dominguez",
+        "entity": "YMCA",
+        "conditionalDependency": "project would not move forward if YMCA did not receive low-income housing tax credits",
+        "transitionStatement": "YMCA would continue to operate during the transition"
+      },
+      "alignment": {
+        "start": 17252,
+        "end": 19845,
+        "method": "ocr",
+        "eligibleForSupportedFacts": false,
+        "role": "alignment aid; expected facts checked against image"
+      },
+      "alignmentRole": "Retained OCR paragraph offsets are navigation only, not transcription authority or reviewed semantic certification",
+      "withhold": [
+        "Harold given-name attribution from outside bounded clause",
+        "Dollar amounts, tax rates, ordinance vote, title or footer outside this selected clause",
+        "Tax-credit award occurred",
+        "Project completed or YMCA operates today"
+      ],
+      "readingOrderScope": "Four selected visible clause lines in printed order; not full paragraph/page gold",
+      "priorAnnotationCorrection": "Earlier frozen RLC-B04 handCheckedText has apostrophe mojibake; preserved historical annotation is not reused as this visual gold."
+    }
+  ]
+}

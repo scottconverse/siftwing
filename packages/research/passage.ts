@@ -1,5 +1,6 @@
 // Adapted from Wagalo 3e69fe8; Copyright (C) 2026; AGPL-3.0-or-later.
 import { loadSnapshot } from "./store.ts";
+import { splitIntoPassages } from "./paragraphs.ts";
 
 export type PageReference = {
   page: number;
@@ -45,14 +46,24 @@ export function selectPassages(
   const chunkChars = Math.min(Math.max(options.chunkChars ?? 550, 400), 2_000);
   const overlap = Math.min(180, Math.floor(chunkChars / 4));
   const queryTerms = terms(query);
+  // Keep bounded, complete inline links together without changing source offsets.
+  // Long or nested Markdown is left to the existing fixed-size chunk behavior.
+  const links = [...body.matchAll(/!?\[(?:\\.|[^\[\]\\]){0,2000}\]\((?:\\.|[^)\\\s]){1,2000}\)/g)]
+    .map((match) => ({ start: match.index!, end: match.index! + match[0].length }))
+    .filter((link) => link.end - link.start <= chunkChars);
   const chunks: EvidencePassage[] = [];
   for (let start = 0; start < body.length; start += chunkChars - overlap) {
     const rawEnd = Math.min(body.length, start + chunkChars);
     const nextBreak = rawEnd < body.length ? body.lastIndexOf("\n", rawEnd) : rawEnd;
-    const end = nextBreak > start + chunkChars / 2 ? nextBreak : rawEnd;
-    const raw = body.slice(start, end);
+    let end = nextBreak > start + chunkChars / 2 ? nextBreak : rawEnd;
+    let chunkStart = start;
+    const openingLink = links.find((link) => link.start < start && start < link.end);
+    if (openingLink && start - openingLink.start <= overlap) chunkStart = openingLink.start;
+    const closingLink = links.find((link) => link.start < end && end < link.end);
+    if (closingLink && closingLink.end - end <= overlap) end = closingLink.end;
+    const raw = body.slice(chunkStart, end);
     const text = raw.trim();
-    const passageStart = start + raw.length - raw.trimStart().length;
+    const passageStart = chunkStart + raw.length - raw.trimStart().length;
     if (!text) continue;
     const lower = text.toLowerCase();
     const matchedTerms = queryTerms.filter((term) => lower.includes(term));
@@ -69,11 +80,12 @@ export function selectPassages(
     if (end >= body.length) break;
   }
   const selected: EvidencePassage[] = [];
+  const consumed = new Set<EvidencePassage>();
   const covered = new Set<string>();
   let used = 0;
   while (selected.length < maxPassages) {
     const candidate = chunks
-      .filter((chunk) => !selected.includes(chunk))
+      .filter((chunk) => !consumed.has(chunk))
       .map((chunk) => ({
         chunk,
         adjusted: chunk.score + chunk.matchedTerms.filter((term) => !covered.has(term)).length * 7,
@@ -81,12 +93,40 @@ export function selectPassages(
       .filter(({ chunk }) => used === 0 || chunk.text.length <= maxChars - used || maxChars - used >= 180)
       .sort((left, right) => right.adjusted - left.adjusted || left.chunk.start - right.chunk.start)[0]?.chunk;
     if (!candidate) break;
+    consumed.add(candidate);
     const remaining = maxChars - used - (selected.length ? 2 : 0);
     if (remaining < 180) break;
-    const clipped = candidate.text.slice(0, remaining);
+    let clippedEnd = Math.min(candidate.end, candidate.start + remaining);
+    const clippedLink = links.find((link) => link.start < clippedEnd && clippedEnd < link.end);
+    // A link that cannot fit is omitted, rather than presenting its label as an
+    // acquired destination. Never extend past the remaining character budget.
+    if (clippedLink) clippedEnd = Math.max(candidate.start, clippedLink.start);
+    const clipped = body.slice(candidate.start, clippedEnd).trimEnd();
+    if (!clipped || (clippedLink && clipped.length < 180)) continue;
     selected.push({ ...candidate, end: candidate.start + clipped.length, text: clipped });
     for (const term of candidate.matchedTerms) covered.add(term);
     used += clipped.length + (selected.length > 1 ? 2 : 0);
+  }
+  // Preserve Wagalo's original window ranking. Repair only the selected
+  // context using Wigolo's exact paragraph offsets and remaining character budget.
+  const paragraphs = splitIntoPassages(body);
+  let retainedChars = selected.reduce((sum, passage) => sum + passage.text.length, Math.max(0, selected.length - 1) * 2);
+  for (let index = 0; index < selected.length; index++) {
+    const passage = selected[index];
+    const intersecting = paragraphs.filter(paragraph => paragraph.charStart < passage.end && paragraph.charEnd > passage.start);
+    let start = Math.min(passage.start, ...intersecting.map(paragraph => paragraph.charStart));
+    let end = Math.max(passage.end, ...intersecting.map(paragraph => paragraph.charEnd));
+    const openingLink = links.find(link => link.start < start && start < link.end);
+    const closingLink = links.find(link => link.start < end && end < link.end);
+    if (openingLink) start = openingLink.start;
+    if (closingLink) end = closingLink.end;
+    const expandedChars = end - start;
+    if (expandedChars > 2_000 || retainedChars - passage.text.length + expandedChars > maxChars) continue;
+    if (selected.some((other, otherIndex) => otherIndex !== index && other.start === start && other.end === end)) continue;
+    const text = body.slice(start, end);
+    if (start === passage.start && end === passage.end) continue;
+    selected[index] = { ...passage, start, end, text, page: pageAt(start, end, pageReferences) };
+    retainedChars += text.length - passage.text.length;
   }
   return selected;
 }

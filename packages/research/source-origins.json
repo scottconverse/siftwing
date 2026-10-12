@@ -16,8 +16,9 @@
     "source": "src/lib/wagalo/research-planner.ts",
     "project": "wagalo",
     "license": "AGPL-3.0-or-later",
-    "adaptation": "Source implementation imported; explicit Siftwing storage seam and extensionful imports. Correct passage offsets; generic planning default; retained evidence validation.",
-    "destination": "packages/research/research-planner.ts"
+    "adaptation": "Source implementation imported; explicit Siftwing storage seam and extensionful imports. Correct passage offsets; generic planning default; retained evidence validation. Preserve question context in generic research planning; use available bounded attachment allowance, classify generic document links by path, and follow linked portal relations with explicit unattempted-link warnings. Generic mode reuses the already-imported Wagalo researchQuery requirement-first compaction and deduplication, with question context appended; prevents the 150-character question prefix from erasing an explicit requirement. Existing legal behavior preserved. Default whole-question generic requirements use the reused helper's wider bounded term allowance while retaining the 150-character planner cap and explicit-requirement/legal behavior.",
+    "destination": "packages/research/research-planner.ts",
+    "targetSha256": "0c5d1a1e27de7cf5e132eb94cc6ff1afa3ad7ae65c5d88024f86cc1ed6dd83ac"
   },
   {
     "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
@@ -36,8 +37,9 @@
     "source": "src/lib/wagalo/requirements.ts",
     "project": "wagalo",
     "license": "AGPL-3.0-or-later",
-    "adaptation": "Source implementation imported; explicit Siftwing storage seam and extensionful imports. Correct passage offsets; generic planning default; retained evidence validation.",
-    "destination": "packages/research/requirements.ts"
+    "adaptation": "Source implementation imported; explicit Siftwing storage seam and extensionful imports. Correct passage offsets; generic planning default; retained evidence validation. Preserve explicit partial discovery outcomes; contextual institutional ranking boost prevents unrelated court results outranking council questions. Optional bounded maxTerms allowance reuses token normalization, anchor/intent ordering and deduplication; default ten terms and legal specialization remain unchanged. Candidate ranking uses the imported Wigolo tokenizer to count exact title/snippet tokens instead of URL/embedded substring hits; retains existing primary-authority/RRF/stable ordering and legal/noise branches. English ASCII token limits remain explicit.",
+    "destination": "packages/research/requirements.ts",
+    "targetSha256": "8def8447c0cbb7cf50cbbd91ea231e49da7e4f09dd222924d21fc88e6484eece"
   },
   {
     "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
@@ -46,8 +48,9 @@
     "source": "src/lib/wagalo/passage.ts",
     "project": "wagalo",
     "license": "AGPL-3.0-or-later",
-    "adaptation": "Source implementation imported; explicit Siftwing storage seam and extensionful imports. Correct passage offsets; generic planning default; retained evidence validation.",
-    "destination": "packages/research/passage.ts"
+    "adaptation": "Source implementation imported; explicit Siftwing storage seam and extensionful imports. Correct passage offsets; generic planning default; retained evidence validation. Bounded Markdown-link passage boundaries retain destinations and original offsets; consume selected original candidates once to prevent duplicate context budget use. Preserve existing window ranking/selection and repair selected clipped context using bounded Wigolo paragraphs, original offsets and existing total limits.",
+    "destination": "packages/research/passage.ts",
+    "targetSha256": "7d6968c0e0738a7f9656352db42debcdeae3d9fcbe318fb48fd40d32b09d0b7a"
   },
   {
     "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
@@ -66,8 +69,9 @@
     "source": "src/lib/wagalo/specialty.ts",
     "project": "wagalo",
     "license": "AGPL-3.0-or-later",
-    "adaptation": "Selected bounded deepResearch function preserved; synthesis and unrelated specialty imports excluded. Rehydrate evidence and checkpoint attempts; stop duplicate physical requests and zero allowance acquisition.",
-    "destination": "packages/research/collect.ts"
+    "adaptation": "Selected bounded deepResearch function preserved; synthesis and unrelated specialty imports excluded. Rehydrate evidence and checkpoint attempts; stop duplicate physical requests and zero allowance acquisition. Preserve question context in generic research planning; use available bounded attachment allowance, classify generic document links by path, and follow linked portal relations with explicit unattempted-link warnings. Direct and linked legal-anchor followups enqueue and dispatch only on non-evidence legal tracks; generic research preserves ordinary linked documents without forced legislative queries, including resumed stale anchor queues. Selected generic researchEvidenceLinks children also enter the existing version-specific documentEdges/checkpoint as related before acquisition, preserving typed relations and deduplication; failed downloads remain relationships rather than acquired evidence.",
+    "destination": "packages/research/collect.ts",
+    "targetSha256": "611e73819394a6bd4e373b2db5a70d0a7031c2946a7732ed79ef7c5eb0538c45"
   },
   {
     "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
@@ -76,7 +80,32 @@
     "source": "src/lib/wagalo/jobs.ts",
     "project": "wagalo",
     "license": "AGPL-3.0-or-later",
-    "adaptation": "Lifecycle/checkpoint/pause/resume/recovery pattern adapted as shared platform run driver; original shallow top-three job loop is not imported.",
-    "destination": "packages/research/index.ts"
+    "adaptation": "Lifecycle/checkpoint/pause/resume/recovery pattern adapted as shared platform run driver; original shallow top-three job loop is not imported. Native Longmont acquisition adapter uses existing collector budget seams and durable route/query/download provenance; interrupted native dispatch charged without retry. Durable explicit attachment byte budget forwarded to native and ordinary acquisitions with per-source admission receipts. Explicit browser-plan integration reuses owned renderer and persisted collector fetch ledger, with conservative interrupted-attempt quotas and separate DOM/original source receipts. Preserve explicit partial discovery outcomes; contextual institutional ranking boost prevents unrelated court results outranking council questions.",
+    "destination": "packages/research/index.ts",
+    "targetSha256": "05b911239a4797b9367ac09a82790a3b1d710aa1b2e6d65115c8a7e0296727fa"
+  },
+  {
+    "project": "wigolo",
+    "repository": "https://github.com/KnockOutEZ/wigolo",
+    "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+    "source": "src/search/highlights.ts",
+    "destination": "packages/research/paragraphs.ts",
+    "license": "AGPL-3.0-only",
+    "sourceSha256": "481e7a1d32ad26049a6c5a04186ad23108ee7bd0e28285d9d32810ff1ea34dac",
+    "sourceSelectionSha256": "5f7e2cd90eebff844c203087b6aac99c05e2dc2da76e154aa709290d5ae7c965",
+    "sourceSelection": "splitIntoPassages function only",
+    "targetSha256": "6321f59287656ab522a30f348a4c95f4ef5683cdf3d7b86d5b2da95defb6be01",
+    "adaptation": "Import original offset-aware blank-line block walk verbatim. Local adapters retain nonempty blocks at most2000chars, without original500char truncation or content-type filters; preserve existing Wagalo scorer and acquisition/passage budgets."
+  },
+  {
+    "project": "wigolo",
+    "repository": "https://github.com/KnockOutEZ/wigolo",
+    "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+    "source": "src/search/core/lexical-alignment.ts",
+    "destination": "packages/research/vendor/wigolo/lexical-alignment.ts",
+    "license": "AGPL-3.0-only",
+    "sourceSha256": "213dc3b1f74856bbc3860cfe8be1cb2159802f3ecb05f2e7695ffdd355f907cb",
+    "targetSha256": "861848396e5c0debace2d33c8d0f0c01611cfb0b4db9b9cb1235f03063036270",
+    "adaptation": "Full source preserved except annotated export of original tokenizer. Reuse English ASCII surface-token/stopword matching for Wagalo candidate overlap only; primary-authority, RRF, stable order, legal/noise branches and seed acquisition priority remain owned by existing code. No stemming, multilingual or semantic relevance claim."
   }
 ]

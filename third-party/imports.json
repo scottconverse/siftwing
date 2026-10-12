@@ -127,8 +127,9 @@
       "source": "src/lib/wagalo/research-planner.ts",
       "project": "wagalo",
       "license": "AGPL-3.0-or-later",
-      "adaptation": "Source implementation imported; explicit Siftwing storage seam and extensionful imports. Correct passage offsets; generic planning default; retained evidence validation.",
-      "destination": "packages/research/research-planner.ts"
+      "adaptation": "Source implementation imported; explicit Siftwing storage seam and extensionful imports. Correct passage offsets; generic planning default; retained evidence validation. Preserve question context in generic research planning; use available bounded attachment allowance, classify generic document links by path, and follow linked portal relations with explicit unattempted-link warnings. Generic mode reuses the already-imported Wagalo researchQuery requirement-first compaction and deduplication, with question context appended; prevents the 150-character question prefix from erasing an explicit requirement. Existing legal behavior preserved. Default whole-question generic requirements use the reused helper's wider bounded term allowance while retaining the 150-character planner cap and explicit-requirement/legal behavior.",
+      "destination": "packages/research/research-planner.ts",
+      "targetSha256": "0c5d1a1e27de7cf5e132eb94cc6ff1afa3ad7ae65c5d88024f86cc1ed6dd83ac"
     },
     {
       "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
@@ -147,8 +148,9 @@
       "source": "src/lib/wagalo/requirements.ts",
       "project": "wagalo",
       "license": "AGPL-3.0-or-later",
-      "adaptation": "Source implementation imported; explicit Siftwing storage seam and extensionful imports. Correct passage offsets; generic planning default; retained evidence validation.",
-      "destination": "packages/research/requirements.ts"
+      "adaptation": "Source implementation imported; explicit Siftwing storage seam and extensionful imports. Correct passage offsets; generic planning default; retained evidence validation. Preserve explicit partial discovery outcomes; contextual institutional ranking boost prevents unrelated court results outranking council questions. Optional bounded maxTerms allowance reuses token normalization, anchor/intent ordering and deduplication; default ten terms and legal specialization remain unchanged. Candidate ranking uses the imported Wigolo tokenizer to count exact title/snippet tokens instead of URL/embedded substring hits; retains existing primary-authority/RRF/stable ordering and legal/noise branches. English ASCII token limits remain explicit.",
+      "destination": "packages/research/requirements.ts",
+      "targetSha256": "8def8447c0cbb7cf50cbbd91ea231e49da7e4f09dd222924d21fc88e6484eece"
     },
     {
       "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
@@ -157,8 +159,9 @@
       "source": "src/lib/wagalo/passage.ts",
       "project": "wagalo",
       "license": "AGPL-3.0-or-later",
-      "adaptation": "Source implementation imported; explicit Siftwing storage seam and extensionful imports. Correct passage offsets; generic planning default; retained evidence validation.",
-      "destination": "packages/research/passage.ts"
+      "adaptation": "Source implementation imported; explicit Siftwing storage seam and extensionful imports. Correct passage offsets; generic planning default; retained evidence validation. Bounded Markdown-link passage boundaries retain destinations and original offsets; consume selected original candidates once to prevent duplicate context budget use. Preserve existing window ranking/selection and repair selected clipped context using bounded Wigolo paragraphs, original offsets and existing total limits.",
+      "destination": "packages/research/passage.ts",
+      "targetSha256": "7d6968c0e0738a7f9656352db42debcdeae3d9fcbe318fb48fd40d32b09d0b7a"
     },
     {
       "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
@@ -177,8 +180,9 @@
       "source": "src/lib/wagalo/specialty.ts",
       "project": "wagalo",
       "license": "AGPL-3.0-or-later",
-      "adaptation": "Selected bounded deepResearch function preserved; synthesis and unrelated specialty imports excluded. Rehydrate evidence and checkpoint attempts; stop duplicate physical requests and zero allowance acquisition.",
-      "destination": "packages/research/collect.ts"
+      "adaptation": "Selected bounded deepResearch function preserved; synthesis and unrelated specialty imports excluded. Rehydrate evidence and checkpoint attempts; stop duplicate physical requests and zero allowance acquisition. Preserve question context in generic research planning; use available bounded attachment allowance, classify generic document links by path, and follow linked portal relations with explicit unattempted-link warnings. Direct and linked legal-anchor followups enqueue and dispatch only on non-evidence legal tracks; generic research preserves ordinary linked documents without forced legislative queries, including resumed stale anchor queues. Selected generic researchEvidenceLinks children also enter the existing version-specific documentEdges/checkpoint as related before acquisition, preserving typed relations and deduplication; failed downloads remain relationships rather than acquired evidence.",
+      "destination": "packages/research/collect.ts",
+      "targetSha256": "611e73819394a6bd4e373b2db5a70d0a7031c2946a7732ed79ef7c5eb0538c45"
     },
     {
       "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
@@ -187,8 +191,9 @@
       "source": "src/lib/wagalo/jobs.ts",
       "project": "wagalo",
       "license": "AGPL-3.0-or-later",
-      "adaptation": "Lifecycle/checkpoint/pause/resume/recovery pattern adapted as shared platform run driver; original shallow top-three job loop is not imported.",
-      "destination": "packages/research/index.ts"
+      "adaptation": "Lifecycle/checkpoint/pause/resume/recovery pattern adapted as shared platform run driver; original shallow top-three job loop is not imported. Native Longmont acquisition adapter uses existing collector budget seams and durable route/query/download provenance; interrupted native dispatch charged without retry. Durable explicit attachment byte budget forwarded to native and ordinary acquisitions with per-source admission receipts. Explicit browser-plan integration reuses owned renderer and persisted collector fetch ledger, with conservative interrupted-attempt quotas and separate DOM/original source receipts. Preserve explicit partial discovery outcomes; contextual institutional ranking boost prevents unrelated court results outranking council questions.",
+      "destination": "packages/research/index.ts",
+      "targetSha256": "05b911239a4797b9367ac09a82790a3b1d710aa1b2e6d65115c8a7e0296727fa"
     },
     {
       "project": "wagalo",
@@ -438,7 +443,8 @@
       "source": "src/extraction/schema.ts",
       "sourceSha256": "dd64415b4c5c0d1940d4e94da32cc8d92840fe4a072f4c217899697a25494e00",
       "destination": "packages/extraction/vendor/wigolo/extraction/schema.ts",
-      "adaptation": "Selected original type-only JsonSchema interface; runtime LLM schema pipeline excluded."
+      "adaptation": "Extend formerly type-only import with upstream deterministic extractor/helpers; remove original lines4-5(model imports),21-24(model options),343-407(async fallback); change .js suffixes to .ts. Exact original-text grounding/local validation supplied by packages/extraction/schema.ts; no upstream provider execution.",
+      "targetSha256": "8bce12aa501fde5c1dd8da6164e0ef46c7699e086a24cef175bd8d7c7f805e64"
     },
     {
       "project": "wigolo",
@@ -518,7 +524,8 @@
       "source": "sdks/python/src/wigolo/_client.py",
       "sourceSha256": "a58d29bcd59fa30b7374f7faabfc707c721f2fa60f695c9059c68484995f275a",
       "destination": "sdks/python/src/siftwing/_client.py",
-      "adaptation": "Adapt actual urllib Request/opener/header/request/error/context-manager/optional-parameter dispatch flow; keep loopback proxy bypass and thin server-owned semantics. Remove Wigolo manifest and daemon-autospawn; use shared Siftwing tools endpoint and unwrap data; map stable helper arguments. Add no-redirect policy, bounded JSON reads/requests, configuration validation, env/file secret references; omit raw error body and unsanitized connection causes. Socket timeout remains documented connect/read inactivity, no invented total cancellation."
+      "adaptation": "Adapt actual urllib Request/opener/header/request/error/context-manager/optional-parameter dispatch flow; keep loopback proxy bypass and thin server-owned semantics. Remove Wigolo manifest and daemon-autospawn; use shared Siftwing tools endpoint and unwrap data; map stable helper arguments. Add no-redirect policy, bounded JSON reads/requests, configuration validation, env/file secret references; omit raw error body and unsanitized connection causes. Socket timeout remains documented connect/read inactivity, no invented total cancellation. Caller-schema extraction forwards optional explicit broker route and completion limits; server owns strict validation and retained source binding.",
+      "targetSha256": "bc52356c74558dedf9e5a577282bd472fab2e6be3ebd3248a36b2f9b4f795aa6"
     },
     {
       "license": "AGPL-3.0-only",
@@ -529,6 +536,378 @@
       "sourceSha256": "7430c6a5089804d919b4fa3d4ce5249115461d9beb5f9232fa1651f6b348d4d9",
       "destination": "sdks/python/src/siftwing/_errors.py",
       "adaptation": "Rename exception hierarchy, retain status and Retry-After fields; adapt server code metadata; remove raw-body/provider detail fields to avoid credential reflection."
+    },
+    {
+      "adaptation": "Selected actual callOpenAIText/callAnthropicText/callGeminiText explicit request and text extraction blocks; replaced SDK transport with documented REST HTTP, retained no implicit model choice, expanded text-block validation and truthful reported model/usage attributes, rejected tools and incomplete responses.",
+      "sourceSha256": "4b773f306fed209a2466cc2644b43a91b5eaa4b0880b1326968b1e56aa39347f",
+      "destination": "packages/broker/hosted-adapters.ts",
+      "project": "wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "license": "AGPL-3.0-only",
+      "source": "src/integrations/cloud/llm/text-adapters.ts"
+    },
+    {
+      "adaptation": "Reuse actual readLimitedBytes from existing Wagalo vendor for the hosted response cap; signal-bound stream wrapper adds stalled-body cancellation without replacing the upstream reader.",
+      "sourceSha256": "07a9143d61b0bc425beca5e6b654e2f44220c4723bc65bcaf0ff6cefb8e8f832",
+      "destination": "packages/broker/hosted-adapters.ts",
+      "project": "wagalo",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "repository": "https://github.com/scottconverse/wagalo",
+      "license": "AGPL-3.0-or-later",
+      "source": "src/lib/wagalo/http.ts"
+    },
+    {
+      "project": "wagalo",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "license": "AGPL-3.0-or-later",
+      "source": "src/lib/wagalo/document-worker.ts",
+      "sourceSha256": "f14c9dd88152783eff2e87dcd5a9936f41ce315c6b95f6131cb6b66ef2d2bc0c",
+      "repository": "https://github.com/scottconverse/wagalo",
+      "destination": "packages/documents/document-worker.ts",
+      "adaptation": "Actual bounded settlement/abort/timeout lifecycle adapted from worker thread to owned Python JSON process tree; public caller signal replaces upstream global operation context."
+    },
+    {
+      "project": "wagalo",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "license": "AGPL-3.0-or-later",
+      "source": "bin/document-worker.mjs",
+      "sourceSha256": "d2e31eec4dff2e1aba1a807f50bfb8797e765d69cdde51831779aeffb58808ba",
+      "repository": "https://github.com/scottconverse/wagalo",
+      "destination": "packages/documents/worker.py",
+      "adaptation": "Bounded render scale formula and document/text limits retained; different required Docling/RapidOCR Python backend adds page ledger, source channels and CPU provenance. Preserve raw OCR cells and original coordinates; qualify horizontal ordering against native body traversal only with unique nonoverlapping matches; warn and retain uncertain output when orientation or alignment is unqualified. Integrate single-inference directional metadata adapter while preserving raw cells, original geometry and explicit uncertainty.",
+      "targetSha256": "ba74b658aa5765277803899d88e2de75f9486f04a5b3702e6d8c80e0bedecf73"
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "packaging/install.sh#download,verify_sha256,install_runtime",
+      "sourceSha256": "51f97144d7a6531ffb40e2e54bdf1203e95b1247653b6ec312c4a275904756f0",
+      "destination": "packages/installer/assets.mjs",
+      "adaptation": "Translate pinned runtime download and complete SHA256 verification flow to Windows-compatible Node file operations. Add bounded streaming, exclusive cache ownership, verified cache reuse, and interrupted-download recovery with exact HTTP Range and validator checks. Require caller-supplied reviewed pins; no automatic runtime installation or executable launch. Explicit local archive streaming into the same verified cache is new offline integration glue; local sources forbid URL ambiguity and direct UNC paths.",
+      "targetSha256": "968203f047997adecb5d74fc5c4867d33da365c74b4aa0b6ad80146638930d2c"
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "packaging/install.sh#install_runtime",
+      "sourceSha256": "51f97144d7a6531ffb40e2e54bdf1203e95b1247653b6ec312c4a275904756f0",
+      "destination": "packages/installer/Expand-VerifiedRuntime.ps1",
+      "adaptation": "Adapt checksum-before-runtime-extraction and private runtime scope from the upstream shell installer. Replace platform tar extraction with Windows ZIP validation and bounded copying to an owned staging directory, followed by atomic new-version publication. Reject traversal, reparse parents, symbolic links, filename collisions and existing destinations; never execute extracted files."
+    },
+    {
+      "license": "AGPL-3.0-or-later",
+      "sourceSha256": "c1ccbaf1bda6ca4fd8e9441bc61de5bf49d47477b762558284d936469c5304e5",
+      "project": "wagalo",
+      "source": "src/lib/wagalo/synthesis.ts",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "repository": "https://github.com/scottconverse/wagalo",
+      "destination": "packages/synthesis/vendor/wagalo/claims.ts",
+      "adaptation": "validateClaims function copied verbatim with attribution; direct endpoint/env fetch excluded in favor of explicit broker route."
+    },
+    {
+      "license": "AGPL-3.0-only",
+      "sourceSha256": "a0863c4a23810fcf0bcb7dde82bb30853decabdc7a09ff264d6c2e07afd60f7b",
+      "project": "wigolo",
+      "source": "src/research/citation-graph.ts",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "destination": "packages/synthesis/vendor/wigolo/research/citation-graph.ts",
+      "adaptation": "Whole implementation copied; only type-import extension changed. Confidence is never exposed as semantic certainty."
+    },
+    {
+      "license": "AGPL-3.0-only",
+      "sourceSha256": "3d13b957dec5358c54d58485256c15d5bbc775181ccf01e8fcb2cae6e6a92e61",
+      "project": "wigolo",
+      "source": "src/types.ts",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "destination": "packages/synthesis/vendor/wigolo/types.ts",
+      "adaptation": "CitationGraphEntry lines813-817 copied verbatim, excluding unrelated types."
+    },
+    {
+      "project": "wagalo",
+      "repository": "https://github.com/scottconverse/wagalo",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "license": "AGPL-3.0-or-later",
+      "source": "src/lib/wagalo/document-worker.ts",
+      "sourceSha256": "f14c9dd88152783eff2e87dcd5a9936f41ce315c6b95f6131cb6b66ef2d2bc0c",
+      "via": "packages/documents/document-worker.ts",
+      "viaSha256": "32893275dbcd464ab7dcf619785891cd1f2f0c62986c65a20087ee614387a637",
+      "destination": "packages/subscriptions/worker.ts",
+      "adaptation": "Actual existing Wagalo-derived subprocess spawn/settled/finish/stop/abort/timer/close lifecycle reused first. Generalizes Python argv to direct official CLI argv and stdin, retains owned Windows taskkill tree or POSIX process-group termination, waits for both child close and tree termination callback, adds bounded JSONL/stdout/stderr and secret-safe error codes."
+    },
+    {
+      "project": "wagalo",
+      "repository": "https://github.com/scottconverse/wagalo",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "license": "AGPL-3.0-or-later",
+      "source": "src/lib/wagalo/diagnostics.ts",
+      "sourceSha256": "6eb48a8a037bec321cef9a314ab2284318d79a59748142ed97313f7a09a808c6",
+      "destination": "packages/diagnostics/index.mjs",
+      "adaptation": "Adapted diagnostics() node/platform fields and providers catalog-map plus explicit lastRequest telemetry distinction. New aggregation adapters required because upstream globals/store/profile/engines do not match shared platform. Project sanitized stronger-engine historical receipt results without treating imports as current executor qualification."
+    },
+    {
+      "project": "wigolo",
+      "source": "packaging/install.sh",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "sourceSha256": "51f97144d7a6531ffb40e2e54bdf1203e95b1247653b6ec312c4a275904756f0",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "destination": "packages/installer/windows.mjs",
+      "adaptation": "Adapted per-user private runtime, fail-before-success and retain-user-data lifecycle; actual ensureAsset and verified ZIP extractor reused directly. Excluded automatic warmup, PATH/global package writes, scheduled tasks and automatic app shutdown; staged immutable versions and explicit readiness are new glue. Provision new owned lifecycle glue that invokes existing service.close and platform.close; require explicit managed stop before upgrade/uninstall and retain data/config. Extend same verified ZIP/staging/layout lifecycle with strict optional browser role, exact executable bytes/hash, process-scoped managed path or inherited-path clearing, and exact legacy launcher migration; no default browser download or launch.",
+      "targetSha256": "31d31c5936e857d62e10a56fdde8f244b86f89d742b64afcbe7a512cf9795388"
+    },
+    {
+      "project": "wagalo",
+      "source": "windows/Install.ps1",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "license": "AGPL-3.0-or-later",
+      "sourceSha256": "fb6bd99b62379d2de63e808fa371a9ca80fb7290ae70dd2fa0798c3ebbc676fd",
+      "repository": "https://github.com/scottconverse/wagalo",
+      "destination": "packages/installer/Manage-Siftwing.ps1",
+      "adaptation": "Adapted per-user private runtime, fail-before-success and retain-user-data lifecycle; actual ensureAsset and verified ZIP extractor reused directly. Excluded automatic warmup, PATH/global package writes, scheduled tasks and app shutdown; staged immutable versions and explicit readiness are new glue."
+    },
+    {
+      "project": "wagalo",
+      "source": "windows/Uninstall.ps1",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "license": "AGPL-3.0-or-later",
+      "sourceSha256": "d43df7b8d4438cb9ed5b3ccd59b5899a5cc1c484bf1d68d15a17b7dfc3a7b09e",
+      "repository": "https://github.com/scottconverse/wagalo",
+      "destination": "packages/installer/windows.mjs",
+      "adaptation": "Adapted per-user private runtime, fail-before-success and retain-user-data lifecycle; actual ensureAsset and verified ZIP extractor reused directly. Excluded automatic warmup, PATH/global package writes, scheduled tasks and automatic app shutdown; staged immutable versions and explicit readiness are new glue. Provision new owned lifecycle glue that invokes existing service.close and platform.close; require explicit managed stop before upgrade/uninstall and retain data/config. Extend same verified ZIP/staging/layout lifecycle with strict optional browser role, exact executable bytes/hash, process-scoped managed path or inherited-path clearing, and exact legacy launcher migration; no default browser download or launch.",
+      "targetSha256": "31d31c5936e857d62e10a56fdde8f244b86f89d742b64afcbe7a512cf9795388"
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "packaging/install.sh#download,verify_sha256,install_runtime",
+      "sourceSha256": "51f97144d7a6531ffb40e2e54bdf1203e95b1247653b6ec312c4a275904756f0",
+      "destination": "packages/installer/Bootstrap-Siftwing.ps1",
+      "adaptation": "Adapt Wigolo pinned private-runtime download/checksum/extract flow to built-in Windows PowerShell5.1; reuse existing verified ZIP extractor directly. Bootstrap without Node/Pwsh using bounded .NET streaming and owned cache/root, with no global installation, application activation or model execution."
+    },
+    {
+      "sourceSha256": "b1c34e159cef022ac8e82ce29ad31601a25ad92c8ee952820f9e679c59ec7172",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "adaptation": "Attribution header; settle imports adapted to .ts and existing logger/types",
+      "source": "src/lib/wagalo/containment.ts",
+      "targetSha256": "4343ced30d07ae21e2fe281e2f10fe102235888f8d28fd810b2de7631696631a",
+      "license": "AGPL-3.0-or-later",
+      "project": "wagalo",
+      "sourceGitBlobSha256": "3cab82cc9bdab472caae7113bb41091d1425cf24172356775acb056e9d100132",
+      "repository": "https://github.com/scottconverse/wagalo",
+      "destination": "packages/browser/vendor/wagalo/containment.ts"
+    },
+    {
+      "sourceSha256": "0dbf3b00f1dd2285c12cb5dd023173a0b9987c34cf52a3ffc0d2ee3c3681f520",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "adaptation": "Attribution header; settle imports adapted to .ts and existing logger/types",
+      "source": "src/fetch/settle.ts",
+      "targetSha256": "b8632dc44743ca5dd6d9cb93e365690ab8c0c78dce8597bb73f30d1bbafe02ea",
+      "license": "AGPL-3.0-only",
+      "project": "wigolo",
+      "sourceGitBlobSha256": "0dbf3b00f1dd2285c12cb5dd023173a0b9987c34cf52a3ffc0d2ee3c3681f520",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "destination": "packages/browser/vendor/wigolo/fetch/settle.ts"
+    },
+    {
+      "sourceSha256": "5b0ac965ee270197b8b96529be4da46b8d76287b0bd74ae89e14bc8e0a3120e6",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "adaptation": "Attribution header; settle imports adapted to .ts and existing logger/types",
+      "source": "src/fetch/hydration-probe.ts",
+      "targetSha256": "7979111dc104093c7fb86ff4d66f9a383ab722f684633c487b9e77280757eea8",
+      "license": "AGPL-3.0-only",
+      "project": "wigolo",
+      "sourceGitBlobSha256": "5b0ac965ee270197b8b96529be4da46b8d76287b0bd74ae89e14bc8e0a3120e6",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "destination": "packages/browser/vendor/wigolo/fetch/hydration-probe.ts"
+    },
+    {
+      "sourceSha256": "d315b56a0f6f445113d881315de6d6b795a6864ff3394a0f73dd3312695fd63a",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "adaptation": "Actual abortRejection function only",
+      "source": "src/util/abort.ts",
+      "targetSha256": "142235afca6c7d87f1d14ea0d73c0ee90f0d2596ee80c5323d56a217a3cd9ed6",
+      "license": "AGPL-3.0-only",
+      "project": "wigolo",
+      "sourceGitBlobSha256": "d315b56a0f6f445113d881315de6d6b795a6864ff3394a0f73dd3312695fd63a",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "destination": "packages/browser/vendor/wigolo/util/abort.ts"
+    },
+    {
+      "project": "wagalo",
+      "adaptation": "Owned waiting fork, containment before launch, bounded IPC and physical worker settlement",
+      "sourceSha256": "1351969a1ff4df8e1674284e270d25ba5da58d08646bd61f07341ab684b42609",
+      "source": "src/lib/wagalo/browser-worker.ts",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "sourceGitBlobSha256": "07bf4256558575bc8c8d4cf3ab9026a28b11a2d06a72b4aa221bc02e4d323484",
+      "targetSha256": "00f7375c6193a64e829de93f932a4e2cf266a273f9c15bcce069b17472d064d4",
+      "repository": "https://github.com/scottconverse/wagalo",
+      "license": "AGPL-3.0-or-later",
+      "destination": "packages/browser/index.ts"
+    },
+    {
+      "project": "wagalo",
+      "adaptation": "Owned launchServer IPC and close/disconnect lifecycle; direct browser egress excluded",
+      "sourceSha256": "669ddbd66b5569f6fd07d7a511ce8052497689be69e3118ec327f423c81bca9f",
+      "source": "bin/browser-worker.mjs",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "sourceGitBlobSha256": "0f62ba507c5976da43a7fb7da457df39f5453360ad2bb1a4e8f4c67c38366804",
+      "targetSha256": "fe793405cfae3ac543121257603d56b097c88591b0ec3337d21a7739ee00f5ed",
+      "repository": "https://github.com/scottconverse/wagalo",
+      "license": "AGPL-3.0-or-later",
+      "destination": "packages/browser/worker.mjs"
+    },
+    {
+      "project": "wagalo",
+      "adaptation": "Fresh context capture and close order; stealth clearance and challenge interaction excluded",
+      "sourceSha256": "4a85273dc998c34b0ee1d5218761b0d6441f105ae6b8bc552fcd6de22a5d9c14",
+      "source": "src/lib/wagalo/browser-session.ts",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "sourceGitBlobSha256": "f0462f30f39337150ade25213b1c9bd9af6ee98bc5f954fc3c589632f125c649",
+      "targetSha256": "fe793405cfae3ac543121257603d56b097c88591b0ec3337d21a7739ee00f5ed",
+      "repository": "https://github.com/scottconverse/wagalo",
+      "license": "AGPL-3.0-or-later",
+      "destination": "packages/browser/worker.mjs"
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/cli/tui/config-writer-toml.ts",
+      "sourceSha256": "de325a7b35ba1bbb171fe724cf934832d9170d32bfdfaf0a40c9a345e33442af",
+      "destination": "packages/config/index.mjs",
+      "targetSha256": "9634e5863ceb810911fd2343fb59616dc3f09bb608556201bc7b5b8b5b40caf9",
+      "adaptation": "Adapted only writeTomlConfig's @iarna/toml parse import, empty-object initialization and raw.trim() nonempty parse guard; no writer, backup, default-path lookup or mutations imported. New Siftwing glue bounds reads to 64 KiB, validates strict hardware/discovery policy with existing Zod, normalizes keys and emits safe hashed receipt."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/crawl/sitemap.ts",
+      "target": "packages/discovery/vendor/wigolo/crawl/sitemap.ts",
+      "sourceSha256": "f7f47fc927beefa4c2623853517242d64201b73462fb8768980e9d88504595cc",
+      "targetSha256": "f7f47fc927beefa4c2623853517242d64201b73462fb8768980e9d88504595cc",
+      "adaptations": [
+        "None; pure sitemap parsers imported byte-for-byte. Recursive/error-swallowing orchestration excluded."
+      ],
+      "destination": "packages/discovery/vendor/wigolo/crawl/sitemap.ts",
+      "adaptation": "None; pure sitemap parsers imported byte-for-byte. Recursive/error-swallowing orchestration excluded."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "source": "src/search/highlights.ts",
+      "destination": "packages/research/paragraphs.ts",
+      "license": "AGPL-3.0-only",
+      "sourceSha256": "481e7a1d32ad26049a6c5a04186ad23108ee7bd0e28285d9d32810ff1ea34dac",
+      "sourceSelectionSha256": "5f7e2cd90eebff844c203087b6aac99c05e2dc2da76e154aa709290d5ae7c965",
+      "sourceSelection": "splitIntoPassages function only",
+      "targetSha256": "6321f59287656ab522a30f348a4c95f4ef5683cdf3d7b86d5b2da95defb6be01",
+      "adaptation": "Import original offset-aware blank-line block walk verbatim. Local adapters retain nonempty blocks at most2000chars, without original500char truncation or content-type filters; preserve existing Wagalo scorer and acquisition/passage budgets."
+    },
+    {
+      "project": "rapidocr",
+      "version": "3.10.0",
+      "license": "Apache-2.0",
+      "repository": "https://github.com/RapidAI/RapidOCR",
+      "source": "rapidocr/main.py",
+      "sourceSha256": "9724e52bb7f183569f00cb530b9e8edbc94da0b855cc0a494b26dcdee1a44bf3",
+      "sourceBasis": "Actual installed pinned distribution bytes; no repository commit equivalence claimed",
+      "targetSha256": "763e4a78ca0f104f8b5dbdcfd5e206980c690591420f03407a615004d5107ac6",
+      "adaptation": "Reuse pinned single-inference crop/classifier/filter/native-sort contracts and adapt Docling OCR conversion loop to retain exact direction metadata, original page-region geometry and raw-cell identity. Normalize measured quadrilateral text bases into a shared affine frame for native ordering; retain horizontal body mapping. Reject contract drift and inconsistent geometry; no additional inference or text repair.",
+      "destination": "packages/documents/ocr_order.py"
+    },
+    {
+      "project": "rapidocr",
+      "version": "3.10.0",
+      "license": "Apache-2.0",
+      "repository": "https://github.com/RapidAI/RapidOCR",
+      "source": "rapidocr/utils/process_img.py",
+      "sourceSha256": "abaf2ed615878f618a372cba6157bc6c41a494e05f6c41bf9f7c5c2ba1ee5772",
+      "sourceBasis": "Actual installed pinned distribution bytes; no repository commit equivalence claimed",
+      "targetSha256": "763e4a78ca0f104f8b5dbdcfd5e206980c690591420f03407a615004d5107ac6",
+      "adaptation": "Reuse pinned single-inference crop/classifier/filter/native-sort contracts and adapt Docling OCR conversion loop to retain exact direction metadata, original page-region geometry and raw-cell identity. Normalize measured quadrilateral text bases into a shared affine frame for native ordering; retain horizontal body mapping. Reject contract drift and inconsistent geometry; no additional inference or text repair.",
+      "destination": "packages/documents/ocr_order.py"
+    },
+    {
+      "project": "rapidocr",
+      "version": "3.10.0",
+      "license": "Apache-2.0",
+      "repository": "https://github.com/RapidAI/RapidOCR",
+      "source": "rapidocr/ch_ppocr_cls/main.py",
+      "sourceSha256": "a48b3197d5588f035668f5adfc6d60006fcd851049a840ad03718c57cead2c45",
+      "sourceBasis": "Actual installed pinned distribution bytes; no repository commit equivalence claimed",
+      "targetSha256": "763e4a78ca0f104f8b5dbdcfd5e206980c690591420f03407a615004d5107ac6",
+      "adaptation": "Reuse pinned single-inference crop/classifier/filter/native-sort contracts and adapt Docling OCR conversion loop to retain exact direction metadata, original page-region geometry and raw-cell identity. Normalize measured quadrilateral text bases into a shared affine frame for native ordering; retain horizontal body mapping. Reject contract drift and inconsistent geometry; no additional inference or text repair.",
+      "destination": "packages/documents/ocr_order.py"
+    },
+    {
+      "project": "rapidocr",
+      "version": "3.10.0",
+      "license": "Apache-2.0",
+      "repository": "https://github.com/RapidAI/RapidOCR",
+      "source": "rapidocr/ch_ppocr_det/main.py",
+      "sourceSha256": "2eafafe2e22f91493edce1f8acc7e4eb8ebb4af26e39466eeafe4e23802a76aa",
+      "sourceBasis": "Actual installed pinned distribution bytes; no repository commit equivalence claimed",
+      "targetSha256": "763e4a78ca0f104f8b5dbdcfd5e206980c690591420f03407a615004d5107ac6",
+      "adaptation": "Reuse pinned single-inference crop/classifier/filter/native-sort contracts and adapt Docling OCR conversion loop to retain exact direction metadata, original page-region geometry and raw-cell identity. Normalize measured quadrilateral text bases into a shared affine frame for native ordering; retain horizontal body mapping. Reject contract drift and inconsistent geometry; no additional inference or text repair.",
+      "destination": "packages/documents/ocr_order.py"
+    },
+    {
+      "project": "docling",
+      "version": "2.137.0",
+      "license": "MIT",
+      "repository": "https://github.com/docling-project/docling",
+      "source": "docling/models/stages/ocr/rapid_ocr_model.py",
+      "sourceSha256": "9b1c18f5f08eabf14be85ce7ea7450ce3f9fece10f43dd1119bca8c32075fdc9",
+      "sourceBasis": "Actual installed pinned distribution bytes; no repository commit equivalence claimed",
+      "targetSha256": "763e4a78ca0f104f8b5dbdcfd5e206980c690591420f03407a615004d5107ac6",
+      "adaptation": "Reuse pinned single-inference crop/classifier/filter/native-sort contracts and adapt Docling OCR conversion loop to retain exact direction metadata, original page-region geometry and raw-cell identity. Normalize measured quadrilateral text bases into a shared affine frame for native ordering; retain horizontal body mapping. Reject contract drift and inconsistent geometry; no additional inference or text repair.",
+      "destination": "packages/documents/ocr_order.py"
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/extraction/llm-fallback.ts",
+      "sourceSha256": "650a424f469d6c92ea9e1c3fcdd42351d1f7fb20a5e5e6e477b667720e901d24",
+      "destination": "packages/extraction/model-schema.ts",
+      "adaptation": "Copy mergeOnlyMissing lines153-163; adapt missing-only/schema prompt lines165-175 to bounded canonical retained text. Upstream model/cache execution excluded; existing Siftwing broker owns explicit frozen route generation and receipts. Local strict validation, exact retained-prefix grounding, source/route revalidation and at most one protocol repair under one deadline are Siftwing glue.",
+      "targetSha256": "4c92c5c2ce4d64540c38bd68e083ed5a79050f1303bc6b1c9cb2cd959e332fe0"
+    },
+    {
+      "project": "wagalo",
+      "repository": "https://github.com/scottconverse/wagalo",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "license": "AGPL-3.0-or-later",
+      "source": "src/lib/wagalo/synthesis.ts",
+      "sourceSha256": "c1ccbaf1bda6ca4fd8e9441bc61de5bf49d47477b762558284d936469c5304e5",
+      "destination": "packages/extraction/model-schema.ts",
+      "adaptation": "Adapt line21 untrusted-source JSON envelope and line24 plain JSON/fence-removal pattern. Upstream HTTP/token/model selection and claims synthesis excluded. Existing broker and exact retained-prefix field grounding own Siftwing completion.",
+      "targetSha256": "4c92c5c2ce4d64540c38bd68e083ed5a79050f1303bc6b1c9cb2cd959e332fe0"
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "source": "src/search/core/lexical-alignment.ts",
+      "destination": "packages/research/vendor/wigolo/lexical-alignment.ts",
+      "license": "AGPL-3.0-only",
+      "sourceSha256": "213dc3b1f74856bbc3860cfe8be1cb2159802f3ecb05f2e7695ffdd355f907cb",
+      "targetSha256": "861848396e5c0debace2d33c8d0f0c01611cfb0b4db9b9cb1235f03063036270",
+      "adaptation": "Full source preserved except annotated export of original tokenizer. Reuse English ASCII surface-token/stopword matching for Wagalo candidate overlap only; primary-authority, RRF, stable order, legal/noise branches and seed acquisition priority remain owned by existing code. No stemming, multilingual or semantic relevance claim."
     }
   ],
   "schemaVersion": 1

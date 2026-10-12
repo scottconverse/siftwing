@@ -39,6 +39,12 @@ async function inspectResearch() {
   researchPacket = await call('research_result', { runId: researchSelected });
   const panel = document.createElement('div');
   message(panel, `Collection outcome: ${researchPacket.outcome || 'pending'}. Semantic factual support is not verified.`);
+  if (researchPacket.browser) {
+    const browser = researchPacket.browser;
+    message(panel, `Browser sources: ${browser.attempts.length}/${browser.plan.urls.length} attempted. Charged response-byte allowance: ${browser.chargedResponseBytes}/${browser.plan.maxTotalBytes}. Known actual bytes: ${browser.actualKnownResponseBytes ?? 'unknown after interruption or failure'}.`);
+    for (const attempt of browser.attempts) message(panel, `Browser source ${attempt.requestedUrl}: ${attempt.status}. DOM text and original HTTP responses are retained separately; coverage remains partial.`);
+    for (const omission of browser.omissions) message(panel, `Browser omission: ${JSON.stringify(omission)}`);
+  }
   if (researchPacket.stopReason) message(panel, `Stopped: ${researchPacket.stopReason}`);
   for (const requirement of researchPacket.requirements || []) message(panel, `${requirement.label}: ${requirement.status}`);
   if ((researchPacket.evidenceIds || []).length) await renderSources(panel, researchPacket.evidenceIds);
@@ -70,12 +76,19 @@ action('sourceSearch', async () => {
 });
 action('sourceFetch', async () => {
   $('sourceResults').textContent = 'Acquiring source…';
-  try { const result = await call('web_fetch', { url: $('sourceUrl').value, maxChars: 2000 }); $('discoveryReceipt').textContent = JSON.stringify(result, null, 2); sourceEvidence = result.evidenceId; if (!sourceEvidence) throw new Error(result.message || 'No source evidence was acquired'); const panel = document.createElement('div'); await renderSources(panel, [sourceEvidence]); $('sourceResults').replaceChildren(panel); inspectEvidence(sourceEvidence); status(`Retained source ${sourceEvidence}`); }
+  try { const result = await call('web_fetch', { url: $('sourceUrl').value, maxChars: 2000, maxDownloadBytes: Number($('sourceDownloadBytes').value) }); $('discoveryReceipt').textContent = JSON.stringify(result, null, 2); sourceEvidence = result.evidenceId; if (!sourceEvidence) throw new Error(result.message || 'No source evidence was acquired'); const panel = document.createElement('div'); await renderSources(panel, [sourceEvidence]); $('sourceResults').replaceChildren(panel); inspectEvidence(sourceEvidence); status(`Retained source ${sourceEvidence}`); }
   catch (error) { $('sourceResults').textContent = `Source acquisition failed: ${error.message}`; throw error; }
 });
-action('sourceExtract', async () => { const evidenceId = sourceEvidence || $('evidenceId').value; if (!evidenceId) throw new Error('Acquire or select a retained source first'); const result = await call('document_extract', { evidenceId, mode: $('extractMode').value, maxChars: 10000 }); $('discoveryReceipt').textContent = JSON.stringify(result, null, 2); status(`Extracted ${result.mode || $('extractMode').value} from ${evidenceId}`); });
+$('extractMode').addEventListener('change', () => { $('extractSchemaLabel').hidden = $('extractMode').value !== 'schema'; $('extractModelOptions').hidden = $('extractMode').value !== 'schema'; });
+action('sourceExtract', async () => { const evidenceId = sourceEvidence || $('evidenceId').value; if (!evidenceId) throw new Error('Acquire or select a retained source first'); const mode = $('extractMode').value; const schema = mode === 'schema' ? JSON.parse($('extractSchema').value) : undefined; const useModel = mode === 'schema' && $('extractModelCompletion').checked; const routeId = $('extractRouteId').value.trim(); if (useModel && !routeId) throw new Error('Choose an explicit retained completion route'); const result = await call('document_extract', { evidenceId, mode, ...(schema ? { schema } : {}), ...(useModel ? { routeId, maxTokens: Number($('extractTokens').value), timeoutMs: Number($('extractDeadline').value) * 1000, maxRepairs: $('extractRepair').checked ? 1 : 0 } : {}), maxChars: 10000 }); $('discoveryReceipt').textContent = JSON.stringify(result, null, 2); status(`Extracted ${result.mode || mode} from ${evidenceId}${result.status ? ` · ${result.status}` : ''}`); });
+function researchBrowserPlan(prefix) {
+  const urls = lines(`${prefix}BrowserUrls`);
+  if (!urls.length) return undefined;
+  const read = (suffix, min, max, multiplier = 1) => { const value = Number($(`${prefix}Browser${suffix}`).value) * multiplier; if (!Number.isSafeInteger(value) || value < min || value > max) throw new Error(`Invalid browser ${suffix} budget`); return value; };
+  return { urls, maxRequests: read('Requests', 1, 100), maxTotalBytes: read('Bytes', 1, 20000000), maxResponseBytes: read('ResponseBytes', 1, 2000000), timeoutMs: read('Deadline', 1000, 60000, 1000) };
+}
 action('researchStart', async () => {
-  const run = await call('research_create', { question: $('researchQuestion').value, requirements: lines('researchRequirements'), seedUrls: lines('researchSeeds'), maxSearches: Number($('researchSearches').value), maxFetches: Number($('researchFetches').value), deadlineMs: Number($('researchDeadline').value) * 1000 });
+  const run = await call('research_create', { browser: researchBrowserPlan('research'), question: $('researchQuestion').value, requirements: lines('researchRequirements'), seedUrls: lines('researchSeeds'), maxSearches: Number($('researchSearches').value), maxFetches: Number($('researchFetches').value), maxDownloadBytes: Number($('researchDownloadBytes').value), deadlineMs: Number($('researchDeadline').value) * 1000 });
   researchSelected = run.id; await refreshResearch(); status(`Started research ${run.id}`);
 });
 action('researchInspect', inspectResearch);

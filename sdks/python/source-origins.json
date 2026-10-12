@@ -12,12 +12,13 @@
         "Adapt actual urllib Request/opener/header/request/error/context-manager/optional-parameter dispatch flow; keep loopback proxy bypass and thin server-owned semantics.",
         "Remove Wigolo manifest and daemon-autospawn; use shared Siftwing tools endpoint and unwrap data; map stable helper arguments.",
         "Add no-redirect policy, bounded JSON reads/requests, configuration validation, env/file secret references; omit raw error body and unsanitized connection causes.",
-        "Socket timeout remains documented connect/read inactivity, no invented total cancellation."
+        "Socket timeout remains documented connect/read inactivity, no invented total cancellation.",
+        "Caller-schema extraction forwards optional explicit broker route and completion limits; server owns strict validation and retained source binding."
       ],
       "target": "sdks/python/src/siftwing/_client.py",
       "sourceSha256": "a58d29bcd59fa30b7374f7faabfc707c721f2fa60f695c9059c68484995f275a",
       "source": "sdks/python/src/wigolo/_client.py",
-      "targetSha256": "ea4a517ec4245d0c5efbcbe673bda1f512872494d026476707df8d3fac3f7d54"
+      "targetSha256": "bc52356c74558dedf9e5a577282bd472fab2e6be3ebd3248a36b2f9b4f795aa6"
     },
     {
       "adaptations": [

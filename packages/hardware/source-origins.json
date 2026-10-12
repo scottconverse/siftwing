@@ -39,5 +39,10 @@
     "probe.ts: bounded readonly active Windows adapter registry/CIM and NVIDIA telemetry",
     "scheduler.ts: FIFO shared GPU coordination and honest cancellation"
   ],
-  "hashBasis": "Target hashes describe canonical Git blobs with LF line endings; source hashes describe pinned upstream bytes."
+  "hashBasis": "Target hashes describe canonical Git blobs with LF line endings; source hashes describe pinned upstream bytes.",
+  "runtimePolicyGlue": {
+    "target": "packages/hardware/scheduler.ts",
+    "targetSha256": "a7fbcce35da4fa4bf345b928407fd1f88798bf657d18d21958e81f02e93754d3",
+    "adaptation": "Optional per-operation hardware receipt/resolver evaluated inside existing acquired lane, retaining cancellation settlement and imported semaphore exclusivity; explicit null excludes remote lanes from local hardware claims."
+  }
 }

@@ -1,0 +1,105 @@
+{
+  "imports": [
+    {
+      "project": "wagalo",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "license": "AGPL-3.0-or-later",
+      "source": "src/lib/wagalo/document-worker.ts",
+      "target": "packages/documents/document-worker.ts",
+      "sourceSha256": "f14c9dd88152783eff2e87dcd5a9936f41ce315c6b95f6131cb6b66ef2d2bc0c",
+      "targetSha256": "32893275dbcd464ab7dcf619785891cd1f2f0c62986c65a20087ee614387a637",
+      "adaptation": "Actual bounded settlement/abort/timeout lifecycle adapted from worker thread to owned Python JSON process tree; public caller signal replaces upstream global operation context."
+    },
+    {
+      "project": "wagalo",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "license": "AGPL-3.0-or-later",
+      "source": "bin/document-worker.mjs",
+      "target": "packages/documents/worker.py",
+      "sourceSha256": "d2e31eec4dff2e1aba1a807f50bfb8797e765d69cdde51831779aeffb58808ba",
+      "targetSha256": "0c712d25b470b497619e37c98e4cc8b1d3d6276ee59628533174db5ef206041f",
+      "adaptation": "Bounded render scale formula and document/text limits retained; different required Docling/RapidOCR Python backend adds page ledger, source channels and CPU provenance. Preserve raw OCR cells and original coordinates; qualify horizontal ordering against native body traversal only with unique nonoverlapping matches; warn and retain uncertain output when orientation or alignment is unqualified. Integrate single-inference directional metadata adapter while preserving raw cells, original geometry and explicit uncertainty. Supported Docling 2.137.0 CPU baseline scheduling glue sets OCR/layout/table batches and inter-stage queues to one; all page/OCR/layout/table processing remains enabled and effective fields are recorded. Bounds per-stage buffering, not global serialization; memory reserve/RSS/deadline unchanged."
+    },
+    {
+      "project": "rapidocr",
+      "version": "3.10.0",
+      "license": "Apache-2.0",
+      "repository": "https://github.com/RapidAI/RapidOCR",
+      "source": "rapidocr/main.py",
+      "sourceSha256": "9724e52bb7f183569f00cb530b9e8edbc94da0b855cc0a494b26dcdee1a44bf3",
+      "sourceBasis": "Actual installed pinned distribution bytes; no repository commit equivalence claimed",
+      "target": "packages/documents/ocr_order.py",
+      "targetSha256": "763e4a78ca0f104f8b5dbdcfd5e206980c690591420f03407a615004d5107ac6",
+      "adaptation": "Reuse pinned single-inference crop/classifier/filter/native-sort contracts and adapt Docling OCR conversion loop to retain exact direction metadata, original page-region geometry and raw-cell identity. Normalize measured quadrilateral text bases into a shared affine frame for native ordering; retain horizontal body mapping. Reject contract drift and inconsistent geometry; no additional inference or text repair."
+    },
+    {
+      "project": "rapidocr",
+      "version": "3.10.0",
+      "license": "Apache-2.0",
+      "repository": "https://github.com/RapidAI/RapidOCR",
+      "source": "rapidocr/utils/process_img.py",
+      "sourceSha256": "abaf2ed615878f618a372cba6157bc6c41a494e05f6c41bf9f7c5c2ba1ee5772",
+      "sourceBasis": "Actual installed pinned distribution bytes; no repository commit equivalence claimed",
+      "target": "packages/documents/ocr_order.py",
+      "targetSha256": "763e4a78ca0f104f8b5dbdcfd5e206980c690591420f03407a615004d5107ac6",
+      "adaptation": "Reuse pinned single-inference crop/classifier/filter/native-sort contracts and adapt Docling OCR conversion loop to retain exact direction metadata, original page-region geometry and raw-cell identity. Normalize measured quadrilateral text bases into a shared affine frame for native ordering; retain horizontal body mapping. Reject contract drift and inconsistent geometry; no additional inference or text repair."
+    },
+    {
+      "project": "rapidocr",
+      "version": "3.10.0",
+      "license": "Apache-2.0",
+      "repository": "https://github.com/RapidAI/RapidOCR",
+      "source": "rapidocr/ch_ppocr_cls/main.py",
+      "sourceSha256": "a48b3197d5588f035668f5adfc6d60006fcd851049a840ad03718c57cead2c45",
+      "sourceBasis": "Actual installed pinned distribution bytes; no repository commit equivalence claimed",
+      "target": "packages/documents/ocr_order.py",
+      "targetSha256": "763e4a78ca0f104f8b5dbdcfd5e206980c690591420f03407a615004d5107ac6",
+      "adaptation": "Reuse pinned single-inference crop/classifier/filter/native-sort contracts and adapt Docling OCR conversion loop to retain exact direction metadata, original page-region geometry and raw-cell identity. Normalize measured quadrilateral text bases into a shared affine frame for native ordering; retain horizontal body mapping. Reject contract drift and inconsistent geometry; no additional inference or text repair."
+    },
+    {
+      "project": "rapidocr",
+      "version": "3.10.0",
+      "license": "Apache-2.0",
+      "repository": "https://github.com/RapidAI/RapidOCR",
+      "source": "rapidocr/ch_ppocr_det/main.py",
+      "sourceSha256": "2eafafe2e22f91493edce1f8acc7e4eb8ebb4af26e39466eeafe4e23802a76aa",
+      "sourceBasis": "Actual installed pinned distribution bytes; no repository commit equivalence claimed",
+      "target": "packages/documents/ocr_order.py",
+      "targetSha256": "763e4a78ca0f104f8b5dbdcfd5e206980c690591420f03407a615004d5107ac6",
+      "adaptation": "Reuse pinned single-inference crop/classifier/filter/native-sort contracts and adapt Docling OCR conversion loop to retain exact direction metadata, original page-region geometry and raw-cell identity. Normalize measured quadrilateral text bases into a shared affine frame for native ordering; retain horizontal body mapping. Reject contract drift and inconsistent geometry; no additional inference or text repair."
+    },
+    {
+      "project": "docling",
+      "version": "2.137.0",
+      "license": "MIT",
+      "repository": "https://github.com/docling-project/docling",
+      "source": "docling/models/stages/ocr/rapid_ocr_model.py",
+      "sourceSha256": "9b1c18f5f08eabf14be85ce7ea7450ce3f9fece10f43dd1119bca8c32075fdc9",
+      "sourceBasis": "Actual installed pinned distribution bytes; no repository commit equivalence claimed",
+      "target": "packages/documents/ocr_order.py",
+      "targetSha256": "763e4a78ca0f104f8b5dbdcfd5e206980c690591420f03407a615004d5107ac6",
+      "adaptation": "Reuse pinned single-inference crop/classifier/filter/native-sort contracts and adapt Docling OCR conversion loop to retain exact direction metadata, original page-region geometry and raw-cell identity. Normalize measured quadrilateral text bases into a shared affine frame for native ordering; retain horizontal body mapping. Reject contract drift and inconsistent geometry; no additional inference or text repair."
+    }
+  ],
+  "hashBasis": "Target hashes describe canonical Git blobs with LF line endings; source hashes describe pinned upstream bytes.",
+  "inspectedGaps": [
+    {
+      "project": "wigolo",
+      "path": "src/extraction/v1/extract-provider.ts",
+      "gap": "Embedded PDFParse text flattening without OCR/page ledger"
+    },
+    {
+      "project": "crawlee-cloud",
+      "commit": "4b2ede3657ead4f62b1cda5c90fbcd81583bb7ad",
+      "path": "packages/",
+      "gap": "No specialized document/OCR module found in package tree"
+    }
+  ],
+  "glue": [
+    {
+      "file": "packages/documents/service.ts",
+      "sha256": "9e99c3beb40dcccd8edbae74ebc3b723142d72f724b6e23530c8fad2c172cdc8",
+      "reason": "Existing document lifecycle/evidence glue now consumes attributed shared hardware resolver/probe; lazy validated fixed CPU pool, fresh queued dispatch observation, and success/failure hardware receipts. No new upstream blocks copied."
+    }
+  ]
+}

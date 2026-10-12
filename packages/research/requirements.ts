@@ -1,5 +1,6 @@
 // Adapted from Wagalo 3e69fe8; Copyright (C) 2026; AGPL-3.0-or-later.
 import type { EvidenceItem } from "./types.ts";
+import { tokenize } from './vendor/wigolo/lexical-alignment.ts';
 
 const STOP = new Set([
   "a",
@@ -163,7 +164,7 @@ export function deriveRequirements(question: string): string[] {
   return [...new Map(useful.map((label) => [words(label).join(" "), label])).values()].slice(0, 12);
 }
 
-export function researchQuery(question: string, requirement: string, iteration: number): string {
+export function researchQuery(question: string, requirement: string, iteration: number, maxTerms = 10): string {
   const combined = `${question} ${requirement}`;
   const rightToRepair = /right[- ]to[- ]repair/i.test(combined);
   const legalOutcome =
@@ -206,7 +207,7 @@ export function researchQuery(question: string, requirement: string, iteration: 
   const ordered = [...new Set([...anchors.slice(0, 2), ...intent, ...rest])];
   const angle = ["", "issue", "benchmark", "report"][iteration % 4];
   if (angle && !ordered.includes(angle)) ordered.push(angle);
-  return ordered.slice(0, 10).join(" ").slice(0, 160);
+  return ordered.slice(0, Math.min(64, Math.max(1, maxTerms))).join(" ").slice(0, 160);
 }
 
 export function isLikelyPrimarySource(url: string): boolean {
@@ -294,12 +295,15 @@ function researchCandidateScore(query: string, requirement: string, item: Eviden
   const haystack = `${item.title} ${item.snippet} ${item.url}`.toLowerCase();
   const terms = [
     ...new Set(
-      words(`${query} ${requirement}`).filter(
+      tokenize(`${query} ${requirement}`).filter(
         (term) => !QUERY_GENERIC.has(term) && !term.startsWith("site"),
       ),
     ),
   ];
-  const overlap = terms.filter((term) => haystack.includes(term)).length;
+  // Reuse Wigolo's English surface-token matching: URL paths and embedded
+  // substrings are not evidence that a result's title/snippet addresses a term.
+  const surfaceTerms = new Set(tokenize(`${item.title} ${item.snippet}`));
+  const overlap = terms.filter((term) => surfaceTerms.has(term)).length;
   const legal = /right[- ]to[- ]repair|settlement|consent order|judgment|statute|docket/i.test(
     `${query} ${requirement}`,
   );
@@ -308,6 +312,7 @@ function researchCandidateScore(query: string, requirement: string, item: Eviden
   let score = overlap * 2 + item.rrf;
   if (isLikelyPrimarySource(item.url)) score += 14;
   if (
+    /\b(?:attorney general|court|consent order|settlement|judgment|docket|statute|legislature|regulation)\b/i.test(`${query} ${requirement}`) &&
     /\b(?:attorney general|court|consent order|settlement|judgment|docket|statute|legislature|regulation)\b/i.test(
       haystack,
     )

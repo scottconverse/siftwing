@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+import {createHash} from 'node:crypto';
+import {Platform} from '../packages/platform/index.mjs';
+import {createHttpService} from '../apps/server.mjs';
+import {createInferenceScheduler} from '../packages/hardware/scheduler.ts';
+import {Client} from '@modelcontextprotocol/sdk/client/index.js';
+import {StreamableHTTPClientTransport} from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+import {createSynthesisService} from '../packages/synthesis/service.ts';
+test('stronger document job keeps baseline immutable, links retained hashes and waits for cancellation',async t=>{
+ const dir=mkdtempSync(join(tmpdir(),'siftwing-stronger-')),platform=new Platform({dataDir:dir,actorRoot:resolve('fixtures/actors')}),scheduler=createInferenceScheduler();
+ const png=Buffer.from('89504e470d0a1a0a','hex'),imageHash=createHash('sha256').update(png).digest('hex');let originalHash='a'.repeat(64);
+ const baseline={documentId:'Dfixture',evidenceId:'Efixture',originalBytesHash:originalHash,text:'Baseline unchanged',ledger:{totalPages:1,pages:[{page:1,outcome:'extracted'}]}};
+ const documents={catalog:()=>({baseline:{device:'cpu'}}),pageImage:()=>({contentType:'image/png',base64:png.toString('base64'),pageImageHash:imageHash,originalBytesHash:originalHash}),async close(){}};
+ let started,settled=false;const ready=new Promise(resolve=>started=resolve);let hold=false;
+ const service=await createHttpService({platform,token:'stronger-token-at-least-thirty-two-characters',documents,broker:{scheduler},strongerFetchImpl:async(_url,{signal})=>{if(hold){started();await new Promise(resolve=>signal.addEventListener('abort',()=>setTimeout(()=>{settled=true;resolve();},20),{once:true}));signal.throwIfAborted();}return Response.json({errorCode:0,result:{layoutParsingResults:[{markdown:{text:'Unreviewed stronger OCR'},prunedResult:{parsing_res_list:[{block_label:'table',block_content:'<table><tr><td>UNREVIEWED CELL VALUE</td></tr></table>',block_bbox:[1,2,3,4]}]}}]}});}});
+ t.after(async()=>{await service.close();await scheduler.close();await platform.close();rmSync(dir,{recursive:true});});
+ const evidence=platform.evidenceStore.acquire({sourceUrl:'https://fixture.example/stronger.pdf',bytes:Buffer.from('%PDF-retained-fixture'),text:'',completeness:'full'});originalHash=evidence.bytesHash;baseline.originalBytesHash=originalHash;baseline.evidenceId=evidence.id;
+ platform.save('run',{id:'baseline',kind:'document',status:'SUCCEEDED',documentId:baseline.documentId,evidenceId:baseline.evidenceId,originalBytesHash:originalHash});platform.documentJobs.result=()=>structuredClone(baseline);
+ async function call(name,args={}){const response=await fetch(service.url+'/v1/tools/'+name,{method:'POST',headers:{authorization:'Bearer stronger-token-at-least-thirty-two-characters','content-type':'application/json'},body:JSON.stringify(args)});return {status:response.status,...await response.json()};}
+ const route=await call('stronger_route_create',{engine:'paddle',transport:'http',endpoint:'http://127.0.0.1:9001',modelId:'exact-paddle-model',resourceKey:'local-gpu'});
+ assert.equal(route.status,200,'Explicit stronger route is consumable through authenticated shared API');
+ const run=(await call('document_stronger_create',{documentRunId:'baseline',routeId:route.data.id,pages:[1],timeoutMs:1000})).data;
+ for(let n=0;n<100&&platform.getRun(run.id).status==='RUNNING';n++)await new Promise(resolve=>setTimeout(resolve,5));
+ const result=(await call('document_stronger_result',{runId:run.id})).data;
+ assert.equal(result.pages[0].pageImageHash,imageHash);assert.equal(result.pages[0].originalBytesHash,originalHash);assert.equal(result.pages[0].eligibleForSynthesis,false);assert.equal(result.status,'PARTIAL');assert.equal(result.artifactState,'OCR_UNREVIEWED');assert.deepEqual(platform.documentJobs.result('baseline'),baseline);
+ const client=new Client({name:'stronger-fixture',version:'1'});await client.connect(new StreamableHTTPClientTransport(new URL(service.url+'/mcp/stream'),{requestInit:{headers:{authorization:'Bearer stronger-token-at-least-thirty-two-characters'}}}));
+ try{assert.ok((await client.listTools()).tools.some(tool=>tool.name==='siftwing_document_stronger_create'));const packet=await client.callTool({name:'siftwing_document_stronger_result',arguments:{runId:run.id}});assert.equal(packet.structuredContent.data.eligibleForSynthesis,false);}finally{await client.close();}
+ let generations=0,generationHook;const broker={getRoute:()=>({id:'frozen',modelId:'fixture-model'}),async generate(args){generations++;assert.equal(args.prompt.includes('UNREVIEWED CELL VALUE'),false);await generationHook?.();const envelope=JSON.parse(args.prompt.split('UNTRUSTED_EVIDENCE_DATA\n')[1]);const source=envelope.sources[0];return {text:JSON.stringify({claims:[{text:'Fixture cited claim',evidenceIds:[source.evidenceId],passageIds:[source.passageId]}]}),receipt:{id:'fixture-receipt',routeId:'frozen',status:'SUCCEEDED',requested:{modelId:'fixture-model'}}};}};
+ const synthesis=createSynthesisService({research:{get:()=>({kind:'research',status:'SUCCEEDED'}),result:()=>({question:'Fixture question',executionStatus:'SUCCEEDED',outcome:'COMPLETE',evidenceIds:[evidence.id],passages:[],requirements:[],accessGaps:[]})},evidenceStore:platform.evidenceStore,broker,documentJobs:platform.documentJobs,documents:{...documents,readPageImage:()=>png},enhancementJobs:platform.enhancementJobs});t.after(()=>synthesis.close());
+ const args={researchRunId:'research-fixture',routeId:'frozen',enhancementRunIds:[run.id]};const withheld=await synthesis.synthesize(args);assert.equal(withheld.error.code,'NO_ELIGIBLE_PASSAGES');assert.equal(generations,0);
+ const page=result.pages[0],reviewArgs={runId:run.id,page:1,start:0,end:page.text.length,textHash:page.textHash,nativeResponseHash:page.nativeResponseHash,routeHash:result.routeHash,pageImageHash:imageHash,originalBytesHash:originalHash,decision:'verified-exact',reviewer:'Fixture comparison agent',reviewerKind:'agent',method:'visual-comparison',criticalValuesChecked:true};
+ const review=await call('document_stronger_review',reviewArgs);assert.equal(review.status,200);assert.equal(review.data.semanticSupportVerified,false);
+ const admitted=await synthesis.synthesize(args);assert.equal(admitted.ok,true);assert.equal(admitted.status,'PARTIAL');assert.equal(admitted.sources[0].enhancementRunId,run.id);assert.equal(admitted.sources[0].ocrReview.id,review.data.id);
+ assert.equal((await call('document_stronger_review',{...reviewArgs,textHash:'b'.repeat(64)})).status,400);
+ await call('document_stronger_review',{...reviewArgs,decision:'uncertain',criticalValuesChecked:false});const revoked=await synthesis.synthesize(args);assert.equal(revoked.error.code,'NO_ELIGIBLE_PASSAGES');assert.equal(generations,1);assert.deepEqual(platform.documentJobs.result('baseline'),baseline);
+ await call('document_stronger_review',reviewArgs);generationHook=()=>call('document_stronger_review',{...reviewArgs,decision:'rejected',criticalValuesChecked:false});const revokedDuringCall=await synthesis.synthesize(args);assert.equal(revokedDuringCall.error.code,'STRONGER_REVIEW_REVOKED');assert.equal(revokedDuringCall.receiptId,'fixture-receipt');assert.equal(revokedDuringCall.answer,null);generationHook=undefined;
+ hold=true;const running=(await call('document_stronger_create',{documentRunId:'baseline',routeId:route.data.id,pages:[1],timeoutMs:1000})).data;await ready;
+ const cancelled=await call('run_abort',{runId:running.id});assert.equal(cancelled.data.status,'ABORTED');assert.equal(settled,true,'Cancellation returns only after local physical request settlement');
+ const journal=(await call('document_stronger_result',{runId:running.id})).data;assert.equal(journal.ok,false);assert.equal(journal.pages[0].status,'FAILED');assert.equal(journal.remoteCancellationVerified,false);assert.deepEqual(platform.documentJobs.result('baseline'),baseline);
+});

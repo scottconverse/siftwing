@@ -6,8 +6,44 @@ import { join, resolve } from 'node:path';
 import { Platform } from '../packages/platform/index.mjs';
 import { createEvidenceStore } from '../packages/evidence/index.ts';
 import { createResearchService } from '../packages/research/index.ts';
+import { buildResearchPlan } from '../packages/research/research-planner.ts';
+import { deriveRequirements, rankResearchCandidates } from '../packages/research/requirements.ts';
 const delay = ms => new Promise(r => setTimeout(r, ms));
+test('generic default question preserves late named subject within the query character allowance', () => {
+ const question='How does a telescope observatory document instrument maintenance calibration scheduling staffing operations and the Aurora detector cooling power consumption?';
+ const requirements=deriveRequirements(question);
+ assert.deepEqual(requirements,[question]);
+ const query=buildResearchPlan(question,requirements,{maxSearches:1,maxFetches:1}).tracks[0].query;
+ for(const subject of ['telescope','observatory','aurora','detector','cooling','power','consumption']) assert.ok(query.includes(subject),`default question lost ${subject}`);
+ assert.ok(query.length<=150);assert.doesNotMatch(query,/site:|statute|enforcement|docket/);
+});
+test('generic research query preserves custom requirement after a long question and unrelated context', () => {
+ const question='Compare the Aurora telescope hardware against earlier designs, considering the publication history, instrument deployment, operating constraints and engineering tradeoffs described in the public technical documentation.';
+ const requirement='detector cooling power consumption';
+ const plan=buildResearchPlan(question,[requirement],{maxSearches:1,maxFetches:1});
+ const query=plan.tracks[0].query;
+ for(const subject of ['detector','cooling','power','consumption','aurora','telescope']) assert.ok(query.includes(subject),`missing requested subject or context: ${subject}`);
+ assert.ok(query.length<=150);assert.equal(plan.tracks.length,1);assert.equal(plan.tracks[0].kind,'evidence');assert.equal(plan.tracks[0].searchReservation,1);assert.equal(plan.tracks[0].fetchReservation,1);
+ const other=buildResearchPlan('Colorado orchid greenhouse temperature control',['orchid greenhouse temperature'],{maxSearches:1,maxFetches:1}).tracks[0].query;
+ for(const subject of ['colorado','orchid','greenhouse','temperature','control']) assert.ok(other.includes(subject));
+ assert.doesNotMatch(other,/site:|statute|enforcement|docket|evidence report source/);
+ assert.equal(other.split(' ').filter(word=>word==='orchid').length,1,'shared terms are deduplicated');
+ const legal=buildResearchPlan('Colorado statute enforcement',['effective date'],{maxSearches:4,maxFetches:4},undefined,'legal');
+ assert.deepEqual(legal.tracks.map(track=>track.kind),['authority','enforcement','disposition','docket']);
+ assert.match(legal.tracks[0].query,/statute law effective date/);
+});
 async function settle(service, id) { for(let i=0;i<300;i++){const r=service.get(id);if(!['READY','RUNNING'].includes(r.status))return r;await delay(10);}throw Error('Research did not settle'); }
+test('research surface tokens prevent substring navigation from consuming the only acquisition', async () => {
+ const question='Which annual museum collection report documents its provenance?';
+ const direct={citationId:'S1',title:'Annual museum collection report',url:'https://museum.gov/report',snippet:'Documents provenance for the museum collection.',rrf:0.02,rank:1,engines:['fixture']};
+ const navigation={citationId:'S2',title:'Museum collection report',url:'https://museum.gov/navigation',snippet:'Documents provenance at biannual exhibits, units and permits.',rrf:0.01,rank:2,engines:['fixture']};
+ assert.equal(rankResearchCandidates(question,question,[navigation,direct])[0].url,direct.url);
+ const annualProbe={...navigation,title:'Museum collection report',snippet:'Documents provenance at annual exhibits, units and permits.'};
+ assert.equal(rankResearchCandidates(question,question,[annualProbe,direct])[0].url,direct.url,'equal exact overlaps preserve the existing RRF preference');
+ const dir=mkdtempSync(join(tmpdir(),'siftwing-token-selection-'));const evidence=createEvidenceStore(dir);const platform=new Platform({dataDir:dir,actorRoot:resolve('fixtures/actors')});const fetched=[];
+ const service=createResearchService({platform,evidenceStore:evidence,discovery:{async search(){return{ok:true,items:[navigation,direct]};},async fetch({url},{runId}){fetched.push(url);const text='Annual museum collection report documents provenance from the accession ledger.';const row=evidence.acquire({sourceUrl:url,bytes:Buffer.from(text),text,runId});return{ok:true,evidenceId:row.id};}}});
+ try{const run=service.create({question,maxSearches:1,maxFetches:1});await settle(service,run.id);const packet=service.result(run.id);assert.deepEqual(fetched,[direct.url]);assert.equal(packet.budget.fetchesUsed,1);assert.equal(packet.semanticSupportVerified,false);}finally{await service.close();await platform.close();evidence.close();rmSync(dir,{recursive:true});}
+});
 test('research persists shared runs, captures full evidence and exports exact supported passages without synthesis', async () => {
  const dir=mkdtempSync(join(tmpdir(),'siftwing-research-'));const evidence=createEvidenceStore(dir);const platform=new Platform({dataDir:dir,actorRoot:resolve('fixtures/actors')});
  let fetches=0;

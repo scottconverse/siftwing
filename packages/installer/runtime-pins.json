@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "status": "candidate-not-install-qualified",
+  "assets": [
+    {
+      "id": "node-windows-x64",
+      "version": "24.21.0",
+      "platform": "win32",
+      "architecture": "x64",
+      "url": "https://nodejs.org/dist/v24.21.0/node-v24.21.0-win-x64.zip",
+      "bytes": 37618919,
+      "sha256": "158f7685b44de51f6c0df1d153526cbcd3e1bc739a8dfc607721cef75de9e541",
+      "checksumSource": "https://nodejs.org/dist/v24.21.0/SHASUMS256.txt",
+      "verificationScope": "official-checksum-document-and-archive-HEAD-only",
+      "archiveDownloaded": false,
+      "installedExecutionVerified": false
+    }
+  ],
+  "missingRequiredPins": [
+    "Isolated Python runtime and hash-pinned baseline document dependencies",
+    "Required document model artifacts and reviewed per-file checksum manifest",
+    "Browser runtime used by the required dynamic-source extraction path"
+  ]
+}

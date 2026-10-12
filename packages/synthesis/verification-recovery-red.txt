@@ -1,0 +1,31 @@
+✔ failed cited responses retain invocation receipt and failure output through shared platform reopen (32.8874ms)
+✔ repeated synthesis job close awaits actual fixture settlement and blocks new jobs (14.6345ms)
+✖ interrupted synthesis recovery does not publish an unconfirmed successful output as an answer (21.3999ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 281.1761
+
+✖ failing tests:
+
+test at tests\synthesis-jobs.test.mjs:7:1
+✖ interrupted synthesis recovery does not publish an unconfirmed successful output as an answer (21.3999ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/synthesis-jobs.test.mjs:7:1029)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+

@@ -1,0 +1,17 @@
+{
+  "target": "packages/documents/stronger.ts",
+  "adaptation": "New explicit page-protocol glue importing existing source-backed bounded HTTP, native text-envelope and shared scheduler components; no optional engine implementation or weights copied.",
+  "lifecycleAdaptations": [{"source":"packages/documents/jobs.ts","target":"packages/documents/enhancement-jobs.ts","reuse":"Platform run persistence, atomic OUTPUT storage, terminal-result quarantine, owned cancellation and close settlement; this existing glue wraps Wagalo-derived document lifecycle and Crawlee Cloud-derived Platform APIs."},{"source":"packages/documents/service.ts","target":"packages/documents/enhancement-jobs.ts","reuse":"Import actual documentReviewSchema fields/constraints, adapt hash-bound exact span attestation and latest-overlap revocation to separate stronger variants without baseline mutation."},{"source":"packages/synthesis/service.ts","target":"packages/synthesis/service.ts","reuse":"Extend existing retained document citation/linkage/budget/image checks with explicit stronger reviewed spans; existing Wagalo claim validator and Wigolo citation graph remain reused."}],
+  "reusedComponents": [
+    {"path":"packages/discovery/vendor/wagalo/http.ts","project":"wagalo","commit":"3e69fe8e9cd51acb47e88906526e7b783fa2fe51","license":"AGPL-3.0-or-later","workingFileSha256":"7010e32bf54cbcfce7f537ec2a7ac5f79c684187b8a2655ea6cf0c734a719a79","symbols":["readLimitedBytes","stripHtml"]},
+    {"path":"packages/hardware/scheduler.ts","workingFileSha256":"d77d46f54c0609545d9f1b807c8b0355fe61d1f1c73acd0bd58c774e076dd0bc","reuse":"Existing abortable single-operation lanes using Wagalo ConcurrencySlots; inject broker-owned coordinator, no independent queue."},
+    {"path":"packages/broker/hosted-adapters.ts","workingFileSha256":"c801d6ceb1c5816fc1cd9c6e8a08e7d031e82fbc4bbdf1e32d13acb5c5daa455","symbols":["parseOpenAITextResponse"]}
+  ],
+  "protocolReferences": [
+    {"url":"https://www.paddleocr.ai/latest/en/version3.x/pipeline_usage/PaddleOCR-VL.html","accessDate":"2026-10-12","contract":"Full pipeline POST /layout-parsing, one image, layout detection enabled; model binding declared until native identity returned."},
+    {"url":"https://github.com/datalab-to/chandra/blob/master/chandra/model/vllm.py","accessDate":"2026-10-12","contract":"Explicit model image chat API, temperature/top-p and token bounds; no upstream retries/parallel workers/catalog default."},
+    {"url":"https://github.com/datalab-to/chandra/blob/master/chandra/prompts.py","accessDate":"2026-10-12","contract":"Abbreviated independent prompt uses documented layout labels/bbox/table HTML contract; no chart/model-based correction instructions copied."},
+    {"url":"https://github.com/datalab-to/chandra/blob/master/chandra/output.py","accessDate":"2026-10-12","contract":"Native normalized data-bbox retained; malformed/missing boxes stay null rather than upstream fallback rectangle."}
+  ],
+  "hashBasis":"Existing working-file bytes observed during adapter implementation; upstream originals remain pinned in their owning source manifests."
+}

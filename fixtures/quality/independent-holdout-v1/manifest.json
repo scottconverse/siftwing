@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "corpusVersion": "independent-holdout-v1",
+  "status": "FROZEN_ROOT_SOURCE_REVIEWED",
+  "preparedAt": "2026-10-12T21:49:10.089095+00:00",
+  "expectedRootFreeze": "After one factual/binding review only; freeze these pinned source, question and target files before answers or scoring. Never revise expected facts from model answers.",
+  "expectedFilesFreezeSha256": "11bf0005a1de7bd37103f55c3d950d944af638f0f74d127423afabeee81313ed",
+  "requiredLongmontQuestions": 20,
+  "groundedLongmontQuestions": 6,
+  "baselineQuestions": 0,
+  "reservedHoldoutQuestions": 6,
+  "qualityAcceptanceReady": false,
+  "independentHoldoutReady": true,
+  "metricsMeasured": false,
+  "excludeFromTuning": true,
+  "sourceCoverage": "partial; four selected official sources, PDF acquisition remained partial and annotations use embedded text only; no OCR/images/discovery-recall coverage",
+  "annotationAdjudication": "annotation-agent-and-root-source-text-reviewed-not-human-adjudicated",
+  "exposure": "Acquired after earlier implementation; sources/annotations exposed to annotation agent, never presented as retroactive blind data. No model answers or scoring used.",
+  "disjointness": {
+    "comparedCorpus": "portable-v6",
+    "comparedManifestSha256": "1532cd12d425eef62d121cfbb1a8fe33641884577d53b795da527d289dc71fda",
+    "idsUrlsOriginalHashesEvidenceIdsDisjoint": true,
+    "publisherFamilyDisjoint": false
+  },
+  "targets": {
+    "path": "targets.toml",
+    "copiedUnchangedFrom": "portable-v6/targets.toml",
+    "sha256": "03e4e6722c596d7e17edf3b26594e906d7e57209dcda346aa51a8c901f55b711",
+    "note": "Existing retained_corpus counts inside copied declaration refer to predecessor corpus; no numeric target changes."
+  },
+  "sources": [
+    {
+      "id": "water-response",
+      "sourceUrl": "https://longmontcolorado.gov/news/longmont-moves-to-mild-drought-response-cuts-city-water-use-asks-residents-to-save-too/",
+      "finalUrl": "https://longmontcolorado.gov/news/longmont-moves-to-mild-drought-response-cuts-city-water-use-asks-residents-to-save-too/",
+      "retrievedAt": "2026-10-12T21:45:52.914Z",
+      "evidenceId": "Eea0995aa-51f7-4d20-811e-63555dafb46a",
+      "sha256": "5de326733e4b594796e6aeef0b8e417597d3954c4fe498d904ed17f1ff547ee6",
+      "bytes": 168370,
+      "sourceCompleteness": "full",
+      "path": "sources/water-response.bin",
+      "annotationBasis": "original HTML semantic paragraphs",
+      "pageTextPath": null
+    },
+    {
+      "id": "library-strategy",
+      "sourceUrl": "https://longmontcolorado.gov/library/about-the-library/strategic-plan-2025-2030/",
+      "finalUrl": "https://longmontcolorado.gov/library/about-the-library/strategic-plan-2025-2030/",
+      "retrievedAt": "2026-10-12T21:45:55.696Z",
+      "evidenceId": "E4edfb6f3-bbb6-4617-a85a-a33008a24a13",
+      "sha256": "9b30ea133645eb8d955ef60f7e2606a4b79a0e50d841f60c89e4b1f9ba265aff",
+      "bytes": 164018,
+      "sourceCompleteness": "full",
+      "path": "sources/library-strategy.bin",
+      "annotationBasis": "original HTML semantic paragraphs",
+      "pageTextPath": null
+    },
+    {
+      "id": "water-plan",
+      "sourceUrl": "https://longmontcolorado.gov/wp-content/uploads/2026/04/2026-2027-Water-Supply-and-Water-Shortage-Implementation-Plan.pdf",
+      "finalUrl": "https://longmontcolorado.gov/wp-content/uploads/2026/04/2026-2027-Water-Supply-and-Water-Shortage-Implementation-Plan.pdf",
+      "retrievedAt": "2026-10-12T21:45:55.875Z",
+      "evidenceId": "E2b463308-3d94-4db9-8dea-7f3b4152818b",
+      "sha256": "60a892368c5aa9ec8d1f75b9d0d84a8dc9732c3efa0098c7a0c392aeec84317e",
+      "bytes": 2906391,
+      "sourceCompleteness": "partial",
+      "path": "sources/water-plan.bin",
+      "annotationBasis": "original PDF embedded text, not OCR or visual interpretation",
+      "pageTextPath": "pages/water-plan.json"
+    },
+    {
+      "id": "library-plan",
+      "sourceUrl": "https://longmontcolorado.gov/wp-content/uploads/2025/08/Strategic-Plan-2025-2030-1.pdf",
+      "finalUrl": "https://longmontcolorado.gov/wp-content/uploads/2025/08/Strategic-Plan-2025-2030-1.pdf",
+      "retrievedAt": "2026-10-12T21:45:58.592Z",
+      "evidenceId": "E5a32b299-0ad8-4e05-b429-c1986ca582ad",
+      "sha256": "d8c3fbf7a4d449d479cdee74b22a83590f2c08d8f3f60e69d83ee53b58fa962f",
+      "bytes": 10573215,
+      "sourceCompleteness": "partial",
+      "path": "sources/library-plan.bin",
+      "annotationBasis": "original PDF embedded text, not OCR or visual interpretation",
+      "pageTextPath": "pages/library-plan.json"
+    }
+  ],
+  "files": [
+    {
+      "path": "baseline.json",
+      "bytes": 192,
+      "sha256": "f59bd0530d21231161c23deeb978c3532a190d9a48ae8c46b934f8ed69529cd9"
+    },
+    {
+      "path": "holdout.json",
+      "bytes": 17102,
+      "sha256": "7f60e78929c6117215dcff9543910d82f62515f7aa095d96eacef455bc78f50a"
+    },
+    {
+      "path": "pages/library-plan.json",
+      "bytes": 16115,
+      "sha256": "e3aefeef6b1405b570e502baede2526a01510c6256ad2c535bb46bb20c755353"
+    },
+    {
+      "path": "pages/water-plan.json",
+      "bytes": 38497,
+      "sha256": "95d231fab567024a5dab4ffc289c92d9e5a91143be4c3bf72686f54b3d34b55e"
+    },
+    {
+      "path": "sources/library-plan.bin",
+      "bytes": 10573215,
+      "sha256": "d8c3fbf7a4d449d479cdee74b22a83590f2c08d8f3f60e69d83ee53b58fa962f"
+    },
+    {
+      "path": "sources/library-strategy.bin",
+      "bytes": 164018,
+      "sha256": "9b30ea133645eb8d955ef60f7e2606a4b79a0e50d841f60c89e4b1f9ba265aff"
+    },
+    {
+      "path": "sources/water-plan.bin",
+      "bytes": 2906391,
+      "sha256": "60a892368c5aa9ec8d1f75b9d0d84a8dc9732c3efa0098c7a0c392aeec84317e"
+    },
+    {
+      "path": "sources/water-response.bin",
+      "bytes": 168370,
+      "sha256": "5de326733e4b594796e6aeef0b8e417597d3954c4fe498d904ed17f1ff547ee6"
+    },
+    {
+      "path": "targets.toml",
+      "bytes": 1505,
+      "sha256": "03e4e6722c596d7e17edf3b26594e906d7e57209dcda346aa51a8c901f55b711"
+    }
+  ],
+  "metrics": null,
+  "noModelCalls": true,
+  "noOcrCalls": true,
+  "noScoringCalls": true,
+  "frozenAt": "2026-10-12T21:51:53.473Z",
+  "rootReview": {
+    "questions": 6,
+    "locators": 13,
+    "filesVerified": 9,
+    "originalSourceHashesVerified": 4,
+    "targetsUnchanged": true,
+    "sourceDisjointFromPortableV6": true,
+    "publisherFamilyDisjoint": false,
+    "htmlBasis": "exact original UTF-8 semantic element byte spans",
+    "pdfBasis": "embedded page text context and exact UTF-16 spans; no visual review or OCR",
+    "reviewedPhysicalPdfPages": {
+      "water-plan": [
+        2,
+        6
+      ],
+      "library-plan": [
+        4,
+        8
+      ]
+    },
+    "factsSupportedWithinRetainedScope": true,
+    "metricsMeasured": false
+  },
+  "expectedFilesFreezeCanonicalization": "SHA-256 UTF-8 Python json.dumps(files, sort_keys=True, separators=(comma,colon)), ensure_ascii=True; preserved array order, no whitespace or newline. Current ASCII keys sorted bytes,path,sha256."
+}

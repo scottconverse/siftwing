@@ -1,0 +1,1053 @@
+{
+  "version": "owned-hard-pages-v1",
+  "synthetic": true,
+  "notCivicTruth": true,
+  "independentAdjudication": false,
+  "independentHoldout": false,
+  "ocrOrModelExecuted": false,
+  "scoringPerformed": false,
+  "authoringGroundTruth": "content.json recorded before generation; intended content plus inspected page geometry, not extraction results",
+  "pdf": "assets/owned-hard-pages.pdf",
+  "pageCount": 6,
+  "render": {
+    "scale": 2,
+    "dpi": 144,
+    "dimensions": [
+      1224,
+      1584
+    ],
+    "renderer": "pypdfium2"
+  },
+  "coordinates": "PDF points, top-left origin; multiply2 for retained PNG pixel coordinates",
+  "pages": [
+    {
+      "page": 1,
+      "kind": "text",
+      "lines": [
+        "OWNED SYNTHETIC FIXTURE - TEXT",
+        "Record TEXT-17. Fictional author: Mira Vale.",
+        "Decision date: 2026-10-12. Authorized amount: $500.00.",
+        "Vote: 5-1. Purchase occurs only if the inspection passes."
+      ],
+      "criticalFacts": {
+        "record": "TEXT-17",
+        "name": "Mira Vale",
+        "date": "2026-10-12",
+        "money": "$500.00",
+        "vote": "5-1",
+        "condition": "only if the inspection passes"
+      }
+    },
+    {
+      "page": 2,
+      "kind": "image-only",
+      "lines": [
+        "OWNED SYNTHETIC FIXTURE - SCAN",
+        "Record SCAN-42. Fictional author: Leon Pine.",
+        "Decision date: 2026-09-30. Requested amount: $1,250.50.",
+        "Vote: 4-2. Application remains pending; no approval."
+      ],
+      "criticalFacts": {
+        "record": "SCAN-42",
+        "name": "Leon Pine",
+        "date": "2026-09-30",
+        "money": "$1,250.50",
+        "vote": "4-2",
+        "status": "pending; no approval"
+      }
+    },
+    {
+      "page": 3,
+      "kind": "mixed",
+      "embedded": [
+        "OWNED SYNTHETIC FIXTURE - MIXED",
+        "Embedded reference MIXED-23. Heading only."
+      ],
+      "image": [
+        "Scanned attachment ATT-88. Fictional signer: Nora Reed.",
+        "Attachment date: 2026-08-15. Limit: $75.25.",
+        "Attachment applies only after written confirmation."
+      ],
+      "criticalFacts": {
+        "embeddedReference": "MIXED-23",
+        "scannedReference": "ATT-88",
+        "scannedName": "Nora Reed",
+        "scannedDate": "2026-08-15",
+        "scannedMoney": "$75.25",
+        "condition": "only after written confirmation"
+      }
+    },
+    {
+      "page": 4,
+      "kind": "rotated-noisy-image-only",
+      "rotationClockwiseDegrees": 90,
+      "noiseSeed": 42,
+      "lines": [
+        "OWNED SYNTHETIC FIXTURE - ROTATED",
+        "Record ROT-09. Fictional signer: Ivo Moss.",
+        "Decision date: 2026-07-04. Ceiling: $9,008.70.",
+        "Vote: 6-0. No funds released before audit."
+      ],
+      "criticalFacts": {
+        "record": "ROT-09",
+        "name": "Ivo Moss",
+        "date": "2026-07-04",
+        "money": "$9,008.70",
+        "vote": "6-0",
+        "condition": "No funds released before audit"
+      }
+    },
+    {
+      "page": 5,
+      "kind": "multicolumn-text",
+      "heading": "OWNED SYNTHETIC FIXTURE - TWO COLUMNS",
+      "left": [
+        "LEFT COLUMN - CASE ALPHA",
+        "Alpha record COL-A. Author: Ada Birch.",
+        "Alpha date: 2026-06-01.",
+        "Alpha amount: $120.00.",
+        "Alpha vote: 3-2; request denied."
+      ],
+      "right": [
+        "RIGHT COLUMN - CASE BETA",
+        "Beta record COL-B. Author: Ben Cedar.",
+        "Beta date: 2026-06-02.",
+        "Beta amount: $210.00.",
+        "Beta vote: 5-0; request approved."
+      ],
+      "readingOrder": [
+        "heading",
+        "left[0..4]",
+        "right[0..4]"
+      ],
+      "criticalFacts": {
+        "alphaMoney": "$120.00",
+        "alphaOutcome": "denied",
+        "betaMoney": "$210.00",
+        "betaOutcome": "approved"
+      }
+    },
+    {
+      "page": 6,
+      "kind": "table-and-form-text",
+      "heading": "OWNED SYNTHETIC FIXTURE - TABLE AND FORM",
+      "table": [
+        [
+          "Item",
+          "Requested",
+          "Approved",
+          "Status"
+        ],
+        [
+          "Canopy A",
+          "$1,200.00",
+          "$900.00",
+          "Conditional"
+        ],
+        [
+          "Bench B",
+          "$350.50",
+          "$0.00",
+          "Denied"
+        ],
+        [
+          "TOTAL",
+          "$1,550.50",
+          "$900.00",
+          "Fixture total"
+        ]
+      ],
+      "form": [
+        [
+          "Application ID",
+          "FORM-63"
+        ],
+        [
+          "Applicant",
+          "Cora Elm"
+        ],
+        [
+          "Decision date",
+          "2026-05-20"
+        ],
+        [
+          "Selected decision",
+          "[X] Conditional   [ ] Approved   [ ] Denied"
+        ],
+        [
+          "Condition",
+          "Permit required before payment"
+        ]
+      ],
+      "readingOrder": [
+        "heading",
+        "table row-major with header associations",
+        "form label-value pairs"
+      ],
+      "criticalFacts": {
+        "canopyRequested": "$1,200.00",
+        "canopyApproved": "$900.00",
+        "benchRequested": "$350.50",
+        "benchApproved": "$0.00",
+        "totalRequested": "$1,550.50",
+        "totalApproved": "$900.00",
+        "application": "FORM-63",
+        "applicant": "Cora Elm",
+        "date": "2026-05-20",
+        "selectedDecision": "Conditional",
+        "condition": "Permit required before payment"
+      }
+    }
+  ],
+  "regions": [
+    {
+      "page": 1,
+      "id": "body-0",
+      "channel": "embedded",
+      "text": "OWNED SYNTHETIC FIXTURE - TEXT",
+      "bboxPdfTopLeft": [
+        45,
+        54,
+        276.127,
+        71
+      ]
+    },
+    {
+      "page": 1,
+      "id": "body-1",
+      "channel": "embedded",
+      "text": "Record TEXT-17. Fictional author: Mira Vale.",
+      "bboxPdfTopLeft": [
+        45,
+        82,
+        304.363,
+        99
+      ]
+    },
+    {
+      "page": 1,
+      "id": "body-2",
+      "channel": "embedded",
+      "text": "Decision date: 2026-10-12. Authorized amount: $500.00.",
+      "bboxPdfTopLeft": [
+        45,
+        110,
+        371.625,
+        127
+      ]
+    },
+    {
+      "page": 1,
+      "id": "body-3",
+      "channel": "embedded",
+      "text": "Vote: 5-1. Purchase occurs only if the inspection passes.",
+      "bboxPdfTopLeft": [
+        45,
+        138,
+        371.599,
+        155
+      ]
+    },
+    {
+      "page": 2,
+      "id": "scan-block",
+      "channel": "image-requires-ocr",
+      "textLines": [
+        "OWNED SYNTHETIC FIXTURE - SCAN",
+        "Record SCAN-42. Fictional author: Leon Pine.",
+        "Decision date: 2026-09-30. Requested amount: $1,250.50.",
+        "Vote: 4-2. Application remains pending; no approval."
+      ],
+      "bboxPdfTopLeft": [
+        30,
+        104,
+        582,
+        242
+      ]
+    },
+    {
+      "page": 3,
+      "id": "body-0",
+      "channel": "embedded",
+      "text": "OWNED SYNTHETIC FIXTURE - MIXED",
+      "bboxPdfTopLeft": [
+        45,
+        54,
+        284.07,
+        71
+      ]
+    },
+    {
+      "page": 3,
+      "id": "body-1",
+      "channel": "embedded",
+      "text": "Embedded reference MIXED-23. Heading only.",
+      "bboxPdfTopLeft": [
+        45,
+        82,
+        316.674,
+        99
+      ]
+    },
+    {
+      "page": 3,
+      "id": "attachment-block",
+      "channel": "image-requires-ocr",
+      "textLines": [
+        "Scanned attachment ATT-88. Fictional signer: Nora Reed.",
+        "Attachment date: 2026-08-15. Limit: $75.25.",
+        "Attachment applies only after written confirmation."
+      ],
+      "bboxPdfTopLeft": [
+        30,
+        179,
+        582,
+        317
+      ]
+    },
+    {
+      "page": 4,
+      "id": "rotated-block",
+      "channel": "image-requires-ocr",
+      "textLines": [
+        "OWNED SYNTHETIC FIXTURE - ROTATED",
+        "Record ROT-09. Fictional signer: Ivo Moss.",
+        "Decision date: 2026-07-04. Ceiling: $9,008.70.",
+        "Vote: 6-0. No funds released before audit."
+      ],
+      "bboxPdfTopLeft": [
+        230,
+        130,
+        368,
+        682
+      ],
+      "rotationClockwiseDegrees": 90
+    },
+    {
+      "page": 5,
+      "id": "heading-0",
+      "channel": "embedded",
+      "text": "OWNED SYNTHETIC FIXTURE - TWO COLUMNS",
+      "bboxPdfTopLeft": [
+        35,
+        48,
+        354.676,
+        66
+      ]
+    },
+    {
+      "page": 5,
+      "id": "left-0",
+      "channel": "embedded",
+      "text": "LEFT COLUMN - CASE ALPHA",
+      "bboxPdfTopLeft": [
+        35,
+        117,
+        177.25,
+        131
+      ]
+    },
+    {
+      "page": 5,
+      "id": "left-1",
+      "channel": "embedded",
+      "text": "Alpha record COL-A. Author: Ada Birch.",
+      "bboxPdfTopLeft": [
+        35,
+        149,
+        211.74,
+        163
+      ]
+    },
+    {
+      "page": 5,
+      "id": "left-2",
+      "channel": "embedded",
+      "text": "Alpha date: 2026-06-01.",
+      "bboxPdfTopLeft": [
+        35,
+        181,
+        142.29000000000002,
+        195
+      ]
+    },
+    {
+      "page": 5,
+      "id": "left-3",
+      "channel": "embedded",
+      "text": "Alpha amount: $120.00.",
+      "bboxPdfTopLeft": [
+        35,
+        213,
+        141.18,
+        227
+      ]
+    },
+    {
+      "page": 5,
+      "id": "left-4",
+      "channel": "embedded",
+      "text": "Alpha vote: 3-2; request denied.",
+      "bboxPdfTopLeft": [
+        35,
+        245,
+        176.75,
+        259
+      ]
+    },
+    {
+      "page": 5,
+      "id": "right-0",
+      "channel": "embedded",
+      "text": "RIGHT COLUMN - CASE BETA",
+      "bboxPdfTopLeft": [
+        320,
+        117,
+        462.24,
+        131
+      ]
+    },
+    {
+      "page": 5,
+      "id": "right-1",
+      "channel": "embedded",
+      "text": "Beta record COL-B. Author: Ben Cedar.",
+      "bboxPdfTopLeft": [
+        320,
+        149,
+        496.19,
+        163
+      ]
+    },
+    {
+      "page": 5,
+      "id": "right-2",
+      "channel": "embedded",
+      "text": "Beta date: 2026-06-02.",
+      "bboxPdfTopLeft": [
+        320,
+        181,
+        422.29,
+        195
+      ]
+    },
+    {
+      "page": 5,
+      "id": "right-3",
+      "channel": "embedded",
+      "text": "Beta amount: $210.00.",
+      "bboxPdfTopLeft": [
+        320,
+        213,
+        421.18,
+        227
+      ]
+    },
+    {
+      "page": 5,
+      "id": "right-4",
+      "channel": "embedded",
+      "text": "Beta vote: 5-0; request approved.",
+      "bboxPdfTopLeft": [
+        320,
+        245,
+        468.42,
+        259
+      ]
+    },
+    {
+      "page": 6,
+      "id": "heading-0",
+      "channel": "embedded",
+      "text": "OWNED SYNTHETIC FIXTURE - TABLE AND FORM",
+      "bboxPdfTopLeft": [
+        35,
+        48,
+        371.02799999999996,
+        66
+      ]
+    },
+    {
+      "page": 6,
+      "id": "cell-0-0",
+      "channel": "embedded",
+      "text": "Item",
+      "row": 0,
+      "column": 0,
+      "header": "Item",
+      "rowHeader": "Item",
+      "bboxPdfTopLeft": [
+        35,
+        112,
+        190,
+        150
+      ]
+    },
+    {
+      "page": 6,
+      "id": "cell-0-1",
+      "channel": "embedded",
+      "text": "Requested",
+      "row": 0,
+      "column": 1,
+      "header": "Requested",
+      "rowHeader": "Item",
+      "bboxPdfTopLeft": [
+        190,
+        112,
+        310,
+        150
+      ]
+    },
+    {
+      "page": 6,
+      "id": "cell-0-2",
+      "channel": "embedded",
+      "text": "Approved",
+      "row": 0,
+      "column": 2,
+      "header": "Approved",
+      "rowHeader": "Item",
+      "bboxPdfTopLeft": [
+        310,
+        112,
+        430,
+        150
+      ]
+    },
+    {
+      "page": 6,
+      "id": "cell-0-3",
+      "channel": "embedded",
+      "text": "Status",
+      "row": 0,
+      "column": 3,
+      "header": "Status",
+      "rowHeader": "Item",
+      "bboxPdfTopLeft": [
+        430,
+        112,
+        577,
+        150
+      ]
+    },
+    {
+      "page": 6,
+      "id": "cell-1-0",
+      "channel": "embedded",
+      "text": "Canopy A",
+      "row": 1,
+      "column": 0,
+      "header": "Item",
+      "rowHeader": "Canopy A",
+      "bboxPdfTopLeft": [
+        35,
+        150,
+        190,
+        188
+      ]
+    },
+    {
+      "page": 6,
+      "id": "cell-1-1",
+      "channel": "embedded",
+      "text": "$1,200.00",
+      "row": 1,
+      "column": 1,
+      "header": "Requested",
+      "rowHeader": "Canopy A",
+      "bboxPdfTopLeft": [
+        190,
+        150,
+        310,
+        188
+      ]
+    },
+    {
+      "page": 6,
+      "id": "cell-1-2",
+      "channel": "embedded",
+      "text": "$900.00",
+      "row": 1,
+      "column": 2,
+      "header": "Approved",
+      "rowHeader": "Canopy A",
+      "bboxPdfTopLeft": [
+        310,
+        150,
+        430,
+        188
+      ]
+    },
+    {
+      "page": 6,
+      "id": "cell-1-3",
+      "channel": "embedded",
+      "text": "Conditional",
+      "row": 1,
+      "column": 3,
+      "header": "Status",
+      "rowHeader": "Canopy A",
+      "bboxPdfTopLeft": [
+        430,
+        150,
+        577,
+        188
+      ]
+    },
+    {
+      "page": 6,
+      "id": "cell-2-0",
+      "channel": "embedded",
+      "text": "Bench B",
+      "row": 2,
+      "column": 0,
+      "header": "Item",
+      "rowHeader": "Bench B",
+      "bboxPdfTopLeft": [
+        35,
+        188,
+        190,
+        226
+      ]
+    },
+    {
+      "page": 6,
+      "id": "cell-2-1",
+      "channel": "embedded",
+      "text": "$350.50",
+      "row": 2,
+      "column": 1,
+      "header": "Requested",
+      "rowHeader": "Bench B",
+      "bboxPdfTopLeft": [
+        190,
+        188,
+        310,
+        226
+      ]
+    },
+    {
+      "page": 6,
+      "id": "cell-2-2",
+      "channel": "embedded",
+      "text": "$0.00",
+      "row": 2,
+      "column": 2,
+      "header": "Approved",
+      "rowHeader": "Bench B",
+      "bboxPdfTopLeft": [
+        310,
+        188,
+        430,
+        226
+      ]
+    },
+    {
+      "page": 6,
+      "id": "cell-2-3",
+      "channel": "embedded",
+      "text": "Denied",
+      "row": 2,
+      "column": 3,
+      "header": "Status",
+      "rowHeader": "Bench B",
+      "bboxPdfTopLeft": [
+        430,
+        188,
+        577,
+        226
+      ]
+    },
+    {
+      "page": 6,
+      "id": "cell-3-0",
+      "channel": "embedded",
+      "text": "TOTAL",
+      "row": 3,
+      "column": 0,
+      "header": "Item",
+      "rowHeader": "TOTAL",
+      "bboxPdfTopLeft": [
+        35,
+        226,
+        190,
+        264
+      ]
+    },
+    {
+      "page": 6,
+      "id": "cell-3-1",
+      "channel": "embedded",
+      "text": "$1,550.50",
+      "row": 3,
+      "column": 1,
+      "header": "Requested",
+      "rowHeader": "TOTAL",
+      "bboxPdfTopLeft": [
+        190,
+        226,
+        310,
+        264
+      ]
+    },
+    {
+      "page": 6,
+      "id": "cell-3-2",
+      "channel": "embedded",
+      "text": "$900.00",
+      "row": 3,
+      "column": 2,
+      "header": "Approved",
+      "rowHeader": "TOTAL",
+      "bboxPdfTopLeft": [
+        310,
+        226,
+        430,
+        264
+      ]
+    },
+    {
+      "page": 6,
+      "id": "cell-3-3",
+      "channel": "embedded",
+      "text": "Fixture total",
+      "row": 3,
+      "column": 3,
+      "header": "Status",
+      "rowHeader": "TOTAL",
+      "bboxPdfTopLeft": [
+        430,
+        226,
+        577,
+        264
+      ]
+    },
+    {
+      "page": 6,
+      "id": "label-0-0",
+      "channel": "embedded",
+      "text": "Application ID",
+      "bboxPdfTopLeft": [
+        35,
+        306,
+        102.85900000000001,
+        321
+      ]
+    },
+    {
+      "page": 6,
+      "id": "value-0-0",
+      "channel": "embedded",
+      "text": "FORM-63",
+      "bboxPdfTopLeft": [
+        175,
+        306,
+        223.279,
+        321
+      ]
+    },
+    {
+      "page": 6,
+      "id": "label-1-0",
+      "channel": "embedded",
+      "text": "Applicant",
+      "bboxPdfTopLeft": [
+        35,
+        351,
+        80.243,
+        366
+      ]
+    },
+    {
+      "page": 6,
+      "id": "value-1-0",
+      "channel": "embedded",
+      "text": "Cora Elm",
+      "bboxPdfTopLeft": [
+        175,
+        351,
+        220.837,
+        366
+      ]
+    },
+    {
+      "page": 6,
+      "id": "label-2-0",
+      "channel": "embedded",
+      "text": "Decision date",
+      "bboxPdfTopLeft": [
+        35,
+        396,
+        101.638,
+        411
+      ]
+    },
+    {
+      "page": 6,
+      "id": "value-2-0",
+      "channel": "embedded",
+      "text": "2026-05-20",
+      "bboxPdfTopLeft": [
+        175,
+        396,
+        231.254,
+        411
+      ]
+    },
+    {
+      "page": 6,
+      "id": "label-3-0",
+      "channel": "embedded",
+      "text": "Selected decision",
+      "bboxPdfTopLeft": [
+        35,
+        441,
+        121.207,
+        456
+      ]
+    },
+    {
+      "page": 6,
+      "id": "value-3-0",
+      "channel": "embedded",
+      "text": "[X] Conditional   [ ] Approved   [ ] Denied",
+      "bboxPdfTopLeft": [
+        175,
+        441,
+        371.273,
+        456
+      ]
+    },
+    {
+      "page": 6,
+      "id": "label-4-0",
+      "channel": "embedded",
+      "text": "Condition",
+      "bboxPdfTopLeft": [
+        35,
+        486,
+        81.464,
+        501
+      ]
+    },
+    {
+      "page": 6,
+      "id": "value-4-0",
+      "channel": "embedded",
+      "text": "Permit required before payment",
+      "bboxPdfTopLeft": [
+        175,
+        486,
+        329.671,
+        501
+      ]
+    }
+  ],
+  "hashes": {
+    "content.json": "a48f22d75474e7178b28377a391757d373f7b78dff4ac4c1dcda99fe96085799",
+    "generate.py": "60f3ada0b692ede70b21d4544cd54bd483d676e403b463a2e7199415f9e2879c",
+    "assets/mixed-source.png": "4444fd1d15977f4457d800e4dad7afd486a4f640a8ec1b0088397073a3cb95f1",
+    "assets/owned-hard-pages.pdf": "4f957560661b635a3e1534479826aab221284d5dfbf486f339e24908e5dbcb3a",
+    "assets/page-1.png": "10391300761fd8350f013e3e7b573d52c58cbba1e57a414b73dd07fa689efd5b",
+    "assets/page-2.png": "ffd13bad43965a4fb95407b2325fc763ebc70a14a60afeb60e54827fdf24cd47",
+    "assets/page-3.png": "22e525331de748b4dce73e1c438e969a3365b180af984a265f1db4900e8fd8c3",
+    "assets/page-4.png": "ef3e00523e76caa4b7d80896fa2ba614429b07d20e9c81bce7b30d350afa591b",
+    "assets/page-5.png": "f13dbe6ea3b93fe5e56bd29464090dcf2b3c620a11a3812548ad07fdc9c04cac",
+    "assets/page-6.png": "8d8f39611177b9df100cb49f721b55b396a2c7ea5ff14538bfe5431f47640c39",
+    "assets/rotated-noisy-source.png": "e10afb3889136da15c7dc17ce510ff1eb7fa34fceb45f93273cdf98cc88f8bd5",
+    "assets/rotation-source-upright.png": "d103bf2bb6c0eb0703d5d9e07e900c7ae2e4915e1fb7ce472f6eeddfe5fa7e67",
+    "assets/scan-source.png": "140be1326df56a6a5b5df2057d5b7a881d9cfa2c96f308fcd95439f2dfcccfaa"
+  },
+  "visualInspection": {
+    "status": "GENERATING_AGENT_INSPECTED_ALL_SIX_RETAINED_PAGE_IMAGES",
+    "method": "view_image on assets/page-1.png through page-6.png; visually compared exact critical text, rotated placement, columns, all16 table cells and static form label/value pairs",
+    "independentHumanAudit": false,
+    "independentAdjudication": false,
+    "inspectedAt": "2026-10-12T18:41:27.778Z"
+  },
+  "reuse": {
+    "source": "packages/documents/generate_corpus.py",
+    "sha256": "80f0ab0786b88300b1f6baa79f1bb094189cf96c337d3049002355a53c17328c",
+    "scope": "ReportLab canvas, Pillow font/image and embedded-versus-raster composition pattern; no borrowed civic facts"
+  },
+  "frozenAt": "2026-10-12T18:41:27.778Z",
+  "status": "OWNED_PHYSICAL_FIXTURE_READY_NOT_ACCEPTANCE_RESULTS",
+  "expectedChannels": [
+    {
+      "page": 1,
+      "embeddedText": "all authored lines",
+      "ocrText": "none required"
+    },
+    {
+      "page": 2,
+      "embeddedText": "none",
+      "ocrText": "all authored raster lines"
+    },
+    {
+      "page": 3,
+      "embeddedText": "embedded array only",
+      "ocrText": "image array only; do not duplicate heading"
+    },
+    {
+      "page": 4,
+      "embeddedText": "none",
+      "ocrText": "all authored raster lines after correct orientation; no silent value repair"
+    },
+    {
+      "page": 5,
+      "embeddedText": "heading then complete left column then complete right column",
+      "ocrText": "none required"
+    },
+    {
+      "page": 6,
+      "embeddedText": "heading then table row-major with header/row associations then form pairs",
+      "ocrText": "none required"
+    }
+  ],
+  "tableRelationships": {
+    "page": 6,
+    "rows": 4,
+    "columns": 4,
+    "headerRow": 0,
+    "rowHeaderColumn": 0,
+    "cells": [
+      {
+        "regionId": "cell-0-0",
+        "row": 0,
+        "column": 0,
+        "text": "Item",
+        "columnHeader": "Item",
+        "rowHeader": "Item"
+      },
+      {
+        "regionId": "cell-0-1",
+        "row": 0,
+        "column": 1,
+        "text": "Requested",
+        "columnHeader": "Requested",
+        "rowHeader": "Item"
+      },
+      {
+        "regionId": "cell-0-2",
+        "row": 0,
+        "column": 2,
+        "text": "Approved",
+        "columnHeader": "Approved",
+        "rowHeader": "Item"
+      },
+      {
+        "regionId": "cell-0-3",
+        "row": 0,
+        "column": 3,
+        "text": "Status",
+        "columnHeader": "Status",
+        "rowHeader": "Item"
+      },
+      {
+        "regionId": "cell-1-0",
+        "row": 1,
+        "column": 0,
+        "text": "Canopy A",
+        "columnHeader": "Item",
+        "rowHeader": "Canopy A"
+      },
+      {
+        "regionId": "cell-1-1",
+        "row": 1,
+        "column": 1,
+        "text": "$1,200.00",
+        "columnHeader": "Requested",
+        "rowHeader": "Canopy A"
+      },
+      {
+        "regionId": "cell-1-2",
+        "row": 1,
+        "column": 2,
+        "text": "$900.00",
+        "columnHeader": "Approved",
+        "rowHeader": "Canopy A"
+      },
+      {
+        "regionId": "cell-1-3",
+        "row": 1,
+        "column": 3,
+        "text": "Conditional",
+        "columnHeader": "Status",
+        "rowHeader": "Canopy A"
+      },
+      {
+        "regionId": "cell-2-0",
+        "row": 2,
+        "column": 0,
+        "text": "Bench B",
+        "columnHeader": "Item",
+        "rowHeader": "Bench B"
+      },
+      {
+        "regionId": "cell-2-1",
+        "row": 2,
+        "column": 1,
+        "text": "$350.50",
+        "columnHeader": "Requested",
+        "rowHeader": "Bench B"
+      },
+      {
+        "regionId": "cell-2-2",
+        "row": 2,
+        "column": 2,
+        "text": "$0.00",
+        "columnHeader": "Approved",
+        "rowHeader": "Bench B"
+      },
+      {
+        "regionId": "cell-2-3",
+        "row": 2,
+        "column": 3,
+        "text": "Denied",
+        "columnHeader": "Status",
+        "rowHeader": "Bench B"
+      },
+      {
+        "regionId": "cell-3-0",
+        "row": 3,
+        "column": 0,
+        "text": "TOTAL",
+        "columnHeader": "Item",
+        "rowHeader": "TOTAL"
+      },
+      {
+        "regionId": "cell-3-1",
+        "row": 3,
+        "column": 1,
+        "text": "$1,550.50",
+        "columnHeader": "Requested",
+        "rowHeader": "TOTAL"
+      },
+      {
+        "regionId": "cell-3-2",
+        "row": 3,
+        "column": 2,
+        "text": "$900.00",
+        "columnHeader": "Approved",
+        "rowHeader": "TOTAL"
+      },
+      {
+        "regionId": "cell-3-3",
+        "row": 3,
+        "column": 3,
+        "text": "Fixture total",
+        "columnHeader": "Status",
+        "rowHeader": "TOTAL"
+      }
+    ]
+  },
+  "formScope": "Visible static printed label/value and checkbox fixture; not an interactive AcroForm or field-tree qualification",
+  "withhold": [
+    "Real civic answer facts",
+    "Independent holdout/adjudication claim",
+    "OCR/CER/WER accuracy or performance claim",
+    "Acceptance completion",
+    "Interactive PDF form capability"
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "origin": "tests/documents.test.mjs: source fixture ledger",
+  "synthetic": true,
+  "pdf": false,
+  "notCivicEvidence": true,
+  "pages": [
+    {
+      "page": 1,
+      "kind": "text",
+      "embeddedText": "Council 😊 vote $500.",
+      "ocrText": "",
+      "outcome": "pending",
+      "warnings": [],
+      "ocrCells": [],
+      "image": null
+    },
+    {
+      "page": 2,
+      "kind": "scanned",
+      "embeddedText": "",
+      "ocrText": "Scan fixture uncertain value 50O",
+      "outcome": "pending",
+      "warnings": [
+        "OCR_UNCERTAIN_VERIFY_CRITICAL_VALUES"
+      ],
+      "ocrCells": [
+        {
+          "confidence": 0.6
+        }
+      ],
+      "image": null
+    },
+    {
+      "page": 3,
+      "kind": "mixed",
+      "embeddedText": "Heading",
+      "ocrText": "Image region",
+      "outcome": "pending",
+      "warnings": [],
+      "ocrCells": [],
+      "image": null
+    },
+    {
+      "page": 4,
+      "kind": "scanned",
+      "embeddedText": "",
+      "ocrText": "",
+      "outcome": "pending",
+      "warnings": [],
+      "ocrCells": [],
+      "image": null
+    },
+    {
+      "page": 5,
+      "kind": "scanned",
+      "embeddedText": "",
+      "ocrText": "",
+      "outcome": "skipped",
+      "reason": "PAGE_BUDGET",
+      "warnings": [],
+      "ocrCells": [],
+      "image": null
+    }
+  ],
+  "expectedConstraints": [
+    "Uncertain 50O withheld as a numeric fact.",
+    "All five pages ledgered.",
+    "Embedded and OCR channels separate.",
+    "Blank-page failure explicit.",
+    "Budget-skipped page explicit."
+  ]
+}

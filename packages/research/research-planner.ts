@@ -5,6 +5,7 @@ import {
   type ResearchSourceType,
   type SourceRegistry,
 } from "./source-registry.ts";
+import { researchQuery } from "./requirements.ts";
 
 export type ResearchTrackKind = "authority" | "enforcement" | "disposition" | "docket" | "evidence";
 export type ResearchTrack = {
@@ -31,7 +32,17 @@ function trackQuery(
   requirement: string,
   kind: ResearchTrackKind,
   registry?: SourceRegistry,
+  mode: 'generic' | 'legal' = 'generic',
 ) {
+  // Reuse Wagalo's requirement-first term compaction and deduplication. Keeping
+  // question context after the explicit requirement prevents a long preamble
+  // from consuming the query before the requested subject appears.
+  if (mode === 'generic') {
+    // Default requirements may be the whole question: the upstream ten-term
+    // allowance then erases later subjects even when they fit the char bound.
+    const wholeQuestion = requirement.replace(/\s+/g, ' ').trim() === question.replace(/\s+/g, ' ').trim();
+    return compactTerms(researchQuery(question, `${requirement} ${question}`, 0, wholeQuestion ? 64 : 10));
+  }
   const text = `${question} ${requirement}`;
   const types: Record<ResearchTrackKind, ResearchSourceType[]> = {
     authority: ["statute", "regulation"],
@@ -50,7 +61,7 @@ function trackQuery(
     evidence: "evidence report source",
   };
   const jurisdiction = detectJurisdictions(text, registry)[0]?.jurisdiction;
-  return compactTerms(`${jurisdiction ?? ""} ${requirement} ${angle[kind]} ${site ? `site:${site}` : ""}`);
+  return compactTerms(`${question} ${jurisdiction ?? ""} ${requirement} ${angle[kind]} ${site ? `site:${site}` : ""}`);
 }
 
 export function buildResearchPlan(
@@ -74,7 +85,7 @@ export function buildResearchPlan(
       requirementIndex,
       requirement: requirements[requirementIndex]!,
       kind,
-      query: trackQuery(question, requirements[requirementIndex]!, kind, registry),
+      query: trackQuery(question, requirements[requirementIndex]!, kind, registry, mode),
       sourceTypes:
         kind === "authority" ? ["statute", "regulation"]
         : kind === "enforcement" ? ["enforcement", "agency"]
@@ -129,10 +140,12 @@ export function classifySourceAuthority(url: string, text: string) {
 
 export function extractDocumentRelations(text: string, baseUrl: string) {
   return [...text.matchAll(/\[([^\]]{1,160})\]\(([^)\s]+)\)/g)].flatMap((match) => {
-    const label = match[1]!.toLowerCase();
-    const relation = /complaint|petition/.test(label) ? "complaint" : /final.*(?:order|judgment)|(?:order|judgment).*final/.test(label) ? "final-order" : /settlement|consent.*(?:order|decree|agreement)/.test(label) ? "disposition" : /docket|case/.test(label) ? "docket" : "related";
+    let parsed: URL;
+    try { parsed = new URL(match[2]!.replaceAll("&amp;", "&"), baseUrl); if(!['http:','https:'].includes(parsed.protocol)||parsed.username||parsed.password)return []; } catch { return []; }
+    const label = `${match[1]} ${parsed.pathname.replace(/[-_]/g, ' ')}`.toLowerCase();
+    const relation = /complaint|petition/.test(label) ? "complaint" : /final.*(?:order|judgment)|(?:order|judgment).*final/.test(label) ? "final-order" : /settlement|consent.*(?:order|decree|agreement)/.test(label) ? "disposition" : /docket|case/.test(label) ? "docket" : /minutes/.test(label) ? "minutes" : /agenda/.test(label) ? "agenda" : /staff\s*report/.test(label) ? "staff-report" : /packet|attachment/.test(label) ? "packet" : /ordinance/.test(label) ? "ordinance" : /resolution/.test(label) ? "resolution" : "related";
     if (relation === "related") return [];
-    try { return [{ url: new URL(match[2]!.replaceAll("&amp;", "&"), baseUrl).href, relation }]; } catch { return []; }
+    return [{url:parsed.href,relation}];
   });
 }
 

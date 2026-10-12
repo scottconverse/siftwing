@@ -1,0 +1,21 @@
+# Native Claude subscription qualification
+
+The first corrective invocation through the shared authenticated HTTP API succeeded with exact reported model `claude-sonnet-5-5`, a qualified empty tool roster and physically settled worker. This establishes the tested native Claude CLI generation boundary on this machine and executable revision. The initial failure below is retained; full A5.1 provider acceptance remains open.
+
+The installed executable was Claude Code 2.1.295, SHA256 `a30012741c3d0b55e2a6c252dab3781134b75be95896ae89d40a93e10f83bcd6`. Its version and hash matched before and after execution. The operator-selected exact model was `claude-sonnet-5-5`; no effort override was exposed or requested. The request used a 30-second deadline and a 1 MiB stdout limit. `maxTokens:64` was requested but is not enforced by this CLI adapter.
+
+Immutable receipt: `../../outputs/Siftwing-claude-native-2026-10-12T22-45-52-486Z.json`, SHA256 `12653219bd8ca395d9970ddb3f19f377dbc459409599365b17e9ab78e62cd593`. Invocation `ce0e6fa2-3ee1-4450-bacd-2739007962bc` failed after 2,813 ms. Worker exit code was zero, stdout 4,822 bytes, stderr zero, and physical settlement true. The shared service and platform closed. A successful recipe exit is not a successful provider invocation.
+
+No output was admitted. Actual model, token usage, account ownership and billing remain unknown. Raw provider output was deliberately not persisted, so the offending event is unknown. The current guard rejects event types outside init/assistant/result. Anthropic's [published SDK type declarations](https://app.unpkg.com/@anthropic-ai/claude-agent-sdk@0.3.185/files/sdk.d.ts) include `rate_limit_event` subscription metadata; that demonstrates a protocol gap, but does not prove the cause of this observed failure.
+
+## Correction and actual qualification
+
+The correction accepts documented rate-limit metadata only after qualified init, including after the final result. Unknown events and tool activity remain rejected; the final successful result is still required. Worker failures now retain only fixed diagnostic `stage` and `eventType` categories, with arbitrary values mapped to `unknown`. Incomplete streams retain physical completion receipts. No raw content is added to diagnostics.
+
+One root source review found no blocker. Three focused native fixture checks passed in 4,226 ms. They cover metadata ordering, tool rejection, malformed/before-init metadata, unknown-event sanitization, JSON parse and incomplete-result diagnostics. An earlier restricted check stalled during owned Windows process termination; exact owned fixture/test/taskkill processes were identified and stopped. Its terminal EXIT1 is preserved as an environmental failure, not a passing check or an additional product correction.
+
+One changed-production native attempt then succeeded: `../../outputs/Siftwing-claude-native-2026-10-12T22-53-51-386Z.json`, SHA256 `edea6765accca1783bef3628eaa713b5ead24246a199a340c4ef44d75ea03f0e`. Invocation `d9e6b3a5-dccd-46e9-977f-0b204d96c008` completed in 2,516 ms. Requested and actual model were `claude-sonnet-5-5`; no effort was requested. Reported uncached input tokens: 2; output tokens: 48. Cache-token accounting remains unknown. Worker exit0/stdout4,801bytes/stderr0/physicalSettlementtrue; nativeTools=false/toolsQualified=true. Executable unchanged; service and platform closed.
+
+Tested source pins: adapter `c362301bc6d727b9ab0f76fce0ebff9a33d016040eb9e442be33a10ff9999def`; worker `00b803c7c90f9e9d0ea1e07f358f7a32b9c5aea8e91d656341e38ff76d93ebc5`. Initial native failure: one; corrective production attempts: one; tested boundary closed. The original offending event remains unknown despite the corrected run passing. No repeated successful check is needed without a relevant change.
+
+Billing/account ownership, effort support, context length, provider hardware and other model/executable revisions remain unverified. Inventory still reports RUNTIME_QUALIFICATION_REQUIRED; it does not promote an earlier success to every future invocation. No gateway fallback, auth refresh, model swap, shared configuration mutation, local-model load, OCR, build or full suite was performed. The immutable application ZIP predates this correction. Codex/Gemini and full A5.1 remain open.

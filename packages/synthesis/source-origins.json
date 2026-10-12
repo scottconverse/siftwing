@@ -1,0 +1,62 @@
+{
+  "imports": [
+    {
+      "targetSha256": "3bbc3685ef2d08eb6195df5c5af628aa5cac030438afef23794f0583155ef881",
+      "license": "AGPL-3.0-or-later",
+      "adaptation": "validateClaims function copied verbatim with attribution; direct endpoint/env fetch excluded in favor of explicit broker route.",
+      "sourceSha256": "c1ccbaf1bda6ca4fd8e9441bc61de5bf49d47477b762558284d936469c5304e5",
+      "project": "wagalo",
+      "source": "src/lib/wagalo/synthesis.ts",
+      "target": "packages/synthesis/vendor/wagalo/claims.ts",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51"
+    },
+    {
+      "targetSha256": "be6c1f46d8bfc138d60dcc116cf2b4b93c07831e478f692b1a7ddd2d9ddac609",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Whole implementation copied; only type-import extension changed. Confidence is never exposed as semantic certainty.",
+      "sourceSha256": "a0863c4a23810fcf0bcb7dde82bb30853decabdc7a09ff264d6c2e07afd60f7b",
+      "project": "wigolo",
+      "source": "src/research/citation-graph.ts",
+      "target": "packages/synthesis/vendor/wigolo/research/citation-graph.ts",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711"
+    },
+    {
+      "targetSha256": "d87f27b8f72acf097aa981bc464c9ea1041f490574c9e103bc54975d8dd279b3",
+      "license": "AGPL-3.0-only",
+      "adaptation": "CitationGraphEntry lines813-817 copied verbatim, excluding unrelated types.",
+      "sourceSha256": "3d13b957dec5358c54d58485256c15d5bbc775181ccf01e8fcb2cae6e6a92e61",
+      "project": "wigolo",
+      "source": "src/types.ts",
+      "target": "packages/synthesis/vendor/wigolo/types.ts",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711"
+    }
+  ],
+  "adaptedPatterns": [
+    {
+      "source": "src/lib/wagalo/synthesis.ts",
+      "adaptation": "Untrusted evidence instruction and cited JSON contract extended with exact passage IDs.",
+      "target": "packages/synthesis/service.ts",
+      "project": "wagalo"
+    },
+    {
+      "source": "src/research/synthesis-local.ts",
+      "adaptation": "Source-count and per-source character budgets retained; whole exact passages omitted with explicit coverage ledger instead of silent slicing.",
+      "target": "packages/synthesis/service.ts",
+      "project": "wigolo"
+    },
+    {
+      "project": "siftwing",
+      "source": "packages/documents/jobs.ts",
+      "target": "packages/synthesis/jobs.ts",
+      "adaptation": "Existing shared Platform run storage and INPUT/OUTPUT lifecycle reused with synthesis receipt, draft outcome and interrupted recovery semantics."
+    }
+  ],
+  "excluded": [
+    "Wagalo process-env endpoint/model fetch bypasses frozen broker receipts",
+    "Wigolo auto sampling/fallback routing excluded; no automatic alternate provider"
+  ],
+  "hashBasis": {
+    "sourceSha256": "raw upstream file bytes",
+    "targetSha256": "UTF-8 LF-normalized Git content"
+  }
+}

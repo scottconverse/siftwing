@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 1,
+  "corpusVersion": "retained-2026-10-12-v3",
+  "frozenAt": "2026-10-12T17:34:55Z",
+  "freezeScope": "new baseline for future changes; after prior implementation, extraction fix and live workloads",
+  "status": "INCOMPLETE_NOT_ACCEPTANCE_READY",
+  "requiredLongmontQuestions": 20,
+  "groundedLongmontQuestions": 12,
+  "baselineQuestions": 11,
+  "reservedHoldoutQuestions": 1,
+  "holdoutPolicy": "one distinct native query-catalog material reserved for future scoring; source family overlaps baseline; independent holdout not ready",
+  "sources": [
+    {
+      "id": "city-recreation",
+      "bytes": 174883,
+      "sha256": "65bf866c9a0c7417a634a5ea50e60c24a5e8e916989d0bf5c80d39961bc31644",
+      "sourceUrl": "https://longmontcolorado.gov/recreation-services/locations/future-recreation-center/",
+      "retrievedAt": "2026-10-12T07:22:41.450Z",
+      "evidenceId": "E6d5dcc84-188f-4b6a-896d-f0c8e0d7ebdb",
+      "sourceCompleteness": "full",
+      "annotationBasis": "retained original bytes; no new acquisition",
+      "retainedPath": "work/question-real-2026-10-12T07-22-38.841Z/evidence/blobs/65bf866c9a0c7417a634a5ea50e60c24a5e8e916989d0bf5c80d39961bc31644",
+      "includedInTrackedCorpus": false
+    },
+    {
+      "id": "records-minutes-2023",
+      "bytes": 962730,
+      "sha256": "d12e76cf40a8188144bc5f5685bf68599cbd08227461de81a8ab8852104d9e5f",
+      "sourceUrl": "https://records.longmontcolorado.gov/publicaccessnextgen/api/Document/2630615/?ForceDownload=true",
+      "retrievedAt": "2026-10-12T16:53:49.926Z",
+      "evidenceId": "E6c090bb4-1fa4-4e62-a0f7-872c828ae8fe",
+      "sourceCompleteness": "partial",
+      "annotationBasis": "retained original bytes; no new acquisition",
+      "retainedPath": "work/records-native-2026-10-12T16-53-44.424Z/evidence/blobs/d12e76cf40a8188144bc5f5685bf68599cbd08227461de81a8ab8852104d9e5f",
+      "includedInTrackedCorpus": false
+    },
+    {
+      "id": "records-search",
+      "bytes": 797,
+      "sha256": "f512187c7f6c29c415a452be46f505e4204022b6ad1a0cd9c5b76ee3f81519ff",
+      "sourceUrl": "https://records.longmontcolorado.gov/publicaccessnextgen/api/DocumentType/FullTextSearch",
+      "retrievedAt": "2026-10-12T16:53:49.145Z",
+      "evidenceId": "E2f19e5a2-934d-4eb3-b766-3867434d6f33",
+      "sourceCompleteness": "full",
+      "annotationBasis": "retained original bytes; no new acquisition",
+      "retainedPath": "work/records-native-2026-10-12T16-53-44.424Z/evidence/blobs/f512187c7f6c29c415a452be46f505e4204022b6ad1a0cd9c5b76ee3f81519ff",
+      "includedInTrackedCorpus": false
+    },
+    {
+      "id": "records-custom-query",
+      "bytes": 5054,
+      "sha256": "c2f7707bb0ddbbb8c58814d771be8a66224344aedc66c037d97cecef8eb4741a",
+      "sourceUrl": "https://records.longmontcolorado.gov/publicaccessnextgen/api/CustomQuery",
+      "retrievedAt": "2026-10-12T16:53:47.767Z",
+      "evidenceId": "Ec0b86b50-0f3a-41b1-a3c1-71b353aa8739",
+      "sourceCompleteness": "full",
+      "annotationBasis": "retained original bytes; no new acquisition",
+      "retainedPath": "work/records-native-2026-10-12T16-53-44.424Z/evidence/blobs/c2f7707bb0ddbbb8c58814d771be8a66224344aedc66c037d97cecef8eb4741a",
+      "includedInTrackedCorpus": false
+    },
+    {
+      "id": "cc0-scanned-sample",
+      "path": "../retained-v1/sources/cc0-scanned-sample.pdf",
+      "bytes": 432160,
+      "sha256": "d32a62e246778d856c85b03bfc6c91c36c9a071756b733f78daf46b4253de634",
+      "sourceUrl": "https://raw.githubusercontent.com/tinytoolkit-org/pdf-sample-files/master/out/sample-scanned.pdf",
+      "retrievedAt": "2026-10-12T06:54:31.892Z",
+      "evidenceId": "E6bfd0bd8-25b8-4989-a43f-19bb727af776",
+      "sourceCompleteness": "partial",
+      "annotationBasis": "retained original bytes; no new acquisition",
+      "includedInTrackedCorpus": true
+    },
+    {
+      "id": "city-government",
+      "sourceUrl": "https://longmontcolorado.gov/city-council/",
+      "finalUrl": "https://longmontcolorado.gov/government/",
+      "retrievedAt": "2026-10-12T17:24:31.479Z",
+      "evidenceId": "E58ba3180-1e19-41b7-b958-55bfc3d92d22",
+      "sha256": "7832a8ea1e03ec2bf040f91c6f5141cb0245783b1f3cbb8aab4e69df76aabd29",
+      "bytes": 226271,
+      "sourceCompleteness": "full",
+      "retainedPath": "work/quality-source-expansion-2026-10-12T17-24-28.458Z/evidence/blobs/7832a8ea1e03ec2bf040f91c6f5141cb0245783b1f3cbb8aab4e69df76aabd29",
+      "includedInTrackedCorpus": false,
+      "annotationBasis": "original HTML source inspection"
+    },
+    {
+      "id": "city-finance",
+      "sourceUrl": "https://longmontcolorado.gov/finance/",
+      "finalUrl": "https://longmontcolorado.gov/finance/",
+      "retrievedAt": "2026-10-12T17:24:32.469Z",
+      "evidenceId": "Eb14568f2-ef6c-4267-a159-6a81f1c991e2",
+      "sha256": "434e0c0e1e05d59ac1638bf0ca0e0a2207062b1babc5833d11e928081e4bbe1a",
+      "bytes": 185691,
+      "sourceCompleteness": "full",
+      "retainedPath": "work/quality-source-expansion-2026-10-12T17-24-28.458Z/evidence/blobs/434e0c0e1e05d59ac1638bf0ca0e0a2207062b1babc5833d11e928081e4bbe1a",
+      "includedInTrackedCorpus": false,
+      "annotationBasis": "original HTML source inspection"
+    },
+    {
+      "id": "monthly-financial-pdf",
+      "sourceUrl": "https://longmontcolorado.gov/wp-content/uploads/2026/08/July-2026-Financial-Statements.pdf",
+      "finalUrl": "https://longmontcolorado.gov/wp-content/uploads/2026/08/July-2026-Financial-Statements.pdf",
+      "retrievedAt": "2026-10-12T17:24:55.812Z",
+      "evidenceId": "E63b27c60-5dd9-42ed-84c0-4cc64d4f50e3",
+      "sha256": "acbf480bed03dc7e69e72c7602a688a7267099aa76d63cba715d3a174e850196",
+      "bytes": 1627594,
+      "sourceCompleteness": "partial",
+      "retainedPath": "work/quality-source-expansion-2026-10-12T17-24-28.458Z/evidence/blobs/acbf480bed03dc7e69e72c7602a688a7267099aa76d63cba715d3a174e850196",
+      "includedInTrackedCorpus": false,
+      "annotationBasis": "retained pages1/2 visually inspected; selected general sales/use tax row, columns, heading/unaudited period only; other36pages unreviewed"
+    },
+    {
+      "id": "joint-board-event",
+      "sourceUrl": "https://longmontcolorado.gov/event/city-council-joint-meeting-with-st-vrain-valley-board-of-education/",
+      "finalUrl": "https://longmontcolorado.gov/event/city-council-joint-meeting-with-st-vrain-valley-board-of-education/",
+      "retrievedAt": "2026-10-12T17:24:56.096Z",
+      "evidenceId": "Ecf2b79a0-34d3-486b-8cf8-e93ae357237b",
+      "sha256": "44e55c939ca289591877ba7e5b659f9ebffe2c32b8f88c6f9db3b86272c3b06f",
+      "bytes": 161668,
+      "sourceCompleteness": "full",
+      "retainedPath": "work/quality-source-expansion-2026-10-12T17-24-28.458Z/evidence/blobs/44e55c939ca289591877ba7e5b659f9ebffe2c32b8f88c6f9db3b86272c3b06f",
+      "includedInTrackedCorpus": false,
+      "annotationBasis": "original HTML source inspection"
+    }
+  ],
+  "pages": [
+    {
+      "sourceId": "records-minutes-2023",
+      "page": 1,
+      "sha256": "bdbebe46da6622b2b15e4f2af316894da9d759f887783ee81cc94ab889a0a20e",
+      "bytes": 641751,
+      "visualInspection": "annotating-agent reviewed retained image on2026-10-12; not independent human annotation",
+      "retainedPath": "work/records-native-2026-10-12T16-53-44.424Z/documents/Db98a4f27-ce02-4f2b-a43a-271485fc1cc3/page-1.png",
+      "includedInTrackedCorpus": false
+    },
+    {
+      "sourceId": "records-minutes-2023",
+      "page": 11,
+      "sha256": "96a14e04bafa88e071cee30c4adab18e26c675435d356fb07e6aee46a4c4f174",
+      "bytes": 435981,
+      "visualInspection": "annotating-agent reviewed retained image on2026-10-12; not independent human annotation",
+      "retainedPath": "work/records-native-2026-10-12T16-53-44.424Z/documents/Db98a4f27-ce02-4f2b-a43a-271485fc1cc3/page-11.png",
+      "includedInTrackedCorpus": false
+    },
+    {
+      "sourceId": "records-minutes-2023",
+      "page": 12,
+      "sha256": "0910dd6f47c6d88f4a15a8ba54a5e480dd9bb61c0939c460bb69e677cafd22b9",
+      "bytes": 273204,
+      "visualInspection": "annotating-agent reviewed retained image on2026-10-12; not independent human annotation",
+      "retainedPath": "work/records-native-2026-10-12T16-53-44.424Z/documents/Db98a4f27-ce02-4f2b-a43a-271485fc1cc3/page-12.png",
+      "includedInTrackedCorpus": false
+    },
+    {
+      "sourceId": "monthly-financial-pdf",
+      "page": 1,
+      "sha256": "ea9591c0c02c5e23ee23eb0b5300106fc2b0c9d81baf08dd7d3d810c9ea8e094",
+      "bytes": 28986,
+      "retainedPath": "work/quality-source-expansion-2026-10-12T17-24-28.458Z/finance-page-inspection/page-1.png",
+      "includedInTrackedCorpus": false,
+      "visualInspection": "annotating agent viewed retained pixels2026-10-12; selected critical facts only; not independent adjudication"
+    },
+    {
+      "sourceId": "monthly-financial-pdf",
+      "page": 2,
+      "sha256": "0f55f24106ec95f3d3a8dd5c0647d5acbc2b0d3d79725bad18a662067338f913",
+      "bytes": 215387,
+      "retainedPath": "work/quality-source-expansion-2026-10-12T17-24-28.458Z/finance-page-inspection/page-2.png",
+      "includedInTrackedCorpus": false,
+      "visualInspection": "annotating agent viewed retained pixels2026-10-12; selected critical facts only; not independent adjudication"
+    }
+  ],
+  "ocrCoverage": {
+    "realCivicPdfPages": 14,
+    "civicImagesRetained": [
+      1,
+      11,
+      12
+    ],
+    "publicSamplePages": 3,
+    "ownedFixtureType": "synthetic ledger JSON only",
+    "fullPageGoldTranscriptionReady": false,
+    "civicImagesIncludedInTrackedCorpus": false,
+    "digitalFinancialPdfPagesInspected": 2,
+    "fullTableGoldReady": false
+  },
+  "gaps": [
+    "At least20 representative Longmont questions required: twelve grounded entries; eight more must expand source/topic/action breadth rather than subdivide existing pages.",
+    "PrimeGov agendas, packets, minutes and attachments not retained; actual attempt was ROBOTS_DENIED.",
+    "Actual July 14, 2026 minutes for document 2919676 not retained.",
+    "Digital PDF, mixed PDF, rotated/noisy, multiple-column, table/form owned and civic PDF bytes with hand annotations are missing.",
+    "Full-page OCR gold transcriptions for CER/WER are missing; only selected critical facts were checked.",
+    "Independent annotation/adjudication and second-machine evaluation were not performed.",
+    "Independent source/topic holdout missing; current reserved distinct response shares baseline records-portal family.",
+    "Calendar navigation, Finance index and joint-board event are retained; linked agendas, budget documents, actual board decisions, planning/zoning primary records and monthly PDF beyond selected first2page facts remains unannotated."
+  ],
+  "metricsMeasured": false,
+  "targets": "targets.toml",
+  "legacyCandidateSet": "tests/quality/longmont-cases.json not promoted without retained bytes",
+  "ownedFixture": {
+    "path": "owned-ledger-fixture.json",
+    "source": "tests/documents.test.mjs",
+    "sourceSha256": "dbd0dd29bf0266f09a09c62d61ccc629474821ae192fea4f0d03e4a2fb0b389f",
+    "pdfCoverage": false
+  },
+  "fileHashes": {
+    "baseline.json": "acd1fa737c36de03fa90332a21bdfac3d8bc388411f8971f3304e2cb3f6a01b4",
+    "holdout.json": "7d9609ab78937bd79fc6e21157ccaf6030cc27a70f5f5d8f7a7072e577d801bb",
+    "owned-ledger-fixture.json": "11bf47dc88c02e0c4eabebd3b3254e8027c6b508ebfec1afa61a738a889a0079",
+    "records-search-context.json": "6735b724c603cba1e09b1047248dff988ebc4000895c85b0459f215af77dc4f1",
+    "supplementary-fact-checks.json": "6b2f56f49e962555d29709f68614ecaf1761bfee6448f563c7cd4ca106534e3c",
+    "targets.toml": "44bf4314f96a76588a2854c2f7cb206f898d9a88eebf5cb9936c49666708f57f"
+  },
+  "independentHoldoutReady": false,
+  "reproducibilityGap": "Municipal original bytes and page PNGs remain in ignored retained stores. Public manifest pins URL/SHA/page/range, but another checkout must obtain matching snapshot bytes under a controlled acquisition or receive authorized retained artifacts; live current URLs may differ.",
+  "extends": "../retained-v2/manifest.json",
+  "extensionPolicy": "v1/v2 unchanged; one finance row question from visually reviewed retained pages1/2; remaining36pages untouched",
+  "inheritedArtifactHashes": {
+    "../retained-v1/sources/cc0-scanned-sample.pdf": "d32a62e246778d856c85b03bfc6c91c36c9a071756b733f78daf46b4253de634"
+  },
+  "inspectionReceipt": {
+    "retainedPath": "work/quality-source-expansion-2026-10-12T17-24-28.458Z/finance-page-inspection/inspection.json",
+    "sha256": "bd1e4bfb8b79ebfe6a909b8a911c4327409594e9989fdf0036b62e61ab2be693",
+    "totalPdfPages": 38,
+    "inspectedPages": [
+      1,
+      2
+    ],
+    "remainingPagesUnreviewed": 36,
+    "productDocumentJob": false,
+    "ocrCalls": 0,
+    "modelCalls": 0
+  }
+}

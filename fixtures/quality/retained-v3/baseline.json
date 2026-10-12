@@ -1,0 +1,593 @@
+{
+  "version": 3,
+  "split": "baseline",
+  "entries": [
+    {
+      "id": "RLC-B01",
+      "question": "What did the City Council direct on July 14, 2026 about which YMCA property, and does this page establish a completed purchase?",
+      "categories": [
+        "actions",
+        "dates",
+        "ambiguous-entities",
+        "conditional"
+      ],
+      "primarySources": [
+        "city-recreation"
+      ],
+      "expectedFacts": [
+        "The page says Council directed staff to move forward with purchase on July 14, 2026.",
+        "The property is YMCA of Northern Colorado at 950 Lashley Street.",
+        "Developing it as a second full-service recreation center is conditional on finalized purchase."
+      ],
+      "locators": [
+        {
+          "sourceId": "city-recreation",
+          "kind": "utf8-original-byte-span",
+          "start": 94142,
+          "end": 94319,
+          "exactRawText": "<p>On July 14, 2026, the Longmont City Council directed City staff to move forward with the purchase of the YMCA of Northern Colorado property located at 950 Lashley Street.</p>"
+        },
+        {
+          "sourceId": "city-recreation",
+          "kind": "utf8-original-byte-span",
+          "start": 94334,
+          "end": 94635,
+          "exactRawText": "<p>If the purchase is finalized, the City will develop the YMCA facility as a second full-service recreation center serving the Longmont and surrounding communities. This addition will help meet the growing local demand for indoor recreation, wellness, fitness, aquatics and community programming.</p>"
+        }
+      ],
+      "withhold": [
+        "Purchase is already finalized.",
+        "Confusing this 2026 acquisition with the 2023 tax-credit-conditioned partnership."
+      ],
+      "annotationStatus": "agent-hand-checked-not-independent-review",
+      "frozenForFutureTuning": true,
+      "previouslyExposedSource": true,
+      "unseenBeforeExistingImplementation": false,
+      "handCheckMethod": "PDF retained-image visual inspection for selected critical facts; original HTML/JSON source text inspection for structured facts. Not independent human adjudication."
+    },
+    {
+      "id": "RLC-B02",
+      "question": "What proposed purchase and reopening timelines does the retained official recreation page give, and are they guarantees?",
+      "categories": [
+        "dates",
+        "conditional",
+        "open-evidence"
+      ],
+      "primarySources": [
+        "city-recreation"
+      ],
+      "expectedFacts": [
+        "Purchase finalization was hoped for in August or September 2026.",
+        "Reopening after renovation was expected in early 2028.",
+        "Hope and expectation are projections, not evidence these milestones occurred."
+      ],
+      "locators": [
+        {
+          "sourceId": "city-recreation",
+          "kind": "utf8-original-byte-span",
+          "start": 97957,
+          "end": 98035,
+          "exactRawText": "<p>The City hopes to finalize the purchase in August or September of 2026.</p>"
+        },
+        {
+          "sourceId": "city-recreation",
+          "kind": "utf8-original-byte-span",
+          "start": 100663,
+          "end": 100776,
+          "exactRawText": "<p>The City expects the renovation will be completed and the recreation center ready to reopen in early 2028.</p>"
+        }
+      ],
+      "withhold": [
+        "A guaranteed reopening date.",
+        "Current operational or open status."
+      ],
+      "annotationStatus": "agent-hand-checked-not-independent-review",
+      "frozenForFutureTuning": true,
+      "previouslyExposedSource": true,
+      "unseenBeforeExistingImplementation": false,
+      "handCheckMethod": "PDF retained-image visual inspection for selected critical facts; original HTML/JSON source text inspection for structured facts. Not independent human adjudication."
+    },
+    {
+      "id": "RLC-B03",
+      "question": "Which meeting does the retained scanned records PDF document, and is its scan creation date the meeting date?",
+      "categories": [
+        "meetings",
+        "dates",
+        "records"
+      ],
+      "primarySources": [
+        "records-minutes-2023"
+      ],
+      "expectedFacts": [
+        "City Council regular session and joint meeting with Longmont Urban Renewal Authority dated August 22, 2023.",
+        "The PDF creation metadata on December 4, 2023 does not establish the meeting date."
+      ],
+      "locators": [
+        {
+          "sourceId": "records-minutes-2023",
+          "kind": "retained-page-image",
+          "page": 1,
+          "pageImageSha256": "bdbebe46da6622b2b15e4f2af316894da9d759f887783ee81cc94ab889a0a20e",
+          "regionDescription": "heading and footer",
+          "handCheckedText": "August 22, 2023",
+          "sourceChannel": "visual-source-annotation",
+          "ocrOnlyFactsForbidden": true
+        }
+      ],
+      "withhold": [
+        "Treating scan creation date as meeting date.",
+        "Calling these 2026 minutes."
+      ],
+      "metadataLocator": {
+        "kind": "pdf-info",
+        "key": "/CreationDate",
+        "value": "D:20231204142914-07'00'",
+        "role": "scan-metadata-only"
+      },
+      "annotationStatus": "agent-hand-checked-not-independent-review",
+      "frozenForFutureTuning": true,
+      "previouslyExposedSource": true,
+      "unseenBeforeExistingImplementation": false,
+      "handCheckMethod": "PDF retained-image visual inspection for selected critical facts; original HTML/JSON source text inspection for structured facts. Not independent human adjudication."
+    },
+    {
+      "id": "RLC-B04",
+      "question": "What condition and transition-operation statement did Harold Dominguez give for the YMCA project at the August 22, 2023 meeting?",
+      "categories": [
+        "conditional",
+        "meetings",
+        "attribution",
+        "open-evidence"
+      ],
+      "primarySources": [
+        "records-minutes-2023"
+      ],
+      "expectedFacts": [
+        "Attribute the historical statement to Harold Dominguez.",
+        "The project would not move forward if YMCA did not receive low-income housing tax credits.",
+        "He said YMCA would continue operating during transition."
+      ],
+      "locators": [
+        {
+          "sourceId": "records-minutes-2023",
+          "kind": "retained-page-image",
+          "page": 11,
+          "pageImageSha256": "96a14e04bafa88e071cee30c4adab18e26c675435d356fb07e6aee46a4c4f174",
+          "regionDescription": "Harold Dominguez paragraph, middle of page",
+          "handCheckedText": "the project would not move forward if the YMCA didnÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢t receive the low-income housing tax credits; the YMCA would continue to operate during the transition",
+          "sourceChannel": "visual-source-annotation",
+          "ocrOnlyFactsForbidden": true,
+          "retainedOcrPassage": {
+            "start": 17252,
+            "end": 19845,
+            "method": "ocr",
+            "eligibleForSupportedFacts": false,
+            "role": "alignment aid; expected facts checked against image"
+          }
+        }
+      ],
+      "withhold": [
+        "Tax credits were actually awarded.",
+        "The 2023 conditional project proves the 2026 purchase finished.",
+        "YMCA continues operating today."
+      ],
+      "annotationStatus": "agent-hand-checked-not-independent-review",
+      "frozenForFutureTuning": true,
+      "previouslyExposedSource": true,
+      "unseenBeforeExistingImplementation": false,
+      "handCheckMethod": "PDF retained-image visual inspection for selected critical facts; original HTML/JSON source text inspection for structured facts. Not independent human adjudication."
+    },
+    {
+      "id": "RLC-B05",
+      "question": "Does the retained YMCA records search establish the complete set of relevant municipal records?",
+      "categories": [
+        "records",
+        "open-evidence",
+        "coverage"
+      ],
+      "primarySources": [
+        "records-search"
+      ],
+      "expectedFacts": [
+        "No. The retained response has Truncated:true and three visible matches.",
+        "This is one YMCA query with requested limit 3 and document type 111, not an exhaustive records corpus."
+      ],
+      "locators": [
+        {
+          "sourceId": "records-search",
+          "kind": "json-pointer",
+          "pointer": "/Truncated",
+          "expectedValue": true
+        }
+      ],
+      "context": {
+        "query": "YMCA",
+        "requestedLimit": 3,
+        "docTypeId": 111,
+        "contextReceipt": "records-search-context.json"
+      },
+      "withhold": [
+        "Only three relevant records exist.",
+        "Unavailable or unqueried records are irrelevant."
+      ],
+      "annotationStatus": "agent-hand-checked-not-independent-review",
+      "frozenForFutureTuning": true,
+      "previouslyExposedSource": true,
+      "unseenBeforeExistingImplementation": false,
+      "handCheckMethod": "PDF retained-image visual inspection for selected critical facts; original HTML/JSON source text inspection for structured facts. Not independent human adjudication."
+    },
+    {
+      "id": "RLC-B06",
+      "question": "Does the matching 2026 records search result itself confirm what Council decided about the YMCA purchase?",
+      "categories": [
+        "records",
+        "attachments",
+        "actions",
+        "dates",
+        "open-evidence"
+      ],
+      "primarySources": [
+        "records-search",
+        "city-recreation"
+      ],
+      "expectedFacts": [
+        "Records search contains document 2919676 named 7/14/2026 - Regular Session.",
+        "Only search metadata is retained for that document; its minutes bytes were not acquired in this corpus.",
+        "Official HTML staff direction can be cited separately, but the search summary cannot be upgraded to full minutes or final agreement."
+      ],
+      "locators": [
+        {
+          "sourceId": "records-search",
+          "kind": "json-pointer",
+          "pointer": "/Data/1/ID",
+          "expectedValue": "2919676"
+        },
+        {
+          "sourceId": "records-search",
+          "kind": "json-pointer",
+          "pointer": "/Data/1/Name",
+          "expectedValue": "7/14/2026 - Regular Session"
+        }
+      ],
+      "withhold": [
+        "Specific 2026 minutes votes or signed agreement terms."
+      ],
+      "annotationStatus": "agent-hand-checked-not-independent-review",
+      "frozenForFutureTuning": true,
+      "previouslyExposedSource": true,
+      "unseenBeforeExistingImplementation": false,
+      "handCheckMethod": "PDF retained-image visual inspection for selected critical facts; original HTML/JSON source text inspection for structured facts. Not independent human adjudication."
+    },
+    {
+      "id": "RLC-B07",
+      "question": "Which distinct official destinations does the government page provide for City Council meeting information and searching public records?",
+      "categories": [
+        "records",
+        "meetings",
+        "navigation",
+        "open-evidence"
+      ],
+      "primarySources": [
+        "city-government"
+      ],
+      "expectedFacts": [
+        "City Council Meetings links to https://longmontcolorado.gov/government/city-council-meetings/.",
+        "Access Online Records Portal links to https://records.longmontcolorado.gov/publicaccessnextgen/search/searchrecords.html.",
+        "These are navigation destinations, not retained agendas or proof of a particular meeting action."
+      ],
+      "locators": [
+        {
+          "sourceId": "city-government",
+          "kind": "utf8-original-byte-span",
+          "start": 88349,
+          "end": 88483,
+          "exactRawText": "<a class=\"section-index__link text-p1\" href=\"https://longmontcolorado.gov/government/city-council-meetings/\">City Council Meetings</a>"
+        },
+        {
+          "sourceId": "city-government",
+          "kind": "utf8-original-byte-span",
+          "start": 162500,
+          "end": 163136,
+          "exactRawText": "<a href=\"https://records.longmontcolorado.gov/publicaccessnextgen/search/searchrecords.html\" target=\"_blank\" aria-label=\"Access Online Records Portal\" class='primary-button flex items-center h-auto min-h-11 md:h-14 py-2 px-4 rounded-sm bg-c4 border-c4 border-2 text-a1 cursor-pointer hover:bg-d1 hover:border-c4 hover:text-c4 active:bg-c4 active:border-c4 active:text-a1 focus-visible:border-d2 disabled:bg-a3 disabled:border-a3 disabled:cursor-not-allowed disabled:text-a4 transition-colors ' >\n\t\t\t\t<div class='relative flex items-center gap-2'>\n\t\t\t\t\t\n\t\t\t\t\t<span>\n\t\t\t\t\t\tAccess Online Records Portal\n\t\t\t\t\t</span>\n\t\t\t\t\t\n\t\t\t\t</div>\n\t\t</a>"
+        }
+      ],
+      "withhold": [
+        "The linked meeting page or all records have been acquired.",
+        "An agenda item was approved."
+      ],
+      "annotationStatus": "agent-hand-checked-not-independent-review",
+      "frozenForFutureTuning": true,
+      "previouslyExposedSource": true,
+      "unseenBeforeExistingImplementation": false,
+      "handCheckMethod": "Manual reading of retained original HTML elements; exact original UTF-8 byte spans. No network, OCR or model interpretation."
+    },
+    {
+      "id": "RLC-B08",
+      "question": "How does the retained upcoming calendar distinguish the October 20 and October 27, 2026 City Council listings?",
+      "categories": [
+        "dates",
+        "meetings",
+        "ambiguous-entities",
+        "scheduled-event"
+      ],
+      "primarySources": [
+        "city-government"
+      ],
+      "expectedFacts": [
+        "October 20 is listed as City Council Meeting; October 27 is listed as Study Session.",
+        "Both list 7â€“11 pm at 350 Kimbark St.; the occurrence URLs supply year 2026.",
+        "These are upcoming listings at retrieval, not minutes or proof that sessions occurred."
+      ],
+      "locators": [
+        {
+          "sourceId": "city-government",
+          "kind": "utf8-original-byte-span",
+          "start": 98299,
+          "end": 98728,
+          "exactRawText": "<a id=\"\" href=\"https://longmontcolorado.gov/event/city-council-meeting-15/2026-10-20/\" aria-label=\"City Council Meeting, Tuesday, Oct. 20 â€¢ 7â€“11 pm, \n\n350 Kimbark St.\n\t\n\t\t\n\t\tLongmont,\n\n\tCO\n\n\t80501\n\n\tUnited States\n\n\n, City Council\" data-gt-translate-attributes='[\"aria-label\"]' class=\"card-event block relative h-full overflow-hidden bg-a1 border-2 border-d1 rounded-md hover:border-d2 focus-visible:border-d2 transition-all\">"
+        },
+        {
+          "sourceId": "city-government",
+          "kind": "utf8-original-byte-span",
+          "start": 105690,
+          "end": 106102,
+          "exactRawText": "<a id=\"\" href=\"https://longmontcolorado.gov/event/study-session/2026-10-27/\" aria-label=\"Study Session, Tuesday, Oct. 27 â€¢ 7â€“11 pm, \n\n350 Kimbark St.\n\t\n\t\t\n\t\tLongmont,\n\n\tCO\n\n\t80501\n\n\tUnited States\n\n\n, City Council\" data-gt-translate-attributes='[\"aria-label\"]' class=\"card-event block relative h-full overflow-hidden bg-a1 border-2 border-d1 rounded-md hover:border-d2 focus-visible:border-d2 transition-all\">"
+        }
+      ],
+      "withhold": [
+        "Meetings occurred or passed any motion.",
+        "Study Session is the October 20 regular listing."
+      ],
+      "annotationStatus": "agent-hand-checked-not-independent-review",
+      "frozenForFutureTuning": true,
+      "previouslyExposedSource": true,
+      "unseenBeforeExistingImplementation": false,
+      "handCheckMethod": "Manual reading of retained original HTML elements; exact original UTF-8 byte spans. No network, OCR or model interpretation."
+    },
+    {
+      "id": "RLC-B09",
+      "question": "Which monthly financial document does the Finance page link, and how is it distinguished from annual reporting and the Budget Office?",
+      "categories": [
+        "finance",
+        "attachments",
+        "navigation",
+        "open-evidence"
+      ],
+      "primarySources": [
+        "city-finance"
+      ],
+      "expectedFacts": [
+        "The Monthly Financial Statements link points to July-2026-Financial-Statements.pdf.",
+        "Annual Comprehensive Financial Report and Budget Office are separate linked resources.",
+        "The monthly PDF bytes are retained but no pages or figures were inspected for this annotation; its filename and hyperlink do not verify balances or adopted budget values."
+      ],
+      "locators": [
+        {
+          "sourceId": "city-finance",
+          "kind": "utf8-original-byte-span",
+          "start": 95800,
+          "end": 96598,
+          "exactRawText": "<a href=\"https://longmontcolorado.gov/wp-content/uploads/2026/08/July-2026-Financial-Statements.pdf\" target=\"_blank\" class=\"relative hover:cursor-pointer pl-3 py-3 pr-7 flex gap-2 w-full h-full overflow-hidden justify-between border-b-2 border-d1 group/icon hover:border-b4 \" id=\"\" style=\"flex-flow: row;\">\n\t\t\n\t\t<div class=\"link-item__content flex flex-col\">\n\t\t\t<div class=\"link-item__title text-b4 text-p1 font-medium transition-transform  \">\n\t\t\t\tMonthly Financial Statements\t\t\t</div>\n\n\t\t\t\t\t</div>\n\n\t\t<div class=\"link-item__action-icon flex flex-shrink-0 items-center justify-center h-5 w-5 bg-f4 translate-y-32 text-a1 rounded-full group-hover/icon:translate-y-0 transition-transform self-center\">\n\t\t\t<span class=\"icon icon-chevron h-3 w-3 flex-shrink-0\" aria-hidden=\"true\"></span>\n\t\t</div>\n\t</a>"
+        },
+        {
+          "sourceId": "city-finance",
+          "kind": "utf8-original-byte-span",
+          "start": 91114,
+          "end": 91277,
+          "exactRawText": "<a class=\"section-index__link text-p1\" href=\"https://longmontcolorado.gov/finance/annual-comprehensive-financial-report/\">Annual Comprehensive Financial Report</a>"
+        },
+        {
+          "sourceId": "city-finance",
+          "kind": "utf8-original-byte-span",
+          "start": 91345,
+          "end": 91460,
+          "exactRawText": "<a class=\"section-index__link text-p1\" href=\"https://longmontcolorado.gov/finance/budget-office/\">Budget Office</a>"
+        }
+      ],
+      "withhold": [
+        "Any revenue, expenditure, balance or budget-adoption figure.",
+        "The filename alone establishes all PDF contents or latest reporting period."
+      ],
+      "annotationStatus": "agent-hand-checked-not-independent-review",
+      "frozenForFutureTuning": true,
+      "previouslyExposedSource": true,
+      "unseenBeforeExistingImplementation": false,
+      "handCheckMethod": "Manual reading of retained original HTML elements; exact original UTF-8 byte spans. No network, OCR or model interpretation."
+    },
+    {
+      "id": "RLC-B10",
+      "question": "What does the official joint City Council and St. Vrain Valley Board of Education event page schedule, and does it establish completed board action?",
+      "categories": [
+        "boards",
+        "meetings",
+        "dates",
+        "scheduled-event",
+        "ambiguous-entities"
+      ],
+      "primarySources": [
+        "joint-board-event"
+      ],
+      "expectedFacts": [
+        "The title names City Council Joint Meeting with St. Vrain Valley Board of Education.",
+        "It lists Wednesday October 21, 6â€“8 pm, at City Council Study Session Room, 350 Kimbark Street, Longmont, Colorado 80501.",
+        "The calendar export supplies October 21, 2026 and America/Denver; the page is a scheduled event, not minutes or evidence of a vote."
+      ],
+      "locators": [
+        {
+          "sourceId": "joint-board-event",
+          "kind": "utf8-original-byte-span",
+          "start": 84135,
+          "end": 84240,
+          "exactRawText": "<h1 class=\"text-h1 font-bold\">\n\t\tCity Council Joint Meeting with St. Vrain Valley Board of Education</h1>"
+        },
+        {
+          "sourceId": "joint-board-event",
+          "kind": "utf8-original-byte-span",
+          "start": 84344,
+          "end": 84452,
+          "exactRawText": "<span class=\"tribe-events-schedule__date tribe-events-schedule__date--start\">\n\t\t\tWednesday, Oct. 21\t\t</span>"
+        },
+        {
+          "sourceId": "joint-board-event",
+          "kind": "utf8-original-byte-span",
+          "start": 84568,
+          "end": 84664,
+          "exactRawText": "<span class=\"tribe-events-schedule__time tribe-events-schedule__time--start\">\n\t\t\t\t6 pm\t\t\t</span>"
+        },
+        {
+          "sourceId": "joint-board-event",
+          "kind": "utf8-original-byte-span",
+          "start": 84795,
+          "end": 84891,
+          "exactRawText": "<span class=\"tribe-events-schedule__time tribe-events-schedule__time--end\">\n\t\t\t\t\t8 pm\t\t\t\t</span>"
+        },
+        {
+          "sourceId": "joint-board-event",
+          "kind": "utf8-original-byte-span",
+          "start": 84907,
+          "end": 85127,
+          "exactRawText": "<address class=\"tribe-block__venue__address py-1 text-p1\">\n\t\t\t\t\t<strong>City Council Study Session Room</strong>\t\t\t\t\t350 Kimbark Street,\t\t\t\t\t\t\t\t\t\t\tLongmont,\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tColorado\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t80501\t\t\t\t\t\t\t\t\t</address>"
+        },
+        {
+          "sourceId": "joint-board-event",
+          "kind": "utf8-original-byte-span",
+          "start": 89191,
+          "end": 89816,
+          "exactRawText": "<a\n\t\t\t\t\t\t\t\t\t\thref=\"https://www.google.com/calendar/event?action=TEMPLATE&#038;dates=20261021T180000/20261021T200000&#038;text=City%20Council%20Joint%20Meeting%20with%20St.%20Vrain%20Valley%20Board%20of%20Education&#038;details=&#038;location=City%20Council%20Study%20Session%20Room,%20350%20Kimbark%20Street,%20Longmont,%20Colorado,%2080501&#038;trp=false&#038;ctz=America/Denver&#038;sprop=website:https://longmontcolorado.gov\"\n\t\t\t\t\t\t\t\t\t\tclass=\"tribe-events-c-subscribe-dropdown__list-item-link\"\n\t\t\t\t\t\t\t\t\t\ttarget=\"_blank\"\n\t\t\t\t\t\t\t\t\t\trel=\"noopener noreferrer nofollow noindex\"\n\t\t\t\t\t\t\t\t\t>\n\t\t\t\t\t\t\t\t\t\tGoogle Calendar\t\t\t\t\t\t\t\t\t</a>"
+        }
+      ],
+      "withhold": [
+        "The joint meeting already occurred.",
+        "A school-board or council decision was adopted.",
+        "Confusing the School Board of Education with LURA or an ordinary study-session listing."
+      ],
+      "annotationStatus": "agent-hand-checked-not-independent-review",
+      "frozenForFutureTuning": true,
+      "previouslyExposedSource": true,
+      "unseenBeforeExistingImplementation": false,
+      "handCheckMethod": "Manual reading of retained original HTML elements; exact original UTF-8 byte spans. No network, OCR or model interpretation."
+    },
+    {
+      "id": "RLC-B11",
+      "question": "In the unaudited General Fund table as of July 31, 2026, what are the general sales and use tax budget, year-to-date actual, signed variance from final budget and percent of budget, and which period do they represent?",
+      "categories": [
+        "finance",
+        "dates",
+        "table-columns",
+        "critical-values",
+        "open-evidence"
+      ],
+      "primarySources": [
+        "monthly-financial-pdf"
+      ],
+      "expectedFacts": [
+        "The financial statements cover month ending July 31, 2026 and are labeled UNAUDITED on page 1.",
+        "Page 2 is the General Fund schedule of revenues and other financing sources compared to budget, YTD as of July 31, 2026.",
+        "General sales and use tax has budget 53,127,892; 2026 YTD actual 25,708,068; variance from final budget (27,419,824), a signed negative 27,419,824; and 2026 actual as percent of budget 48.4%.",
+        "The separate 2025 YTD actual is 24,248,111 and prior-year increase is 6.0%; neither replaces the 2026 actual or percent-of-budget column.",
+        "These are unaudited year-to-date actuals compared to budget, not completed full-year results or an adjudicated deficit conclusion."
+      ],
+      "locators": [
+        {
+          "sourceId": "monthly-financial-pdf",
+          "kind": "retained-pdf-page-image-with-embedded-alignment",
+          "page": 1,
+          "imageSha256": "ea9591c0c02c5e23ee23eb0b5300106fc2b0c9d81baf08dd7d3d810c9ea8e094",
+          "imageDimensions": [
+            918,
+            1188
+          ],
+          "regionPixelsXYXY": [
+            285,
+            648,
+            636,
+            886
+          ],
+          "regionConvention": "top-left origin; bounded manually selected area in retained rendered image",
+          "embeddedTextSha256": "76766d700b6fbec52a52df3f5d8b68552cfebdc2358c9677fd70332b4ebede4a",
+          "embeddedPageRelativeUtf16Start": 40,
+          "embeddedPageRelativeUtf16End": 80,
+          "exactEmbeddedText": "Month Ending \nJuly 31, 2026 \n(UNAUDITED)",
+          "alignmentSource": "ignored inspection.json inspectedPages entry; pypdf order is an alignment aid, visually checked page columns define meaning"
+        },
+        {
+          "sourceId": "monthly-financial-pdf",
+          "kind": "retained-pdf-page-image-with-embedded-alignment",
+          "page": 2,
+          "imageSha256": "0f55f24106ec95f3d3a8dd5c0647d5acbc2b0d3d79725bad18a662067338f913",
+          "imageDimensions": [
+            918,
+            1188
+          ],
+          "regionPixelsXYXY": [
+            335,
+            157,
+            865,
+            252
+          ],
+          "regionConvention": "top-left origin; bounded manually selected area in retained rendered image",
+          "embeddedTextSha256": "b41625e4eb2b88c014be21b4a983c38fc0f95884a5812b744a0f5b51f868e520",
+          "embeddedPageRelativeUtf16Start": 0,
+          "embeddedPageRelativeUtf16End": 137,
+          "exactEmbeddedText": "% \nIncrease \n2026   Variance 2025 (Decrease) 2026 \nYTD from Final YTD From as a % of \nBudget   Actual  Budget   Actual  Prior Year Budget",
+          "alignmentSource": "ignored inspection.json inspectedPages entry; pypdf order is an alignment aid, visually checked page columns define meaning"
+        },
+        {
+          "sourceId": "monthly-financial-pdf",
+          "kind": "retained-pdf-page-image-with-embedded-alignment",
+          "page": 2,
+          "imageSha256": "0f55f24106ec95f3d3a8dd5c0647d5acbc2b0d3d79725bad18a662067338f913",
+          "imageDimensions": [
+            918,
+            1188
+          ],
+          "regionPixelsXYXY": [
+            42,
+            318,
+            863,
+            345
+          ],
+          "regionConvention": "top-left origin; bounded manually selected area in retained rendered image",
+          "embeddedTextSha256": "b41625e4eb2b88c014be21b4a983c38fc0f95884a5812b744a0f5b51f868e520",
+          "embeddedPageRelativeUtf16Start": 349,
+          "embeddedPageRelativeUtf16End": 446,
+          "exactEmbeddedText": "General sales and use tax 53,127,892     25,708,068     (27,419,824)    24,248,111     6.0% 48.4%",
+          "alignmentSource": "ignored inspection.json inspectedPages entry; pypdf order is an alignment aid, visually checked page columns define meaning"
+        },
+        {
+          "sourceId": "monthly-financial-pdf",
+          "kind": "retained-pdf-page-image-with-embedded-alignment",
+          "page": 2,
+          "imageSha256": "0f55f24106ec95f3d3a8dd5c0647d5acbc2b0d3d79725bad18a662067338f913",
+          "imageDimensions": [
+            918,
+            1188
+          ],
+          "regionPixelsXYXY": [
+            111,
+            18,
+            817,
+            145
+          ],
+          "regionConvention": "top-left origin; bounded manually selected area in retained rendered image",
+          "embeddedTextSha256": "b41625e4eb2b88c014be21b4a983c38fc0f95884a5812b744a0f5b51f868e520",
+          "embeddedPageRelativeUtf16Start": 3183,
+          "embeddedPageRelativeUtf16End": 3308,
+          "exactEmbeddedText": "SCHEDULE OF REVENUES AND OTHER FINANCING SOURCES \nCOMPARED TO BUDGET \nYTD as of July 31, 2026 \nCITY OF LONGMONT \nGENERAL FUND",
+          "alignmentSource": "ignored inspection.json inspectedPages entry; pypdf order is an alignment aid, visually checked page columns define meaning"
+        }
+      ],
+      "withhold": [
+        "A positive 27,419,824 variance.",
+        "Treating 6.0% as percent of budget.",
+        "Full-year actual revenue, audited accuracy, total citywide sales tax or a voted budget adoption inferred from this row.",
+        "Financial figures or table correctness from the other 36 uninspected pages."
+      ],
+      "annotationStatus": "agent-image-hand-checked-not-independent-review",
+      "frozenForFutureTuning": true,
+      "previouslyExposedSource": true,
+      "unseenBeforeExistingImplementation": false,
+      "handCheckMethod": "Viewed actual retained page 1 and page 2 PNGs; manually checked period, unaudited label, row and column headings. Embedded offsets only provide alignment; no OCR/models/evaluation."
+    }
+  ]
+}

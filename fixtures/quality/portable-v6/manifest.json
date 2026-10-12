@@ -1,0 +1,540 @@
+{
+  "schemaVersion": 1,
+  "corpusVersion": "portable-v6",
+  "frozenAt": "2026-10-12T19:12:23.078Z",
+  "status": "INCOMPLETE_NOT_ACCEPTANCE_READY",
+  "freezeScope": "Portable byte-preserving projection only; no new acquisition, annotations, scoring, independent review or holdout improvement",
+  "origin": {
+    "corpusVersion": "retained-2026-10-12-v5",
+    "manifestSha256": "2322af75dd9834ecf8501e2ef62ff089c461cc25852b774698f95d263db9629b",
+    "manifestBytes": 20073,
+    "frozenAt": "2026-10-12T17:49:08Z"
+  },
+  "annotationOrigin": {
+    "version": "hard-page-gold-v1",
+    "manifestSha256": "1d58f5dbfc16ccdea4a690faca4696b676fc29d0459371ed91b9429ff34ad3e0",
+    "manifestBytes": 5644,
+    "frozenAt": "2026-10-12T18:08:53Z"
+  },
+  "requiredLongmontQuestions": 20,
+  "groundedLongmontQuestions": 20,
+  "baselineQuestions": 19,
+  "reservedHoldoutQuestions": 1,
+  "holdoutPolicy": "one distinct native query-catalog material reserved for future scoring; source family overlaps baseline; independent holdout not ready",
+  "minimumCountMet": true,
+  "qualityAcceptanceReady": false,
+  "independentHoldoutReady": false,
+  "metricsMeasured": false,
+  "sources": [
+    {
+      "id": "city-recreation",
+      "bytes": 174883,
+      "sha256": "65bf866c9a0c7417a634a5ea50e60c24a5e8e916989d0bf5c80d39961bc31644",
+      "sourceUrl": "https://longmontcolorado.gov/recreation-services/locations/future-recreation-center/",
+      "retrievedAt": "2026-10-12T07:22:41.450Z",
+      "evidenceId": "E6d5dcc84-188f-4b6a-896d-f0c8e0d7ebdb",
+      "sourceCompleteness": "full",
+      "annotationBasis": "retained original bytes; no new acquisition",
+      "includedInTrackedCorpus": true,
+      "path": "sources/city-recreation.bin"
+    },
+    {
+      "id": "records-minutes-2023",
+      "bytes": 962730,
+      "sha256": "d12e76cf40a8188144bc5f5685bf68599cbd08227461de81a8ab8852104d9e5f",
+      "sourceUrl": "https://records.longmontcolorado.gov/publicaccessnextgen/api/Document/2630615/?ForceDownload=true",
+      "retrievedAt": "2026-10-12T16:53:49.926Z",
+      "evidenceId": "E6c090bb4-1fa4-4e62-a0f7-872c828ae8fe",
+      "sourceCompleteness": "partial",
+      "annotationBasis": "retained original bytes; no new acquisition",
+      "includedInTrackedCorpus": true,
+      "path": "sources/records-minutes-2023.bin"
+    },
+    {
+      "id": "records-search",
+      "bytes": 797,
+      "sha256": "f512187c7f6c29c415a452be46f505e4204022b6ad1a0cd9c5b76ee3f81519ff",
+      "sourceUrl": "https://records.longmontcolorado.gov/publicaccessnextgen/api/DocumentType/FullTextSearch",
+      "retrievedAt": "2026-10-12T16:53:49.145Z",
+      "evidenceId": "E2f19e5a2-934d-4eb3-b766-3867434d6f33",
+      "sourceCompleteness": "full",
+      "annotationBasis": "retained original bytes; no new acquisition",
+      "includedInTrackedCorpus": true,
+      "path": "sources/records-search.bin"
+    },
+    {
+      "id": "records-custom-query",
+      "bytes": 5054,
+      "sha256": "c2f7707bb0ddbbb8c58814d771be8a66224344aedc66c037d97cecef8eb4741a",
+      "sourceUrl": "https://records.longmontcolorado.gov/publicaccessnextgen/api/CustomQuery",
+      "retrievedAt": "2026-10-12T16:53:47.767Z",
+      "evidenceId": "Ec0b86b50-0f3a-41b1-a3c1-71b353aa8739",
+      "sourceCompleteness": "full",
+      "annotationBasis": "retained original bytes; no new acquisition",
+      "includedInTrackedCorpus": true,
+      "path": "sources/records-custom-query.bin"
+    },
+    {
+      "id": "cc0-scanned-sample",
+      "bytes": 432160,
+      "sha256": "d32a62e246778d856c85b03bfc6c91c36c9a071756b733f78daf46b4253de634",
+      "sourceUrl": "https://raw.githubusercontent.com/tinytoolkit-org/pdf-sample-files/master/out/sample-scanned.pdf",
+      "retrievedAt": "2026-10-12T06:54:31.892Z",
+      "evidenceId": "E6bfd0bd8-25b8-4989-a43f-19bb727af776",
+      "sourceCompleteness": "partial",
+      "annotationBasis": "retained original bytes; no new acquisition",
+      "includedInTrackedCorpus": true,
+      "path": "sources/cc0-scanned-sample.bin"
+    },
+    {
+      "id": "city-government",
+      "sourceUrl": "https://longmontcolorado.gov/city-council/",
+      "finalUrl": "https://longmontcolorado.gov/government/",
+      "retrievedAt": "2026-10-12T17:24:31.479Z",
+      "evidenceId": "E58ba3180-1e19-41b7-b958-55bfc3d92d22",
+      "sha256": "7832a8ea1e03ec2bf040f91c6f5141cb0245783b1f3cbb8aab4e69df76aabd29",
+      "bytes": 226271,
+      "sourceCompleteness": "full",
+      "includedInTrackedCorpus": true,
+      "annotationBasis": "original HTML source inspection",
+      "path": "sources/city-government.bin"
+    },
+    {
+      "id": "city-finance",
+      "sourceUrl": "https://longmontcolorado.gov/finance/",
+      "finalUrl": "https://longmontcolorado.gov/finance/",
+      "retrievedAt": "2026-10-12T17:24:32.469Z",
+      "evidenceId": "Eb14568f2-ef6c-4267-a159-6a81f1c991e2",
+      "sha256": "434e0c0e1e05d59ac1638bf0ca0e0a2207062b1babc5833d11e928081e4bbe1a",
+      "bytes": 185691,
+      "sourceCompleteness": "full",
+      "includedInTrackedCorpus": true,
+      "annotationBasis": "original HTML source inspection",
+      "path": "sources/city-finance.bin"
+    },
+    {
+      "id": "monthly-financial-pdf",
+      "sourceUrl": "https://longmontcolorado.gov/wp-content/uploads/2026/08/July-2026-Financial-Statements.pdf",
+      "finalUrl": "https://longmontcolorado.gov/wp-content/uploads/2026/08/July-2026-Financial-Statements.pdf",
+      "retrievedAt": "2026-10-12T17:24:55.812Z",
+      "evidenceId": "E63b27c60-5dd9-42ed-84c0-4cc64d4f50e3",
+      "sha256": "acbf480bed03dc7e69e72c7602a688a7267099aa76d63cba715d3a174e850196",
+      "bytes": 1627594,
+      "sourceCompleteness": "partial",
+      "includedInTrackedCorpus": true,
+      "annotationBasis": "retained pages1/2 visually inspected; selected general sales/use tax row, columns, heading/unaudited period only; other36pages unreviewed",
+      "path": "sources/monthly-financial-pdf.bin"
+    },
+    {
+      "id": "joint-board-event",
+      "sourceUrl": "https://longmontcolorado.gov/event/city-council-joint-meeting-with-st-vrain-valley-board-of-education/",
+      "finalUrl": "https://longmontcolorado.gov/event/city-council-joint-meeting-with-st-vrain-valley-board-of-education/",
+      "retrievedAt": "2026-10-12T17:24:56.096Z",
+      "evidenceId": "Ecf2b79a0-34d3-486b-8cf8-e93ae357237b",
+      "sha256": "44e55c939ca289591877ba7e5b659f9ebffe2c32b8f88c6f9db3b86272c3b06f",
+      "bytes": 161668,
+      "sourceCompleteness": "full",
+      "includedInTrackedCorpus": true,
+      "annotationBasis": "original HTML source inspection",
+      "path": "sources/joint-board-event.bin"
+    },
+    {
+      "id": "city-boards",
+      "sourceUrl": "https://longmontcolorado.gov/boards-committees-and-commissions/",
+      "finalUrl": "https://longmontcolorado.gov/boards-committees-and-commissions/",
+      "retrievedAt": "2026-10-12T17:42:35.416Z",
+      "evidenceId": "E48bbe134-dc74-4026-94d3-ee50b736a1bc",
+      "sha256": "04ccae4683c565d56f639a6bd3b761702912e3656d479425137bafd4a54ef22f",
+      "bytes": 173481,
+      "sourceCompleteness": "full",
+      "includedInTrackedCorpus": true,
+      "annotationBasis": "manual retained original HTML element inspection; no linked document acquisition or independent adjudication",
+      "path": "sources/city-boards.bin"
+    },
+    {
+      "id": "city-planning",
+      "sourceUrl": "https://longmontcolorado.gov/planning-and-development-services/",
+      "finalUrl": "https://longmontcolorado.gov/planning-and-development-services/",
+      "retrievedAt": "2026-10-12T17:42:35.729Z",
+      "evidenceId": "Eedfa2c83-2571-46dc-b4e8-e04e2890c1af",
+      "sha256": "ea1150bbb0d1b9e3d6bfcd83a92eabd131962d26c02de56528c94d6e63408ca2",
+      "bytes": 162714,
+      "sourceCompleteness": "full",
+      "includedInTrackedCorpus": true,
+      "annotationBasis": "manual retained original HTML element inspection; no linked document acquisition or independent adjudication",
+      "path": "sources/city-planning.bin"
+    },
+    {
+      "id": "council-procedures",
+      "sourceUrl": "https://longmontcolorado.gov/government/city-council-meetings/",
+      "finalUrl": "https://longmontcolorado.gov/government/city-council-meetings/",
+      "retrievedAt": "2026-10-12T17:42:36.783Z",
+      "evidenceId": "Ef5e7e2ea-3d16-4bd6-a7dc-ebf7c27c020d",
+      "sha256": "e313c09e9d47a3a224edbcd7f76e46bd5c68905845021f0708b21b457980a5f8",
+      "bytes": 239833,
+      "sourceCompleteness": "full",
+      "includedInTrackedCorpus": true,
+      "annotationBasis": "manual retained original HTML element inspection; no linked document acquisition or independent adjudication",
+      "path": "sources/council-procedures.bin"
+    },
+    {
+      "id": "envision-plan",
+      "sourceUrl": "https://longmontcolorado.gov/planning-and-development-services/planning-and-projects/envision-longmont/",
+      "finalUrl": "https://longmontcolorado.gov/planning-and-development-services/planning-and-projects/envision-longmont/",
+      "retrievedAt": "2026-10-12T17:42:46.060Z",
+      "evidenceId": "Edd77d904-0878-4150-b1be-9e9b08fb5bdf",
+      "sha256": "f2ae23a8c42ec1dca4033bf6744e13b7f14c3016ee209838389c8045d7523f12",
+      "bytes": 168522,
+      "sourceCompleteness": "full",
+      "includedInTrackedCorpus": true,
+      "annotationBasis": "manual retained original HTML element inspection; no linked document acquisition or independent adjudication",
+      "path": "sources/envision-plan.bin"
+    },
+    {
+      "id": "development-reports-index",
+      "sourceUrl": "https://longmontcolorado.gov/planning-and-development-services/plans-and-reports/planning-development-services-monthly-report-1/",
+      "finalUrl": "https://longmontcolorado.gov/planning-and-development-services/plans-and-reports/planning-development-services-monthly-report-1/",
+      "evidenceId": "E14fbe767-a975-4778-98f9-129157dcb646",
+      "retrievedAt": "2026-10-12T17:47:43.133Z",
+      "bytes": 151981,
+      "sha256": "90b11538c0c9d6d84a39eb7277ab356f7ce0df001b5f09e9f5503de3f0afdd30",
+      "sourceCompleteness": "full",
+      "includedInTrackedCorpus": true,
+      "annotationBasis": "actual original HTML manually inspected; linked PDF/map internals unavailable/unacquired",
+      "path": "sources/development-reports-index.bin"
+    },
+    {
+      "id": "active-development-info",
+      "sourceUrl": "https://longmontcolorado.gov/planning-and-development-services/plans-and-reports/active-development-log-and-map/",
+      "finalUrl": "https://longmontcolorado.gov/planning-and-development-services/plans-and-reports/active-development-log-and-map/",
+      "evidenceId": "E3874fe0d-6ee0-444b-802b-0e0c9348a2d0",
+      "retrievedAt": "2026-10-12T17:47:43.349Z",
+      "bytes": 151883,
+      "sha256": "445439ff1c9ad85be5eab2da3ee6895bc55466d8518add2b71452fbe11afbe19",
+      "sourceCompleteness": "full",
+      "includedInTrackedCorpus": true,
+      "annotationBasis": "actual original HTML manually inspected; linked PDF/map internals unavailable/unacquired",
+      "path": "sources/active-development-info.bin"
+    },
+    {
+      "id": "growth-framework",
+      "sourceUrl": "https://longmontcolorado.gov/planning-and-development-services/planning-and-projects/growth-framework/",
+      "finalUrl": "https://longmontcolorado.gov/planning-and-development-services/planning-and-projects/growth-framework/",
+      "evidenceId": "E1c956506-615d-4812-8dfc-35cfaba1dd39",
+      "retrievedAt": "2026-10-12T17:47:45.840Z",
+      "bytes": 164549,
+      "sha256": "88224d7f75768acb50f1e6059c4b8aa3eb34717dd03337bda981f21f64428a0a",
+      "sourceCompleteness": "full",
+      "includedInTrackedCorpus": true,
+      "annotationBasis": "actual original HTML manually inspected; linked PDF/map internals unavailable/unacquired",
+      "path": "sources/growth-framework.bin"
+    }
+  ],
+  "pages": [
+    {
+      "sourceId": "records-minutes-2023",
+      "page": 1,
+      "sha256": "bdbebe46da6622b2b15e4f2af316894da9d759f887783ee81cc94ab889a0a20e",
+      "bytes": 641751,
+      "visualInspection": "annotating-agent reviewed retained image on2026-10-12; not independent human annotation",
+      "includedInTrackedCorpus": true,
+      "path": "pages/records-minutes-2023/page-1.png"
+    },
+    {
+      "sourceId": "records-minutes-2023",
+      "page": 11,
+      "sha256": "96a14e04bafa88e071cee30c4adab18e26c675435d356fb07e6aee46a4c4f174",
+      "bytes": 435981,
+      "visualInspection": "annotating-agent reviewed retained image on2026-10-12; not independent human annotation",
+      "includedInTrackedCorpus": true,
+      "path": "pages/records-minutes-2023/page-11.png"
+    },
+    {
+      "sourceId": "records-minutes-2023",
+      "page": 12,
+      "sha256": "0910dd6f47c6d88f4a15a8ba54a5e480dd9bb61c0939c460bb69e677cafd22b9",
+      "bytes": 273204,
+      "visualInspection": "annotating-agent reviewed retained image on2026-10-12; not independent human annotation",
+      "includedInTrackedCorpus": true,
+      "path": "pages/records-minutes-2023/page-12.png"
+    },
+    {
+      "sourceId": "monthly-financial-pdf",
+      "page": 1,
+      "sha256": "ea9591c0c02c5e23ee23eb0b5300106fc2b0c9d81baf08dd7d3d810c9ea8e094",
+      "bytes": 28986,
+      "includedInTrackedCorpus": true,
+      "visualInspection": "annotating agent viewed retained pixels2026-10-12; selected critical facts only; not independent adjudication",
+      "path": "pages/monthly-financial-pdf/page-1.png"
+    },
+    {
+      "sourceId": "monthly-financial-pdf",
+      "page": 2,
+      "sha256": "0f55f24106ec95f3d3a8dd5c0647d5acbc2b0d3d79725bad18a662067338f913",
+      "bytes": 215387,
+      "includedInTrackedCorpus": true,
+      "visualInspection": "annotating agent viewed retained pixels2026-10-12; selected critical facts only; not independent adjudication",
+      "path": "pages/monthly-financial-pdf/page-2.png"
+    }
+  ],
+  "targets": "targets.toml",
+  "annotations": {
+    "path": "annotations/visual-regions.json",
+    "syntheticLedger": "annotations/synthetic-ledger.json",
+    "targets": "annotations/targets.toml",
+    "visualRegionAnnotations": 3,
+    "independentAdjudication": false,
+    "fullPageCerWerReady": false,
+    "fullTableGoldReady": false
+  },
+  "ocrCoverage": {
+    "realCivicPdfPages": 14,
+    "civicImagesRetained": [
+      1,
+      11,
+      12
+    ],
+    "publicSamplePages": 3,
+    "ownedFixtureType": "synthetic ledger JSON only",
+    "fullPageGoldTranscriptionReady": false,
+    "civicImagesIncludedInTrackedCorpus": true,
+    "digitalFinancialPdfPagesInspected": 2,
+    "fullTableGoldReady": false
+  },
+  "gaps": [
+    "Twenty question count reached, but independent holdout, adequate actual-action/staff-attachment breadth, independent adjudication and measured original acceptance targets remain OPEN; no20ready claim.",
+    "PrimeGov agendas, packets, minutes and attachments not retained; actual attempt was ROBOTS_DENIED.",
+    "Actual July 14, 2026 minutes for document 2919676 not retained.",
+    "Digital PDF, mixed PDF, rotated/noisy, multiple-column, table/form owned and civic PDF bytes with hand annotations are missing.",
+    "Full-page OCR gold transcriptions for CER/WER are missing; only selected critical facts were checked.",
+    "Independent annotation/adjudication and second-machine evaluation were not performed.",
+    "Independent source/topic holdout missing; current reserved distinct response shares baseline records-portal family.",
+    "Calendar navigation, Finance index and joint-board event are retained; linked agendas, budget documents, actual board decisions, planning/zoning primary records and monthly PDF beyond selected first2page facts remains unannotated.",
+    "Board advice, planning roles, legislative/public-participation procedures and attributed Envision adoption/structure now annotated; particular board votes, zoning decisions, staff reports and attachments remain unretained/unverified."
+  ],
+  "accessGaps": [
+    {
+      "sourceUrl": "https://longmontcolorado.gov/wp-content/uploads/2026/01/December-2025-Month-In-Review.pdf",
+      "selectedFrom": {
+        "label": "2025 End of Year Planning & Development Services Report",
+        "url": "https://longmontcolorado.gov/wp-content/uploads/2026/01/December-2025-Month-In-Review.pdf"
+      },
+      "status": "FAILED",
+      "error": {
+        "message": "Product source acquisition failed",
+        "detail": {
+          "error": "Response exceeded byte limit (2000000)",
+          "code": "BODY_LIMIT"
+        }
+      },
+      "pageFactsVerified": false
+    }
+  ],
+  "portableArtifactScope": "All manifest-declared source bytes and five page images included. Physical availability does not improve source completeness, annotations, semantic truth, adjudication or quality acceptance.",
+  "legacyReferenceMappings": [
+    {
+      "kind": "source",
+      "sourceId": "city-recreation",
+      "originalReference": "work/question-real-2026-10-12T07-22-38.841Z/evidence/blobs/65bf866c9a0c7417a634a5ea50e60c24a5e8e916989d0bf5c80d39961bc31644",
+      "path": "sources/city-recreation.bin"
+    },
+    {
+      "kind": "source",
+      "sourceId": "records-minutes-2023",
+      "originalReference": "work/records-native-2026-10-12T16-53-44.424Z/evidence/blobs/d12e76cf40a8188144bc5f5685bf68599cbd08227461de81a8ab8852104d9e5f",
+      "path": "sources/records-minutes-2023.bin"
+    },
+    {
+      "kind": "source",
+      "sourceId": "records-search",
+      "originalReference": "work/records-native-2026-10-12T16-53-44.424Z/evidence/blobs/f512187c7f6c29c415a452be46f505e4204022b6ad1a0cd9c5b76ee3f81519ff",
+      "path": "sources/records-search.bin"
+    },
+    {
+      "kind": "source",
+      "sourceId": "records-custom-query",
+      "originalReference": "work/records-native-2026-10-12T16-53-44.424Z/evidence/blobs/c2f7707bb0ddbbb8c58814d771be8a66224344aedc66c037d97cecef8eb4741a",
+      "path": "sources/records-custom-query.bin"
+    },
+    {
+      "kind": "source",
+      "sourceId": "cc0-scanned-sample",
+      "originalReference": "../retained-v1/sources/cc0-scanned-sample.pdf",
+      "path": "sources/cc0-scanned-sample.bin"
+    },
+    {
+      "kind": "source",
+      "sourceId": "city-government",
+      "originalReference": "work/quality-source-expansion-2026-10-12T17-24-28.458Z/evidence/blobs/7832a8ea1e03ec2bf040f91c6f5141cb0245783b1f3cbb8aab4e69df76aabd29",
+      "path": "sources/city-government.bin"
+    },
+    {
+      "kind": "source",
+      "sourceId": "city-finance",
+      "originalReference": "work/quality-source-expansion-2026-10-12T17-24-28.458Z/evidence/blobs/434e0c0e1e05d59ac1638bf0ca0e0a2207062b1babc5833d11e928081e4bbe1a",
+      "path": "sources/city-finance.bin"
+    },
+    {
+      "kind": "source",
+      "sourceId": "monthly-financial-pdf",
+      "originalReference": "work/quality-source-expansion-2026-10-12T17-24-28.458Z/evidence/blobs/acbf480bed03dc7e69e72c7602a688a7267099aa76d63cba715d3a174e850196",
+      "path": "sources/monthly-financial-pdf.bin"
+    },
+    {
+      "kind": "source",
+      "sourceId": "joint-board-event",
+      "originalReference": "work/quality-source-expansion-2026-10-12T17-24-28.458Z/evidence/blobs/44e55c939ca289591877ba7e5b659f9ebffe2c32b8f88c6f9db3b86272c3b06f",
+      "path": "sources/joint-board-event.bin"
+    },
+    {
+      "kind": "source",
+      "sourceId": "city-boards",
+      "originalReference": "work/quality-source-planning-2026-10-12T17-42-33.373Z/evidence/blobs/04ccae4683c565d56f639a6bd3b761702912e3656d479425137bafd4a54ef22f",
+      "path": "sources/city-boards.bin"
+    },
+    {
+      "kind": "source",
+      "sourceId": "city-planning",
+      "originalReference": "work/quality-source-planning-2026-10-12T17-42-33.373Z/evidence/blobs/ea1150bbb0d1b9e3d6bfcd83a92eabd131962d26c02de56528c94d6e63408ca2",
+      "path": "sources/city-planning.bin"
+    },
+    {
+      "kind": "source",
+      "sourceId": "council-procedures",
+      "originalReference": "work/quality-source-planning-2026-10-12T17-42-33.373Z/evidence/blobs/e313c09e9d47a3a224edbcd7f76e46bd5c68905845021f0708b21b457980a5f8",
+      "path": "sources/council-procedures.bin"
+    },
+    {
+      "kind": "source",
+      "sourceId": "envision-plan",
+      "originalReference": "work/quality-source-planning-2026-10-12T17-42-33.373Z/evidence/blobs/f2ae23a8c42ec1dca4033bf6744e13b7f14c3016ee209838389c8045d7523f12",
+      "path": "sources/envision-plan.bin"
+    },
+    {
+      "kind": "source",
+      "sourceId": "development-reports-index",
+      "originalReference": "work/quality-source-development-2026-10-12T17-47-40.955Z/evidence/blobs/90b11538c0c9d6d84a39eb7277ab356f7ce0df001b5f09e9f5503de3f0afdd30",
+      "path": "sources/development-reports-index.bin"
+    },
+    {
+      "kind": "source",
+      "sourceId": "active-development-info",
+      "originalReference": "work/quality-source-development-2026-10-12T17-47-40.955Z/evidence/blobs/445439ff1c9ad85be5eab2da3ee6895bc55466d8518add2b71452fbe11afbe19",
+      "path": "sources/active-development-info.bin"
+    },
+    {
+      "kind": "source",
+      "sourceId": "growth-framework",
+      "originalReference": "work/quality-source-development-2026-10-12T17-47-40.955Z/evidence/blobs/88224d7f75768acb50f1e6059c4b8aa3eb34717dd03337bda981f21f64428a0a",
+      "path": "sources/growth-framework.bin"
+    },
+    {
+      "kind": "page",
+      "sourceId": "records-minutes-2023",
+      "page": 1,
+      "originalReference": "work/records-native-2026-10-12T16-53-44.424Z/documents/Db98a4f27-ce02-4f2b-a43a-271485fc1cc3/page-1.png",
+      "path": "pages/records-minutes-2023/page-1.png"
+    },
+    {
+      "kind": "page",
+      "sourceId": "records-minutes-2023",
+      "page": 11,
+      "originalReference": "work/records-native-2026-10-12T16-53-44.424Z/documents/Db98a4f27-ce02-4f2b-a43a-271485fc1cc3/page-11.png",
+      "path": "pages/records-minutes-2023/page-11.png"
+    },
+    {
+      "kind": "page",
+      "sourceId": "records-minutes-2023",
+      "page": 12,
+      "originalReference": "work/records-native-2026-10-12T16-53-44.424Z/documents/Db98a4f27-ce02-4f2b-a43a-271485fc1cc3/page-12.png",
+      "path": "pages/records-minutes-2023/page-12.png"
+    },
+    {
+      "kind": "page",
+      "sourceId": "monthly-financial-pdf",
+      "page": 1,
+      "originalReference": "work/quality-source-expansion-2026-10-12T17-24-28.458Z/finance-page-inspection/page-1.png",
+      "path": "pages/monthly-financial-pdf/page-1.png"
+    },
+    {
+      "kind": "page",
+      "sourceId": "monthly-financial-pdf",
+      "page": 2,
+      "originalReference": "work/quality-source-expansion-2026-10-12T17-24-28.458Z/finance-page-inspection/page-2.png",
+      "path": "pages/monthly-financial-pdf/page-2.png"
+    },
+    {
+      "kind": "annotation-fixture",
+      "originalReference": "../retained-v5/owned-ledger-fixture.json",
+      "path": "owned-ledger-fixture.json",
+      "sha256": "11bf47dc88c02e0c4eabebd3b3254e8027c6b508ebfec1afa61a738a889a0079"
+    }
+  ],
+  "omissions": [
+    {
+      "kind": "private-inspection-diagnostics",
+      "sha256": "bd1e4bfb8b79ebfe6a909b8a911c4327409594e9989fdf0036b62e61ab2be693",
+      "bytes": 4412,
+      "reason": "Absolute development-machine image paths; raw diagnostic file omitted. Original scope metadata retained; selected image bytes are included by hash.",
+      "totalPdfPages": 38,
+      "inspectedPages": [
+        1,
+        2
+      ],
+      "remainingPagesUnreviewed": 36,
+      "productDocumentJob": false,
+      "ocrCalls": 0,
+      "modelCalls": 0
+    }
+  ],
+  "fileHashes": {
+    "baseline.json": "d7cba73cc3b7dd490e2eebcffce8e279e8f02a0379b36b757c57c1b3be958805",
+    "holdout.json": "7d9609ab78937bd79fc6e21157ccaf6030cc27a70f5f5d8f7a7072e577d801bb",
+    "owned-ledger-fixture.json": "11bf47dc88c02e0c4eabebd3b3254e8027c6b508ebfec1afa61a738a889a0079",
+    "records-search-context.json": "6735b724c603cba1e09b1047248dff988ebc4000895c85b0459f215af77dc4f1",
+    "supplementary-fact-checks.json": "6b2f56f49e962555d29709f68614ecaf1761bfee6448f563c7cd4ca106534e3c",
+    "targets.toml": "03e4e6722c596d7e17edf3b26594e906d7e57209dcda346aa51a8c901f55b711",
+    "sources/city-recreation.bin": "65bf866c9a0c7417a634a5ea50e60c24a5e8e916989d0bf5c80d39961bc31644",
+    "sources/records-minutes-2023.bin": "d12e76cf40a8188144bc5f5685bf68599cbd08227461de81a8ab8852104d9e5f",
+    "sources/records-search.bin": "f512187c7f6c29c415a452be46f505e4204022b6ad1a0cd9c5b76ee3f81519ff",
+    "sources/records-custom-query.bin": "c2f7707bb0ddbbb8c58814d771be8a66224344aedc66c037d97cecef8eb4741a",
+    "sources/cc0-scanned-sample.bin": "d32a62e246778d856c85b03bfc6c91c36c9a071756b733f78daf46b4253de634",
+    "sources/city-government.bin": "7832a8ea1e03ec2bf040f91c6f5141cb0245783b1f3cbb8aab4e69df76aabd29",
+    "sources/city-finance.bin": "434e0c0e1e05d59ac1638bf0ca0e0a2207062b1babc5833d11e928081e4bbe1a",
+    "sources/monthly-financial-pdf.bin": "acbf480bed03dc7e69e72c7602a688a7267099aa76d63cba715d3a174e850196",
+    "sources/joint-board-event.bin": "44e55c939ca289591877ba7e5b659f9ebffe2c32b8f88c6f9db3b86272c3b06f",
+    "sources/city-boards.bin": "04ccae4683c565d56f639a6bd3b761702912e3656d479425137bafd4a54ef22f",
+    "sources/city-planning.bin": "ea1150bbb0d1b9e3d6bfcd83a92eabd131962d26c02de56528c94d6e63408ca2",
+    "sources/council-procedures.bin": "e313c09e9d47a3a224edbcd7f76e46bd5c68905845021f0708b21b457980a5f8",
+    "sources/envision-plan.bin": "f2ae23a8c42ec1dca4033bf6744e13b7f14c3016ee209838389c8045d7523f12",
+    "sources/development-reports-index.bin": "90b11538c0c9d6d84a39eb7277ab356f7ce0df001b5f09e9f5503de3f0afdd30",
+    "sources/active-development-info.bin": "445439ff1c9ad85be5eab2da3ee6895bc55466d8518add2b71452fbe11afbe19",
+    "sources/growth-framework.bin": "88224d7f75768acb50f1e6059c4b8aa3eb34717dd03337bda981f21f64428a0a",
+    "pages/records-minutes-2023/page-1.png": "bdbebe46da6622b2b15e4f2af316894da9d759f887783ee81cc94ab889a0a20e",
+    "pages/records-minutes-2023/page-11.png": "96a14e04bafa88e071cee30c4adab18e26c675435d356fb07e6aee46a4c4f174",
+    "pages/records-minutes-2023/page-12.png": "0910dd6f47c6d88f4a15a8ba54a5e480dd9bb61c0939c460bb69e677cafd22b9",
+    "pages/monthly-financial-pdf/page-1.png": "ea9591c0c02c5e23ee23eb0b5300106fc2b0c9d81baf08dd7d3d810c9ea8e094",
+    "pages/monthly-financial-pdf/page-2.png": "0f55f24106ec95f3d3a8dd5c0647d5acbc2b0d3d79725bad18a662067338f913",
+    "annotations/synthetic-ledger.json": "4fd058de569618b0d46ff63ed6b3994e05c6cba4918b0caeff97bdeeeeefb5d4",
+    "annotations/targets.toml": "f49aa178df0c1f6c8bf3da14c7cea0dd9e789157a96f688fa310cbb061480edd",
+    "annotations/visual-regions.json": "791f19d3605253fc1b54e04441e7a225b9ae1f58d0635f193b2e2cb93b7c6c99",
+    "alignment-text.json": "b8628dfa12d3b43a90f7f54074f2bb93bbc3dcb077fba2441e592dc798310e79",
+    "annotation-errata.json": "6018a88af70450316d4ddb9387ad3a638deb6ee4b1f966a66e8b207eec5f3b77"
+  },
+  "embeddedAlignmentText": {
+    "path": "alignment-text.json",
+    "sha256": "b8628dfa12d3b43a90f7f54074f2bb93bbc3dcb077fba2441e592dc798310e79",
+    "originInspectionSha256": "bd1e4bfb8b79ebfe6a909b8a911c4327409594e9989fdf0036b62e61ab2be693",
+    "sourceId": "monthly-financial-pdf",
+    "pages": [
+      1,
+      2
+    ]
+  },
+  "annotationErrata": {
+    "path": "annotation-errata.json",
+    "sha256": "6018a88af70450316d4ddb9387ad3a638deb6ee4b1f966a66e8b207eec5f3b77",
+    "entries": 4,
+    "scope": "explicit byte-text encoding corrections; not new facts or adjudication"
+  }
+}

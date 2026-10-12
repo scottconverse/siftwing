@@ -1,0 +1,38 @@
+{
+  "geminiProtocol": {
+    "repository": "https://github.com/google-gemini/gemini-cli",
+    "commit": "51617c1bcbcb038291125b092501b4342f4e7f77",
+    "paths": ["packages/core/src/output/types.ts", "packages/core/src/output/stream-json-formatter.ts", "packages/cli/src/ui/hooks/atCommandProcessor.ts", "packages/core/src/availability/policyHelpers.ts", "packages/cli/package.json"],
+    "destination": "packages/subscriptions/gemini.ts",
+    "adaptation": "Protocol glue reuses the existing Wagalo-derived JSONL worker. Adapts upstream escapeAtSymbols input transformation with disclosed slash-neutralizing prefix, direct Node/JS entrypoint launch, exact per-model stream statistics, rejection of tools/unknown/fallback, and internal opaque qualification tokens bound to entrypoint/Node/settings hashes, version, model, proven profile receipt and immutable environment snapshot. No default production qualification. Existing source inspection alone is insufficient; native profile/provider qualification remains separate."
+  },
+  "imports": [
+    {
+      "project": "wagalo",
+      "repository": "https://github.com/scottconverse/wagalo",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "license": "AGPL-3.0-or-later",
+      "source": "src/lib/wagalo/document-worker.ts",
+      "sourceSha256": "f14c9dd88152783eff2e87dcd5a9936f41ce315c6b95f6131cb6b66ef2d2bc0c",
+      "via": "packages/documents/document-worker.ts",
+      "viaSha256": "32893275dbcd464ab7dcf619785891cd1f2f0c62986c65a20087ee614387a637",
+      "destination": "packages/subscriptions/worker.ts",
+      "adaptation": "Actual existing Wagalo-derived subprocess spawn/settled/finish/stop/abort/timer/close lifecycle reused first. Generalizes Python argv to direct official CLI argv and stdin, retains owned Windows taskkill tree or POSIX process-group termination, waits for both child close and tree termination callback, adds bounded JSONL/stdout/stderr and secret-safe error codes."
+    }
+  ],
+  "inspectedGaps": [
+    {
+      "project": "crawlee-cloud",
+      "commit": "4b2ede3657ead4f62b1cda5c90fbcd81583bb7ad",
+      "paths": ["packages/runner/src/index.ts"],
+      "gap": "Docker Actor queue and shutdown lifecycle, not native subscription CLI JSONL protocol. Existing Wagalo-derived owned worker remains the reused execution boundary."
+    },
+    {
+      "project": "wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "paths": ["src/cli/agents/claude-code.ts", "src/cli/agents/codex.ts", "src/cli/agents/gemini-cli.ts"],
+      "gap": "MCP installation/configuration handlers, not subscription generation workers; invoking them would mutate user config. No implementation imported from these handlers."
+    }
+  ],
+  "newGlue": "Claude argv builder and native JSONL generation-only qualification envelope; missing executable and Codex/Gemini unsupported capability gates. Shared packages/broker/index.ts reuses the existing durable connection/immutable route/invocation receipt, inference coordinator, deadline/cancel/close lifecycle and invokes this bounded Wagalo-derived worker from an isolated owned directory. CLI-specific registration, manual exact-model routing and honest receipt limit fields are glue; no duplicate job store. Source-backed SDKRateLimitEvent metadata acceptance uses the official published @anthropic-ai/claude-agent-sdk 0.3.185 sdk.d.ts, https://app.unpkg.com/@anthropic-ai/claude-agent-sdk@0.3.185/files/sdk.d.ts (SDKRateLimitEvent and SDKRateLimitInfo). Only a qualified empty-tool init permits quota metadata, including after result; unknown events and tools remain rejected. Fixed stage/eventType diagnostics contain no provider text. Native provider qualification is tracked separately; focused fixture checks do not prove the original offending event or real generation success."
+}

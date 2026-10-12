@@ -1,0 +1,63 @@
+[
+  {
+    "sourceId": "city-recreation",
+    "checkedFacts": [
+      "Purchase includes land and the 60,000-square-foot building for $4.5 million.",
+      "Renovation is estimated at $8 million over ten years, roughly $4 million before opening.",
+      "Estimates are not actual spent amounts or proof of completed purchase."
+    ],
+    "locators": [
+      {
+        "sourceId": "city-recreation",
+        "kind": "utf8-original-byte-span",
+        "start": 102728,
+        "end": 102872,
+        "exactRawText": "<p>TheÂ CityÂ willÂ purchaseÂ the land, the 60,000-square-foot building, and many existing building systems and equipment forÂ $4.5 million.</p>"
+      },
+      {
+        "sourceId": "city-recreation",
+        "kind": "utf8-original-byte-span",
+        "start": 102887,
+        "end": 103017,
+        "exactRawText": "<p>Renovation costs are estimated at $8 millionÂ over ten years, withÂ roughly $4 millionÂ invested before the facility opens.</p>"
+      }
+    ],
+    "withhold": [
+      "Actual final costs.",
+      "Combining different project funding amounts from 2023 minutes."
+    ],
+    "role": "supplementary checked source facts, not a separate question or holdout case"
+  },
+  {
+    "sourceId": "records-minutes-2023",
+    "checkedFacts": [
+      "Joan Peck moved and Sean McCoy seconded to direct staff to draft resolutions of support for all three ballot issues.",
+      "That motion carried 7-0.",
+      "Drafting resolutions does not prove voter approval or completed construction."
+    ],
+    "locators": [
+      {
+        "sourceId": "records-minutes-2023",
+        "kind": "retained-page-image",
+        "page": 12,
+        "pageImageSha256": "0910dd6f47c6d88f4a15a8ba54a5e480dd9bb61c0939c460bb69e677cafd22b9",
+        "regionDescription": "second MOTION and its lower vote block",
+        "handCheckedText": "Joan Peck moved, seconded by Sean McCoy, to direct staff to draft resolutions of support for all three ballot issues; Carried: 7 â€“ 0",
+        "sourceChannel": "visual-source-annotation",
+        "ocrOnlyFactsForbidden": true,
+        "retainedOcrPassage": {
+          "start": 19863,
+          "end": 21390,
+          "method": "ocr",
+          "eligibleForSupportedFacts": false,
+          "role": "alignment aid; expected facts checked against image"
+        }
+      }
+    ],
+    "withhold": [
+      "Treating the motion as actual election results.",
+      "Using the upper vote when linking the lower staff-direction motion."
+    ],
+    "role": "supplementary checked source facts, not a separate question or holdout case"
+  }
+]

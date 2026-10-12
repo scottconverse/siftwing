@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "split": "baseline",
+  "entries": [],
+  "reason": "No existing baseline retuned or projected into this independent holdout; earlier portable-v6 remains unchanged."
+}

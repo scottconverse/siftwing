@@ -10,6 +10,7 @@ export function createInferenceScheduler({ hardwareReceipt = null }: any = {}) {
     item.receipt.startedAt = new Date(item.started).toISOString(); item.receipt.status = 'RUNNING';
     item.running = (async () => {
       try {
+        if (item.hardwareResolver) { item.receipt.hardware = structuredClone(await item.hardwareResolver({signal: item.controller.signal})); item.controller.signal.throwIfAborted(); }
         const result = await item.worker({signal: item.controller.signal, receipt: structuredClone(item.receipt)});
         if (item.controller.signal.aborted) item.reject(failure(item, item.timeout ? 'TIMED-OUT' : 'ABORTED'));
         else item.resolve({result, receipt: receipt(item, 'SUCCEEDED')});
@@ -26,7 +27,7 @@ export function createInferenceScheduler({ hardwareReceipt = null }: any = {}) {
     if (!lanes.has(key)) lanes.set(key, {slots: new ConcurrencySlots(1), pending: [], active: null});
     const lane = lanes.get(key);
     return new Promise((resolve, reject) => {
-      const item: any = {resolve, reject, worker, signal: args.signal, controller: new AbortController(), queued: Date.now(), receipt: {resourceKey: key, resourceIdentity: 'caller_configured', modelId: args.modelId, operation: args.operation ?? 'inference', hardware: hardwareReceipt, gpuPathVerified: false, autoLoad: false, autoUnload: false, autoSwap: false, queuedAt: new Date().toISOString(), status: 'READY'}};
+      const item: any = {resolve, reject, worker, hardwareResolver: typeof args.hardwareReceipt === 'function' ? args.hardwareReceipt : null, signal: args.signal, controller: new AbortController(), queued: Date.now(), receipt: {resourceKey: key, resourceIdentity: 'caller_configured', modelId: args.modelId, operation: args.operation ?? 'inference', hardware: structuredClone(Object.hasOwn(args, 'hardwareReceipt') ? typeof args.hardwareReceipt === 'function' ? null : args.hardwareReceipt : hardwareReceipt), gpuPathVerified: false, autoLoad: false, autoUnload: false, autoSwap: false, queuedAt: new Date().toISOString(), status: 'READY'}};
       item.abort = () => { item.controller.abort(args.signal?.reason ?? new Error('Inference cancelled')); const index = lane.pending.indexOf(item); if (index >= 0) { lane.pending.splice(index, 1); cleanup(item); reject(failure(item, item.timeout ? 'TIMED-OUT' : 'ABORTED')); } };
       lane.pending.push(item);
       if (args.signal?.aborted) { item.abort(); return; }

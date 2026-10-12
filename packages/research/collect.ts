@@ -2,7 +2,7 @@
 import { assessRequirements, deriveRequirements, findPotentialContradictions, isLikelyPrimarySource, rankResearchCandidates, relevantExcerpt, researchEvidenceLinks, type RequirementEvidence } from './requirements.ts';
 import { closeUnresolvedRequirements, createResearchRun, getResearchRun, inspectResearchFetch, inspectResearchSearch, markRequirement, recordResearchFetch, recordResearchSearch, researchPacket, nextResearchTrack, researchTrackFetchAllowance, persist } from './research-state.ts';
 import { anchorQueries, classifySourceAuthority, clusterResearchMatters, extractLegalAnchors, extractDocumentRelations, fallbackQuery } from './research-planner.ts';
-import { cacheGet, loadSnapshot } from './store.ts';
+import { loadSnapshot } from './store.ts';
 import { passageText, selectEvidencePassages } from './passage.ts';
 import type { EvidenceItem, FetchEnvelope, SearchResult } from './types.ts';
 export type DeepResearchRequest = { question?:string;runId?:string;requirements?:string[];maxSearches?:number;maxFetches?:number;deadlineMs?:number;forceRefresh?:boolean; synthesize?:boolean };
@@ -82,7 +82,7 @@ export async function deepResearch(
     if (!track || !unresolved) break;
     if (run.searchesUsed >= run.maxSearches || run.fetchesUsed >= run.maxFetches) break;
     const attempt = attempts.get(track.id) ?? 0;
-    const query = pendingAnchorQueries.shift() ?? (attempt === 0
+    const query = (track.kind !== 'evidence' ? pendingAnchorQueries.shift() : undefined) ?? (attempt === 0
       ? track.query
       : fallbackQuery(
           track.query,
@@ -148,7 +148,6 @@ export async function deepResearch(
     const searchesIncludingCurrent = Math.max(1, run.maxSearches - run.searchesUsed + 1);
     const fetchesRemaining = run.maxFetches - run.fetchesUsed;
     const desiredFetchLimit = Math.min(
-      3,
       fetchesRemaining,
       Math.max(2, Math.floor(fetchesRemaining / searchesIncludingCurrent)),
     );
@@ -216,33 +215,46 @@ export async function deepResearch(
         url: page.url,
         text: excerpt,
       });
-      for (const followUp of anchorQueries(extractLegalAnchors(`${page.text}\n${excerpt}`), passageQuery))
+      for (const followUp of track.kind !== 'evidence' ? anchorQueries(extractLegalAnchors(`${page.text}\n${excerpt}`), passageQuery) : [])
         if (!pendingAnchorQueries.includes(followUp) && !run.searches.some((entry) => entry.query === followUp))
           pendingAnchorQueries.push(followUp);
       fetchedThisSearch += 1;
       run = getResearchRun(run.id)!;
 
-      const relations = extractDocumentRelations(cacheGet(page.url)?.body ?? page.text, page.url);
+      // Link discovery must use this acquisition's full retained version, not
+      // the first historical cache entry sharing its URL.
+      const acquired = loadSnapshot(page.evidenceId ?? page.citationId);
+      const acquiredText = acquired?.kind === 'page' ? acquired.body : page.text;
+      const relations = extractDocumentRelations(acquiredText, page.url);
       for (const relation of relations)
         if (!documentEdges.some((edge) => edge.fromEvidenceId === (page.evidenceId ?? page.citationId) && edge.toUrl === relation.url))
           documentEdges.push({ fromEvidenceId: page.evidenceId ?? page.citationId, toUrl: relation.url, relation: relation.relation });
       const linkedEvidence = [...new Set([
         ...relations.map((relation) => relation.url),
         ...researchEvidenceLinks(
-        cacheGet(page.url)?.body ?? page.text,
+        acquiredText,
         page.url,
         `${question}\n${unresolved.label}`,
         fetchLimit - fetchedThisSearch,
         ),
-      ])].slice(0, Math.max(0, fetchLimit - fetchedThisSearch));
+      ])];
+      // Selection establishes a source relation even if acquisition later
+      // fails. Keep the exact current parent version and any specific type.
+      for (const linkedUrl of linkedEvidence)
+        if (!documentEdges.some(edge => edge.fromEvidenceId === (page.evidenceId ?? page.citationId) && edge.toUrl === linkedUrl))
+          documentEdges.push({fromEvidenceId: page.evidenceId ?? page.citationId, toUrl: linkedUrl, relation: 'related'});
+      checkpointCollector();
+      const attemptedLinks = new Set<string>();
       for (const linkedUrl of linkedEvidence) {
         if (run.fetchesUsed >= run.maxFetches || fetchedThisSearch >= fetchLimit) break;
         const priorLinked = inspectResearchFetch(run.id, linkedUrl, request.forceRefresh);
         if (priorLinked.duplicate) {
+          attemptedLinks.add(linkedUrl);
           warnings.add("DUPLICATE_FETCH_REUSED");
           continue;
         }
         const linkedPage = await deps.fetch(linkedUrl);
+        attemptedLinks.add(linkedUrl);
         if (!linkedPage.ok) {
           warnings.add(linkedPage.code);
           recordResearchFetch(
@@ -283,6 +295,13 @@ export async function deepResearch(
           title: linkedPage.title,
           text: `${linkedPage.text}\n${linkedExcerpt}`,
         });
+        const linkedSnapshot = loadSnapshot(linkedPage.evidenceId ?? linkedPage.citationId);
+        const linkedFullText = linkedSnapshot?.kind === 'page' ? linkedSnapshot.body : linkedPage.text;
+        for (const relation of extractDocumentRelations(linkedFullText, linkedPage.url)) {
+          if (!documentEdges.some(edge => edge.fromEvidenceId === (linkedPage.evidenceId ?? linkedPage.citationId) && edge.toUrl === relation.url))
+            documentEdges.push({fromEvidenceId: linkedPage.evidenceId ?? linkedPage.citationId, toUrl: relation.url, relation: relation.relation});
+          if (!linkedEvidence.includes(relation.url)) linkedEvidence.push(relation.url);
+        }
         pages.push({
           ...linkedPage,
           text: linkedExcerpt,
@@ -294,13 +313,14 @@ export async function deepResearch(
           url: linkedPage.url,
           text: linkedExcerpt,
         });
-        for (const followUp of anchorQueries(extractLegalAnchors(`${linkedPage.text}\n${linkedExcerpt}`), linkedQuery))
+        for (const followUp of track.kind !== 'evidence' ? anchorQueries(extractLegalAnchors(`${linkedPage.text}\n${linkedExcerpt}`), linkedQuery) : [])
           if (!pendingAnchorQueries.includes(followUp) && !run.searches.some((entry) => entry.query === followUp))
             pendingAnchorQueries.push(followUp);
         warnings.add("LINKED_PRIMARY_EVIDENCE");
         fetchedThisSearch += 1;
         run = getResearchRun(run.id)!;
       }
+      if (linkedEvidence.some(url => !attemptedLinks.has(url))) warnings.add('DOCUMENT_LINKS_NOT_ATTEMPTED_WITHIN_BUDGET');
       checkpointCollector();
       if (fetchedThisSearch >= fetchLimit) break;
     }

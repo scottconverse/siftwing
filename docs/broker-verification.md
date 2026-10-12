@@ -1,6 +1,6 @@
 # Model broker verification
 
-Latest isolated result: 20 tests passed, 0 failed; final exact evidence at the end. Live resident generation remains unverified and deferred during the operator's game.
+Latest integrated broker result: 44 tests passed, 0 failed; hosted integration proof is in hosted-adapters-verification.md. The original local lifecycle gate below had 20 tests; final exact evidence at the end. Live resident generation remains unverified and deferred during the operator's game.
 
 Date: 2026-10-11 local / 2026-10-12 UTC. Scope: shared broker generation contract and native Ollama/LM Studio adapters. Fixture behavior and live service inventory are separate evidence. No commit or push by this agent.
 

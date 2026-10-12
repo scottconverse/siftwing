@@ -1,0 +1,13 @@
+{
+  "basis": "subset of actual owned native acquisition receipt, not independent source content",
+  "originalReceiptSha256": "be73996d6ecd1426581071f67ff9cd607607bb4759b4d0cf7514d98cfca0c48a",
+  "query": "YMCA",
+  "requestedFilters": {
+    "docTypeId": 111,
+    "fromDate": null,
+    "toDate": null
+  },
+  "requestedLimit": 3,
+  "coverageScope": "one-native-fulltext-query",
+  "createdAt": "2026-10-12T16:53:44.740Z"
+}

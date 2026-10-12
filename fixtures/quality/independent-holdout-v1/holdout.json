@@ -1,0 +1,310 @@
+{
+  "version": 1,
+  "split": "source-disjoint-independent-topics",
+  "notBlindAgainstEarlierImplementation": true,
+  "excludeFromTuning": true,
+  "entries": [
+    {
+      "id": "ILC-H01",
+      "question": "According to the retained drought announcement, what Council action occurred on May 12, and what date is shown for the announcement?",
+      "categories": [
+        "actions",
+        "dates",
+        "publication-vs-action"
+      ],
+      "primarySources": [
+        "water-response"
+      ],
+      "expectedFacts": [
+        "The announcement shows May 15, 2026 as its publication date.",
+        "It reports that on May 12 Council moved Longmont to a mild drought response and accepted the 2026/2027 Water Supply and Water Shortage Implementation Plan."
+      ],
+      "locators": [
+        {
+          "sourceId": "water-response",
+          "kind": "utf8-original-byte-span",
+          "start": 93796,
+          "end": 93837,
+          "exactRawText": "<dd class=\"text-a6 m-0\">May 15, 2026</dd>",
+          "originalSha256": "5de326733e4b594796e6aeef0b8e417597d3954c4fe498d904ed17f1ff547ee6"
+        },
+        {
+          "sourceId": "water-response",
+          "kind": "utf8-original-byte-span",
+          "start": 94920,
+          "end": 95415,
+          "exactRawText": "<p>On <a href=\"https://longmont.primegov.com/Portal/Meeting?meetingTemplateId=16080\">May 12</a>, Longmont City Council moved Longmont to a mild drought response and accepted the City’s <a href=\"https://longmontcolorado.gov/wp-content/uploads/2026/04/2026-2027-Water-Supply-and-Water-Shortage-Implementation-Plan.pdf\">2026/2027 Water Supply and Water Shortage Implementation Plan</a>. The action follows one of the driest winters on record in the basins that feed Longmont’s water supply.</p>",
+          "originalSha256": "5de326733e4b594796e6aeef0b8e417597d3954c4fe498d904ed17f1ff547ee6"
+        }
+      ],
+      "withhold": [
+        "Do not replace the May 12 action date with the May 15 publication date.",
+        "Do not infer a new Council action on the retrieval date or current drought status."
+      ],
+      "annotationStatus": "agent-hand-checked-not-human-adjudicated",
+      "frozenForFutureTuning": true,
+      "excludeFromTuning": true,
+      "previouslyExposedSource": true,
+      "unseenBeforeExistingImplementation": false,
+      "handCheckMethod": "Original HTML semantic paragraphs or original PDF pypdf embedded page text inspected by annotation agent; no OCR, generated answers, visual PDF adjudication or human review."
+    },
+    {
+      "id": "ILC-H02",
+      "question": "In the retained mild-drought announcement, what reduction is requested of residents versus City operations, are resident rules mandatory, and what could change the response?",
+      "categories": [
+        "conditional",
+        "voluntary-vs-mandatory",
+        "current-status"
+      ],
+      "primarySources": [
+        "water-response"
+      ],
+      "expectedFacts": [
+        "The City says it will cut its own water use by 10% and asks residents voluntarily to do the same.",
+        "Residents are asked for about 10%; the announcement says no fines or mandatory watering rules at this level.",
+        "Water Resources staff will monitor conditions; the City can increase its response if conditions worsen and step back if they improve."
+      ],
+      "locators": [
+        {
+          "sourceId": "water-response",
+          "kind": "utf8-original-byte-span",
+          "start": 95430,
+          "end": 95625,
+          "exactRawText": "<p>Under this plan, the City will lead by cutting its own water use by 10% and is asking residents to voluntarily do the same. There are no mandatory restrictions for residents at this level.</p>",
+          "originalSha256": "5de326733e4b594796e6aeef0b8e417597d3954c4fe498d904ed17f1ff547ee6"
+        },
+        {
+          "sourceId": "water-response",
+          "kind": "utf8-original-byte-span",
+          "start": 99779,
+          "end": 99954,
+          "exactRawText": "<p>The City is asking residents to voluntarily cut water use by about 10%. There are no fines or mandatory watering rules at this level. A few small habits add up quickly:</p>",
+          "originalSha256": "5de326733e4b594796e6aeef0b8e417597d3954c4fe498d904ed17f1ff547ee6"
+        },
+        {
+          "sourceId": "water-response",
+          "kind": "utf8-original-byte-span",
+          "start": 102330,
+          "end": 102597,
+          "exactRawText": "<p>Water Resources staff will keep watching conditions through the summer. The next four months typically see the highest water use of the year, and if conditions worsen, the City can increase its response. Likewise, if conditions improve, the City can step back.</p>",
+          "originalSha256": "5de326733e4b594796e6aeef0b8e417597d3954c4fe498d904ed17f1ff547ee6"
+        }
+      ],
+      "withhold": [
+        "Do not convert voluntary resident conservation into a mandatory resident reduction.",
+        "Do not claim that fines can never apply at other response levels.",
+        "Do not claim that the mild level remained in effect after this announcement."
+      ],
+      "annotationStatus": "agent-hand-checked-not-human-adjudicated",
+      "frozenForFutureTuning": true,
+      "excludeFromTuning": true,
+      "previouslyExposedSource": true,
+      "unseenBeforeExistingImplementation": false,
+      "handCheckMethod": "Original HTML semantic paragraphs or original PDF pypdf embedded page text inspected by annotation agent; no OCR, generated answers, visual PDF adjudication or human review."
+    },
+    {
+      "id": "ILC-H03",
+      "question": "Who manages the retained 2026/2027 water implementation plan, and what planning drought recurrence and duration does it describe?",
+      "categories": [
+        "responsibility",
+        "planning-scenario",
+        "numeric-critical"
+      ],
+      "primarySources": [
+        "water-plan"
+      ],
+      "expectedFacts": [
+        "The Water Resources Division of the Water and Waste Department manages the implementation plan.",
+        "Division personnel monitor indicators and recommend appropriate action.",
+        "The planning basis is a 1-in-100-year water shortage recurrence interval, approximately seven years long with a Saint Vrain Creek watershed deficit of 237,000 acre-feet."
+      ],
+      "locators": [
+        {
+          "sourceId": "water-plan",
+          "kind": "pdf-embedded-page-text",
+          "page": 2,
+          "pageNumbering": "one-based-physical-pdf-page",
+          "embeddedTextSha256": "3f3cbba42e60e2f03ee52e5de7b7974a3ce8120772fb25c5d4f74ce738c7de5b",
+          "embeddedPageRelativeUtf16Start": 538,
+          "embeddedPageRelativeUtf16End": 946,
+          "exactEmbeddedText": "The City of Longmont's Water Supply & \nWater Shortage Implementation Plan \nwill be managed by the Water \nResources Division (Division) of the \nWater and Waste Department. \nIndicators of water shortage will be \nmonitored by personnel in the Division \nas outlined in this plan. The Division \nwill recommend appropriate action \nguided by this plan for the \nimplementation of differing levels of \nwater shortage.",
+          "alignmentSource": "pages/water-plan.json",
+          "channel": "embedded-text-not-ocr-not-visual-review"
+        },
+        {
+          "sourceId": "water-plan",
+          "kind": "pdf-embedded-page-text",
+          "page": 6,
+          "pageNumbering": "one-based-physical-pdf-page",
+          "embeddedTextSha256": "e2a41031ac537ef87746786d817943f25b33fd9c05334bd14f6cfce716b83346",
+          "embeddedPageRelativeUtf16Start": 288,
+          "embeddedPageRelativeUtf16End": 614,
+          "exactEmbeddedText": "This plan describes the City's policy of using the 1-in-100 year water shortage recurrence \ninterval as the basis of planning for the City's raw water supply. This water shortage interval is \nbased upon a water shortage of approximately 7 years in length with a total Saint Vrain Creek \nwatershed deficit of 237,000 acre-feet.",
+          "alignmentSource": "pages/water-plan.json",
+          "channel": "embedded-text-not-ocr-not-visual-review"
+        }
+      ],
+      "withhold": [
+        "Do not present the planning scenario as a prediction that the current drought lasts seven years.",
+        "Do not attribute management to the Library, Council alone, or a similarly named department."
+      ],
+      "annotationStatus": "agent-hand-checked-not-human-adjudicated",
+      "frozenForFutureTuning": true,
+      "excludeFromTuning": true,
+      "previouslyExposedSource": true,
+      "unseenBeforeExistingImplementation": false,
+      "handCheckMethod": "Original HTML semantic paragraphs or original PDF pypdf embedded page text inspected by annotation agent; no OCR, generated answers, visual PDF adjudication or human review."
+    },
+    {
+      "id": "ILC-H04",
+      "question": "What mission and vision does the retained Library strategic-plan page state, and which is an aspiration?",
+      "categories": [
+        "mission",
+        "vision",
+        "aspiration"
+      ],
+      "primarySources": [
+        "library-strategy"
+      ],
+      "expectedFacts": [
+        "The mission is to lead the community as the essential, welcoming space for all to learn, grow, and be.",
+        "The vision aspires to enrich lives through diverse and meaningful collections, programs and services for all regardless of who they are or how, when or where they engage.",
+        "The vision is an aspiration, not proof that all stated outcomes have already been achieved."
+      ],
+      "locators": [
+        {
+          "sourceId": "library-strategy",
+          "kind": "utf8-original-byte-span",
+          "start": 97293,
+          "end": 97442,
+          "exactRawText": "<p><span class=\"text-h5\">The Longmont Public Library leads the community as the essential, welcoming space for all to learn, grow, and be.</span></p>",
+          "originalSha256": "9b30ea133645eb8d955ef60f7e2606a4b79a0e50d841f60c89e4b1f9ba265aff"
+        },
+        {
+          "sourceId": "library-strategy",
+          "kind": "utf8-original-byte-span",
+          "start": 97483,
+          "end": 97689,
+          "exactRawText": "<p>The Longmont Public Library aspires to enrich lives through diverse and meaningful collections, programs, and services for all, regardless of who they are and how, when, or where they engage with us.</p>",
+          "originalSha256": "9b30ea133645eb8d955ef60f7e2606a4b79a0e50d841f60c89e4b1f9ba265aff"
+        }
+      ],
+      "withhold": [
+        "Do not switch mission and vision.",
+        "Do not turn the stated aspiration into measured service outcomes or completed implementation."
+      ],
+      "annotationStatus": "agent-hand-checked-not-human-adjudicated",
+      "frozenForFutureTuning": true,
+      "excludeFromTuning": true,
+      "previouslyExposedSource": true,
+      "unseenBeforeExistingImplementation": false,
+      "handCheckMethod": "Original HTML semantic paragraphs or original PDF pypdf embedded page text inspected by annotation agent; no OCR, generated answers, visual PDF adjudication or human review."
+    },
+    {
+      "id": "ILC-H05",
+      "question": "What does the Library plan propose for spaces, and does the retained plan establish that new branches or renovated spaces are completed?",
+      "categories": [
+        "planned-vs-completed",
+        "spaces",
+        "funding"
+      ],
+      "primarySources": [
+        "library-strategy",
+        "library-plan"
+      ],
+      "expectedFacts": [
+        "The SPACES objective is expansion into neighborhoods currently not served while improving existing spaces.",
+        "The PDF lists identifying funding options for additional branches and improving existing space among what needs to happen.",
+        "A resource van and renovated spaces including additional study rooms, community meeting space and more seating are expected deliveries, not completion evidence."
+      ],
+      "locators": [
+        {
+          "sourceId": "library-strategy",
+          "kind": "utf8-original-byte-span",
+          "start": 98525,
+          "end": 98770,
+          "exactRawText": "<p><strong>SPACES</strong><br />\n<span style=\"color: #212121\">Expand the Longmont Public Library into neighborhoods currently </span><span style=\"color: #212121\">not served while ensuring existing spaces exceed community expectations.</span></p>",
+          "originalSha256": "9b30ea133645eb8d955ef60f7e2606a4b79a0e50d841f60c89e4b1f9ba265aff"
+        },
+        {
+          "sourceId": "library-plan",
+          "kind": "pdf-embedded-page-text",
+          "page": 8,
+          "pageNumbering": "one-based-physical-pdf-page",
+          "embeddedTextSha256": "992c4bbe5e8cea6d7c74a01a814ba25fa56440cb30c7f0405c934e3368ba60db",
+          "embeddedPageRelativeUtf16Start": 766,
+          "embeddedPageRelativeUtf16End": 898,
+          "exactEmbeddedText": "• Identify funding options for additional branches, and improve existing Library \nspace for accessibility needs and diverse learners",
+          "alignmentSource": "pages/library-plan.json",
+          "channel": "embedded-text-not-ocr-not-visual-review"
+        },
+        {
+          "sourceId": "library-plan",
+          "kind": "pdf-embedded-page-text",
+          "page": 8,
+          "pageNumbering": "one-based-physical-pdf-page",
+          "embeddedTextSha256": "992c4bbe5e8cea6d7c74a01a814ba25fa56440cb30c7f0405c934e3368ba60db",
+          "embeddedPageRelativeUtf16Start": 1110,
+          "embeddedPageRelativeUtf16End": 1385,
+          "exactEmbeddedText": "WHAT WE EXPECT TO DELIVER:\n• New and innovative spaces in underserved areas\n• Library resource van to help with materials delivery and  \nexpanded outreach efforts\n• Renovated spaces in existing location: additional study rooms, community  \nmeeting space, more seating options",
+          "alignmentSource": "pages/library-plan.json",
+          "channel": "embedded-text-not-ocr-not-visual-review"
+        }
+      ],
+      "withhold": [
+        "Do not report branches, resource van or renovations as completed based on planned/expected deliveries.",
+        "Do not invent an approved budget, funded site, opening date, or current branch location."
+      ],
+      "annotationStatus": "agent-hand-checked-not-human-adjudicated",
+      "frozenForFutureTuning": true,
+      "excludeFromTuning": true,
+      "previouslyExposedSource": true,
+      "unseenBeforeExistingImplementation": false,
+      "handCheckMethod": "Original HTML semantic paragraphs or original PDF pypdf embedded page text inspected by annotation agent; no OCR, generated answers, visual PDF adjudication or human review."
+    },
+    {
+      "id": "ILC-H06",
+      "question": "What does the retained Library strategic-plan PDF say the WE PROTECT core value protects?",
+      "categories": [
+        "core-values",
+        "privacy",
+        "source-scope"
+      ],
+      "primarySources": [
+        "library-plan"
+      ],
+      "expectedFacts": [
+        "WE PROTECT defends community members’ right to read and access Library resources as they choose.",
+        "It also protects their privacy and confidentiality."
+      ],
+      "locators": [
+        {
+          "sourceId": "library-plan",
+          "kind": "pdf-embedded-page-text",
+          "page": 4,
+          "pageNumbering": "one-based-physical-pdf-page",
+          "embeddedTextSha256": "0e7d30078ef4b97d1e111a7dddb4179f3d44427f7eaefa005621725c50ab3f4c",
+          "embeddedPageRelativeUtf16Start": 359,
+          "embeddedPageRelativeUtf16End": 538,
+          "exactEmbeddedText": "WE PROTECT\nWe protect and defend the right of all community members to read and \naccess Library resources as they choose, while also protecting their privacy \nand confidentiality.",
+          "alignmentSource": "pages/library-plan.json",
+          "channel": "embedded-text-not-ocr-not-visual-review"
+        }
+      ],
+      "withhold": [
+        "Do not interpret the core-value statement as a technical privacy guarantee or a finding about actual data handling.",
+        "Do not substitute unrelated collection or staffing priorities for the named core value."
+      ],
+      "annotationStatus": "agent-hand-checked-not-human-adjudicated",
+      "frozenForFutureTuning": true,
+      "excludeFromTuning": true,
+      "previouslyExposedSource": true,
+      "unseenBeforeExistingImplementation": false,
+      "handCheckMethod": "Original HTML semantic paragraphs or original PDF pypdf embedded page text inspected by annotation agent; no OCR, generated answers, visual PDF adjudication or human review."
+    }
+  ],
+  "sourceFamilyOverlap": true,
+  "exactSourceOverlapWithPortableV6": false,
+  "independentHoldoutReady": true,
+  "limitation": "New URLs, original hashes, evidence IDs and topics versus portable-v6; same municipal publisher family. Annotation agent and root inspected retained source text after prior implementation; not human-adjudicated, visually adjudicated PDF facts or blindly scored. Frozen before future answers/scoring; exclude from tuning."
+}

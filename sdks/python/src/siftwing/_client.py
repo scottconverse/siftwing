@@ -166,8 +166,8 @@ class Client:
     def fetch(self, url, *, max_chars=None, force_refresh=None, timeout=None):
         return self._call_tool('web_fetch', {'url':url, 'maxChars':max_chars, 'forceRefresh':force_refresh}, timeout)
 
-    def extract(self, *, evidence_id=None, url=None, mode=None, max_chars=None, force_refresh=None, timeout=None):
-        return self._call_tool('document_extract', {'evidenceId':evidence_id, 'url':url, 'mode':mode, 'maxChars':max_chars, 'forceRefresh':force_refresh}, timeout)
+    def extract(self, *, evidence_id=None, url=None, mode=None, schema=None, route_id=None, max_tokens=None, timeout_ms=None, max_prompt_chars=None, max_source_chars=None, max_repairs=None, max_chars=None, force_refresh=None, timeout=None):
+        return self._call_tool('document_extract', {'evidenceId':evidence_id, 'url':url, 'mode':mode, 'schema':schema, 'routeId':route_id, 'maxTokens':max_tokens, 'timeoutMs':timeout_ms, 'maxPromptChars':max_prompt_chars, 'maxSourceChars':max_source_chars, 'maxRepairs':max_repairs, 'maxChars':max_chars, 'forceRefresh':force_refresh}, timeout)
 
     def research(self, question, *, requirements=None, seed_urls=None, max_searches=None,
                  max_fetches=None, deadline_ms=None, timeout=None):

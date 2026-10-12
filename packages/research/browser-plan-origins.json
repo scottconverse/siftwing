@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "hashBasis": "Canonical LF Git source bytes",
+  "glue": [
+    {
+      "file": "packages/research/browser-plan.ts",
+      "sha256": "fe8ce5f0c3351f75bbdb27f73fb1236829effeaf5b39a7cf7718dc8aa1482baf",
+      "reason": "New research composition over attributed Wagalo owned renderer, Wigolo public URL guard, Wagalo canonicalUrl and existing durable Platform run rows; no new upstream blocks copied."
+    }
+  ],
+  "reuse": [
+    "packages/browser/index.ts",
+    "packages/discovery/vendor/wigolo/watch/ssrf.ts",
+    "packages/research/research-state.ts"
+  ],
+  "upstreamAttribution": "packages/browser/source-origins.json, packages/discovery/source-origins.json, packages/research/source-origins.json"
+}

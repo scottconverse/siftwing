@@ -327,9 +327,9 @@
       "source": "src/extraction/schema.ts",
       "target": "packages/extraction/vendor/wigolo/extraction/schema.ts",
       "sourceSha256": "dd64415b4c5c0d1940d4e94da32cc8d92840fe4a072f4c217899697a25494e00",
-      "targetSha256": "09d9b32f8c44ca5a3d0b88d2f060dde7f8dda88826a58b82bcebba614641f798",
+      "targetSha256": "8bce12aa501fde5c1dd8da6164e0ef46c7699e086a24cef175bd8d7c7f805e64",
       "adaptations": [
-        "Selected original type-only JsonSchema interface; runtime LLM schema pipeline excluded."
+        "Extend formerly type-only import with upstream deterministic extractor/helpers; remove original lines4-5(model imports),21-24(model options),343-407(async fallback); change .js suffixes to .ts. Exact original-text grounding/local validation supplied by packages/extraction/schema.ts; no upstream provider execution."
       ]
     },
     {
@@ -383,6 +383,19 @@
       "adaptations": [
         "Selected actual fusion/rank helpers, no-op local logger"
       ]
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/crawl/sitemap.ts",
+      "target": "packages/discovery/vendor/wigolo/crawl/sitemap.ts",
+      "sourceSha256": "f7f47fc927beefa4c2623853517242d64201b73462fb8768980e9d88504595cc",
+      "targetSha256": "f7f47fc927beefa4c2623853517242d64201b73462fb8768980e9d88504595cc",
+      "adaptations": [
+        "None; pure sitemap parsers imported byte-for-byte. Recursive/error-swallowing orchestration excluded."
+      ]
     }
   ],
   "glue": [
@@ -398,8 +411,8 @@
     },
     {
       "file": "packages/discovery/service.ts",
-      "sha256": "bf037b4dd9c418d9985d548c0671fdda6cb7f2954f7f7fd7b3493758cccaf3cf",
-      "reason": "New integration glue: durable envelopes, public URL policy, bounded acquisition, source extraction composition."
+      "sha256": "f0c11097e4bdfc0b24fa9c941f5156147b44d4ada9da316a54f99400ab8dc2fc",
+      "reason": "New integration glue: durable envelopes, public URL policy, bounded acquisition, source extraction composition. Explicit caller-bounded attachment byte admission, with unchanged default and reused guarded reader/cache hash checks. Trusted fixed-options guardedBrowserRequest bridge reuses existing guarded requestBytes, robots, pinned DNS, response bounds and cancellation; renderer cannot supply request policy overrides. Caller-schema extraction composes reused deterministic helpers with optional explicit frozen-route broker completion, strict local validation and current retained-text/original-byte binding checks; no automatic model selection."
     },
     {
       "file": "packages/discovery/index.ts",
@@ -410,12 +423,22 @@
       "file": "packages/extraction/index.ts",
       "sha256": "8baf2494f7084462bf3a3f9b6b071b7c5aa5d7e8187c9b060b19488a729bffa9",
       "reason": "New integration glue: durable envelopes, public URL policy, bounded acquisition, source extraction composition."
+    },
+    {
+      "file": "packages/discovery/records.ts",
+      "sha256": "bd1946e890f0ca6db92b01541c0de8390c856b0cbf23b4480f02c143519d70d4",
+      "reason": "New fixed Longmont public-records contract glue; invokes reused Wagalo guarded acquisition, Wigolo robots/politeness and existing SQLite/evidence. Official deployed client inspected, not copied. Explicit caller-bounded attachment byte admission, with unchanged default and reused guarded reader/cache hash checks."
+    },
+    {
+      "file": "packages/discovery/municipal-sitemap.ts",
+      "sha256": "a983579a3cbd9394ee29c08008d308b9f8358fdca8da14cc3f49b0b7b0b08f3c",
+      "reason": "Fixed Longmont page-sitemap fallback after empty general discovery. Reuses Wigolo pure parsing and Wagalo guarded retained acquisition/ranking; at most index plus two page maps, no recursion, metadata-only candidates and explicit partial coverage. Crawlee Cloud list-search helper is database-specific and does not implement public sitemap acquisition."
     }
   ],
   "excluded": [
     "Browser/TLS escalation",
     "Challenge solving",
-    "OCR/PDF",
+    "OCR processing (PDF original-byte retention supported)",
     "LLM/schema generation",
     "Neural ranking",
     "Google/Startpage/auto/all engines",

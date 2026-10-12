@@ -1,6 +1,6 @@
 # Siftwing implementation plan
 
-Version 1 · 11 October 2026 · Status: proposed implementation sequence
+Version 1 · 11 October 2026 · Status: approved sequence, implementation in progress
 
 Based on [Siftwing PRD v2](PRD.md) and the [source assessment](SOURCE-ASSESSMENT.md).
 
@@ -10,9 +10,9 @@ Create **a new public Siftwing repository** and build a local research and Actor
 
 The first milestone is a real, controlled Actor run through the console, with persistent results, abort, timeout, restart, scheduling, webhook delivery, and an evidence import. Expand the product only after that vertical slice passes.
 
-This document plans implementation. No new repository has been created or published, no source has been imported into a new product, and no execution gate has passed. Existing repositories and installed services remain untouched.
+This document records the approved implementation sequence. The public repository now exists; native Actor checkpoint ed47049, research checkpoint e01e427 and model/SDK checkpoint 44350f8 have been published with selected, attributed source imports. Their component gates do not establish completion of the full product. The original acceptance ledger in REQUIREMENTS-STATUS.md remains authoritative; original source repositories and unrelated installed services are preserved.
 
-Working repository identity: **`scottconverse/siftwing`**, public. Confirm account/name availability during repository initialization; this is a proposed identity, not an existing repository assertion. Maintain a fresh history. Do not publish the private Wagalo repository wholesale.
+Repository identity: **[`scottconverse/siftwing`](https://github.com/scottconverse/siftwing)**, public, with fresh history. Import selected Wagalo source with attribution; preserve its private history and unrelated material.
 
 ## 2. Architecture decisions
 

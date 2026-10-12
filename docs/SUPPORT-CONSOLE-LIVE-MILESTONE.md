@@ -1,0 +1,19 @@
+# Retained assessment console qualification — 2026-10-12
+
+The console now exposes explicit cited-draft, passage, claim and frozen-route selection, separate model assessment, retained assessment inspection/cancellation and offline answer admission. It reuses the shared operations and existing console helpers. Listing and inspection do not start generation. The original draft remains unchanged and model judgments remain uncertified and PARTIAL.
+
+One actual browser flow used the retained municipal draft `6132359c-e332-4041-95e7-c26fbf1b8f05` and assessment `c58247ae-7100-4504-b079-a73146ce9000`. After connecting, the parent listed drafts, explicitly selected and inspected that draft, listed and selected the assessment, inspected it and pressed the offline answer button. The visible result was **PARTIAL, zero admitted candidates, three withheld**, with no supported answer. The model assessment button remained disabled because no new scope/claim/route selection was made. This flow performed zero new model calls, OCR or acquisitions. It did not qualify new assessment creation, cancellation during generation, a positive admitted answer or an installed host agent.
+
+Screenshot: parent outputs `Siftwing-support-console-withholding.png`. The original draft/assessment receipts retain the exact sources, page hashes and reviewed spans; no extra context was admitted to manufacture a supported answer.
+
+The first sandbox-owned listener, PID55716/port59464, was unreachable from the browser and a native request despite a confirmed listener. Its runner was stopped and PID absence checked. Native runner PID18344/port61007 then served the actual browser flow. Its shutdown printed `{closed:true,pid:18344}`; the terminal returned exit1, so this is a close-hook observation, not a clean-exit claim. Both owned PIDs and listeners were absent in the final native check, and the test tab was closed. No shared gateway/model service was stopped. The temporary local-service token was used only for this owned listener and was not a provider credential.
+
+One focused actual-script fixture passed, one test/zero failures/zero skips in107.6773ms. No aggregate suite was repeated. This evidence establishes visible retained-result inspection and withholding, not full question-to-supported-answer acceptance.
+
+## Positive admitted answer observed — 2026-10-12
+
+The same console now has actual positive-result evidence. A temporary native service used the retained records data and no provider-secret environment. Chrome selected and inspected draft1e045b07-309e-4753-8ad7-216aa5d2995a and assessmentfd16035f-5854-4d56-b67f-22ae2d9a47d9, then read the answer offline. The visible result showed PARTIAL,3 admitted candidates,0 withheld and all three historical/conditional claims with evidence citations. The new-model-assessment button remained disabled. This qualifies positive retained answer presentation, superseding only the earlier absence of positive UI evidence; the earlier withheld-answer case remains valid.
+
+Screenshot: ../outputs/Siftwing-support-console-admitted.png, SHA256682819ef2bf0becc5832ce73e9574db2473d45da2152f6345b815658cb335615. Observed DOM/admission receipt: ../outputs/Siftwing-support-console-admitted.json, SHA256c390ee1bafcf97e87aaab680911ce3a95567ac00f7c2d2951d4e247d93b7cb7a. Zero new model calls, OCR, acquisitions, tests or build. No product edits required. New binding review reused the prior one-pass result review rather than adding another reviewer.
+
+Owned PID19148/port59764 closed, process absent and no Listening socket in native inspection. CtrlC printed closed:true and PTY returnedexit1; no cleanexit0 claim. Test tab closed; no shared service stopped. This source-console observation does not qualify the current installed artifact, fresh automatic discovery, local/no-paid generation, independent quality holdout or full original acceptance.
