@@ -1,0 +1,130 @@
+{
+  "checkedAt": "2026-10-12T04:27:47.450Z",
+  "injectedTransport": false,
+  "query": "Node.js file system documentation",
+  "search": {
+    "engineOutcomes": [
+      {
+        "engine": "duckduckgo",
+        "backend": "wigolo",
+        "provider": "unknown",
+        "status": "ok",
+        "ok": true,
+        "count": 9,
+        "elapsedMs": 817
+      },
+      {
+        "engine": "mojeek",
+        "backend": "wigolo",
+        "provider": "unknown",
+        "status": "blocked",
+        "ok": false,
+        "count": 0,
+        "code": "ENGINE_CHALLENGE",
+        "message": "Search engine returned a challenge interstitial",
+        "elapsedMs": 432
+      },
+      {
+        "engine": "wikipedia",
+        "backend": "wigolo",
+        "provider": "unknown",
+        "status": "empty",
+        "ok": true,
+        "count": 0,
+        "elapsedMs": 89
+      }
+    ],
+    "coverage": {
+      "requested": 3,
+      "succeeded": 2,
+      "contributing": 1,
+      "empty": 1,
+      "failed": 1
+    },
+    "warnings": [
+      "mojeek:blocked"
+    ],
+    "totalResults": 9,
+    "items": [
+      {
+        "title": "File system | Node.js v26.11.1 Documentation",
+        "url": "https://nodejs.org/api/fs.html",
+        "engines": [
+          "duckduckgo"
+        ]
+      },
+      {
+        "title": "File system | Node.js 26.8.2 Documentation",
+        "url": "https://beta.docs.nodejs.org/fs",
+        "engines": [
+          "duckduckgo"
+        ]
+      },
+      {
+        "title": "Virtual File System | Node.js v26.11.1 Documentation",
+        "url": "https://nodejs.org/api/vfs.html",
+        "engines": [
+          "duckduckgo"
+        ]
+      },
+      {
+        "title": "Node.js File System Module - W3Schools",
+        "url": "https://www.w3schools.com/nodejs/nodejs_filesystem.asp",
+        "engines": [
+          "duckduckgo"
+        ]
+      },
+      {
+        "title": "Node.js File System - GeeksforGeeks",
+        "url": "https://www.geeksforgeeks.org/node-js/node-js-file-system/",
+        "engines": [
+          "duckduckgo"
+        ]
+      },
+      {
+        "title": "Node.js File System Operations: Read, Write, Stream, and Manage Files",
+        "url": "https://dev.to/ansh_sheladiya/nodejs-file-system-operations-read-write-stream-and-manage-files-461n",
+        "engines": [
+          "duckduckgo"
+        ]
+      },
+      {
+        "title": "Node.js File System Complete Reference - GeeksforGeeks",
+        "url": "https://www.geeksforgeeks.org/node-js/node-js-file-system-complete-reference/",
+        "engines": [
+          "duckduckgo"
+        ]
+      },
+      {
+        "title": "File System - Read the Docs",
+        "url": "https://node.readthedocs.io/en/latest/api/fs/",
+        "engines": [
+          "duckduckgo"
+        ]
+      },
+      {
+        "title": "Exploring File System Basics in Node.js - DEV Community",
+        "url": "https://dev.to/ayako_yk/exploring-file-system-basics-in-nodejs-47j1",
+        "engines": [
+          "duckduckgo"
+        ]
+      }
+    ]
+  },
+  "acquisition": {
+    "sourceUrl": "https://nodejs.org/api/fs.html",
+    "finalUrl": "https://nodejs.org/api/fs.html",
+    "evidenceId": "E4db5a859-75b9-46e9-8e7f-5d0afa5350fe",
+    "fullChars": 426141,
+    "sourceCompleteness": "full",
+    "bytesHash": "6d9c4ac5b87a3dcdab2f31258e05fee8b797d05403584a5b32fe1e150625ed52",
+    "textHash": "9d7b9ffb5dd1748a07353b98c0fd09e1d55c71cd9202fcbfd38557325a2dd635",
+    "acquisition": {
+      "status": 200,
+      "robotsChecked": true
+    },
+    "warnings": [
+      "UNTRUSTED_EVIDENCE"
+    ]
+  }
+}

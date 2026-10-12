@@ -1,0 +1,82 @@
+[
+  {
+    "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+    "sourceSha256": "344d0b8adc3f2f0822e69c4e1f35787b163b81ef470f47ade85f859722b6daa6",
+    "repository": "https://github.com/scottconverse/wagalo",
+    "source": "src/lib/wagalo/research-state.ts",
+    "project": "wagalo",
+    "license": "AGPL-3.0-or-later",
+    "adaptation": "Source implementation imported; explicit Siftwing storage seam and extensionful imports. Correct passage offsets; generic planning default; retained evidence validation.",
+    "destination": "packages/research/research-state.ts"
+  },
+  {
+    "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+    "sourceSha256": "fab17f42b3a7636849485ac67ead23c9df25bbff6bb9393625ee01e08ebb0cfc",
+    "repository": "https://github.com/scottconverse/wagalo",
+    "source": "src/lib/wagalo/research-planner.ts",
+    "project": "wagalo",
+    "license": "AGPL-3.0-or-later",
+    "adaptation": "Source implementation imported; explicit Siftwing storage seam and extensionful imports. Correct passage offsets; generic planning default; retained evidence validation.",
+    "destination": "packages/research/research-planner.ts"
+  },
+  {
+    "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+    "sourceSha256": "51198e7f59490670497c82c3f1d338f19a2a140beaaaeb771b0c980dcbda2db6",
+    "repository": "https://github.com/scottconverse/wagalo",
+    "source": "src/lib/wagalo/source-registry.ts",
+    "project": "wagalo",
+    "license": "AGPL-3.0-or-later",
+    "adaptation": "Source implementation imported; explicit Siftwing storage seam and extensionful imports. Correct passage offsets; generic planning default; retained evidence validation.",
+    "destination": "packages/research/source-registry.ts"
+  },
+  {
+    "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+    "sourceSha256": "35f7584678f93541873365aa7808eb8f43fed40801d0bc03ff80362173af99da",
+    "repository": "https://github.com/scottconverse/wagalo",
+    "source": "src/lib/wagalo/requirements.ts",
+    "project": "wagalo",
+    "license": "AGPL-3.0-or-later",
+    "adaptation": "Source implementation imported; explicit Siftwing storage seam and extensionful imports. Correct passage offsets; generic planning default; retained evidence validation.",
+    "destination": "packages/research/requirements.ts"
+  },
+  {
+    "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+    "sourceSha256": "5304b6504d514ccb0baa5f168b8b73ffc092eb0a12bb81ab189e77cbf73c1538",
+    "repository": "https://github.com/scottconverse/wagalo",
+    "source": "src/lib/wagalo/passage.ts",
+    "project": "wagalo",
+    "license": "AGPL-3.0-or-later",
+    "adaptation": "Source implementation imported; explicit Siftwing storage seam and extensionful imports. Correct passage offsets; generic planning default; retained evidence validation.",
+    "destination": "packages/research/passage.ts"
+  },
+  {
+    "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+    "sourceSha256": "91f3d88e88757f04fbe3186f8ee55c8ab685800c0746747812562a2c2707d9dc",
+    "repository": "https://github.com/scottconverse/wagalo",
+    "source": "src/lib/wagalo/types.ts",
+    "project": "wagalo",
+    "license": "AGPL-3.0-or-later",
+    "adaptation": "Source implementation imported; explicit Siftwing storage seam and extensionful imports. Correct passage offsets; generic planning default; retained evidence validation.",
+    "destination": "packages/research/types.ts"
+  },
+  {
+    "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+    "sourceSha256": "f4e2c4d1248f96f07bb231db4f98bd32e5afd4feb3103dd1ac724581f3320b7c",
+    "repository": "https://github.com/scottconverse/wagalo",
+    "source": "src/lib/wagalo/specialty.ts",
+    "project": "wagalo",
+    "license": "AGPL-3.0-or-later",
+    "adaptation": "Selected bounded deepResearch function preserved; synthesis and unrelated specialty imports excluded. Rehydrate evidence and checkpoint attempts; stop duplicate physical requests and zero allowance acquisition.",
+    "destination": "packages/research/collect.ts"
+  },
+  {
+    "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+    "sourceSha256": "9c94a8c7d34847af43c2da8f8b7292d321f768d679826deac75ce51f4828a4bc",
+    "repository": "https://github.com/scottconverse/wagalo",
+    "source": "src/lib/wagalo/jobs.ts",
+    "project": "wagalo",
+    "license": "AGPL-3.0-or-later",
+    "adaptation": "Lifecycle/checkpoint/pause/resume/recovery pattern adapted as shared platform run driver; original shallow top-three job loop is not imported.",
+    "destination": "packages/research/index.ts"
+  }
+]

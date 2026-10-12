@@ -1,6 +1,7 @@
 // Platform operation names adapt Crawlee Cloud Actor/run/storage route concepts.
 // MCP envelopes adapt Wagalo mcp.ts and Wigolo server/search-response.ts.
 import packageInfo from '../package.json' with { type: 'json' };
+import Ajv from 'ajv';
 export const VERSION = packageInfo.version;
 const object = (properties = {}, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
 const str = { type: 'string', minLength: 1 };
@@ -29,22 +30,37 @@ export const TOOLS = [
   ['evidence_get', 'Read a retained evidence snapshot and provenance.', object({ evidenceId: id }, ['evidenceId'])],
   ['evidence_page', 'Read an offline retained evidence passage window.', object({ evidenceId: id, offset: { type: 'number', minimum: 0 }, size: { type: 'number', minimum: 1 } }, ['evidenceId'])],
   ['evidence_cursor', 'Continue reading an offline evidence snapshot using its signed cursor.', object({ cursor: str }, ['cursor'])],
+  ['web_search', 'Discover source listings with engine coverage. Search snippets are not acquired source evidence.', object({ query: str, category: { type: 'string', enum: ['general', 'entity'] }, maxResults: { type: 'integer', minimum: 1, maximum: 50 }, engines: { type: 'array', items: { type: 'string', enum: ['duckduckgo', 'mojeek', 'wikipedia'] }, minItems: 1, maxItems: 3, uniqueItems: true }, cursor: str, forceRefresh: { type: 'boolean' } }, [])],
+  ['web_fetch', 'Acquire a public source and retain original bytes before excerpting. Local/private network targets are excluded.', object({ url: str, forceRefresh: { type: 'boolean' }, maxChars: { type: 'integer', minimum: 1, maximum: 100000 } }, ['url'])],
+  ['document_extract', 'Extract deterministic text, metadata, tables or JSON-LD from retained evidence. Does not run an AI model.', object({ evidenceId: id, url: str, mode: { type: 'string', enum: ['text', 'metadata', 'tables', 'jsonld'] }, forceRefresh: { type: 'boolean' }, maxChars: { type: 'integer', minimum: 1, maximum: 100000 } })],
+  ['research_create', 'Start bounded source research as a durable run. Returns an evidence packet, without AI synthesis.', object({ question: str, requirements: { type: 'array', items: str, maxItems: 20 }, seedUrls: { type: 'array', items: str, maxItems: 30 }, maxSearches: { type: 'integer', minimum: 1, maximum: 20 }, maxFetches: { type: 'integer', minimum: 1, maximum: 30 }, deadlineMs: { type: 'integer', minimum: 1000, maximum: 180000 } }, ['question'])],
+  ['research_list', 'List durable research runs in the shared run history.', object()],
+  ['research_get', 'Inspect durable research progress, budgets, errors and outcome.', object({ runId: id }, ['runId'])],
+  ['research_pause', 'Pause research and await cancellation of current work, retaining its checkpoint.', object({ runId: id }, ['runId'])],
+  ['research_resume', 'Resume paused or interrupted research from its retained checkpoint.', object({ runId: id }, ['runId'])],
+  ['research_result', 'Read a retained research packet. Candidate support is heuristic, not semantic fact verification.', object({ runId: id }, ['runId'])],
+  ['research_export', 'Export the retained research packet offline as JSON or Markdown.', object({ runId: id, format: { type: 'string', enum: ['json', 'markdown'] } }, ['runId'])],
+  ['evidence_list', 'List retained source evidence metadata.', object()],
+  ['evidence_search', 'Search full retained source text offline, optionally within a named collection.', object({ query: { ...str, maxLength: 500 }, limit: { type: 'integer', minimum: 1, maximum: 50 }, collectionId: id }, ['query'])],
+  ['collection_create', 'Create a named evidence collection. Pinning retains membership; it does not verify its sources.', object({ name: { ...str, maxLength: 200 }, evidenceIds: { type: 'array', items: id, maxItems: 500, uniqueItems: true }, pinned: { type: 'boolean' } }, ['name'])],
+  ['collection_get', 'Inspect a retained named source collection.', object({ collectionId: id }, ['collectionId'])],
+  ['collection_list', 'List retained named collections.', object()],
+  ['collection_add', 'Add existing evidence identities to a named collection.', object({ collectionId: id, evidenceIds: { type: 'array', items: id, minItems: 1, maxItems: 500, uniqueItems: true } }, ['collectionId', 'evidenceIds'])],
+  ['collection_pin', 'Set a named collection pin state.', object({ collectionId: id, pinned: { type: 'boolean' } }, ['collectionId', 'pinned'])],
+  ['collection_export', 'Export a named collection with retained source text and provenance, without network access.', object({ collectionId: id, format: { type: 'string', enum: ['json', 'markdown'] } }, ['collectionId'])],
 ].map(([name, description, inputSchema]) => ({ name, description, inputSchema }));
 
-export async function executeOperation(platform, name, args = {}) {
+// Adapted from Wagalo mcp.ts:437-438 and executeTool:1107-1110.
+const validator = new Ajv({ strict: false, allErrors: true });
+const validators = new Map(TOOLS.map(tool => [tool.name, validator.compile(tool.inputSchema)]));
+
+export async function executeOperation(platform, name, args = {}, { signal } = {}) {
   const tool = TOOLS.find(t => t.name === name);
   if (!tool) throw Object.assign(new Error('Unknown operation'), { statusCode: 404 });
-  if (!args || typeof args !== 'object' || Array.isArray(args)) throw Object.assign(new Error('Arguments must be an object'), { statusCode: 400 });
-  for (const field of Object.keys(args)) if (!(field in tool.inputSchema.properties)) throw Object.assign(new Error(`Unknown argument: ${field}`), { statusCode: 400 });
-  for (const field of tool.inputSchema.required) if (!(field in args)) throw Object.assign(new Error(`Missing argument: ${field}`), { statusCode: 400 });
-  for (const [key, value] of Object.entries(args)) {
-    const rule = tool.inputSchema.properties[key];
-    if (rule.type === 'object' && (!value || typeof value !== 'object' || Array.isArray(value))) throw Object.assign(new Error(`${key} must be an object`), { statusCode: 400 });
-    if (rule.type === 'string' && (typeof value !== 'string' || !value.length || (rule.pattern && !new RegExp(rule.pattern).test(value)))) throw Object.assign(new Error(`Invalid ${key}`), { statusCode: 400 });
-    if (rule.type === 'number' && (!Number.isFinite(value) || value < rule.minimum)) throw Object.assign(new Error(`Invalid ${key}`), { statusCode: 400 });
-    if (rule.type === 'boolean' && typeof value !== 'boolean') throw Object.assign(new Error(`Invalid ${key}`), { statusCode: 400 });
-    if (rule.type === 'array' && (!Array.isArray(value) || value.some(v => typeof v !== 'string'))) throw Object.assign(new Error(`Invalid ${key}`), { statusCode: 400 });
-  }
+  const validate = validators.get(name);
+  if (!validate(args)) throw Object.assign(new Error(validator.errorsText(validate.errors)), { statusCode: 400, code: 'INVALID_ARGUMENTS' });
+  if (name === 'web_search' && !args.query && !args.cursor) throw Object.assign(new Error('query or cursor required'), { statusCode: 400 });
+  if (name === 'document_extract' && !args.url && !args.evidenceId) throw Object.assign(new Error('url or evidenceId required'), { statusCode: 400 });
   switch (name) {
     case 'actors_list': return platform.listActors();
     case 'actor_create': return platform.createActor(args);
@@ -54,7 +70,7 @@ export async function executeOperation(platform, name, args = {}) {
     case 'task_run': return platform.runTask(args.taskId, { input: args.input, timeoutSecs: args.timeoutSecs });
     case 'runs_list': return platform.listRuns();
     case 'run_get': return platform.getRun(args.runId);
-    case 'run_abort': return platform.abortRun(args.runId);
+    case 'run_abort': return platform.getRun(args.runId).kind === 'research' ? platform.research.cancel(args.runId) : platform.abortRun(args.runId);
     case 'dataset_get': return platform.getDataset(args.runId);
     case 'records_get': return platform.getRecords(args.runId);
     case 'logs_get': return platform.getLogs(args.runId);
@@ -78,5 +94,23 @@ export async function executeOperation(platform, name, args = {}) {
     case 'evidence_get': return platform.evidenceStore.get(args.evidenceId);
     case 'evidence_page': return platform.evidenceStore.page(args.evidenceId, { offset: args.offset, size: args.size });
     case 'evidence_cursor': return platform.evidenceStore.readCursor(args.cursor);
+    case 'web_search': return platform.discovery.search(args, { signal });
+    case 'web_fetch': return platform.discovery.fetch(args, { signal });
+    case 'document_extract': return platform.discovery.extract(args, { signal });
+    case 'research_create': return platform.research.create(args);
+    case 'research_list': return platform.research.list ? platform.research.list() : platform.listRuns().filter(run => run.kind === 'research');
+    case 'research_get': return platform.research.get(args.runId);
+    case 'research_pause': return platform.research.pause(args.runId);
+    case 'research_resume': return platform.research.resume(args.runId);
+    case 'research_result': return platform.research.result(args.runId);
+    case 'research_export': return platform.research.export(args.runId, args.format ?? 'json');
+    case 'evidence_list': return platform.evidenceStore.list();
+    case 'evidence_search': return platform.evidenceStore.search(args.query, { limit: args.limit, collectionId: args.collectionId });
+    case 'collection_create': return platform.evidenceStore.createCollection(args);
+    case 'collection_get': return platform.evidenceStore.getCollection(args.collectionId);
+    case 'collection_list': return platform.evidenceStore.listCollections();
+    case 'collection_add': return platform.evidenceStore.addToCollection(args.collectionId, args.evidenceIds);
+    case 'collection_pin': return platform.evidenceStore.pinCollection(args.collectionId, args.pinned);
+    case 'collection_export': return platform.evidenceStore.exportCollection(args.collectionId, args.format ?? 'json');
   }
 }

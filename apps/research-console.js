@@ -1,0 +1,90 @@
+// Browser integration glue over the same Wagalo/Wigolo-backed service contracts.
+let researchSelected;
+let researchPacket;
+let sourceEvidence;
+let pollingResearch = false;
+const sourceRecords = new Map();
+const lines = id => $(id).value.split('\n').map(value => value.trim()).filter(Boolean);
+function message(container, text) { const p = document.createElement('p'); p.textContent = text; container.append(p); }
+async function inspectEvidence(id, offset = 0) { sourceEvidence = id; $('evidenceId').value = id; try { showEvidence(await call('evidence_page', { evidenceId: id, offset, size: 2000 })); $('evidenceOutput').scrollIntoView({ block: 'nearest' }); } catch (error) { status(error.message, true); } }
+async function sourceRecord(id) { if (!sourceRecords.has(id)) sourceRecords.set(id, await call('evidence_get', { evidenceId: id })); return sourceRecords.get(id); }
+async function renderSources(container, ids) {
+  for (const id of ids) {
+    const source = await sourceRecord(id);
+    const article = document.createElement('article');
+    const title = document.createElement('h3'); title.textContent = source.title || source.finalUrl || source.sourceUrl; article.append(title);
+    const link = document.createElement('a'); link.href = source.finalUrl || source.sourceUrl; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = source.sourceUrl; article.append(link);
+    message(article, `${id} · retrieved ${source.retrievedAt} · ${source.sourceCompleteness} source extraction`);
+    const button = document.createElement('button'); button.textContent = 'Read retained source'; button.onclick = () => inspectEvidence(id); article.append(button);
+    container.append(article);
+  }
+}
+async function refreshResearch() {
+  if (pollingResearch) return;
+  pollingResearch = true;
+  try {
+    const [runs, collections] = await Promise.all([call('research_list'), call('collection_list')]);
+    options('researchRuns', runs.map(run => ({ id: run.id, name: `${run.question || 'Research'} · ${run.status}` })));
+    options('collections', collections);
+    if (researchSelected && runs.some(run => run.id === researchSelected)) { $('researchRuns').value = researchSelected; await inspectResearch(); }
+  } finally { pollingResearch = false; }
+}
+async function inspectResearch() {
+  researchSelected = $('researchRuns').value;
+  if (!researchSelected) { $('researchProgress').textContent = 'No research run selected.'; return; }
+  const run = await call('research_get', { runId: researchSelected });
+  const ledger = run.research || {};
+  $('researchProgress').textContent = `${run.status} · collection outcome ${run.outcome || 'pending'} · searches ${ledger.searchesUsed ?? 0}/${ledger.maxSearches ?? '?'} · fetches ${ledger.fetchesUsed ?? 0}/${ledger.maxFetches ?? '?'}${run.statusMessage ? ` · ${run.statusMessage}` : ''}`;
+  for (const [id, allowed] of [['researchPause', run.status === 'RUNNING'], ['researchResume', run.status === 'PAUSED'], ['researchCancel', ['READY', 'RUNNING', 'PAUSED'].includes(run.status)]]) { $(id).dataset.stateDisabled = String(!allowed); $(id).disabled = !allowed; }
+  researchPacket = await call('research_result', { runId: researchSelected });
+  const panel = document.createElement('div');
+  message(panel, `Collection outcome: ${researchPacket.outcome || 'pending'}. Semantic factual support is not verified.`);
+  if (researchPacket.stopReason) message(panel, `Stopped: ${researchPacket.stopReason}`);
+  for (const requirement of researchPacket.requirements || []) message(panel, `${requirement.label}: ${requirement.status}`);
+  if ((researchPacket.evidenceIds || []).length) await renderSources(panel, researchPacket.evidenceIds);
+  else message(panel, 'No acquired sources retained yet. Search listings and failed fetches do not count as source evidence.');
+  for (const warning of researchPacket.warnings || []) message(panel, `Notice: ${warning}`);
+  for (const gap of researchPacket.accessGaps || []) message(panel, `Access gap: ${typeof gap === 'string' ? gap : JSON.stringify(gap)}`);
+  for (const receipt of researchPacket.searchReceipts || []) for (const outcome of receipt.engineOutcomes || []) if (outcome.ok === false || ['blocked', 'timeout', 'error'].includes(outcome.status)) message(panel, `Engine ${outcome.engine}: ${outcome.status} · ${outcome.message || outcome.code || 'Source discovery incomplete'}`);
+  for (const failure of ledger.searches || []) if (failure.failureCode) message(panel, `Search failure: ${failure.failureCode} · ${failure.query}`);
+  for (const failure of ledger.fetches || []) if (String(failure.evidenceId).startsWith('ERROR:')) message(panel, `Source acquisition failed: ${failure.evidenceId} · ${failure.canonicalUrl}`);
+  const details = document.createElement('details'); const summary = document.createElement('summary'); summary.textContent = 'Inspect complete retained packet'; const pre = document.createElement('pre'); pre.textContent = JSON.stringify(researchPacket, null, 2); details.append(summary, pre); panel.append(details);
+  $('researchPacket').replaceChildren(panel);
+}
+function download(value, filename, format) {
+  const text = typeof value === 'string' ? value : value?.body ?? JSON.stringify(value, null, 2);
+  const url = URL.createObjectURL(new Blob([text], { type: format === 'json' ? 'application/json' : 'text/markdown' }));
+  const link = document.createElement('a'); link.href = url; link.download = filename; document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+action('sourceSearch', async () => {
+  $('sourceResults').textContent = 'Searching sources…';
+  try {
+    const result = await call('web_search', { query: $('searchQuery').value, category: $('searchCategory').value, maxResults: 8 });
+    $('discoveryReceipt').textContent = JSON.stringify(result, null, 2);
+    const panel = document.createElement('div');
+    const items = result.results || result.items || [];
+    if (!items.length) message(panel, 'No source listings returned. Inspect engine outcomes for empty, blocked or failed engines.');
+    for (const item of items) { const article = document.createElement('article'); const title = document.createElement('h3'); title.textContent = item.title || item.url; article.append(title); message(article, item.snippet || 'No snippet supplied.'); message(article, item.url); const button = document.createElement('button'); button.textContent = 'Acquire this source'; button.onclick = () => { $('sourceUrl').value = item.url; $('sourceFetch').click(); }; article.append(button); panel.append(article); }
+    $('sourceResults').replaceChildren(panel); status(`Returned ${items.length} source listings; sources must be acquired separately.`);
+  } catch (error) { $('sourceResults').textContent = `Search failed: ${error.message}`; throw error; }
+});
+action('sourceFetch', async () => {
+  $('sourceResults').textContent = 'Acquiring source…';
+  try { const result = await call('web_fetch', { url: $('sourceUrl').value, maxChars: 2000 }); $('discoveryReceipt').textContent = JSON.stringify(result, null, 2); sourceEvidence = result.evidenceId; if (!sourceEvidence) throw new Error(result.message || 'No source evidence was acquired'); const panel = document.createElement('div'); await renderSources(panel, [sourceEvidence]); $('sourceResults').replaceChildren(panel); inspectEvidence(sourceEvidence); status(`Retained source ${sourceEvidence}`); }
+  catch (error) { $('sourceResults').textContent = `Source acquisition failed: ${error.message}`; throw error; }
+});
+action('sourceExtract', async () => { const evidenceId = sourceEvidence || $('evidenceId').value; if (!evidenceId) throw new Error('Acquire or select a retained source first'); const result = await call('document_extract', { evidenceId, mode: $('extractMode').value, maxChars: 10000 }); $('discoveryReceipt').textContent = JSON.stringify(result, null, 2); status(`Extracted ${result.mode || $('extractMode').value} from ${evidenceId}`); });
+action('researchStart', async () => {
+  const run = await call('research_create', { question: $('researchQuestion').value, requirements: lines('researchRequirements'), seedUrls: lines('researchSeeds'), maxSearches: Number($('researchSearches').value), maxFetches: Number($('researchFetches').value), deadlineMs: Number($('researchDeadline').value) * 1000 });
+  researchSelected = run.id; await refreshResearch(); status(`Started research ${run.id}`);
+});
+action('researchInspect', inspectResearch);
+for (const [button, operation] of [['researchPause', 'research_pause'], ['researchResume', 'research_resume'], ['researchCancel', 'run_abort']]) action(button, async () => { if (!researchSelected) throw new Error('Select a research run first'); const run = await call(operation, { runId: researchSelected }); await refreshResearch(); status(`Research ${run.id}: ${run.status}`); });
+for (const [button, format] of [['researchJson', 'json'], ['researchMarkdown', 'markdown']]) action(button, async () => { if (!researchSelected) throw new Error('Select a research run first'); download(await call('research_export', { runId: researchSelected, format }), `siftwing-research-${researchSelected}.${format === 'json' ? 'json' : 'md'}`, format); });
+action('researchSaveCollection', async () => { if (!researchPacket?.evidenceIds?.length) throw new Error('This research packet has no acquired sources to save'); const collection = await call('collection_create', { name: $('collectionName').value, evidenceIds: researchPacket.evidenceIds, pinned: true }); await refreshResearch(); $('collections').value = collection.id; await inspectCollection(); status(`Saved collection ${collection.name}`); });
+async function inspectCollection() { const id = $('collections').value; if (!id) throw new Error('Select a collection first'); const collection = await call('collection_get', { collectionId: id }); const panel = document.createElement('div'); message(panel, `${collection.name} · ${collection.pinned ? 'pinned' : 'not pinned'} · ${collection.evidenceIds.length} retained sources`); if (collection.evidenceIds.length) await renderSources(panel, collection.evidenceIds); else message(panel, 'This collection is empty.'); $('collectionResults').replaceChildren(panel); }
+action('collectionInspect', inspectCollection);
+action('collectionPin', async () => { const collection = await call('collection_get', { collectionId: $('collections').value }); await call('collection_pin', { collectionId: collection.id, pinned: !collection.pinned }); await inspectCollection(); });
+for (const [button, format] of [['collectionJson', 'json'], ['collectionMarkdown', 'markdown']]) action(button, async () => { const collectionId = $('collections').value; if (!collectionId) throw new Error('Select a collection first'); download(await call('collection_export', { collectionId, format }), `siftwing-collection-${collectionId}.${format === 'json' ? 'json' : 'md'}`, format); });
+for (const [button, all] of [['evidenceSearch', false], ['evidenceSearchAll', true]]) action(button, async () => { const collectionId = $('collections').value; if (!all && !collectionId) throw new Error('Select a collection first'); const matches = await call('evidence_search', { query: $('evidenceQuery').value, limit: 10, ...(!all ? { collectionId } : {}) }); const panel = document.createElement('div'); if (!matches.length) message(panel, 'No retained passage matches found.'); for (const match of matches) { message(panel, match.snippet || match.text || JSON.stringify(match)); message(panel, `${match.sourceUrl} · ${match.evidenceId} · offsets ${match.start}–${match.end} · retrieved ${match.retrievedAt}`); const button = document.createElement('button'); button.textContent = 'Read matched source'; button.onclick = () => inspectEvidence(match.evidenceId || match.id, match.start ?? 0); panel.append(button); } $('collectionResults').replaceChildren(panel); });
+setInterval(() => { if (connected && document.visibilityState === 'visible') refreshResearch().catch(error => status(error.message, true)); }, 2000);

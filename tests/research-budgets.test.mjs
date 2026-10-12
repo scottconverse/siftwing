@@ -1,0 +1,32 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { Platform } from '../packages/platform/index.mjs';
+import { createEvidenceStore } from '../packages/evidence/index.ts';
+import { withResearchStore } from '../packages/research/store.ts';
+import { createResearchRun, markRequirement } from '../packages/research/research-state.ts';
+import { deepResearch } from '../packages/research/collect.ts';
+import { createResearchService } from '../packages/research/index.ts';
+test('research collector does not fetch when all remaining fetch budget is reserved for another requirement', async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'siftwing-research-budget-'));const platform=new Platform({dataDir:dir,actorRoot:resolve('fixtures/actors')});const evidenceStore=createEvidenceStore(dir);let calls=0;
+ try{await withResearchStore({platform,evidenceStore},async()=>{
+  const ledger=createResearchRun({question:'widget battery and screen',requirements:['widget battery','screen resolution'],maxSearches:1,maxFetches:1});
+  ledger.tracks[0].fetchReservation=0;ledger.tracks[1].fetchReservation=1;
+  const run=platform.getRun(ledger.id);platform.save('run',{...run,research:ledger});
+  await deepResearch({runId:ledger.id},false,{search:async()=>({ok:true,evidenceId:'Q1',items:[{citationId:'S1',title:'widget battery',url:'https://example.org/widget',snippet:'widget battery',rrf:1,rank:1,engines:['fixture']}]}),fetch:async()=>{calls++;return {ok:false,code:'UNEXPECTED_FETCH',message:'reserved budget'};}});
+  assert.equal(calls,0,'zero fetch allowance must cause no acquisition');
+ });}finally{await platform.close();evidenceStore.close();rmSync(dir,{recursive:true});}
+});
+test('unexpected restart conservatively expires elapsed deadline without new network work',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'siftwing-research-expired-'));const platform=new Platform({dataDir:dir,actorRoot:resolve('fixtures/actors')});const evidenceStore=createEvidenceStore(dir);let calls=0;
+ const state=withResearchStore({platform,evidenceStore},()=>createResearchRun({question:'widget capacity',requirements:['widget capacity']}));
+ platform.save('run',{...platform.getRun(state.id),question:'widget capacity',status:'RUNNING',remainingMs:10,activeBudgetStartedAt:new Date(Date.now()-1000).toISOString()});
+ const service=createResearchService({platform,evidenceStore,discovery:{async search(){calls++;return{ok:false,code:'NO_RESULTS',items:[]};}}});
+ try{await new Promise(r=>setTimeout(r,20));assert.equal(calls,0,'expired work must not dispatch a new search');assert.equal(service.get(state.id).status,'TIMED-OUT');}finally{await service.close();await platform.close();evidenceStore.close();rmSync(dir,{recursive:true});}
+});
+test('research refuses requirement support referencing absent retained evidence',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'siftwing-research-ref-'));const platform=new Platform({dataDir:dir,actorRoot:resolve('fixtures/actors')});const evidenceStore=createEvidenceStore(dir);
+ try{withResearchStore({platform,evidenceStore},()=>{const state=createResearchRun({question:'battery capacity',requirements:['battery capacity']});assert.throws(()=>markRequirement(state.id,'battery capacity','satisfied',['invented-id']),/INVALID_RESEARCH_EVIDENCE/);});}finally{await platform.close();evidenceStore.close();rmSync(dir,{recursive:true});}
+});

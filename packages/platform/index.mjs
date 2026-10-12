@@ -25,8 +25,8 @@ export class Platform {
   this.db.exec('PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS entities(kind TEXT NOT NULL,id TEXT PRIMARY KEY,body TEXT NOT NULL)');
   this.active=new Map();this.closed=false;
   this.evidence=evidenceStore;
-  for(const run of this.listRuns())if(run.status==='RUNNING')this.save('run',{...run,status:'FAILED',statusMessage:'Service interrupted; rerun explicitly',finishedAt:new Date().toISOString()});
-  for(const run of this.listRuns())if(run.status==='READY')this.startPreparedRun(run.id);
+  for(const run of this.listRuns())if(run.kind!=='research'&&run.status==='RUNNING')this.save('run',{...run,status:'FAILED',statusMessage:'Service interrupted; rerun explicitly',finishedAt:new Date().toISOString()});
+  for(const run of this.listRuns())if(run.kind!=='research'&&run.status==='READY')this.startPreparedRun(run.id);
  }
  save(kind,item) {this.db.prepare('INSERT OR REPLACE INTO entities VALUES(?,?,?)').run(kind,item.id,JSON.stringify(item));return item;}
  all(kind) {return this.db.prepare('SELECT body FROM entities WHERE kind=? ORDER BY rowid').all(kind).map(r=>JSON.parse(r.body));}
@@ -77,7 +77,7 @@ export class Platform {
  killTree(pid){if(!pid)return;if(process.platform==='win32'){spawn('taskkill',['/PID',String(pid),'/T','/F'],{windowsHide:true,stdio:'ignore'});}else{try{process.kill(-pid,'SIGKILL');}catch(e){if(e.code!=='ESRCH')throw e;}}}
  getRun(id){return this.get('run',id);}
  listRuns(){return this.all('run');}
- async abortRun(id){const state=this.active.get(id);if(state){state.reason='ABORTED';this.killTree(state.child.pid);await state.done;}return this.getRun(id);}
+ async abortRun(id){if(this.getRun(id).kind==='research'&&this.research)return this.research.cancel(id);const state=this.active.get(id);if(state){state.reason='ABORTED';this.killTree(state.child.pid);await state.done;}return this.getRun(id);}
  getDataset(id){const run=this.getRun(id),dir=join(run.storage,'datasets','default');if(!existsSync(dir))return [];return readdirSync(dir).filter(f=>/^\d+\.json$/.test(f)).sort().flatMap(f=>JSON.parse(readFileSync(join(dir,f),'utf8')));}
  getRecords(id){const run=this.getRun(id),dir=join(run.storage,'key_value_stores','default');return Object.fromEntries(readdirSync(dir).filter(f=>f.endsWith('.json')&&!f.endsWith('.__metadata__.json')).map(f=>[f.slice(0,-5),JSON.parse(readFileSync(join(dir,f),'utf8'))]));}
  getLogs(id){return this.getRun(id).logs??'';}
@@ -102,5 +102,5 @@ export class Platform {
  queueWebhooks(run){const eventType=`ACTOR.RUN.${run.status.replace('-','_')}`;for(const w of this.listWebhooks())if(w.isEnabled&&(!w.actorId||w.actorId===run.actorId)&&w.eventTypes.includes(eventType)){const payload={eventType,eventData:{actorId:run.actorId,actorRunId:run.id},resource:{...run,logs:undefined,storage:undefined}};this.save('delivery',{id:randomUUID(),webhookId:w.id,runId:run.id,status:'PENDING',attempts:0,payload:applyWebhookTemplate(w.payloadTemplate,payload),nextAttemptAt:Date.now()});}}
  getWebhookDeliveries(){return this.all('delivery');}
  async deliverWebhooks(){for(const d of this.getWebhookDeliveries())if(d.status==='PENDING'&&d.nextAttemptAt<=Date.now()){const w=this.get('webhook',d.webhookId);d.attempts++;try{const response=await fetch(w.requestUrl,{method:'POST',headers:{'content-type':'application/json','x-siftwing-delivery-id':d.id,...w.headers},body:JSON.stringify(d.payload),signal:AbortSignal.timeout(5000),redirect:'error'});if(!response.ok)throw new Error(`HTTP ${response.status}`);await response.body?.cancel();d.status='DELIVERED';delete d.lastError;}catch(e){d.lastError=e.message;d.status=d.attempts>=5?'FAILED':'PENDING';d.nextAttemptAt=Date.now()+1000*2**d.attempts;}this.save('delivery',d);}}
- async close(){if(this.closed)return;for(const id of this.active.keys())await this.abortRun(id);this.closed=true;this.db.close();}
+ async close(){if(this.closing)return this.closing;if(this.closed)return;this.closing=(async()=>{await this.research?.close();for(const id of this.active.keys())await this.abortRun(id);this.db.close();this.closed=true;})();return this.closing;}
 }

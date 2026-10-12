@@ -9,7 +9,7 @@ async function call(name, args = {}) {
   const body = await response.json(); if (!response.ok) throw new Error(body.error ?? `HTTP ${response.status}`); return body.data;
 }
 function status(message, error = false) { $('status').textContent = message; $('status').className = error ? 'error' : ''; }
-function action(id, fn) { $(id).addEventListener('click', async event => { event.preventDefault(); $(id).disabled = true; try { await fn(); } catch (error) { status(error.message, true); } finally { $(id).disabled = false; } }); }
+function action(id, fn) { $(id).addEventListener('click', async event => { event.preventDefault(); $(id).disabled = true; try { await fn(); } catch (error) { status(error.message, true); } finally { $(id).disabled = $(id).dataset.stateDisabled === 'true'; } }); }
 function options(id, values) { const prior = $(id).value; $(id).replaceChildren(...values.map(item => { const option = document.createElement('option'); option.value = item.id; option.textContent = `${item.name} (${item.id.slice(0, 8)})`; return option; })); if (values.some(v => v.id === prior)) $(id).value = prior; }
 function input() { return JSON.parse($('input').value); }
 async function refresh() {

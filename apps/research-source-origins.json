@@ -1,0 +1,40 @@
+{
+  "scope": "research/discovery/collection transport integration",
+  "imports": [
+    {
+      "destination": "apps/operations.mjs",
+      "upstream": "https://github.com/scottconverse/wagalo",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "path": "src/lib/wagalo/mcp.ts",
+      "license": "AGPL-3.0-or-later",
+      "reuse": "Adapted Ajv compiled schema map and invalid-argument handling, originally lines 437-438 and 1107-1110. New operation names dispatch existing source-backed research/discovery/evidence services."
+    },
+    {
+      "destination": "apps/mcp-adapter.mjs",
+      "upstream": "https://github.com/scottconverse/wagalo",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "path": "src/lib/wagalo/streamable.ts",
+      "license": "AGPL-3.0-or-later",
+      "reuse": "Existing SDK transport/session lifecycle retained. Source executeTool(request.params.name, arguments, extra.signal) pattern extended through Siftwing shared dispatcher to discovery cancellation."
+    },
+    {
+      "destination": "apps/research-console.js",
+      "upstream": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "path": "src/server/tool-schemas.ts",
+      "license": "AGPL-3.0-only",
+      "reuse": "Contract reference only: discovery and deterministic extraction operations. Browser UI itself is new glue, not copied upstream UI. No LLM/schema extraction or browser action capabilities advertised."
+    },
+    {
+      "destination": "apps/server.mjs",
+      "upstream": "https://github.com/crawlee-cloud/crawlee-cloud",
+      "commit": "4b2ede3657ead4f62b1cda5c90fbcd81583bb7ad",
+      "path": "packages/api/src/routes/runs.ts",
+      "license": "MIT",
+      "reuse": "Route/run-state contract reference; existing native API adapter extended rather than replacing the platform with another job store. No new verbatim import in this file."
+    }
+  ],
+  "new_glue": ["Shared HTTP/CLI/MCP operation contracts", "Discovery/research service lifetime wiring", "Named-collection transport adapters", "Research console workflow and downloads"],
+  "runtime_sources": ["packages/discovery/service.ts", "packages/research/index.ts", "packages/evidence/index.ts", "packages/platform/index.mjs"],
+  "unavailable": ["AI synthesis", "AI model picker", "Browser rendering", "OCR", "Arbitrary schema or model-based extraction"]
+}

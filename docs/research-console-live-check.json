@@ -1,0 +1,10 @@
+{
+  "checkedAt": "2026-10-12T04:43:50.263Z",
+  "runId": "R6ce6f251-6a60-4033-9a7f-c3073cf7d4cb",
+  "sourceCount": 2,
+  "passageCount": 10,
+  "rawAndTextHashesMatched": true,
+  "exactPassageOffsetsMatched": true,
+  "outcome": "PARTIAL",
+  "scope": "downloaded console research export checked against local retained evidence; no model synthesis"
+}

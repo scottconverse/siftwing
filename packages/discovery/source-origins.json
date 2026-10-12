@@ -1,0 +1,425 @@
+{
+  "schemaVersion": 1,
+  "imports": [
+    {
+      "project": "wagalo",
+      "repository": "https://github.com/scottconverse/wagalo",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "license": "AGPL-3.0-or-later",
+      "source": "src/lib/wagalo/execution.ts",
+      "target": "packages/discovery/vendor/wagalo/execution.ts",
+      "sourceSha256": "2a51ebfb2393a86c5f9fc58018ce49caf780a03d48302931c3f13acc93508d31",
+      "targetSha256": "5fc48bec866cfbf2ec4ff31a6f69a961da5508e56181354f395d8274cfedfba8",
+      "adaptations": [
+        "None"
+      ]
+    },
+    {
+      "project": "wagalo",
+      "repository": "https://github.com/scottconverse/wagalo",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "license": "AGPL-3.0-or-later",
+      "source": "src/lib/wagalo/http.ts",
+      "target": "packages/discovery/vendor/wagalo/http.ts",
+      "sourceSha256": "07a9143d61b0bc425beca5e6b654e2f44220c4723bc65bcaf0ff6cefb8e8f832",
+      "targetSha256": "aa2ce9bb68eb6ba5f0580501b39eea19cb7b0b9010885403b41725426a3d634f",
+      "adaptations": [
+        "ES module import extensions use Node-native .ts",
+        "Pinned-DNS HTTP retained; explicit injected transport/resolver for deterministic tests; per-hop bounded polite request hooks, response header preservation,304 and Retry-After metadata, cancellation destroys dispatcher; stable Siftwing user-agent."
+      ]
+    },
+    {
+      "project": "wagalo",
+      "repository": "https://github.com/scottconverse/wagalo",
+      "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
+      "license": "AGPL-3.0-or-later",
+      "source": "src/lib/wagalo/ssrf.ts",
+      "target": "packages/discovery/vendor/wagalo/ssrf.ts",
+      "sourceSha256": "07d5f6c391e81f5e9f2575fdcd6ff3a73ded7aa794f6b81c2a11dc4ebcd85db5",
+      "targetSha256": "fbde5c3776aeb57a84dda3ef34f4757bccbe7ddf8245f33f234c013b04fe58b8",
+      "adaptations": [
+        "ES module import extensions use Node-native .ts",
+        "Compose strict Wigolo guard with Wagalo address policy; reject URL credentials and IPv4-compatible IPv6."
+      ]
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/crawl/robots.ts",
+      "target": "packages/discovery/vendor/wigolo/crawl/robots.ts",
+      "sourceSha256": "0e9686561b4d5bcf521ae09fd5c52b894e0cf9545a91a01b0be7ce865dd8fae1",
+      "targetSha256": "b364722e3e4f5f7da72f0b29861aa1bb016ce24a28d56e038ae53a44e727f8aa",
+      "adaptations": [
+        "ES module import extensions use Node-native .ts",
+        "Named Siftwing agent precedence, grouped agents, glob and end-anchor matching; preserve longest-specific match and allow tie behavior."
+      ]
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/extraction/schema.ts",
+      "target": "packages/discovery/vendor/wigolo/extraction/schema.ts",
+      "sourceSha256": "dd64415b4c5c0d1940d4e94da32cc8d92840fe4a072f4c217899697a25494e00",
+      "targetSha256": "09d9b32f8c44ca5a3d0b88d2f060dde7f8dda88826a58b82bcebba614641f798",
+      "adaptations": [
+        "Selected original type-only JsonSchema interface; runtime LLM schema pipeline excluded."
+      ]
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/fetch/content-check.ts",
+      "target": "packages/discovery/vendor/wigolo/fetch/content-check.ts",
+      "sourceSha256": "60f07dc90add54970e805a486fd9d506272bf46e1c0ab286bab62d5fa3cece5d",
+      "targetSha256": "60f07dc90add54970e805a486fd9d506272bf46e1c0ab286bab62d5fa3cece5d",
+      "adaptations": [
+        "None"
+      ]
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/fetch/challenge-classify.ts",
+      "target": "packages/discovery/vendor/wigolo/fetch/interstitial.ts",
+      "sourceSha256": "0a418e191704974c69f769cfaee99375241fd7a94cd5a47038248467f58ede1c",
+      "targetSha256": "e5fb3d363b58283f346620ed473dfdefeac4466c25eeaa1f8e2f413b68617958",
+      "adaptations": [
+        "Selected pure title/template detector only; no solve/TLS dependencies. Add measured Mojeek Captcha title and captcha-wrap marker."
+      ]
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/fetch/politeness.ts",
+      "target": "packages/discovery/vendor/wigolo/fetch/politeness.ts",
+      "sourceSha256": "e82009455d88cfa051f5199075aff611eeba5bce6c6de08a099a3bee0672a53b",
+      "targetSha256": "e82009455d88cfa051f5199075aff611eeba5bce6c6de08a099a3bee0672a53b",
+      "adaptations": [
+        "None"
+      ]
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/search/engines/duckduckgo.ts",
+      "target": "packages/discovery/vendor/wigolo/search/engines/duckduckgo.ts",
+      "sourceSha256": "c5c02355bc2d421d94edc087cf7bb16e1575ad6410f9ba184cb9a613f75c6cd1",
+      "targetSha256": "bf1ca328f9ae5a57d580770b0b5b16452b0c89cb205c1805e2521d3fc2a9b6d5",
+      "adaptations": [
+        "ES module import extensions use Node-native .ts",
+        "Instance request injection binds engine to Wagalo guarded HTTP; stable agent, removed fingerprint rotation and auto retries."
+      ]
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/search/engines/mojeek.ts",
+      "target": "packages/discovery/vendor/wigolo/search/engines/mojeek.ts",
+      "sourceSha256": "5e41e553bcd6999b0375c7c4b74c5ae5ffdf9b0d71c402ff477ea227ce18659b",
+      "targetSha256": "daffac1eda50b305baa56d3b9d8e0bda35babd38e0b49c7256479447cde3842f",
+      "adaptations": [
+        "ES module import extensions use Node-native .ts",
+        "Instance request injection binds engine to Wagalo guarded HTTP; stable agent, removed fingerprint rotation and auto retries."
+      ]
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/search/engines/wikipedia.ts",
+      "target": "packages/discovery/vendor/wigolo/search/engines/wikipedia.ts",
+      "sourceSha256": "7ca8b1015b43d37245df010cd8e016ffcd86fcf9967dabb4793166789a33c574",
+      "targetSha256": "2f0accaab7667c14f299cde2b46c9caf4c55870f4eecfd0fcaa7602cf91d6f48",
+      "adaptations": [
+        "ES module import extensions use Node-native .ts",
+        "Instance request injection binds engine to Wagalo guarded HTTP; stable agent, removed fingerprint rotation and auto retries."
+      ]
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/search/url-unwrap.ts",
+      "target": "packages/discovery/vendor/wigolo/search/url-unwrap.ts",
+      "sourceSha256": "a360c403fc5f2eb6954ff881f01a011e7640c57fd5d4abaa02865e05f51a6764",
+      "targetSha256": "a360c403fc5f2eb6954ff881f01a011e7640c57fd5d4abaa02865e05f51a6764",
+      "adaptations": [
+        "None"
+      ]
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/types.ts",
+      "target": "packages/discovery/vendor/wigolo/types.ts",
+      "sourceSha256": "3d13b957dec5358c54d58485256c15d5bbc775181ccf01e8fcb2cae6e6a92e61",
+      "targetSha256": "cbb4664d44e2963870cb5abe1ea4683f9f6ff4229dee8b6f234a121b8c87cbab",
+      "adaptations": [
+        "ES module import extensions use Node-native .ts"
+      ]
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/watch/ssrf.ts",
+      "target": "packages/discovery/vendor/wigolo/watch/ssrf.ts",
+      "sourceSha256": "bab58e46afb8f95defc88887a55021855b50d6a4fe15e112305e9970ecec4c09",
+      "targetSha256": "bab58e46afb8f95defc88887a55021855b50d6a4fe15e112305e9970ecec4c09",
+      "adaptations": [
+        "None"
+      ]
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/extraction/boilerplate.ts",
+      "target": "packages/extraction/vendor/wigolo/extraction/boilerplate.ts",
+      "sourceSha256": "7b4702276b13a5757df375434fd15f61bd43bdac4698efdf1636901311d30205",
+      "targetSha256": "7b4702276b13a5757df375434fd15f61bd43bdac4698efdf1636901311d30205",
+      "adaptations": [
+        "ES module import extensions use Node-native .ts"
+      ]
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/extraction/div-grid.ts",
+      "target": "packages/extraction/vendor/wigolo/extraction/div-grid.ts",
+      "sourceSha256": "66a8b9c61e982606fd5bc6867bda63a07efffcea213d24eff4e413039af911f4",
+      "targetSha256": "8bca401e58cda61478ff4dda8830a1bb2da9bffe03fc3ccab87c1148df88becd",
+      "adaptations": [
+        "ES module import extensions use Node-native .ts"
+      ]
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/extraction/extract.ts",
+      "target": "packages/extraction/vendor/wigolo/extraction/extract.ts",
+      "sourceSha256": "020829263819d1af0abe1540a84130bbe97f184c28698f055d4debb8dcc0c5c3",
+      "targetSha256": "3f89784c20a5421c6c38a86d5a8547aee4037004f39996c04aebbaf2b2be0407",
+      "adaptations": [
+        "ES module import extensions use Node-native .ts"
+      ]
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/extraction/jsonld.ts",
+      "target": "packages/extraction/vendor/wigolo/extraction/jsonld.ts",
+      "sourceSha256": "c7a4d69f7ee3a7a26c94af5dbedb53d2271da8c9af7cb58d5afbfe95956d6523",
+      "targetSha256": "0cf94fd6558f7abf43818e0ab3a41be6ba62f29a513474ec3fbe1e3fb305d83d",
+      "adaptations": [
+        "ES module import extensions use Node-native .ts"
+      ]
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/extraction/lang-hints.ts",
+      "target": "packages/extraction/vendor/wigolo/extraction/lang-hints.ts",
+      "sourceSha256": "6d6dee423028ae22d2a4afc6a3f471b7d32cea078d0f11f75316516f5e4c9dee",
+      "targetSha256": "6d6dee423028ae22d2a4afc6a3f471b7d32cea078d0f11f75316516f5e4c9dee",
+      "adaptations": [
+        "ES module import extensions use Node-native .ts"
+      ]
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/extraction/list.ts",
+      "target": "packages/extraction/vendor/wigolo/extraction/list.ts",
+      "sourceSha256": "50be5ccb01da077ce6ce6fc0dca5989d7e3fdba5503afa02428100d95808e4ab",
+      "targetSha256": "818b1ba5cd56f31c78b44a785c93bf82f0917ed01e043f0e436ea2ce8abfa4eb",
+      "adaptations": [
+        "ES module import extensions use Node-native .ts"
+      ]
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/extraction/markdown-sanitize.ts",
+      "target": "packages/extraction/vendor/wigolo/extraction/markdown-sanitize.ts",
+      "sourceSha256": "9064160bb492af57ff95054cfbd90fad84d75784e47f6bf1092a02aad2b61d28",
+      "targetSha256": "9064160bb492af57ff95054cfbd90fad84d75784e47f6bf1092a02aad2b61d28",
+      "adaptations": [
+        "ES module import extensions use Node-native .ts"
+      ]
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/extraction/markdown.ts",
+      "target": "packages/extraction/vendor/wigolo/extraction/markdown.ts",
+      "sourceSha256": "716af89139d60a187b4f903000652c9ba16a592152f7f87e4df0830de3ea8eb2",
+      "targetSha256": "a71fc6c3ca261536fcc9226aaa69063b1e705c181c796eadbb37f3b3fa6174d7",
+      "adaptations": [
+        "ES module import extensions use Node-native .ts"
+      ]
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/extraction/metadata.ts",
+      "target": "packages/extraction/vendor/wigolo/extraction/metadata.ts",
+      "sourceSha256": "0e4027dfe01906cbf2f8f0a408d06ad714cd2266f7486dd944d68a0040106009",
+      "targetSha256": "d6481220e4031ca282500c444e9e70928f8d3ade4e31f77362ebf05390463f62",
+      "adaptations": [
+        "ES module import extensions use Node-native .ts"
+      ]
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/extraction/readability.ts",
+      "target": "packages/extraction/vendor/wigolo/extraction/readability.ts",
+      "sourceSha256": "b16ac71226b69716d6616717fa4235ef68a484cf371be18e2e036a6302e608f6",
+      "targetSha256": "5cd2d72b57fcdd95d7cd86e59a4bbf26b1c520a63bab3ec732ae69cfd51d2cf1",
+      "adaptations": [
+        "ES module import extensions use Node-native .ts"
+      ]
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/extraction/schema.ts",
+      "target": "packages/extraction/vendor/wigolo/extraction/schema.ts",
+      "sourceSha256": "dd64415b4c5c0d1940d4e94da32cc8d92840fe4a072f4c217899697a25494e00",
+      "targetSha256": "09d9b32f8c44ca5a3d0b88d2f060dde7f8dda88826a58b82bcebba614641f798",
+      "adaptations": [
+        "Selected original type-only JsonSchema interface; runtime LLM schema pipeline excluded."
+      ]
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/extraction/structured-data.ts",
+      "target": "packages/extraction/vendor/wigolo/extraction/structured-data.ts",
+      "sourceSha256": "6a85f577a634ffc53b253261c0fca9b60fd2ba43fe2b599c7fc3e1ed1d9c93d5",
+      "targetSha256": "4058dd343573760a429b9b122985c9f374f083848e629b6ef36ff71a7e433e24",
+      "adaptations": [
+        "ES module import extensions use Node-native .ts"
+      ]
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/extraction/structured.ts",
+      "target": "packages/extraction/vendor/wigolo/extraction/structured.ts",
+      "sourceSha256": "e5e03834382124d32d3ba12a677478858b346da74f3f2352ef18a7c40ced541f",
+      "targetSha256": "1c603f7196e998d4967595d527d9846e85577364da1a5ba5fef58153ba41006e",
+      "adaptations": [
+        "ES module import extensions use Node-native .ts"
+      ]
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/types.ts",
+      "target": "packages/extraction/vendor/wigolo/types.ts",
+      "sourceSha256": "3d13b957dec5358c54d58485256c15d5bbc775181ccf01e8fcb2cae6e6a92e61",
+      "targetSha256": "cbb4664d44e2963870cb5abe1ea4683f9f6ff4229dee8b6f234a121b8c87cbab",
+      "adaptations": [
+        "ES module import extensions use Node-native .ts"
+      ]
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "license": "AGPL-3.0-only",
+      "source": "src/search/rrf.ts",
+      "target": "packages/discovery/rrf.ts",
+      "sourceSha256": "d2f761e0f814db588ad06cbe50ca85ef8863c82936fa453374929a3017ce6324",
+      "targetSha256": "682c29a56b7bfe71d2949787a7fe4d5e6e732902dedd6361ac43fe4df66210b0",
+      "adaptations": [
+        "Selected actual fusion/rank helpers, no-op local logger"
+      ]
+    }
+  ],
+  "glue": [
+    {
+      "file": "packages/discovery/vendor/wigolo/logger.ts",
+      "sha256": "fec3f4eb1e93ed5423d9a01b8fd0db801f78f9e94223888eee43f9b592856854",
+      "reason": "No-op logger integration shim; avoids upstream global config/provider side effects."
+    },
+    {
+      "file": "packages/extraction/vendor/wigolo/logger.ts",
+      "sha256": "f577f6317ddfcdd9a06a93afd8a9019a3264fc678525f9a675071d50c7b7ccda",
+      "reason": "No-op logger integration shim; avoids upstream global config/provider side effects."
+    },
+    {
+      "file": "packages/discovery/service.ts",
+      "sha256": "bf037b4dd9c418d9985d548c0671fdda6cb7f2954f7f7fd7b3493758cccaf3cf",
+      "reason": "New integration glue: durable envelopes, public URL policy, bounded acquisition, source extraction composition."
+    },
+    {
+      "file": "packages/discovery/index.ts",
+      "sha256": "0cfaa9e7c19b3b48c4e2ef963c8e6f5d17b380965dd0d6db81e78fed0ea9d326",
+      "reason": "New integration glue: durable envelopes, public URL policy, bounded acquisition, source extraction composition."
+    },
+    {
+      "file": "packages/extraction/index.ts",
+      "sha256": "8baf2494f7084462bf3a3f9b6b071b7c5aa5d7e8187c9b060b19488a729bffa9",
+      "reason": "New integration glue: durable envelopes, public URL policy, bounded acquisition, source extraction composition."
+    }
+  ],
+  "excluded": [
+    "Browser/TLS escalation",
+    "Challenge solving",
+    "OCR/PDF",
+    "LLM/schema generation",
+    "Neural ranking",
+    "Google/Startpage/auto/all engines",
+    "Fingerprint rotation"
+  ],
+  "hashBasis": "Target/glue hashes describe canonical Git blobs (LF line endings); upstream hashes describe pinned source bytes."
+}

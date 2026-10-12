@@ -32,11 +32,15 @@ async function readBody(req) {
 }
 function json(res, status, data) { res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(data)); }
 
-export async function createHttpService({ platform, token, port = 0, host = '127.0.0.1', schedulerIntervalMs = 1000 }) {
+export async function createHttpService({ platform, token, discovery, research, port = 0, host = '127.0.0.1', schedulerIntervalMs = 1000 }) {
   if (!['127.0.0.1', '::1'].includes(host)) throw new Error('Service must bind to loopback');
   if (!token || token.length < 24) throw new Error('API token must contain at least 24 characters');
   const ownsEvidence = !platform.evidenceStore && !platform.evidence;
   platform.evidenceStore ??= platform.evidence ?? createEvidenceStore(platform.dataDir);
+  const ownsDiscovery = !discovery && !platform.discovery;
+  platform.discovery = discovery ?? platform.discovery ?? (await import('../packages/discovery/service.ts')).createDiscovery({ dataDir: platform.dataDir, evidenceStore: platform.evidenceStore });
+  const ownsResearch = !research && !platform.research;
+  platform.research = research ?? platform.research ?? (await import('../packages/research/index.ts')).createResearchService({ platform, discovery: platform.discovery, evidenceStore: platform.evidenceStore });
   const previousHook = platform.onRunComplete;
   platform.onRunComplete = async (run, rows) => {
     const prior = previousHook ? await previousHook(run, rows) : [];
@@ -50,6 +54,9 @@ export async function createHttpService({ platform, token, port = 0, host = '127
   };
   const mcp = createMcpHttp(platform);
   const server = http.createServer(async (req, res) => {
+    const requestAbort = new AbortController();
+    req.once('aborted', () => requestAbort.abort(new Error('Client disconnected')));
+    res.once('close', () => { if (!res.writableEnded) requestAbort.abort(new Error('Client disconnected')); });
     res.setHeader('x-content-type-options', 'nosniff');
     res.setHeader('referrer-policy', 'no-referrer');
     try {
@@ -57,10 +64,10 @@ export async function createHttpService({ platform, token, port = 0, host = '127
       if (!/^(127\.0\.0\.1|localhost|\[::1\])(?::\d+)?$/.test(authority)) return json(res, 403, { error: 'Invalid Host' });
       if (req.headers.origin && req.headers.origin !== `http://${authority}`) return json(res, 403, { error: 'Cross-origin requests are forbidden' });
       const path = new URL(req.url, `http://${authority}`).pathname;
-      if (req.method === 'GET' && ['/', '/console.js'].includes(path)) {
+      if (req.method === 'GET' && ['/', '/console.js', '/research-console.js'].includes(path)) {
         res.setHeader('content-security-policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'");
         res.writeHead(200, { 'content-type': path === '/' ? 'text/html; charset=utf-8' : 'text/javascript; charset=utf-8', 'cache-control': 'no-store' });
-        res.end(readFileSync(join(appDir, path === '/' ? 'console.html' : 'console.js'))); return;
+        res.end(readFileSync(join(appDir, path === '/' ? 'console.html' : path.slice(1)))); return;
       }
       if (!authorized(req, token)) return json(res, 401, { error: 'Bearer authentication required' });
       if (path === '/health' && req.method === 'GET') return json(res, 200, { ok: true, version: VERSION, backend: 'trusted-native', protocol: 'siftwing-v1', capabilities: TOOLS.map(tool => tool.name) });
@@ -68,7 +75,7 @@ export async function createHttpService({ platform, token, port = 0, host = '127
       if (path === '/mcp/stream' || path === '/mcp/stateless') return await mcp.handle(req, res, body, path.endsWith('stateless'));
       if (path === '/v1/tools' && req.method === 'GET') return json(res, 200, { data: TOOLS });
       const opMatch = path.match(/^\/v1\/tools\/([a-z_]+)$/);
-      if (opMatch && req.method === 'POST') return json(res, 200, { data: await executeOperation(platform, opMatch[1], body ?? {}) });
+      if (opMatch && req.method === 'POST') return json(res, 200, { data: await executeOperation(platform, opMatch[1], body ?? {}, { signal: requestAbort.signal }) });
       const collection = { actors: ['actors_list', 'actor_create'], tasks: ['tasks_list', 'task_create'], runs: ['runs_list', null], schedules: ['schedules_list', 'schedule_create'], webhooks: ['webhooks_list', 'webhook_create'] };
       const list = path.match(/^\/v1\/(actors|tasks|runs|schedules|webhooks)$/);
       if (list) {
@@ -87,13 +94,13 @@ export async function createHttpService({ platform, token, port = 0, host = '127
       if (schedule && req.method === 'PATCH') return json(res, 200, { data: await executeOperation(platform, 'schedule_update', { scheduleId: schedule[1], patch: body ?? {} }) });
       if (path === '/v1/webhook-deliveries' && req.method === 'GET') return json(res, 200, { data: await executeOperation(platform, 'webhook_deliveries') });
       return json(res, 404, { error: 'Unknown endpoint' });
-    } catch (error) { if (!res.headersSent) json(res, error.statusCode ?? 400, { error: error.message }); else res.end(); }
+    } catch (error) { if (!res.headersSent) json(res, error.statusCode ?? 400, { error: error.message, code: error.code ?? 'OPERATION_FAILED' }); else res.end(); }
   });
   let tickBusy = false;
   const tick = setInterval(async () => { if (tickBusy) return; tickBusy = true; try { await platform.tickSchedules(); await platform.deliverWebhooks(); } catch (error) { console.error(`Scheduler: ${error.message}`); } finally { tickBusy = false; } }, schedulerIntervalMs); tick.unref();
   await new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, host, resolve); });
   const address = server.address();
-  return { server, url: `http://${host === '::1' ? '[::1]' : host}:${address.port}`, async close() { clearInterval(tick); await mcp.close(); server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); platform.onRunComplete = previousHook; if (ownsEvidence) { platform.evidenceStore.close(); delete platform.evidenceStore; } } };
+  return { server, url: `http://${host === '::1' ? '[::1]' : host}:${address.port}`, async close() { clearInterval(tick); await mcp.close(); server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); if (ownsResearch) { await platform.research.close(); delete platform.research; } if (ownsDiscovery) { await platform.discovery.close(); delete platform.discovery; } platform.onRunComplete = previousHook; if (ownsEvidence) { platform.evidenceStore.close(); delete platform.evidenceStore; } } };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

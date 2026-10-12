@@ -9,11 +9,11 @@ import { TOOLS, executeOperation, VERSION } from './operations.mjs';
 export function createMcpServer(platform) {
   const server = new Server({ name: 'siftwing', version: VERSION }, { capabilities: { tools: {} }, instructions: 'Siftwing personal Actor workbench. Native Actors execute trusted local code. Inspect run status and retained results; successful execution does not establish factual support.' });
   server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: TOOLS }));
-  server.setRequestHandler(CallToolRequestSchema, async request => {
+  server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
     try {
-      const data = await executeOperation(platform, request.params.name, request.params.arguments ?? {});
+      const data = await executeOperation(platform, request.params.name, request.params.arguments ?? {}, { signal: extra.signal });
       const result = { data: data ?? null };
-      return { content: [{ type: 'text', text: JSON.stringify(result) }], structuredContent: result, isError: false };
+      return { content: [{ type: 'text', text: JSON.stringify(result) }], structuredContent: result, isError: data?.ok === false };
     } catch (error) {
       return { content: [{ type: 'text', text: JSON.stringify({ error: error.message }) }], isError: true };
     }

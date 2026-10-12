@@ -21,3 +21,6 @@ dist/
 .idea/
 test-results/
 work/
+.venv/
+__pycache__/
+*.pyc

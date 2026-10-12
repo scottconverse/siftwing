@@ -1,9 +1,10 @@
 // Wigolo's CLI/HTTP/MCP shared-contract pattern, applied to reused platform services.
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { TOOLS } from './operations.mjs';
 const [operation = 'help', raw = '{}'] = process.argv.slice(2);
 if (operation === 'help' || operation === '--help') {
-  console.log('siftwing <operation> <JSON arguments>\nUse actors_list, actor_create, actor_run, runs_list, run_get, run_abort, dataset_get, tasks_list, task_create, task_run, schedules_list, schedule_create, schedule_update, webhooks_list, webhook_create, webhook_deliveries.\nSIFTWING_URL defaults to http://127.0.0.1:4310. SIFTWING_TOKEN or <SIFTWING_DATA_DIR>/api-token authenticates.');
+  console.log(`siftwing <operation> <JSON arguments>\nOperations: ${TOOLS.map(tool => tool.name).join(', ')}\nSIFTWING_URL defaults to http://127.0.0.1:4310. SIFTWING_TOKEN or <SIFTWING_DATA_DIR>/api-token authenticates.`);
 } else {
   try {
     const args = JSON.parse(raw);
