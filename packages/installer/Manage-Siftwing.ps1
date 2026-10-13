@@ -1,6 +1,6 @@
 #requires -Version 5.1
 [CmdletBinding()]
-param([ValidateSet('plan','install','upgrade','uninstall')][string]$Mode='plan',[string]$Manifest,[string]$InstallRoot=(Join-Path $env:LOCALAPPDATA 'Siftwing'),[string]$BootstrapNode,[string]$BootstrapRoot=(Join-Path $env:LOCALAPPDATA 'SiftwingBootstrap'),[string]$CachedNodeArchive,[switch]$Offline)
+param([ValidateSet('plan','install','upgrade','uninstall')][string]$Mode='plan',[string]$Manifest,[string]$InstallRoot=(Join-Path $env:LOCALAPPDATA 'Siftwing'),[string]$BootstrapNode,[string]$BootstrapRoot=(Join-Path $env:LOCALAPPDATA 'SiftwingBootstrap'),[string]$CachedNodeArchive,[string]$GatewayKeyFile,[switch]$Offline)
 # Explicit executable or checksum-pinned private bootstrap. No PATH mutation, service registration,
 # model warmup or app shutdown. Extracted managed Node is used by manual launcher.
 $ErrorActionPreference='Stop'
@@ -24,4 +24,15 @@ if($LASTEXITCODE -ne 0 -or $version -notmatch '^24\.(\d+)\.(\d+)$' -or [int]$Mat
 $installerArgs=@((Join-Path $PSScriptRoot 'windows.mjs'),$Mode,$Manifest,[IO.Path]::GetFullPath($InstallRoot))
 if($Offline){$installerArgs+='--offline'}
 & $BootstrapNode @installerArgs
-exit $LASTEXITCODE
+if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+if($GatewayKeyFile -and $Mode -in @('install','upgrade')){
+ $keyPath=[IO.Path]::GetFullPath($GatewayKeyFile)
+ $keyItem=Get-Item -LiteralPath $keyPath
+ if($keyItem.PSIsContainer -or ($keyItem.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Gateway key must be a regular file'}
+ $configPath=Join-Path ([IO.Path]::GetFullPath($InstallRoot)) 'config.json'
+ $config=Get-Content -LiteralPath $configPath -Raw | ConvertFrom-Json
+ if(!$config.secretFiles){$config | Add-Member -NotePropertyName secretFiles -NotePropertyValue ([pscustomobject]@{}) -Force}
+ $config.secretFiles | Add-Member -NotePropertyName M4_GATEWAY -NotePropertyValue $keyPath -Force
+ [IO.File]::WriteAllText($configPath,($config|ConvertTo-Json -Depth 20)+"`n",(New-Object Text.UTF8Encoding $false))
+}
+exit 0
