@@ -18,7 +18,7 @@ Branch: m3 from wip-2026-10-12-stop (dd4f530).
 | M3-9 | PASS |
 | M3-10 | PASS |
 | M3-11 | PASS |
-| M3-12 | NOT STARTED |
+| M3-12 | PASS |
 | M3-1 | NOT STARTED |
 
 ## M3-2 — PASS
@@ -623,4 +623,102 @@ Command: `node --test tests/m3-limits.test.mjs`. One owned HTTP fixture emits a 
 ℹ todo 0
 ℹ duration_ms 7824.2461
 
+```
+
+## M3-12 — PASS
+
+Fresh-folder option from the spec, not a second-machine claim. Local clone of m3 had no node_modules, retained stores, Python environment or document assets. Node v24.21.0. Commands:
+```powershell
+git clone --no-hardlinks --branch m3 C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing C:/Users/scott/Documents/Codex/2026-10-12/c-users-scott-desktop-siftwing-full/work/m3-clean
+cd C:/Users/scott/Documents/Codex/2026-10-12/c-users-scott-desktop-siftwing-full/work/m3-clean
+npm ci
+$env:SIFTWING_PORT="4320"
+$env:SIFTWING_DATA_DIR=Join-Path (Get-Location) ".siftwing"
+npm start
+# In another shell, same data directory and SIFTWING_URL=http://127.0.0.1:4320:
+node apps/cli.mjs research '{"question":"Longmont city services library recreation council","maxSearches":2,"maxFetches":6}'
+node apps/cli.mjs jobs '{"runId":"R62052b7c-3189-44c8-8842-8bbf450d5004"}'
+node apps/cli.mjs research_result '{"runId":"R62052b7c-3189-44c8-8842-8bbf450d5004"}'
+```
+Install output:
+```text
+
+added 294 packages, and audited 295 packages in 5s
+
+96 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+```
+Npm additionally warned that the existing koffi optional hardware install script was not approved. No approval or hardware repair was needed for the M3 research flow.
+
+Actual source result projection:
+```json
+{
+  "runId": "R62052b7c-3189-44c8-8842-8bbf450d5004",
+  "executionStatus": "SUCCEEDED",
+  "sources": [
+    {
+      "evidenceId": "Ebdd95e36-5aaf-48d0-ad96-6aefeba1cee7",
+      "sourceUrl": "https://longmontcolorado.gov/recreation-services/",
+      "finalUrl": "https://longmontcolorado.gov/recreation-services/",
+      "title": "Recreation Services - City of Longmont",
+      "contentType": "text/html",
+      "bytesHash": "9d1814e0a10afae06aaa5cd391e188c2ebbacf7b9566faf697917d7976fdd48e",
+      "textHash": "536416c31d17f9fea5487c50c07fbf1da7bc66aa1463337d101d653e866a161d",
+      "retrievedAt": "2026-10-13T00:23:10.222Z",
+      "sourceCompleteness": "full",
+      "extractionMethod": "main-landmark",
+      "acquisition": {
+        "failureKind": null,
+        "extractionMethod": "main-landmark",
+        "status": 200,
+        "robotsChecked": true,
+        "maxDownloadBytes": 2000000,
+        "retainedBytes": 217636
+      }
+    },
+    {
+      "evidenceId": "Ee4ed1671-a601-4fdd-a7aa-98a2d29cbe5e",
+      "sourceUrl": "https://longmontcolorado.gov/recreation-services/locations/recreation-centers/",
+      "finalUrl": "https://longmontcolorado.gov/recreation-services/locations/recreation-centers/",
+      "title": "Recreation Centers - City of Longmont",
+      "contentType": "text/html",
+      "bytesHash": "ac3c38ce5b513547a095cb1960d2f6a9c725f19bfa92abd20fdb2e1622066d4f",
+      "textHash": "ec9a9866675ab23354001d371606d7c5aab1479abbf32613d891c3f4978d259d",
+      "retrievedAt": "2026-10-13T00:23:11.105Z",
+      "sourceCompleteness": "full",
+      "extractionMethod": "main-landmark",
+      "acquisition": {
+        "failureKind": null,
+        "extractionMethod": "main-landmark",
+        "status": 200,
+        "robotsChecked": true,
+        "maxDownloadBytes": 2000000,
+        "retainedBytes": 185345
+      }
+    },
+    {
+      "evidenceId": "E64369695-dd50-4eb5-b731-9d571fffc21a",
+      "sourceUrl": "https://longmontcolorado.gov/recreation-services/community-events/",
+      "finalUrl": "https://longmontcolorado.gov/recreation-services/community-events/",
+      "title": "Community Events - City of Longmont",
+      "contentType": "text/html",
+      "bytesHash": "33a8434ab6453e52030cd26db6f3bcd9e02bc04be533b7d16a3c39b00a9c1810",
+      "textHash": "e9c14ea2426423676f4d0b6660b60ce82013d414846ffd3c2b697cc0914c28b5",
+      "retrievedAt": "2026-10-13T00:23:12.144Z",
+      "sourceCompleteness": "full",
+      "extractionMethod": "main-landmark",
+      "acquisition": {
+        "failureKind": null,
+        "extractionMethod": "main-landmark",
+        "status": 200,
+        "robotsChecked": true,
+        "maxDownloadBytes": 2000000,
+        "retainedBytes": 171530
+      }
+    }
+  ]
+}
 ```
