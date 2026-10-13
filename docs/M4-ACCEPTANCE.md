@@ -13,7 +13,7 @@ This file is also the compact execution note; no old handoff/log/status docs rea
 |---|---|
 | M4-1 Gateway | PASS |
 | M4-2 Cited CLI answer | PASS |
-| M4-3 Honest gaps | NOT STARTED |
+| M4-3 Honest gaps | PASS |
 | M4-4 Cancel | NOT STARTED |
 | M4-5 Failure kinds | NOT STARTED |
 | M4-6 Console | NOT STARTED |
@@ -112,3 +112,39 @@ Process: server PID 53768, port 4321, recorded at start in work/m4-processes.txt
 An immediate CLI call ran before its token file was ready; readiness output was
 then read and the CLI check passed. No synthesis defect correction was needed.
 Next: M4-3, exercise withholding and an all-withheld answer.
+
+## M4-3 — Honest gaps
+
+Admission is conservative: accepted claim text must be an exact contiguous excerpt
+of every cited retained passage. This establishes textual support, not independent
+truth. Paraphrases, invented facts, unknown IDs and missing citations are WITHHELD
+with their original model text. Claims beyond 300 words are withheld whole.
+All withheld produces answer "", status EMPTY and an explicit empty reason.
+No second model route or judgment call is used to admit claims.
+
+Deterministic model-response fixtures exercise the actual synthesis service.
+The real gateway answer is covered by M4-2; these fixtures prove specific bad-output
+behavior without depending on a live model hallucinating on command.
+
+Command:
+```powershell
+node --test tests/m4-synthesis.test.mjs
+```
+Pasted output:
+```text
+✔ M4 admits exact excerpts and withholds invented, unknown and uncited claims (4.8926ms)
+ℹ {"accepted":["Council 😊 meets on Tuesdays at 7pm."],"withheld":[{"text":"Council meets on Fridays at 9pm.","status":"WITHHELD","reason":"NO_MATCHING_RETAINED_PASSAGE"},{"text":"Agendas are published online.","status":"WITHHELD","reason":"NO_MATCHING_RETAINED_PASSAGE"},{"text":"Agendas are published online.","status":"WITHHELD","reason":"NO_MATCHING_RETAINED_PASSAGE"}],"citation":{"evidenceId":"E1","start":0,"end":36}}
+✔ M4 all-withheld output is empty with an explicit reason (0.9931ms)
+ℹ {"status":"EMPTY","answer":"","emptyReason":"No model claims matched retained passages; the answer is empty.","withheld":[{"text":"Council meets every Friday.","evidenceIds":["E1"],"passageIds":["P1"],"status":"WITHHELD","reason":"NO_MATCHING_RETAINED_PASSAGE"}]}
+✔ M4 does not silently shorten a claim when the answer exceeds 300 words (0.907ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 163.5752
+
+```
+Initial check passed; no defect corrections. Next: M4-4.

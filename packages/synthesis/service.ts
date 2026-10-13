@@ -121,7 +121,7 @@ export function createSynthesisService({research,evidenceStore,broker,documentJo
    if(!invocation?.id||invocation.routeId!==route.id||invocation.status!=='SUCCEEDED'||invocation.requested?.modelId!==route.modelId)throw failure('RECEIPT_MISMATCH','Generation did not return a successful matching requested-model receipt for the exact frozen route');
    if(typeof response.text!=='string'||response.text.length>200000)throw failure('RESPONSE_BUDGET','Model response exceeds the 200000 character bound or is not text');
    let parsed;try{parsed=JSON.parse(response.text.replace(/^```(?:json)?\s*|\s*```$/g,''));}catch{throw failure('MALFORMED_RESPONSE','Model did not return bounded claim JSON');}
-   const m4Claims=z.object({claims:z.array(z.object({text:z.string().trim().min(1).max(3000),evidenceIds:z.array(z.string()).max(8),passageIds:z.array(z.string()).max(12)}).strict()).max(30)}).strict();
+   const m4Claims=z.object({claims:z.array(z.object({text:z.string().trim().min(1).max(3000),evidenceIds:z.array(z.string()).max(8).default([]),passageIds:z.array(z.string()).max(12).default([])}).strict()).max(30)}).strict();
    const output=(m4?m4Claims:modelClaims).safeParse(parsed);if(!output.success)throw failure('MALFORMED_RESPONSE','Model JSON must contain only bounded claim text and citation arrays');
    const admission=m4?admitM4Claims(output.data.claims,selected):null;
    const claims=m4?[]:validateClaims(output.data,new Set(bySource.keys()));
