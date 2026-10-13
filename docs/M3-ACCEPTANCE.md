@@ -17,7 +17,7 @@ Branch: m3 from wip-2026-10-12-stop (dd4f530).
 | M3-8 | PASS |
 | M3-9 | PASS |
 | M3-10 | PASS |
-| M3-11 | NOT STARTED |
+| M3-11 | PASS |
 | M3-12 | NOT STARTED |
 | M3-1 | NOT STARTED |
 
@@ -575,4 +575,52 @@ Actual output:
     }
   ]
 }
+```
+
+## M3-11 — PASS
+
+Command: `node --test tests/m3-limits.test.mjs`. One owned HTTP fixture emits a private redirect, an oversized streaming body and a stalled request. The real discovery guards, research collector and authenticated API are exercised through the existing transport seam. Private redirect is rejected before transport; the oversized response stream closes before the full body; timeout and logical request budgets are retained. Added deadline and request timeout fields to research results.
+
+```text
+{
+  "status": "SUCCEEDED",
+  "gaps": [
+    {
+      "url": "https://fixture.example/redirect",
+      "code": "SSRF_DENIED"
+    },
+    {
+      "url": "https://fixture.example/big",
+      "code": "BODY_LIMIT"
+    },
+    {
+      "url": "https://fixture.example/slow",
+      "code": "TIMEOUT"
+    }
+  ],
+  "budget": {
+    "deadlineMs": 15000,
+    "requestTimeoutMs": 7000,
+    "requestBudgetScope": "logical searches and source fetches; robots checks and bounded redirects are additional requests",
+    "maxDownloadBytes": 1024,
+    "maxSearches": 1,
+    "maxFetches": 3,
+    "searchesUsed": 1,
+    "fetchesUsed": 3,
+    "remainingMs": 7905
+  },
+  "privateTargetRequested": false,
+  "streamClosed": true,
+  "sentBytes": 1536
+}
+✔ M3-11 private redirects, streaming byte limits and timeouts are recorded in a bounded research result (7250.2057ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7824.2461
+
 ```
