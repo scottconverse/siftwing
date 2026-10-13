@@ -117,7 +117,7 @@ async function refreshM4Answer(researchRun) {
   if(!result.claims?.length)message(answer,result.emptyReason||'No answer retained.');
   $('m4Answer').replaceChildren(answer);
   const withheld=document.createElement('div');
-  for(const claim of result.withheld||[]){const p=document.createElement('p');displayM4Text(p,`WITHHELD (${claim.reason}): ${claim.text}`);withheld.append(p);}
+  for(const claim of result.withheld||[]){const p=document.createElement('p'),sentence=document.createElement('span');p.append(document.createTextNode(`WITHHELD (${claim.reason}): `));displayM4Text(sentence,claim.text);p.append(sentence);withheld.append(p);}
   if(!result.withheld?.length)message(withheld,'No claims withheld.');
   $('m4Withheld').replaceChildren(withheld);
   $('m4Progress').textContent=result.error?`${job.status} · ${result.error.code}: ${result.error.message}`:`${job.status} · ${result.wordCount??0} words · ${result.status}`;
