@@ -19,7 +19,7 @@ async function renderSources(container, ids) {
     const button = document.createElement('button'); button.textContent = 'Read retained source'; article.append(button); bindFeedback(button, () => inspectEvidence(id), `read-source-${id}`);
     if (source.contentType?.split(';')[0].trim().toLowerCase() === 'application/pdf') {
       const label=document.createElement('label'),ocr=document.createElement('input');ocr.type='checkbox';ocr.checked=pdfOcrChoices.get(id)??true;ocr.style.width='auto';ocr.onchange=()=>pdfOcrChoices.set(id,ocr.checked);label.append(ocr,document.createTextNode(' Use CPU OCR'));article.append(label);
-      const process=document.createElement('button');process.textContent='Process PDF';article.append(process);bindFeedback(process,()=>startRetainedPdf(id,ocr.checked),`process-pdf-${id}`);
+      const process=document.createElement('button');process.textContent='Process PDF';article.append(process);const progressKey=`process-pdf-${id}`;bindFeedback(process,async()=>{progressBegin(progressKey);const job=await startRetainedPdf(id,ocr.checked,{},false);progressSet(progressKey,{runId:job.id,state:'Running',stage:'Reading PDF pages'});},progressKey);if(!progressStates.has(progressKey))progressSet(progressKey,{state:'Waiting',stage:'Ready to start'});
     }
     container.append(article);
   }
@@ -38,6 +38,7 @@ async function inspectResearch() {
   researchSelected = $('researchRuns').value;
   if (!researchSelected) { $('researchProgress').textContent = 'No research run selected.'; return; }
   const run = await call('research_get', { runId: researchSelected });
+  progressFromRun('researchStart',run);
   const ledger = run.research || {};
   $('researchProgress').textContent = `${run.status} · collection outcome ${run.outcome || 'pending'} · searches ${ledger.searchesUsed ?? 0}/${ledger.maxSearches ?? '?'} · fetches ${ledger.fetchesUsed ?? 0}/${ledger.maxFetches ?? '?'}${run.statusMessage ? ` · ${run.statusMessage}` : ''}`;
   for (const [id, allowed] of [['researchPause', run.status === 'RUNNING'], ['researchResume', run.status === 'PAUSED'], ['researchCancel', ['READY', 'RUNNING', 'PAUSED'].includes(run.status)]]) { $(id).dataset.stateDisabled = String(!allowed); $(id).disabled = !allowed; }
@@ -61,6 +62,11 @@ async function inspectResearch() {
   for (const failure of ledger.fetches || []) if (String(failure.evidenceId).startsWith('ERROR:')) message(panel, `Source acquisition failed: ${failure.evidenceId} · ${failure.canonicalUrl}`);
   const details = document.createElement('details'); const summary = document.createElement('summary'); summary.textContent = 'Inspect complete retained packet'; const pre = document.createElement('pre'); pre.textContent = JSON.stringify(researchPacket, null, 2); details.append(summary, pre); panel.append(details);
   $('researchPacket').replaceChildren(panel);
+  if(run.status==='SUCCEEDED'&&progressStates.get('researchStart')?.runId===run.id&&!progressStates.get('researchStart')?.terminalNotified){
+    const pdfId=(researchPacket.evidenceIds||[]).find(id=>sourceRecords.get(id)?.contentType?.split(';')[0].trim().toLowerCase()==='application/pdf');
+    progressSet('researchStart',{result:pdfId?'Research finished with a retained PDF.':'Research finished.',next:pdfId?'Next: press Process PDF':'Review the retained sources.',terminalNotified:true});
+    if(pdfId)pointNext(feedbackStates.get(`process-pdf-${pdfId}`)?.element,`process-pdf-${pdfId}`);
+  }
   await refreshM4Answer(run);
 }
 
@@ -119,10 +125,13 @@ async function refreshM4Answer(researchRun) {
   m4Button('m4Synthesize',researchRun.status!=='SUCCEEDED'||job?.status==='RUNNING');
   m4Button('m4Cancel',job?.status!=='RUNNING');m4Button('m4Export',!job||job.status==='RUNNING');
   if(!job)return;
+  progressFromRun('m4Synthesize',job);
   if(job.status==='RUNNING'){$('m4Progress').textContent='Generating cited answer through the Codex OAuth gateway…';return;}
   if(m4RenderedId===job.id)return;
   const result=await call('synthesis_result',{runId:job.id});
   m4RenderedId=job.id;
+  progressFromRun('m4Synthesize',job,result.answer || result.error?.message || 'No answer was admitted.');
+  if(progressStates.get('m4Synthesize')?.runId===job.id&&!progressStates.get('m4Synthesize')?.terminalNotified){progressSet('m4Synthesize',{next:job.status==='SUCCEEDED'?'Done':'Check the error and try again.',terminalNotified:true});}
   const answer=document.createElement('div');
   for(const claim of result.claims||[]) {
     const p=document.createElement('p'),text=document.createElement('span');displayM4Text(text,claim.text);p.append(text);
@@ -157,13 +166,14 @@ async function refreshM4Answer(researchRun) {
 action('m4Synthesize',async()=>{
   if(!researchSelected)throw Error('Select a finished research run first');
   const selected=researchSelected;
+  progressBegin('m4Synthesize');
   $('m4Progress').textContent='Starting cited answer through the Codex OAuth gateway…';
   const documents=[...m4DocumentChoices].filter(([,checked])=>checked).map(([id])=>id);
   if(documents.length>4)throw Error('Choose at most four completed PDFs');
   const job=await call('synthesis_create',m4SynthesisArgs(selected,documents));
-  if(job.ok===false){$('m4Progress').textContent=`${job.error.code}: ${job.error.message}`;return;}
+  if(job.ok===false){$('m4Progress').textContent=`${job.error.code}: ${job.error.message}`;throw Error(job.error.message);}
   if(researchSelected!==selected)return;
-  m4ResearchId=selected;m4JobId=job.id;m4RenderedId=null;$('m4Answer').replaceChildren();$('m4Withheld').textContent='Waiting for model claims…';
+  m4ResearchId=selected;m4JobId=job.id;m4RenderedId=null;progressSet('m4Synthesize',{runId:job.id,state:'Running',stage:'Writing answer'});$('m4Answer').replaceChildren();$('m4Withheld').textContent='Waiting for model claims…';
   await refreshM4Answer(await call('research_get',{runId:selected}));
 });
 action('m4Cancel',async()=>{if(!m4JobId)throw Error('No synthesis is running');await call('synthesis_cancel',{runId:m4JobId});m4RenderedId=null;await refreshM4Answer(await call('research_get',{runId:researchSelected}));});
@@ -200,8 +210,9 @@ function researchBrowserPlan(prefix) {
   return { urls, maxRequests: read('Requests', 1, 100), maxTotalBytes: read('Bytes', 1, 20000000), maxResponseBytes: read('ResponseBytes', 1, 2000000), timeoutMs: read('Deadline', 1000, 60000, 1000) };
 }
 action('researchStart', async () => {
+  progressBegin('researchStart');
   const run = await call('research_create', { browser: researchBrowserPlan('research'), question: $('researchQuestion').value, requirements: lines('researchRequirements'), seedUrls: lines('researchSeeds'), maxSearches: Number($('researchSearches').value), maxFetches: Number($('researchFetches').value), maxDownloadBytes: Number($('researchDownloadBytes').value), deadlineMs: Number($('researchDeadline').value) * 1000 });
-  researchSelected = run.id; await refreshResearch(); status(`Started research ${run.id}`);
+  researchSelected = run.id; progressSet('researchStart',{runId:run.id}); await refreshResearch(); status(`Started research ${run.id}`);
 });
 action('researchInspect', inspectResearch);
 for (const [button, operation] of [['researchPause', 'research_pause'], ['researchResume', 'research_resume'], ['researchCancel', 'research_cancel']]) action(button, async () => { if (!researchSelected) throw new Error('Select a research run first'); const run = await call(operation, { runId: researchSelected }); await refreshResearch(); status(`Research ${run.id}: ${run.status}`); });

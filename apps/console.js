@@ -61,6 +61,41 @@ async function pollRunningJobs() {
 setInterval(() => { if (connected && document.visibilityState === 'visible') pollRunningJobs().catch(error => status(error.message, true)); }, 2000);
 setInterval(renderRunningBar, 1000);
 const feedbackStates = new Map();
+const progressStates = new Map();
+const nextHighlights = new Map();
+function progressRender(key) {
+  const state = progressStates.get(key); if (!state || typeof document.createElement !== 'function') return;
+  const button = feedbackStates.get(key)?.element || $(key);
+  if (!button || typeof button.after !== 'function') return;
+  if (!state.panel || state.panel.parentNode !== button.parentNode) {
+    state.panel = document.createElement('div'); state.panel.className = 'm7-progress'; button.after(state.panel);
+  }
+  const elapsed = state.started ? elapsedClock(state.started) : '0:00';
+  const lines = [`${state.state} · ${state.stage} · ${elapsed}`];
+  if (key.startsWith('process-pdf-')) lines.push('PDF jobs on this computer take about 15 seconds per page.');
+  if (state.result) lines.push(state.result);
+  if (state.next) lines.push(state.next);
+  state.panel.textContent = lines.join('\n');
+  state.panel.dataset.state = state.state.toLowerCase();
+}
+function progressSet(key, changes) {
+  const state = progressStates.get(key) ?? { state: 'Waiting', stage: 'Ready to start', started: null, result: '', next: '', panel: null };
+  Object.assign(state, changes); progressStates.set(key, state); progressRender(key); return state;
+}
+function progressBegin(key) { progressSet(key, { state: 'Waiting', stage: 'Starting', started: new Date().toISOString(), result: '', next: '', terminalNotified: false }); }
+function progressFromRun(key, run, result = '') {
+  const status = String(run?.status || 'READY').toUpperCase();
+  const state = status === 'SUCCEEDED' ? 'Done' : ['FAILED', 'TIMED-OUT', 'ABORTED'].includes(status) ? 'Failed' : status === 'CANCELLED' ? 'Cancelled' : status === 'RUNNING' ? 'Running' : 'Waiting';
+  return progressSet(key, { state, stage: plainStage(run?.progress?.stage || status), started: run?.startedAt || run?.createdAt || progressStates.get(key)?.started, ...(result ? { result } : {}) });
+}
+function pointNext(button, key = button?.id) {
+  if (!button) return;
+  const until = Date.now() + 3000; nextHighlights.set(key, until);
+  button.classList?.add('m7-next'); button.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+  setTimeout(() => { if (nextHighlights.get(key) !== until) return; nextHighlights.delete(key); feedbackStates.get(key)?.element?.classList?.remove('m7-next'); }, 3000);
+}
+setInterval(() => { for (const key of progressStates.keys()) progressRender(key); }, 1000);
+
 function feedbackApply(state) {
   const button = state.element;
   if (!button) return;
@@ -94,6 +129,8 @@ function bindFeedback(button, fn, key = button.id) {
   state.resultElement = null;
   feedbackStates.set(key, state);
   feedbackApply(state);
+  if ((nextHighlights.get(key) ?? 0) > Date.now()) button.classList?.add('m7-next');
+  progressRender(key);
   button.addEventListener('click', async event => {
     event.preventDefault();
     if (state.busy) return;
@@ -109,6 +146,7 @@ function bindFeedback(button, fn, key = button.id) {
       state.failed = true;
       state.result = error?.message || 'Something went wrong';
       status(state.result, true);
+      if (progressStates.has(key)) progressSet(key, { state: 'Failed', stage: 'Could not continue', result: state.result, next: 'Try again after checking the source and connection.' });
     } finally {
       const wait = Math.max(0, 400 - (Date.now() - began));
       if (wait) await new Promise(resolve => setTimeout(resolve, wait));
@@ -119,6 +157,7 @@ function bindFeedback(button, fn, key = button.id) {
   return button;
 }
 function action(id, fn) { bindFeedback($(id), fn, id); }
+for (const key of ['researchStart', 'm4Synthesize', 'askStart']) progressSet(key, { state: 'Waiting', stage: 'Ready to start' });
 function options(id, values) { const prior = $(id).value; $(id).replaceChildren(...values.map(item => { const option = document.createElement('option'); option.value = item.id; option.textContent = `${item.name} (${item.id.slice(0, 8)})`; return option; })); if (values.some(v => v.id === prior)) $(id).value = prior; }
 function input() { return JSON.parse($('input').value); }
 async function refresh() {
