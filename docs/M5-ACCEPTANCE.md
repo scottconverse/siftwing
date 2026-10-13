@@ -7,7 +7,7 @@ Budget: 4 active hours, 40 minutes per row, stop after 30 minutes without progre
 | --- | --- | --- |
 | M5-1 | PASS | Memory, threads and queued close fix; eight document tests and scoped suite |
 | M5-2 | PASS | Three scanned pages with text and images |
-| M5-3 | PENDING | Real retained PDF, OCR A then embedded B |
+| M5-3 | PASS | Real retained PDF, OCR A then embedded B |
 | M5-4 | PENDING | Search completed document text with page provenance |
 | M5-5 | PENDING | Console PDF processing and page view |
 | M5-6 | PENDING | ABORTED within five seconds; both Python PIDs absent |
@@ -282,4 +282,209 @@ A reasonable test suite checks the boring cases first: one page, ten pages, a pa
 page rotated sideways. The files in this collection cover each of those separately.
 CCO / public domain -
 generated sample, no real data
+```
+
+## M5-3
+
+Defaults: 600 seconds in the service and both job boundaries; explicit shorter deadlines are unchanged. Original PDF evidence remains empty text. OCR A ran before embedded-text B, with no overlapping document workers.
+
+```json
+{
+  "researchRunId": "R48248a7e-2b10-4e41-b83f-92b82be8293a",
+  "evidenceId": "E2a5c005b-dc40-4883-96f0-c1a532edd24c",
+  "originalTextLength": 0,
+  "jobs": {
+    "A": {
+      "runId": "114b2381-1abe-4da1-a8cd-157f989d8bbd",
+      "documentId": "D04d4bfae-0910-41cd-9c4c-988b6fedd1f6",
+      "ocr": true,
+      "outcome": "PARTIAL",
+      "runtimeSeconds": 165.051,
+      "workerRuntimeSeconds": 160.188,
+      "tables": 11,
+      "threads": 8,
+      "pages": [
+        {
+          "page": 1,
+          "kind": "mixed",
+          "outcome": "uncertain",
+          "warnings": [
+            "OCR_READING_ORDER_UNMAPPED_OR_AMBIGUOUS"
+          ]
+        },
+        {
+          "page": 2,
+          "kind": "mixed",
+          "outcome": "uncertain",
+          "warnings": [
+            "OCR_NO_YIELD"
+          ]
+        },
+        {
+          "page": 3,
+          "kind": "text",
+          "outcome": "extracted",
+          "warnings": []
+        },
+        {
+          "page": 4,
+          "kind": "text",
+          "outcome": "extracted",
+          "warnings": []
+        },
+        {
+          "page": 5,
+          "kind": "text",
+          "outcome": "extracted",
+          "warnings": []
+        },
+        {
+          "page": 6,
+          "kind": "text",
+          "outcome": "extracted",
+          "warnings": []
+        },
+        {
+          "page": 7,
+          "kind": "text",
+          "outcome": "uncertain",
+          "warnings": [
+            "OCR_READING_ORDER_DIRECTION_UNQUALIFIED"
+          ]
+        },
+        {
+          "page": 8,
+          "kind": "text",
+          "outcome": "extracted",
+          "warnings": []
+        },
+        {
+          "page": 9,
+          "kind": "text",
+          "outcome": "extracted",
+          "warnings": []
+        },
+        {
+          "page": 10,
+          "kind": "text",
+          "outcome": "uncertain",
+          "warnings": [
+            "OCR_READING_ORDER_UNMAPPED_OR_AMBIGUOUS"
+          ]
+        },
+        {
+          "page": 11,
+          "kind": "text",
+          "outcome": "extracted",
+          "warnings": []
+        },
+        {
+          "page": 12,
+          "kind": "text",
+          "outcome": "uncertain",
+          "warnings": [
+            "OCR_READING_ORDER_DIRECTION_UNQUALIFIED",
+            "OCR_UNCERTAIN_VERIFY_CRITICAL_VALUES"
+          ]
+        },
+        {
+          "page": 13,
+          "kind": "text",
+          "outcome": "extracted",
+          "warnings": []
+        }
+      ]
+    },
+    "B": {
+      "runId": "0a4f11bc-3ed0-478d-b350-f4ddf9a53442",
+      "documentId": "D2ab908cb-db1c-46d8-959f-2bad40617d6e",
+      "ocr": false,
+      "outcome": "COMPLETE",
+      "runtimeSeconds": 156.842,
+      "workerRuntimeSeconds": 152.375,
+      "tables": 11,
+      "threads": 8,
+      "pages": [
+        {
+          "page": 1,
+          "kind": "mixed",
+          "outcome": "extracted",
+          "warnings": []
+        },
+        {
+          "page": 2,
+          "kind": "mixed",
+          "outcome": "extracted",
+          "warnings": []
+        },
+        {
+          "page": 3,
+          "kind": "text",
+          "outcome": "extracted",
+          "warnings": []
+        },
+        {
+          "page": 4,
+          "kind": "text",
+          "outcome": "extracted",
+          "warnings": []
+        },
+        {
+          "page": 5,
+          "kind": "text",
+          "outcome": "extracted",
+          "warnings": []
+        },
+        {
+          "page": 6,
+          "kind": "text",
+          "outcome": "extracted",
+          "warnings": []
+        },
+        {
+          "page": 7,
+          "kind": "text",
+          "outcome": "extracted",
+          "warnings": []
+        },
+        {
+          "page": 8,
+          "kind": "text",
+          "outcome": "extracted",
+          "warnings": []
+        },
+        {
+          "page": 9,
+          "kind": "text",
+          "outcome": "extracted",
+          "warnings": []
+        },
+        {
+          "page": 10,
+          "kind": "text",
+          "outcome": "extracted",
+          "warnings": []
+        },
+        {
+          "page": 11,
+          "kind": "text",
+          "outcome": "extracted",
+          "warnings": []
+        },
+        {
+          "page": 12,
+          "kind": "text",
+          "outcome": "extracted",
+          "warnings": []
+        },
+        {
+          "page": 13,
+          "kind": "text",
+          "outcome": "extracted",
+          "warnings": []
+        }
+      ]
+    }
+  }
+}
 ```

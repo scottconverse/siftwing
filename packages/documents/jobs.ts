@@ -21,9 +21,9 @@ export function createDocumentJobs({platform,documents,evidenceStore}:any){
   if(closed)throw Error('DOCUMENT_JOBS_CLOSED');const input=documentRequestSchema.parse(raw),source=evidenceStore.get(input.evidenceId),bytes=evidenceStore.readBytes(input.evidenceId);
   if(bytes.length>50000000)throw Error('DOCUMENT_BYTE_LIMIT');if(bytes.subarray(0,4).toString()!=='%PDF')throw Error('UNSUPPORTED_DOCUMENT: retained PDF bytes required');
   const id=randomUUID(),storage=join(platform.dataDir,'runs',id),recordDir=join(storage,'key_value_stores','default');mkdirSync(recordDir,{recursive:true});writeFileSync(join(recordDir,'INPUT.json'),JSON.stringify(input));
-  platform.save('run',{id,kind:'document',input,evidenceId:source.id,originalBytesHash:source.bytesHash,sourceUrl:source.sourceUrl,status:'RUNNING',outcome:null,createdAt:new Date().toISOString(),startedAt:new Date().toISOString(),timeoutSecs:input.timeoutSecs??150,storage,progress:{stage:'queued'},runtime:{device:'cpu',backend:'onnxruntime',cpuWorkers:1}});
+  platform.save('run',{id,kind:'document',input,evidenceId:source.id,originalBytesHash:source.bytesHash,sourceUrl:source.sourceUrl,status:'RUNNING',outcome:null,createdAt:new Date().toISOString(),startedAt:new Date().toISOString(),timeoutSecs:input.timeoutSecs??600,storage,progress:{stage:'queued'},runtime:{device:'cpu',backend:'onnxruntime',cpuWorkers:1}});
   const controller=new AbortController(),state:any={controller,reason:null};active.set(id,state);
-  const timer=setTimeout(()=>{state.reason='TIMED-OUT';controller.abort(Object.assign(Error('Document deadline exceeded'),{code:'TIMEOUT'}));},(input.timeoutSecs??150)*1000);
+  const timer=setTimeout(()=>{state.reason='TIMED-OUT';controller.abort(Object.assign(Error('Document deadline exceeded'),{code:'TIMEOUT'}));},(input.timeoutSecs??600)*1000);
   state.done=Promise.resolve().then(async()=>{
    try{
     const output=await documents.process(input,{signal:controller.signal,runId:id,onProgress:(event:any)=>{const run=get(id);if(!controller.signal.aborted)platform.save('run',{...run,progress:{stage:event.stage,page:event.page,totalPages:event.totalPages,updatedAt:new Date().toISOString()}});}});
