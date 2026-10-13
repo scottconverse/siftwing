@@ -22,9 +22,9 @@ test('M4 cancel is terminal within 5 seconds through API CLI MCP; late output ca
  const ledger=resolve('work/m4-processes.txt');
  appendFileSync(ledger,`START UTC=${new Date().toISOString()} PID=${process.pid} PORT=${new URL(service.url).port} DATA_DIR=${dataDir} ROLE=m4-cancel-test\n`);
  const op=async(name,args={})=>{const response=await fetch(service.url+'/v1/tools/'+name,{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify(args)});const json=await response.json();assert.equal(response.status,200,JSON.stringify(json));return json.data;};
- const client=new Client({name:'m4-cancel',version:'1'});
+ const client=new Client({name:'m4-cancel',version:'1'});let mcpPid;
  try {
-  await client.connect(new StdioClientTransport({command:process.execPath,args:['apps/cli.mjs','mcp'],env:{...process.env,SIFTWING_URL:service.url,SIFTWING_TOKEN:token},stderr:'pipe'}));
+  const transport=new StdioClientTransport({command:process.execPath,args:['apps/cli.mjs','mcp'],env:{...process.env,SIFTWING_URL:service.url,SIFTWING_TOKEN:token},stderr:'pipe'});await client.connect(transport);mcpPid=transport.pid;appendFileSync(ledger,`START UTC=${new Date().toISOString()} PID=${mcpPid} PORT=stdio DATA_DIR=${dataDir} ROLE=m4-cancel-mcp\n`);
   assert.ok((await client.listTools()).tools.some(t=>t.name==='siftwing_synthesis_cancel'));
   assert.match(readFileSync('apps/console.html','utf8'),/id="synthesisCancel"/);
   assert.match(readFileSync('apps/document-console.js','utf8'),/call\('synthesis_cancel'/);
@@ -36,7 +36,7 @@ test('M4 cancel is terminal within 5 seconds through API CLI MCP; late output ca
    if(via==='MCP'){const result=await client.callTool({name:'siftwing_synthesis_cancel',arguments:{runId:run.id}});assert.equal(result.isError,false);cancelled=result.structuredContent.data;}
    const elapsedMs=Math.round(performance.now()-started);assert.equal(cancelled.status,'CANCELLED');assert.ok(elapsedMs<5000);
    const before=await op('synthesis_result',{runId:run.id}),beforeRun=await op('synthesis_get',{runId:run.id});
-   pending.shift()({ok:true,status:'COMPLETE',answer:'Late unsupported answer',claims:[{text:'Late'}]});
+   pending.shift()({ok:true,status:'COMPLETE',answer:'Late unsupported answer',claims:[{text:'Late sentence.',quote:'Late quote.',passageId:'P1'}]});
    await new Promise(r=>setTimeout(r,30));
    assert.deepEqual(await op('synthesis_result',{runId:run.id}),before);assert.deepEqual(await op('synthesis_get',{runId:run.id}),beforeRun);assert.deepEqual(research.result('R1'),beforeResearch);
    console.log(JSON.stringify({via,status:cancelled.status,elapsedMs,lateResultChanged:false,researchChanged:false}));
