@@ -12,7 +12,7 @@ Budget: 4 active hours, 40 minutes per row, stop after 30 minutes without progre
 | M5-5 | PASS | Console PDF processing and page view |
 | M5-6 | PASS | ABORTED within five seconds; both Python PIDs absent |
 | M5-7 | PASS | Gateway cited PDF answer |
-| M5-8 | PENDING | Unreviewed OCR omitted; verified span available |
+| M5-8 | PASS | Unreviewed OCR omitted; verified span available |
 | M5-9 | PENDING | Final scoped suite and three empty process lists |
 
 ## M5-1
@@ -776,3 +776,209 @@ The approved default gateway now admits baseline document jobs using the unchang
 Console citation verified: page 1, text layer, original quote offsets 22–233. The exact complete quote is highlighted in the document text view; no page-image overlay is used.
 
 ![PDF citation highlight](../work/m5-data/M5-7-citation.jpg)
+
+## M5-8
+
+Before review, page 7 and 10 OCR were omitted as OCR_FACTS_UNVERIFIED. In Review retained OCR, the agent compared the original page 7 image and verified only the exact four-character year label 1974 at offsets 18462–18466, reviewer M5 coder, reviewerKind agent, criticalValuesChecked true. The image clearly shows 1974 at the left edge of the chart. No complete OCR sequence or missing year was certified. The second real-gateway synthesis includes this reviewed span as an actual source; all other OCR ranges remain omitted.
+
+```json
+{
+  "status": "PASS",
+  "beforeRunId": "e806d64a-69e6-4a8c-aca8-24bc5594ab2f",
+  "afterRunId": "48cdfb13-e306-43e4-9f28-a7ec7c3b3c0f",
+  "beforeOmissions": [
+    {
+      "evidenceId": "E2a5c005b-dc40-4883-96f0-c1a532edd24c",
+      "documentRunId": "114b2381-1abe-4da1-a8cd-157f989d8bbd",
+      "documentId": "D04d4bfae-0910-41cd-9c4c-988b6fedd1f6",
+      "page": 7,
+      "channel": "ocr",
+      "start": 18462,
+      "end": 18681,
+      "offsetScope": "retained-document-text",
+      "documentTextHash": "e9e1392855bf1bd5d4b131c2f02225d4806759dc18fc4f1036c7ec3ccfbcb427",
+      "eligibleForSupportedFacts": false,
+      "reason": "OCR_FACTS_UNVERIFIED"
+    },
+    {
+      "evidenceId": "E2a5c005b-dc40-4883-96f0-c1a532edd24c",
+      "documentRunId": "114b2381-1abe-4da1-a8cd-157f989d8bbd",
+      "documentId": "D04d4bfae-0910-41cd-9c4c-988b6fedd1f6",
+      "page": 10,
+      "channel": "ocr",
+      "start": 28543,
+      "end": 28732,
+      "offsetScope": "retained-document-text",
+      "documentTextHash": "e9e1392855bf1bd5d4b131c2f02225d4806759dc18fc4f1036c7ec3ccfbcb427",
+      "eligibleForSupportedFacts": false,
+      "reason": "OCR_FACTS_UNVERIFIED"
+    }
+  ],
+  "review": {
+    "page": 7,
+    "start": 18462,
+    "end": 18466,
+    "textHash": "e9e1392855bf1bd5d4b131c2f02225d4806759dc18fc4f1036c7ec3ccfbcb427",
+    "pageImageHash": "893eceb803a8cf23a8f08adb5f60646e0829cdb24fc095913e903c25d3736807",
+    "originalBytesHash": "cf624a9660dc3a1868206960f25572ee48130edc9bc3aeb4c367c5bf56f47378",
+    "decision": "verified-exact",
+    "reviewer": "M5 coder",
+    "reviewerKind": "agent",
+    "method": "visual-comparison",
+    "criticalValuesChecked": true,
+    "notes": "Visually compared the first chart year label, 1974, against the retained page 7 image. This exact four-character span alone is verified; the rest of the OCR remains unreviewed.",
+    "id": "374ce095-0910-46c1-b137-cacaa75b5c41",
+    "sequence": 1,
+    "documentId": "D04d4bfae-0910-41cd-9c4c-988b6fedd1f6",
+    "documentRunId": "114b2381-1abe-4da1-a8cd-157f989d8bbd",
+    "evidenceId": "E2a5c005b-dc40-4883-96f0-c1a532edd24c",
+    "channel": "ocr",
+    "parentStart": 18462,
+    "parentEnd": 18681,
+    "reviewedTextHash": "ec54e99514663edb97adef400fbf34a77daae108303d3da8008a7dfb4cdf0f52",
+    "ocrCellsHash": "f631b1961bf3f3fa7bb330726788352309351f2a1b125ac93e2eefb39a486c4f",
+    "ocrCellLocators": [
+      {
+        "index": 0,
+        "start": 18462,
+        "end": 18466,
+        "box": {
+          "l": 80.45766194661458,
+          "t": 499.44124348958337,
+          "r": 103.73336791992188,
+          "b": 508.17124430338544,
+          "coord_origin": "TOPLEFT"
+        },
+        "confidence": 1
+      }
+    ],
+    "createdAt": "2026-10-13T06:34:03.955Z",
+    "verificationScope": "operator-attested-ocr-span",
+    "semanticSupportVerified": false,
+    "sourceOutcome": "uncertain",
+    "sourceWarnings": [
+      "OCR_READING_ORDER_DIRECTION_UNQUALIFIED"
+    ]
+  },
+  "reviewedSynthesisSource": {
+    "passageId": "P6",
+    "title": "longmontcolorado.gov",
+    "evidenceId": "E2a5c005b-dc40-4883-96f0-c1a532edd24c",
+    "start": 18462,
+    "end": 18466,
+    "text": "1974",
+    "page": 7,
+    "pageVerification": true,
+    "documentRunId": "114b2381-1abe-4da1-a8cd-157f989d8bbd",
+    "documentId": "D04d4bfae-0910-41cd-9c4c-988b6fedd1f6",
+    "channel": "ocr",
+    "documentTextHash": "e9e1392855bf1bd5d4b131c2f02225d4806759dc18fc4f1036c7ec3ccfbcb427",
+    "offsetScope": "retained-document-text",
+    "ledgerLocator": {
+      "documentRunId": "114b2381-1abe-4da1-a8cd-157f989d8bbd",
+      "documentId": "D04d4bfae-0910-41cd-9c4c-988b6fedd1f6",
+      "page": 7,
+      "channel": "ocr"
+    },
+    "verificationScope": "retained-ledger-text-offsets",
+    "coordinateAccuracy": "cell",
+    "artifactImmutabilityVerified": false,
+    "ocrReview": {
+      "page": 7,
+      "start": 18462,
+      "end": 18466,
+      "textHash": "e9e1392855bf1bd5d4b131c2f02225d4806759dc18fc4f1036c7ec3ccfbcb427",
+      "pageImageHash": "893eceb803a8cf23a8f08adb5f60646e0829cdb24fc095913e903c25d3736807",
+      "originalBytesHash": "cf624a9660dc3a1868206960f25572ee48130edc9bc3aeb4c367c5bf56f47378",
+      "decision": "verified-exact",
+      "reviewer": "M5 coder",
+      "reviewerKind": "agent",
+      "method": "visual-comparison",
+      "criticalValuesChecked": true,
+      "notes": "Visually compared the first chart year label, 1974, against the retained page 7 image. This exact four-character span alone is verified; the rest of the OCR remains unreviewed.",
+      "id": "374ce095-0910-46c1-b137-cacaa75b5c41",
+      "sequence": 1,
+      "documentId": "D04d4bfae-0910-41cd-9c4c-988b6fedd1f6",
+      "documentRunId": "114b2381-1abe-4da1-a8cd-157f989d8bbd",
+      "evidenceId": "E2a5c005b-dc40-4883-96f0-c1a532edd24c",
+      "channel": "ocr",
+      "parentStart": 18462,
+      "parentEnd": 18681,
+      "reviewedTextHash": "ec54e99514663edb97adef400fbf34a77daae108303d3da8008a7dfb4cdf0f52",
+      "ocrCellsHash": "f631b1961bf3f3fa7bb330726788352309351f2a1b125ac93e2eefb39a486c4f",
+      "ocrCellLocators": [
+        {
+          "index": 0,
+          "start": 18462,
+          "end": 18466,
+          "box": {
+            "l": 80.45766194661458,
+            "t": 499.44124348958337,
+            "r": 103.73336791992188,
+            "b": 508.17124430338544,
+            "coord_origin": "TOPLEFT"
+          },
+          "confidence": 1
+        }
+      ],
+      "createdAt": "2026-10-13T06:34:03.955Z",
+      "verificationScope": "operator-attested-ocr-span",
+      "semanticSupportVerified": false,
+      "sourceOutcome": "uncertain",
+      "sourceWarnings": [
+        "OCR_READING_ORDER_DIRECTION_UNQUALIFIED"
+      ]
+    },
+    "parentOcrPassage": {
+      "start": 18462,
+      "end": 18681
+    },
+    "pageImage": {
+      "file": "page-7.png",
+      "sha256": "893eceb803a8cf23a8f08adb5f60646e0829cdb24fc095913e903c25d3736807",
+      "width": 1584,
+      "height": 1224,
+      "dpi": 144
+    },
+    "imageHashVerified": true,
+    "method": "ocr",
+    "retrievedAt": "2026-10-13T06:07:52.382Z",
+    "sourceUrl": "https://longmontcolorado.gov/wp-content/uploads/2026/01/December-2025-Month-In-Review.pdf",
+    "finalUrl": "https://longmontcolorado.gov/wp-content/uploads/2026/01/December-2025-Month-In-Review.pdf",
+    "textHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytesHash": "cf624a9660dc3a1868206960f25572ee48130edc9bc3aeb4c367c5bf56f47378",
+    "sourceCompleteness": "partial"
+  },
+  "afterUnreviewedOmissions": [
+    {
+      "evidenceId": "E2a5c005b-dc40-4883-96f0-c1a532edd24c",
+      "documentRunId": "114b2381-1abe-4da1-a8cd-157f989d8bbd",
+      "documentId": "D04d4bfae-0910-41cd-9c4c-988b6fedd1f6",
+      "page": 7,
+      "channel": "ocr",
+      "start": 18466,
+      "end": 18681,
+      "offsetScope": "retained-document-text",
+      "documentTextHash": "e9e1392855bf1bd5d4b131c2f02225d4806759dc18fc4f1036c7ec3ccfbcb427",
+      "eligibleForSupportedFacts": false,
+      "reason": "OCR_UNREVIEWED_RANGE"
+    },
+    {
+      "evidenceId": "E2a5c005b-dc40-4883-96f0-c1a532edd24c",
+      "documentRunId": "114b2381-1abe-4da1-a8cd-157f989d8bbd",
+      "documentId": "D04d4bfae-0910-41cd-9c4c-988b6fedd1f6",
+      "page": 10,
+      "channel": "ocr",
+      "start": 28543,
+      "end": 28732,
+      "offsetScope": "retained-document-text",
+      "documentTextHash": "e9e1392855bf1bd5d4b131c2f02225d4806759dc18fc4f1036c7ec3ccfbcb427",
+      "eligibleForSupportedFacts": false,
+      "reason": "OCR_FACTS_UNVERIFIED"
+    }
+  ],
+  "modelRequiredToCiteReviewedSpan": false
+}
+```
+
+![Agent OCR span review](../work/m5-data/M5-8-review.jpg)
