@@ -129,7 +129,7 @@ workflowAction('synthesisInspect', 'synthesisStatus', async () => {
   $('synthesisReceipt').textContent = JSON.stringify({ run, result, invocationReceipt }, null, 2);
   $('synthesisStatus').textContent = `${run.status} · outcome ${result?.status ?? run.outcome ?? 'pending'}. Semantic support remains unverified. Read citations, document/page/channel offsets, omissions, access gaps and the invocation receipt below.`;
 });
-workflowAction('synthesisCancel', 'synthesisStatus', async () => { const runId = $('synthesisJobs').value; if (!runId) throw new Error('Select a synthesis job'); const run = await call('synthesis_cancel', { runId }); $('synthesisStatus').textContent = `${run.id} · ${run.status}. Cancellation awaits provider settlement.`; $('synthesisReceipt').textContent = JSON.stringify(run, null, 2); });
+workflowAction('synthesisCancel', 'synthesisStatus', async () => { const runId = $('synthesisJobs').value; if (!runId) throw new Error('Select a synthesis job'); const run = await call('synthesis_cancel', { runId }); $('synthesisStatus').textContent = `${run.id} · ${run.status}. Late output cannot replace a cancelled result.`; $('synthesisReceipt').textContent = JSON.stringify(run, null, 2); });
 
 // Integrated question workflow reuses the same operation/action, job selection,
 // retained output and export glue as the research/document/synthesis panels.

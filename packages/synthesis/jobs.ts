@@ -22,14 +22,19 @@ export function createSynthesisJobs({platform,synthesis,research,broker}:any){
     let output=await synthesis.synthesize(input,{signal:controller.signal});
     state.receiptId=output.receiptId??null;
     if(controller.signal.aborted)output={...output,ok:false,status:'FAILED',answer:null,claims:[],error:{code:state.reason==='TIMED-OUT'?'TIMEOUT':'CANCELLED',message:controller.signal.reason.message}};
-    saveOutput(get(id),output);platform.save('run',{...get(id),status:state.reason??(output.ok?'SUCCEEDED':output.error?.code==='TIMEOUT'?'TIMED-OUT':output.error?.code==='CANCELLED'?'ABORTED':'FAILED'),outcome:output.ok?output.status:'FAILED',invocationReceiptId:output.receiptId??null,error:output.error??null,finishedAt:new Date().toISOString(),progress:{stage:'finished'}});
-   }catch(error:any){const output={ok:false,status:'FAILED',answer:null,claims:[],semanticSupportVerified:false,receiptId:error.receiptId??state.receiptId??null,error:{code:state.reason==='TIMED-OUT'?'TIMEOUT':state.reason==='ABORTED'?'CANCELLED':error.code??'SYNTHESIS_FAILED',message:error.message}};try{saveOutput(get(id),output);}catch{output.error={code:'RESULT_STORAGE_FAILED',message:'Could not retain synthesis output'};}platform.save('run',{...get(id),status:state.reason??'FAILED',outcome:'FAILED',invocationReceiptId:output.receiptId,error:output.error,finishedAt:new Date().toISOString(),progress:{stage:'finished'}});}
+    if(state.reason==='CANCELLED')return;
+    saveOutput(get(id),output);platform.save('run',{...get(id),status:state.reason??(output.ok?'SUCCEEDED':output.error?.code==='TIMEOUT'?'TIMED-OUT':output.error?.code==='CANCELLED'?'CANCELLED':'FAILED'),outcome:output.ok?output.status:'FAILED',invocationReceiptId:output.receiptId??null,error:output.error??null,finishedAt:new Date().toISOString(),progress:{stage:'finished'}});
+   }catch(error:any){if(state.reason==='CANCELLED')return;const output={ok:false,status:'FAILED',answer:null,claims:[],semanticSupportVerified:false,receiptId:error.receiptId??state.receiptId??null,error:{code:state.reason==='TIMED-OUT'?'TIMEOUT':error.code??'SYNTHESIS_FAILED',message:error.message}};try{saveOutput(get(id),output);}catch{output.error={code:'RESULT_STORAGE_FAILED',message:'Could not retain synthesis output'};}platform.save('run',{...get(id),status:state.reason??'FAILED',outcome:'FAILED',invocationReceiptId:output.receiptId,error:output.error,finishedAt:new Date().toISOString(),progress:{stage:'finished'}});}
    finally{clearTimeout(timer);active.delete(id);}
   });return get(id);
  }
- async function cancel(id:string){const state=active.get(id);get(id);if(state){state.reason??='ABORTED';state.controller.abort(Error('Synthesis cancelled'));await state.done;}return get(id);}
+ async function cancel(id:string){const state=active.get(id),run=get(id);if(state&&run.status==='RUNNING'){
+  state.reason='CANCELLED';state.controller.abort(Error('Synthesis cancelled'));
+  const output={ok:false,status:'CANCELLED',answer:'',claims:[],withheld:[],semanticSupportVerified:false,receiptId:state.receiptId??null,error:{code:'CANCELLED',message:'Synthesis cancelled'}};
+  saveOutput(run,output);platform.save('run',{...run,status:'CANCELLED',outcome:'CANCELLED',error:output.error,finishedAt:new Date().toISOString(),progress:{stage:'cancelled'}});
+ }return get(id);}
  return {create,get,result,list:()=>platform.listRuns().filter((run:any)=>run.kind==='synthesis'),cancel,
   export(id:string,format='json'){const output=result(id);if(format==='json')return JSON.stringify(output,null,2);if(format!=='markdown')throw Error('UNSUPPORTED_EXPORT_FORMAT');return `# Cited synthesis draft\n\nExecution: ${output.executionStatus}\n\nOutcome: ${output.status}\n\nSemantic support verified: false\n\nReceipt: ${output.receiptId??'unavailable'}\n\n${output.answer??'No answer retained.'}\n\n${(output.claims??[]).flatMap((claim:any)=>claim.citations??[]).map((citation:any)=>`- ${citation.evidenceId}: offsets ${citation.start}–${citation.end}, ${citation.sourceUrl??''}`).join('\n')}`;},
-  close(){if(closing)return closing;closed=true;return closing=Promise.all([...active.keys()].map(id=>cancel(id)));},
+  close(){if(closing)return closing;closed=true;return closing=(async()=>{const states=[...active.values()];await Promise.all([...active.keys()].map(id=>cancel(id)));await Promise.all(states.map(s=>s.done));})();},
  };
 }

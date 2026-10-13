@@ -14,7 +14,7 @@ This file is also the compact execution note; no old handoff/log/status docs rea
 | M4-1 Gateway | PASS |
 | M4-2 Cited CLI answer | PASS |
 | M4-3 Honest gaps | PASS |
-| M4-4 Cancel | NOT STARTED |
+| M4-4 Cancel | PASS |
 | M4-5 Failure kinds | NOT STARTED |
 | M4-6 Console | NOT STARTED |
 | M4-7 Same everywhere | NOT STARTED |
@@ -148,3 +148,38 @@ Pasted output:
 
 ```
 Initial check passed; no defect corrections. Next: M4-4.
+
+## M4-4 — Cancel
+
+Reused synthesis_cancel across API, CLI, MCP and existing console binding.
+Cancellation now commits CANCELLED immediately, aborts generation, and bars both
+late success and late failure from writing over the cancelled output or run.
+Console wording now describes terminal cancellation. The research page button
+and observed console interaction are completed under M4-6.
+
+Command:
+```powershell
+node --test tests/m4-cancel.test.mjs
+```
+The fixture deliberately ignores abort and returns success after cancellation.
+It checks the full result and job remain identical, and research is untouched.
+Pasted output:
+```text
+{"via":"API","status":"CANCELLED","elapsedMs":5,"lateResultChanged":false,"researchChanged":false}
+{"via":"CLI","status":"CANCELLED","elapsedMs":216,"lateResultChanged":false,"researchChanged":false}
+{"via":"MCP","status":"CANCELLED","elapsedMs":17,"lateResultChanged":false,"researchChanged":false}
+✔ M4 cancel is terminal within 5 seconds through API CLI MCP; late output cannot change it (1040.3801ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1620.8844
+
+EXIT_VERIFIED PID=31216 Get-Process=NOT_FOUND
+```
+Test server PID and port recorded at start. Get-Process verified its PID gone
+after the test runner exited. Initial check passed; no corrections.
+Next: M4-5.
