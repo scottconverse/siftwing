@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp,rm } from 'node:fs/promises';
+import { mkdtemp,rm,mkdir,writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readFile } from 'node:fs/promises';
@@ -8,10 +8,27 @@ import { execFileSync } from 'node:child_process';
 import { createDocuments } from '../packages/documents/service.ts';
 import { createEvidenceStore } from '../packages/evidence/index.ts';
 import { preflightDocumentMemory } from '../packages/documents/resource-policy.ts';
+import { createDocumentJobs } from '../packages/documents/jobs.ts';
 
 test('document worker preserves a physical memory reserve before inference',()=>{
  assert.throws(()=>preflightDocumentMemory(undefined,5*1024**3),/memory/i);
  assert.equal(preflightDocumentMemory(undefined,20*1024**3).maxRssBytes,4*1024**3);
+});
+
+test('completed document search retains late-page offsets, collection scope and OCR safety without altering evidence',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'siftwing-document-search-'));
+ const run={id:'job',kind:'document',status:'SUCCEEDED',documentId:'Dfixture',evidenceId:'Efixture',storage:join(dir,'job')};
+ const text='Unrelated preface. '.repeat(1000),page='Examples of other permits includes signs and ACA online permits.',ocr='Unverified OCR 1974';
+ const output={status:'PARTIAL',documentId:run.documentId,text:text+page+ocr,passages:[{page:13,method:'embedded',start:text.length,end:text.length+page.length,text:page,eligibleForSupportedFacts:true},{page:7,method:'ocr',start:text.length+page.length,end:text.length+page.length+ocr.length,text:ocr,eligibleForSupportedFacts:false}],ledger:{pages:[{page:13,outcome:'extracted'},{page:7,outcome:'uncertain'}]}};
+ const source={id:run.evidenceId,text:'',sourceUrl:'https://fixture.example/retained.pdf',bytesHash:'original-hash',textHash:'empty-hash'};
+ const documents=createDocumentJobs({platform:{dataDir:dir,listRuns:()=>[run,{...run,id:'unfinished',status:'RUNNING'}],getRun:id=>{assert.equal(id,run.id);return run;}},documents:{},evidenceStore:{get:()=>source,getCollection:id=>({evidenceIds:id==='member'?[run.evidenceId]:[]})}});
+ try{
+  await mkdir(join(run.storage,'key_value_stores','default'),{recursive:true});await writeFile(join(run.storage,'key_value_stores','default','OUTPUT.json'),JSON.stringify(output));
+  const [hit]=documents.search('ACA online permits',{collectionId:'member'});assert.equal(hit.documentId,run.documentId);assert.equal(hit.page,13);assert.equal(hit.method,'text-layer');assert.equal(output.text.slice(hit.start,hit.end),hit.text);assert.match(hit.text,/ACA online permits/);
+  assert.deepEqual(documents.search('ACA online permits',{collectionId:'other'}),[]);
+  const [scan]=documents.search('1974');assert.equal(scan.method,'ocr');assert.equal(scan.eligibleForSupportedFacts,false);assert.ok(scan.warnings.includes('OCR_VERIFY_CRITICAL_VALUES'));
+  assert.deepEqual(source,{id:run.evidenceId,text:'',sourceUrl:'https://fixture.example/retained.pdf',bytesHash:'original-hash',textHash:'empty-hash'});
+ }finally{await documents.close();await rm(dir,{recursive:true,force:true});}
 });
 
 test('source fixture ledger retains all page outcomes and exact UTF-16 offsets without fabricating OCR',()=>{

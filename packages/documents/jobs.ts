@@ -38,7 +38,24 @@ export function createDocumentJobs({platform,documents,evidenceStore}:any){
   return get(id);
  }
  async function cancel(id:string){const run=get(id),state=active.get(id);if(state){state.reason='ABORTED';state.controller.abort(Error('Document cancelled'));await state.done;}return get(id);}
- return {create,get,result,list:()=>platform.listRuns().filter((run:any)=>run.kind==='document'),catalog:()=>documents.catalog(),cancel,
+ function search(query:string,{limit=10,collectionId}:any={}){
+  const terms=typeof query==='string'?query.match(/[\p{L}\p{N}_]+/gu)??[]:[];
+  if(!terms.length||terms.length>50||query.length>2000||!Number.isSafeInteger(limit)||limit<1||limit>100)throw Error('INVALID_SEARCH');
+  const members=collectionId?new Set(evidenceStore.getCollection(collectionId).evidenceIds):null,hits:any[]=[];
+  for(const run of platform.listRuns()){
+   if(run.kind!=='document'||run.status!=='SUCCEEDED'||members&&!members.has(run.evidenceId))continue;
+   const output=result(run.id);if(!['COMPLETE','PARTIAL'].includes(output.status)||output.documentId!==run.documentId)continue;
+   const source=evidenceStore.get(run.evidenceId);
+   for(const passage of output.passages??[]){
+    const positions=terms.map(term=>new RegExp(term,'iu').exec(passage.text)?.index??-1);if(positions.some(position=>position<0))continue;
+    const offset=Math.max(0,Math.min(...positions)-100),end=Math.min(passage.text.length,offset+500),entry=output.ledger?.pages?.find((p:any)=>p.page===passage.page);
+    hits.push({evidenceId:run.evidenceId,documentId:run.documentId,documentRunId:run.id,page:passage.page,method:passage.method==='ocr'?'ocr':'text-layer',channel:passage.method,sourceUrl:source.sourceUrl,title:source.title,retrievedAt:source.retrievedAt,start:passage.start+offset,end:passage.start+end,text:passage.text.slice(offset,end),offsetScope:'retained-document-text',outcome:entry?.outcome,eligibleForSupportedFacts:passage.eligibleForSupportedFacts===true&&entry?.outcome==='extracted',warnings:['UNTRUSTED_EVIDENCE',...(entry?.warnings??[]),...(passage.method==='ocr'?['OCR_VERIFY_CRITICAL_VALUES']:[])]});
+    if(hits.length>=limit)return hits;
+   }
+  }
+  return hits;
+ }
+ return {create,get,result,search,list:()=>platform.listRuns().filter((run:any)=>run.kind==='document'),catalog:()=>documents.catalog(),cancel,
   review(id:string,args:any){if(closed)throw Error('DOCUMENT_JOBS_CLOSED');const run=get(id),output=result(id);if(run.status!=='SUCCEEDED'||output.status==='FAILED'||output.documentId!==run.documentId||output.evidenceId!==run.evidenceId||output.originalBytesHash!==run.originalBytesHash)throw Error('DOCUMENT_REVIEW_UNCONFIRMED');return documents.reviewOcr(run.documentId,args);},
   reviewGet(id:string,args:any){const run=get(id);if(run.status!=='SUCCEEDED')throw Error('DOCUMENT_REVIEW_UNCONFIRMED');return documents.getOcrReview(run.documentId,args);},
   pageImage(id:string,page:number){const run=get(id);if(run.status!=='SUCCEEDED')throw Error('DOCUMENT_PAGE_UNCONFIRMED');return documents.pageImage(run.documentId,page);},

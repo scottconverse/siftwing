@@ -8,7 +8,7 @@ Budget: 4 active hours, 40 minutes per row, stop after 30 minutes without progre
 | M5-1 | PASS | Memory, threads and queued close fix; eight document tests and scoped suite |
 | M5-2 | PASS | Three scanned pages with text and images |
 | M5-3 | PASS | Real retained PDF, OCR A then embedded B |
-| M5-4 | PENDING | Search completed document text with page provenance |
+| M5-4 | PASS | Search completed document text with page provenance |
 | M5-5 | PENDING | Console PDF processing and page view |
 | M5-6 | PENDING | ABORTED within five seconds; both Python PIDs absent |
 | M5-7 | PENDING | Gateway cited PDF answer |
@@ -486,5 +486,107 @@ Defaults: 600 seconds in the service and both job boundaries; explicit shorter d
       ]
     }
   }
+}
+```
+
+## M5-4
+
+Search reads confirmed completed document results alongside the existing source index. It never copies document text into evidence storage. Page 13 phrase and exact document offsets resolve through the same API, CLI and MCP operation.
+
+```json
+{
+  "status": "PASS",
+  "query": "ACA online permits",
+  "equivalentTransports": [
+    "API",
+    "CLI",
+    "MCP"
+  ],
+  "evidenceUnchanged": true,
+  "originalEvidenceTextLength": 0,
+  "hits": [
+    {
+      "evidenceId": "E2a5c005b-dc40-4883-96f0-c1a532edd24c",
+      "documentId": "D04d4bfae-0910-41cd-9c4c-988b6fedd1f6",
+      "documentRunId": "114b2381-1abe-4da1-a8cd-157f989d8bbd",
+      "page": 1,
+      "method": "text-layer",
+      "channel": "embedded",
+      "sourceUrl": "https://longmontcolorado.gov/wp-content/uploads/2026/01/December-2025-Month-In-Review.pdf",
+      "title": "longmontcolorado.gov",
+      "retrievedAt": "2026-10-13T06:07:52.382Z",
+      "start": 22,
+      "end": 522,
+      "text": "Building Services Division\nPermits Month Year to Date Month Year to Date Month Year to Date Month Year to Date\nTotal Number of Permits Issued 363 5,377 $20,621,120 $404,289,141 390 6,839 $39,336,419 $458,752,781\nResidential New SF Detached 9 70 $3,786,605 $32,185,038 10 79 $5,691,676 $38,616,537\nResidential New SF Attached 0 83 $0 $27,091,630 5 83 $1,188,918 $30,700,977\nResidential New MultiFamily 0 35 $0 $164,421,479 2 28 $22,734,631 $145,703,406\nResidential New Condos 0 6 $0 $815,970 0 30 $0 $",
+      "offsetScope": "retained-document-text",
+      "outcome": "uncertain",
+      "eligibleForSupportedFacts": false,
+      "warnings": [
+        "UNTRUSTED_EVIDENCE",
+        "OCR_READING_ORDER_UNMAPPED_OR_AMBIGUOUS"
+      ]
+    },
+    {
+      "evidenceId": "E2a5c005b-dc40-4883-96f0-c1a532edd24c",
+      "documentId": "D04d4bfae-0910-41cd-9c4c-988b6fedd1f6",
+      "documentRunId": "114b2381-1abe-4da1-a8cd-157f989d8bbd",
+      "page": 13,
+      "method": "text-layer",
+      "channel": "embedded",
+      "sourceUrl": "https://longmontcolorado.gov/wp-content/uploads/2026/01/December-2025-Month-In-Review.pdf",
+      "title": "longmontcolorado.gov",
+      "retrievedAt": "2026-10-13T06:07:52.382Z",
+      "start": 31990,
+      "end": 32478,
+      "text": "$1,806,908\nTOTAL 2,251 $33,061,957 184 $12,924,960 6 $787,622 2,357 $32,025,852\n* Examples of other permits includes signs and  ACA online permits. \n \n \n \nOther Building Permit Data\n(BY-TYPE OF PERMIT)\nOTHER MUNICIPAL OTHER PERMITS*OTHER NON-RESIDENTIALOTHER RESIDENTIAL\n2025\n$0\n$2,000,000\n$4,000,000\n$6,000,000\n$8,000,000\n$10,000,000\n$12,000,000\n$14,000,000Valuation of Permits\nValue of Other Permits by Type\n2025\nOTHER RESIDENTIAL OTHER NON-RESIDENTIAL OTHER MUNICIPAL OTHER PERMITS*\n13",
+      "offsetScope": "retained-document-text",
+      "outcome": "extracted",
+      "eligibleForSupportedFacts": true,
+      "warnings": [
+        "UNTRUSTED_EVIDENCE"
+      ]
+    },
+    {
+      "evidenceId": "E2a5c005b-dc40-4883-96f0-c1a532edd24c",
+      "documentId": "D2ab908cb-db1c-46d8-959f-2bad40617d6e",
+      "documentRunId": "0a4f11bc-3ed0-478d-b350-f4ddf9a53442",
+      "page": 1,
+      "method": "text-layer",
+      "channel": "embedded",
+      "sourceUrl": "https://longmontcolorado.gov/wp-content/uploads/2026/01/December-2025-Month-In-Review.pdf",
+      "title": "longmontcolorado.gov",
+      "retrievedAt": "2026-10-13T06:07:52.382Z",
+      "start": 22,
+      "end": 522,
+      "text": "Building Services Division\nPermits Month Year to Date Month Year to Date Month Year to Date Month Year to Date\nTotal Number of Permits Issued 363 5,377 $20,621,120 $404,289,141 390 6,839 $39,336,419 $458,752,781\nResidential New SF Detached 9 70 $3,786,605 $32,185,038 10 79 $5,691,676 $38,616,537\nResidential New SF Attached 0 83 $0 $27,091,630 5 83 $1,188,918 $30,700,977\nResidential New MultiFamily 0 35 $0 $164,421,479 2 28 $22,734,631 $145,703,406\nResidential New Condos 0 6 $0 $815,970 0 30 $0 $",
+      "offsetScope": "retained-document-text",
+      "outcome": "extracted",
+      "eligibleForSupportedFacts": true,
+      "warnings": [
+        "UNTRUSTED_EVIDENCE"
+      ]
+    },
+    {
+      "evidenceId": "E2a5c005b-dc40-4883-96f0-c1a532edd24c",
+      "documentId": "D2ab908cb-db1c-46d8-959f-2bad40617d6e",
+      "documentRunId": "0a4f11bc-3ed0-478d-b350-f4ddf9a53442",
+      "page": 13,
+      "method": "text-layer",
+      "channel": "embedded",
+      "sourceUrl": "https://longmontcolorado.gov/wp-content/uploads/2026/01/December-2025-Month-In-Review.pdf",
+      "title": "longmontcolorado.gov",
+      "retrievedAt": "2026-10-13T06:07:52.382Z",
+      "start": 31503,
+      "end": 31991,
+      "text": "$1,806,908\nTOTAL 2,251 $33,061,957 184 $12,924,960 6 $787,622 2,357 $32,025,852\n* Examples of other permits includes signs and  ACA online permits. \n \n \n \nOther Building Permit Data\n(BY-TYPE OF PERMIT)\nOTHER MUNICIPAL OTHER PERMITS*OTHER NON-RESIDENTIALOTHER RESIDENTIAL\n2025\n$0\n$2,000,000\n$4,000,000\n$6,000,000\n$8,000,000\n$10,000,000\n$12,000,000\n$14,000,000Valuation of Permits\nValue of Other Permits by Type\n2025\nOTHER RESIDENTIAL OTHER NON-RESIDENTIAL OTHER MUNICIPAL OTHER PERMITS*\n13",
+      "offsetScope": "retained-document-text",
+      "outcome": "extracted",
+      "eligibleForSupportedFacts": true,
+      "warnings": [
+        "UNTRUSTED_EVIDENCE"
+      ]
+    }
+  ],
+  "mcpPid": 63584
 }
 ```
