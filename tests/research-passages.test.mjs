@@ -6,8 +6,8 @@ test('requirement tracks preserve explicit question context for municipal discov
  const question='Find Longmont City Council meetings agendas and supporting minutes or packets.';
  const plan=buildResearchPlan(question,['City Council meetings agendas'],{maxSearches:1,maxFetches:4});
  assert.equal(plan.tracks.length,1);
- assert.ok(plan.tracks[0].query.includes(question),'the requirement must not replace the question and discard its jurisdiction');
- assert.ok(plan.tracks[0].query.includes('City Council meetings agendas'));
+ for(const term of ['longmont','city','council','meetings','agendas','supporting','minutes','packets'])assert.ok(plan.tracks[0].query.split(/\s+/).includes(term),`normalized query must preserve context term: ${term}`);
+ assert.ok(plan.tracks[0].query.startsWith('city council meetings agendas'),'explicit requirement remains first in the normalized query');
  assert.ok(plan.tracks[0].query.length<=150,'existing bounded query limit remains in force');
 });
 test('research passage offsets match retained source after trimming whitespace',()=>{

@@ -1,5 +1,7 @@
 # Siftwing
 
+**Current milestone: M3 — model-free web research.** Use the console Research workspace to ask a question, read retained sources and export evidence. API, CLI and MCP share the same service. See [M3 acceptance](docs/M3-ACCEPTANCE.md) for the twelve checks and results. Legacy features documented below are outside M3.
+
 Siftwing is a personal research and Actor platform built by reusing code from **Wagalo, Wigolo, and Crawlee Cloud**. It connects retained evidence with reusable collection jobs and exposes those jobs through a local console, HTTP API, CLI, and MCP.
 
 The current development build runs native Actors and bounded source research, retains acquired documents, and supports offline evidence search and collections. Research produces an evidence packet with candidate matches and visible gaps. Shared model operations and a Python SDK are implemented; integrated synthesis, document OCR, the complete model picker, packaging and host integrations retain their own acceptance work. See [the PRD](docs/PRD.md), [implementation plan](docs/IMPLEMENTATION-PLAN.md) and [full acceptance status](docs/REQUIREMENTS-STATUS.md).
@@ -16,9 +18,9 @@ The native Actor profile executes explicitly registered local code with the curr
 
 1. Clone this repository and change into its directory.
 2. Run `npm ci`.
-3. Run `npm test` and `npm run check`.
+3. Run `npm test` for the active M3 suite. Deferred OCR, model, hardware, installer, host integration and other legacy test files remain on disk but are excluded from this command; the exact list is recorded in M3 acceptance.
 4. Run `npm start` and open `http://127.0.0.1:4310`.
-5. Read the locally generated `.siftwing/api-token` file and enter its value in the console's connection field. Register `collector.mjs` from the bundled Actor root, then run it with an input such as `{"text":"My first Siftwing run"}`.
+5. Read the locally generated `.siftwing/api-token` file and enter its value in the console's connection field. In **Research workspace**, enter a question, press **Start research**, inspect progress, click **Read retained source**, and export the result. This path never calls an AI model.
 
 The token is a local credential; never commit or share it. The console/API bind to loopback. Application data is in `.siftwing` by default and excluded from Git.
 

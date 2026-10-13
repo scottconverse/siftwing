@@ -28,7 +28,7 @@ test('explicit attachment bytes are guarded, cache-checked and durably propagate
   await assert.rejects(discovery.fetch({url}),{code:'BODY_LIMIT'});
   const retained=await discovery.fetch({url,maxDownloadBytes:3_000_000});
   assert.equal(evidence.readBytes(retained.evidenceId).length,3_000_000);
-  assert.deepEqual(retained.acquisition,{status:200,robotsChecked:true,maxDownloadBytes:3_000_000,retainedBytes:3_000_000});
+  assert.deepEqual(retained.acquisition,{failureKind:null,extractionMethod:'retained-pdf',status:200,robotsChecked:true,maxDownloadBytes:3_000_000,retainedBytes:3_000_000});
   const before=calls;await assert.rejects(discovery.fetch({url}),{code:'BODY_LIMIT'});assert.equal(calls,before,'fresh cache cannot bypass a smaller byte budget');
   await assert.rejects(discovery.fetch({url,forceRefresh:true,maxDownloadBytes:2_000_000}),{code:'BODY_LIMIT'});
   assert.equal((await discovery.fetch({url,maxDownloadBytes:3_000_000})).acquisition.status,200,'denied 304 must not change retained validation receipt');
