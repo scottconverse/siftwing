@@ -73,7 +73,7 @@ export async function createHttpService({ platform, token, discovery, research, 
   platform.enhancementJobs = enhancementJobs ?? previousEnhancementJobs ?? (await import('../packages/documents/enhancement-jobs.ts')).createDocumentEnhancementJobs({ platform, documentJobs: platform.documentJobs, fetchImpl: strongerFetchImpl, secretResolver: async ref => /^[A-Za-z0-9_]{1,100}$/.test(ref) ? process.env[`SIFTWING_SECRET_${ref}`] : undefined });
   const previousSynthesis = platform.synthesis, previousSynthesisJobs = platform.synthesisJobs;
   const ownsSynthesis = !synthesis && !previousSynthesis;
-  platform.synthesis = synthesis ?? previousSynthesis ?? (await import('../packages/synthesis/service.ts')).createSynthesisService({ research: platform.research, evidenceStore: platform.evidenceStore, broker: platform.broker, documentJobs: platform.documentJobs, documents: platform.documents, enhancementJobs: platform.enhancementJobs });
+  platform.synthesis = synthesis ?? previousSynthesis ?? (await import('../packages/synthesis/service.ts')).createSynthesisService({ research: platform.research, evidenceStore: platform.evidenceStore, broker: platform.broker, m4: true });
   const ownsSynthesisJobs = !!synthesis || !previousSynthesisJobs;
   platform.synthesisJobs = ownsSynthesisJobs ? (await import('../packages/synthesis/jobs.ts')).createSynthesisJobs({ platform, synthesis: platform.synthesis, research: platform.research, broker: platform.broker }) : previousSynthesisJobs;
   const previousSupportJobs = platform.supportJobs;

@@ -12,7 +12,7 @@ This file is also the compact execution note; no old handoff/log/status docs rea
 | Row | Status |
 |---|---|
 | M4-1 Gateway | PASS |
-| M4-2 Cited CLI answer | NOT STARTED |
+| M4-2 Cited CLI answer | PASS |
 | M4-3 Honest gaps | NOT STARTED |
 | M4-4 Cancel | NOT STARTED |
 | M4-5 Failure kinds | NOT STARTED |
@@ -57,3 +57,58 @@ Initial route check passed; no corrections. HTTP 401 and timeout are named in
 the check's catch handler; product failure behavior is checked under M4-5.
 
 Next: M4-2. Reuse existing synthesis services/transports where applicable.
+
+## M4-2 — Cited answer through CLI
+
+Reused existing synthesis service, durable jobs, gateway broker, CLI/API/MCP dispatch,
+Wagalo validateClaims and Wigolo source budgeting. Read the Wagalo synthesis.ts and
+Wigolo synthesis-local.ts sources and the retained Crawlee Cloud run contract;
+Crawlee Cloud supplies run/storage contracts, not cited answer generation.
+No broker repair or other route work. M4 glue restricts the route and admits only
+exact retained excerpts; every citation narrows to its actual character offsets.
+The one-button route registration stores only secretRef M4_GATEWAY; runtime reads
+SIFTWING_SECRET_M4_GATEWAY from environment. Legacy document branches are not used.
+M3 SQLite was snapshotted read-only with VACUUM INTO; retained evidence copied to
+work/m4-data/app. M3 originals were not modified.
+
+Commands:
+```powershell
+$env:SIFTWING_DATA_DIR = (Resolve-Path work/m4-data/app).Path
+$env:SIFTWING_URL = "http://127.0.0.1:4321"
+node apps/cli.mjs synthesis_create '{"researchRunId":"R3aaedd79-3e07-485a-b887-a59a94ea412c"}'
+node apps/cli.mjs synthesis_result '{"runId":"20932f41-751c-40da-8a11-c87dc0854fa6"}'
+node work/m4-data/cli-proof.mjs
+```
+The proof invokes CLI synthesis_get/result and evidence_page for every citation,
+compares exact retained text, checks nonempty answer and counts <=300 words.
+Pasted output:
+```json
+{
+  "status": "PASS",
+  "researchRunId": "R3aaedd79-3e07-485a-b887-a59a94ea412c",
+  "runId": "20932f41-751c-40da-8a11-c87dc0854fa6",
+  "executionStatus": "SUCCEEDED",
+  "answer": "2026 City Council Schedule\n\nTuesdays at 7pm Council Chambers Civic Center 350 Kimbark St. Longmont, CO 80501 [E485f00e1-f8f2-445f-85ee-c22db8b273bb]\n\n[\n\nCity Council Meeting Agendas\n\n](https://longmont.primegov.com/public/portal) [E485f00e1-f8f2-445f-85ee-c22db8b273bb]",
+  "words": 25,
+  "claims": 2,
+  "resolvedCitations": 2,
+  "evidenceIds": [
+    "E485f00e1-f8f2-445f-85ee-c22db8b273bb"
+  ],
+  "reportedModel": "gpt-6.1-sol",
+  "usage": {
+    "inputTokens": 2372,
+    "outputTokens": 237,
+    "cacheReadTokens": 0,
+    "cacheWriteTokens": null,
+    "reasoningTokens": 91,
+    "totalTokens": 2609
+  },
+  "durationMs": 11739
+}
+```
+
+Process: server PID 53768, port 4321, recorded at start in work/m4-processes.txt.
+An immediate CLI call ran before its token file was ready; readiness output was
+then read and the CLI check passed. No synthesis defect correction was needed.
+Next: M4-3, exercise withholding and an all-withheld answer.
