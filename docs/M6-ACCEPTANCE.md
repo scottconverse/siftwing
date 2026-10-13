@@ -8,10 +8,10 @@
 | M6-4 | PASS (browser fixture; installed check in M6-8) | Console reads `#token=` into the password field and immediately removes the fragment with `history.replaceState`; manual entry still works. Research page lists only SUCCEEDED COMPLETE/PARTIAL PDF jobs whose `evidenceId` belongs to the selected research packet, with OCR-off jobs checked and OCR-on unchecked, capped at four. Selected jobs send `documentRunIds` plus `maxCharsPerSource:12000`; none selected preserves the original `{researchRunId}` request exactly. Console tests: 2 passed, 0 failed. |
 | M6-5 | PASS (fixtures; live shortcut check in M6-7/9) | Three explicit-folder `.lnk` shortcuts created and removed by the PowerShell manager; installer scripts copied beneath the owned root and retained on uninstall. Uninstall removes `bin`, `cache`, `releases` and active pointer while keeping data/config/receipts. Rollback toggles two retained versions without a manifest, initial install reports `ROLLBACK_UNAVAILABLE`, third upgrade prunes oldest release. Installer transaction and temporary-shortcut tests: 2 passed, 0 failed. Running-service refusal will be checked on the live install. |
 | M6-6 | PASS | `evidence_search` alternates retained web and PDF passage hits until the caller's limit, then fills from whichever source has more. Fixture with five web hits, one PDF hit, limit two returns web #1 and PDF page #1. Test: 1 passed, 0 failed. |
-| M6-7 | PENDING | |
-| M6-8 | PENDING | |
-| M6-9 | PENDING | |
-| M6-10 | PENDING | |
-| M6-11 | PENDING | |
+| M6-7 | PARTIAL | Reviewed offline dev.2 kit built with four pinned hashes and installed through its .cmd launcher; path guard refused a deep root before creating folders. Installed secret-file config has no BOM; three Start Menu shortcuts exist. The installed folder measures 4,257,283,830 bytes. Filename-only key scan and Start Menu screenshot remain unverified. |
+| M6-8 | BLOCKED | Installed browser research retained the December 2025 Month in Review PDF after raising the source cap to 20 MB. OCR-off extraction completed 13 text-layer pages; page 1 contains 5,377 for 2025 year to date and 6,839 for 2024. The one-button cited answer failed PROMPT_BUDGET before model generation. A narrow source fix raises the attached-document prompt cap to 100,000, committed as 0766fbf, but corrected kit build was cancelled for reboot and the answer was not rerun. |
+| M6-9 | NOT RUN | Reboot deadline precluded the upgrade/uninstall/reinstall loop; installed folder before uninstall is 4,257,283,830 bytes, after uninstall not applicable. |
+| M6-10 | NOT RUN | Deferred due the imminent reboot; no OCR-review decision was made. |
+| M6-11 | PASS (shutdown state) | Final host npm test: 126 tests, 126 passed, 0 failed, exit 0. Installed PID 49064 verified exited after Stop Siftwing shortcut. Installed node/python command-line process list empty; siftwing.ps1 status returned STOPPED, pid null, graceful true. |
 
 The first restricted-shell suite run could not start native service/OCR child processes. The host-access run above completed successfully.
