@@ -16,7 +16,7 @@ Branch: m3 from wip-2026-10-12-stop (dd4f530).
 | M3-4 | PASS |
 | M3-8 | PASS |
 | M3-9 | PASS |
-| M3-10 | NOT STARTED |
+| M3-10 | PASS |
 | M3-11 | NOT STARTED |
 | M3-12 | NOT STARTED |
 | M3-1 | NOT STARTED |
@@ -505,3 +505,74 @@ Screenshots captured at each step:
 ![04-read-source](C:/Users/scott/Documents/Codex/2026-10-12/c-users-scott-desktop-siftwing-full/outputs/m3-console/04-read-source.jpg)
 
 ![05-export](C:/Users/scott/Documents/Codex/2026-10-12/c-users-scott-desktop-siftwing-full/outputs/m3-console/05-export.jpg)
+
+## M3-10 — PASS
+
+No implementation change. The browser export of one run exactly equals research_result through curl, CLI and actual cli mcp. Each interface also starts the same question; retained cache identities match the browser sources. Different newly created jobs have distinct run IDs, as intended.
+
+Save the following as work/m3-interfaces.mjs and run `node work/m3-interfaces.mjs` while the M3-2 service is active:
+```js
+import fs from 'node:fs';import assert from 'node:assert/strict';import {execFileSync} from 'node:child_process';import {setTimeout as delay} from 'node:timers/promises';import {Client} from '@modelcontextprotocol/sdk/client/index.js';import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
+const browser=JSON.parse(fs.readFileSync('C:/Users/scott/Documents/Codex/2026-10-12/c-users-scott-desktop-siftwing-full/outputs/m3-console/research-export.json','utf8'));
+const env={...process.env,SIFTWING_URL:'http://127.0.0.1:4318',SIFTWING_DATA_DIR:process.cwd()+'/work/m3-data'};const token=fs.readFileSync(env.SIFTWING_DATA_DIR+'/api-token','utf8').trim();
+function curl(name,args){fs.writeFileSync('work/m3-curl-body.json',JSON.stringify(args));return JSON.parse(execFileSync('curl.exe',['--silent','--show-error','--fail-with-body',env.SIFTWING_URL+'/v1/tools/'+name,'-H','Authorization: Bearer '+token,'-H','Content-Type: application/json','--data-binary','@work/m3-curl-body.json'],{encoding:'utf8',windowsHide:true})).data;}
+function cli(name,args){return JSON.parse(execFileSync(process.execPath,['apps/cli.mjs',name,JSON.stringify(args)],{env,encoding:'utf8',windowsHide:true})).data;}
+const client=new Client({name:'m3-same-service',version:'1'});await client.connect(new StdioClientTransport({command:process.execPath,args:['apps/cli.mjs','mcp'],env,stderr:'pipe'}));
+try{
+ const args={runId:browser.runId};const api=curl('research_result',args),command=cli('research_result',args),mcp=(await client.callTool({name:'siftwing_research_result',arguments:args})).structuredContent.data;
+ for(const r of [api,command,mcp])assert.deepEqual(r,browser);
+ const output={sameRun:{runId:browser.runId,question:browser.question,evidenceIds:browser.evidenceIds,consoleDownloadMatchesCurlCliMcp:true},creations:[]};
+ for(const via of ['API curl','CLI','cli mcp']){const input={question:browser.question,maxSearches:2,maxFetches:6};const run=via==='API curl'?curl('research_create',input):via==='CLI'?cli('research',input):(await client.callTool({name:'siftwing_research',arguments:input})).structuredContent.data;
+  let r;for(let i=0;i<100;i++){r=curl('research_result',{runId:run.id});if(!['RUNNING','READY'].includes(r.executionStatus))break;await delay(200);}assert.equal(r.executionStatus,'SUCCEEDED');assert.deepEqual([...r.evidenceIds].sort(),[...browser.evidenceIds].sort());output.creations.push({via,runId:run.id,status:r.executionStatus,evidenceIds:r.evidenceIds});
+ }
+ fs.writeFileSync('work/m3-10-output.json',JSON.stringify(output,null,2));console.log(JSON.stringify(output,null,2));
+}finally{await client.close();}
+
+```
+Actual output:
+```json
+{
+  "sameRun": {
+    "runId": "Rc5411891-c1c2-475b-b8f2-943f9ec3e10b",
+    "question": "Longmont city services library recreation council",
+    "evidenceIds": [
+      "E474f0abb-f720-4115-88fc-e2f2878f63e7",
+      "E10b63998-99ea-4761-96cb-f389f8b164c2",
+      "Ec5986255-a0ca-4e9f-bc0b-5d34abbe5c8a"
+    ],
+    "consoleDownloadMatchesCurlCliMcp": true
+  },
+  "creations": [
+    {
+      "via": "API curl",
+      "runId": "R2db10a6c-e7c3-415a-9cad-a4223e7a26d3",
+      "status": "SUCCEEDED",
+      "evidenceIds": [
+        "E474f0abb-f720-4115-88fc-e2f2878f63e7",
+        "E10b63998-99ea-4761-96cb-f389f8b164c2",
+        "Ec5986255-a0ca-4e9f-bc0b-5d34abbe5c8a"
+      ]
+    },
+    {
+      "via": "CLI",
+      "runId": "R2c489249-8e6c-449b-b25e-3780eaadaf5f",
+      "status": "SUCCEEDED",
+      "evidenceIds": [
+        "E474f0abb-f720-4115-88fc-e2f2878f63e7",
+        "E10b63998-99ea-4761-96cb-f389f8b164c2",
+        "Ec5986255-a0ca-4e9f-bc0b-5d34abbe5c8a"
+      ]
+    },
+    {
+      "via": "cli mcp",
+      "runId": "R5a8814d2-3123-4109-af6e-a879162546d4",
+      "status": "SUCCEEDED",
+      "evidenceIds": [
+        "E474f0abb-f720-4115-88fc-e2f2878f63e7",
+        "E10b63998-99ea-4761-96cb-f389f8b164c2",
+        "Ec5986255-a0ca-4e9f-bc0b-5d34abbe5c8a"
+      ]
+    }
+  ]
+}
+```
