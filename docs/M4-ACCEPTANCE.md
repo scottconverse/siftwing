@@ -1027,3 +1027,45 @@ EXIT_VERIFIED PID=19160 Get-Process=NOT_FOUND
 
 MCP helper PID recorded at start and verified absent after SDK close. Initial
 check passed. Next: F, final npm test and process proof.
+
+F pre-final strictness review: the first scoped suite passed 98/98. A concrete
+rule-2 check then exposed two tokenization holes: a negative dollar sign could
+be dropped, and the first alphabetic word was exempt even when a number was the
+actual first word. One regression case in the existing M4 synthesis test file
+demonstrated both incorrectly admitted. One correction preserves numeric signs
+and counts numeric first words before applying the name exemption. This tightens
+rule 2; it does not loosen it. Six focused admission tests now pass.
+
+Reapplied the final admission code to all four retained real M4.1 responses from
+A/E without new gateway calls. Every original claim still passes, with identical
+answer text and citation IDs. Pasted narrow recheck:
+```json
+[
+  {
+    "name": "answer-a1",
+    "retainedClaimsStillAdmitted": true,
+    "claims": 2,
+    "wordCount": 33
+  },
+  {
+    "name": "answer-a2",
+    "retainedClaimsStillAdmitted": true,
+    "claims": 2,
+    "wordCount": 32
+  },
+  {
+    "name": "API",
+    "retainedClaimsStillAdmitted": true,
+    "claims": 2,
+    "wordCount": 33
+  },
+  {
+    "name": "MCP",
+    "retainedClaimsStillAdmitted": true,
+    "claims": 2,
+    "wordCount": 28
+  }
+]
+```
+No further review loops. Final suite is rerun because this concrete rule-2 fix
+changed code after the earlier successful suite.
