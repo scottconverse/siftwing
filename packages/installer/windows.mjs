@@ -3,6 +3,7 @@
 import {acquireOwnedLock} from './owned-lock.mjs';
 import {provisionInstalledLifecycle,removeInstalledLifecycle,manageInstalledLifecycle} from './lifecycle.mjs';
 import {ensureAsset,validateAssetSource,hashAssetFile} from './assets.mjs';
+import {checkZipInstallPaths} from './zip-paths.mjs';
 import {mkdir,readFile,writeFile,rename,open,lstat,unlink,rm} from 'node:fs/promises';
 import {resolve,join,dirname,isAbsolute,relative} from 'node:path';
 import {randomUUID,createHash} from 'node:crypto';
@@ -51,6 +52,10 @@ export async function manageWindowsInstall({mode='plan',manifest,installRoot,sig
  const root=resolve(installRoot);if(dirname(root)===root)throw fail('UNSAFE_INSTALL_ROOT','A drive root cannot be an install root');await noReparse(root);signal?.throwIfAborted();
  const readiness=releaseReadiness(manifest);if(mode==='plan')return {...readiness,mode,root,managedRoles:selectedRoles(manifest),automaticStart:false,dataPreserved:true};
  if(mode!=='uninstall'&&!readiness.ready)throw fail('RELEASE_NOT_READY',readiness.gaps.join('; '));
+ if(mode==='install'||mode==='upgrade')for(const role of selectedRoles(manifest)){
+  const source=validateAssetSource(manifest.assets[role]);
+  if(source.type==='local-archive')await checkZipInstallPaths(source.path,root,manifest.version,role);
+ }
  const marker=join(root,'siftwing-install.json'),priorItem=await present(root);let identity=null;
  if(priorItem){if(!priorItem.isDirectory())throw fail('UNOWNED_INSTALL_ROOT','Install root is not a directory');try{identity=JSON.parse(await readFile(marker,'utf8'));}catch{}if(identity?.owner!=='siftwing'||identity?.schemaVersion!==1)throw fail('UNOWNED_INSTALL_ROOT','Existing root has no Siftwing ownership marker');}
  else if(mode==='uninstall'||mode==='upgrade')throw fail('INSTALL_NOT_FOUND','An owned installation is required');
@@ -66,7 +71,7 @@ export async function manageWindowsInstall({mode='plan',manifest,installRoot,sig
    return {status:'DEACTIVATED',dataPreserved:true,configPreserved:true,cachePreserved:true,binaryFilesRetained:true,processesStopped:false,automaticStart:false};
   }
   await mkdir(join(root,'cache'),{recursive:true});await mkdir(join(root,'releases'),{recursive:true});stage=join(root,'releases','.staging-'+randomUUID());await mkdir(stage);
-  for(const role of selectedRoles(manifest)){signal?.throwIfAborted();const pin=manifest.assets[role],cache=join(root,'cache',pin.id+'.asset');if(offline&&pin.source?.type!=='local-archive'&&!await present(cache))throw fail('OFFLINE_ASSET_MISSING','Verified cached '+role+' archive required');const asset=await ensureAsset(pin,{cacheDir:join(root,'cache'),signal,timeoutMs,fetchImpl:offline?async()=>{throw fail('OFFLINE_ASSET_INVALID','Offline cache failed verification');}:fetchImpl});await extractImpl(asset.path,pin.sha256,join(stage,role),{maxEntries:pin.maxEntries??5000});}
+  for(const role of selectedRoles(manifest)){signal?.throwIfAborted();const pin=manifest.assets[role],cache=join(root,'cache',pin.id+'.asset');if(offline&&pin.source?.type!=='local-archive'&&!await present(cache))throw fail('OFFLINE_ASSET_MISSING','Verified cached '+role+' archive required');const asset=await ensureAsset(pin,{cacheDir:join(root,'cache'),signal,timeoutMs,fetchImpl:offline?async()=>{throw fail('OFFLINE_ASSET_INVALID','Offline cache failed verification');}:fetchImpl});await checkZipInstallPaths(asset.path,root,manifest.version,role);await extractImpl(asset.path,pin.sha256,join(stage,role),{maxEntries:pin.maxEntries??5000});}
   await validateFiles(stage,manifest);signal?.throwIfAborted();
   const destination=join(root,'releases',manifest.version);if(await present(destination))throw fail('RELEASE_EXISTS','Release version already exists; do not overwrite immutable bytes');await rename(stage,destination);stage=null;
   await mkdir(join(root,'data'),{recursive:true});await mkdir(join(root,'bin'),{recursive:true});await mkdir(join(root,'receipts'),{recursive:true});
