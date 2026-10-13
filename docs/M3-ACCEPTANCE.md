@@ -13,7 +13,7 @@ Branch: m3 from wip-2026-10-12-stop (dd4f530).
 | M3-7 | PASS |
 | M3-5 | PASS |
 | M3-3 | PASS |
-| M3-4 | NOT STARTED |
+| M3-4 | PASS |
 | M3-8 | NOT STARTED |
 | M3-9 | NOT STARTED |
 | M3-10 | NOT STARTED |
@@ -241,4 +241,52 @@ Actual output (selected fields):
     "https://web.archive.org/web/20220513001442/https://www.fbi.gov/history/famous-cases/jack-gilbert-graham"
   ]
 }
+```
+
+## M3-4 — PASS
+
+Command: `node --test tests/m3-page-kinds.test.mjs`. One test starts an owned real HTTP origin returning a 403, an empty 200, a JavaScript shell and a readable page. The existing discovery transport seam routes fixture.example to that origin; real extraction, evidence retention, research collection and authenticated API are exercised. This is controlled fault injection, not a claim about live external site availability. Empty/shell originals remain retained with partial completeness and named gaps. A fourth readable page proves continuation. No browser rendering or PDF processing.
+
+```text
+{
+  "status": "SUCCEEDED",
+  "gaps": [
+    {
+      "url": "https://fixture.example/blocked",
+      "code": "HTTP_403"
+    },
+    {
+      "url": "https://fixture.example/empty",
+      "code": "EMPTY_PAGE"
+    },
+    {
+      "url": "https://fixture.example/shell",
+      "code": "JAVASCRIPT_SHELL"
+    }
+  ],
+  "retainedSources": [
+    {
+      "url": "https://fixture.example/empty",
+      "completeness": "partial"
+    },
+    {
+      "url": "https://fixture.example/shell",
+      "completeness": "partial"
+    },
+    {
+      "url": "https://fixture.example/readable",
+      "completeness": "full"
+    }
+  ]
+}
+✔ M3-4 names HTTP 403, empty 200 and JS shell while continuing to retain readable evidence (171.6049ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 748.6646
+
 ```
