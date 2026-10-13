@@ -15,3 +15,7 @@
 | M6-11 | PASS | Final host npm test after all source changes: 126 tests, 126 passed, 0 failed, exit 0. Installed dev.6 PID 30368 exited after its own siftwing.ps1 stop; Get-Process -Id 30368 found no process. Siftwing remains installed (6,382,082,570 bytes) with Siftwing.lnk, Stop Siftwing.lnk and Uninstall Siftwing.lnk. siftwing.ps1 status: STOPPED, pid null, graceful true. Read-only Win32_Process lists for node.exe and python.exe with command line containing AppData\Local\Siftwing\ were both empty (counts 0 and 0). |
 
 The first restricted-shell suite run could not start native service/OCR child processes. The host-access run above completed successfully.
+
+## M6.1
+
+- M6.1-1 PASS: The installed root was in Codex private AppData (C:\Users\scott\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\LocalCache\Local\Siftwing), 6,382,082,570 bytes before. Ran the Windows PowerShell 5.1 command from the Uninstall Siftwing shortcut. It returned DEACTIVATED with dataPreserved true. Private root after: 32,068,171 bytes; data remains. The real Start Menu Siftwing folder has 0 .lnk files.
