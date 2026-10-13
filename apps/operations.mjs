@@ -111,6 +111,7 @@ export const TOOLS = [
   ['research_create', 'Start bounded source research as a durable run. Returns an evidence packet, without AI synthesis.', object({ browser: browserResearch, maxDownloadBytes: downloadBytes, question: str, requirements: { type: 'array', items: str, maxItems: 20 }, seedUrls: { type: 'array', items: str, maxItems: 30 }, maxSearches: { type: 'integer', minimum: 1, maximum: 20 }, maxFetches: { type: 'integer', minimum: 1, maximum: 30 }, deadlineMs: { type: 'integer', minimum: 1000, maximum: 180000 } }, ['question'])],
   ['research_list', 'List durable research runs in the shared run history.', object()],
   ['research_get', 'Inspect durable research progress, budgets, errors and outcome.', object({ runId: id }, ['runId'])],
+  ['research_cancel', 'Cancel research and retain a terminal CANCELLED result.', object({ runId: id }, ['runId'])],
   ['research_pause', 'Pause research and await cancellation of current work, retaining its checkpoint.', object({ runId: id }, ['runId'])],
   ['research_resume', 'Resume paused or interrupted research from its retained checkpoint.', object({ runId: id }, ['runId'])],
   ['research_result', 'Read a retained research packet. Candidate support is heuristic, not semantic fact verification.', object({ runId: id }, ['runId'])],
@@ -246,6 +247,7 @@ export async function executeOperation(platform, name, args = {}, { signal } = {
     case 'research_create': return platform.research.create(args);
     case 'research_list': return platform.research.list ? platform.research.list() : platform.listRuns().filter(run => run.kind === 'research');
     case 'research_get': return platform.research.get(args.runId);
+    case 'research_cancel': return platform.research.cancel(args.runId);
     case 'research_pause': return platform.research.pause(args.runId);
     case 'research_resume': return platform.research.resume(args.runId);
     case 'research_result': return platform.research.result(args.runId);

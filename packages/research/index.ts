@@ -64,7 +64,7 @@ export function createResearchService({platform,discovery,evidenceStore}: any) {
   export(id:string,format='json'){const packet=result(id);if(format==='json')return JSON.stringify(packet,null,2);if(format!=='markdown')throw Error('UNSUPPORTED_EXPORT_FORMAT');return `# ${packet.question}\n\nOutcome: ${packet.outcome}\n\nSemantic support verified: false\n\n${packet.requirements.map((r:any)=>`- ${r.label}: ${r.status}`).join('\n')}\n\n${packet.passages.map((p:any)=>`> ${p.text}\n\n[${p.evidenceId}](${p.url}) offsets ${p.start}–${p.end}`).join('\n\n')}`;},
   async pause(id:string){const state=active.get(id);if(!state)throw Error('RESEARCH_NOT_RUNNING');state.reason='PAUSED';state.controller.abort(Error('Research paused'));await state.done;return get(id);},
   async resume(id:string){if(get(id).status!=='PAUSED')throw Error('RESEARCH_NOT_PAUSED');return start(id);},
-  async cancel(id:string){const run=get(id),state=active.get(id);if(state){state.reason='ABORTED';state.controller.abort(Error('Research cancelled'));await state.done;}else if(['READY','PAUSED'].includes(run.status))platform.save('run',{...run,status:'ABORTED',outcome:'PARTIAL'});return get(id);},
+  async cancel(id:string){const run=get(id),state=active.get(id);if(state){state.reason='CANCELLED';state.controller.abort(Error('Research cancelled'));await state.done;}else if(['READY','PAUSED'].includes(run.status))platform.save('run',{...run,status:'CANCELLED',outcome:'PARTIAL',statusMessage:'Research cancelled',finishedAt:new Date().toISOString()});return get(id);},
   async close(){closed=true;await Promise.all([...active.values()].map(async(state)=>{state.reason='INTERRUPTED';state.controller.abort(Error('Research service stopping'));await state.done;}));},
  };
  platform.research=api;

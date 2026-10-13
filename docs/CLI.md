@@ -40,3 +40,7 @@ CLI behavior assertion RED: 2 tests, 0 passed, 2 failed, 1401.2125 ms (`Siftwing
 Additional actual entrypoint checks initially passed 2/3 and failed 1, 8819.5911 ms, because the new fixture supplied a token shorter than the existing 24-character authentication requirement. Correcting only the fixture token produced 3/3, 9826.3327 ms (`Siftwing-cli-entrypoints-green2.txt`). This fixture correction is not an implementation RED/GREEN claim.
 
 The entrypoint test starts an owned service with an empty temporary data directory, observes unauthenticated HTTP rejection and authenticated health, then uses the real MCP SDK through `cli mcp` to list tools and call the same service. It shuts down its own processes. Other tests inspect exact authenticated command dispatch. These are interface checks, not search quality, OCR quality, synthesis, graceful in-flight Windows shutdown or installed-launcher proof.
+
+## M3 research cancellation
+
+`node apps/cli.mjs research_cancel '{"runId":"YOUR_RUN_ID"}'` cancels research through the same operation as API, MCP (`siftwing_research_cancel`) and the console. The retained terminal status is `CANCELLED`.
