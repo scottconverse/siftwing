@@ -5,12 +5,12 @@ param([ValidateSet('plan','bootstrap')][string]$Mode='plan',[string]$BootstrapRo
 # No Node/Pwsh dependency, PATH mutation, application activation or autostart.
 $ErrorActionPreference='Stop'
 $pin=@{id='node-windows-x64';version='24.21.0';url='https://nodejs.org/dist/v24.21.0/node-v24.21.0-win-x64.zip';bytes=37618919;sha256='158f7685b44de51f6c0df1d153526cbcd3e1bc739a8dfc607721cef75de9e541'}
-function Assert-Regular([string]$Path){$item=Get-Item -LiteralPath $Path;if($item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'BOOTSTRAP_REGULAR_FILE_REQUIRED'}}
+function Assert-Regular([string]$Path){$item=Get-Item -Force -LiteralPath $Path;if($item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'BOOTSTRAP_REGULAR_FILE_REQUIRED'}}
 function Get-Digest([string]$Path){Assert-Regular $Path;$stream=[IO.File]::OpenRead($Path);$hasher=[Security.Cryptography.SHA256]::Create();try{return ([BitConverter]::ToString($hasher.ComputeHash($stream))).Replace('-','').ToLowerInvariant()}finally{$stream.Dispose();$hasher.Dispose()}}
-function Assert-Archive([string]$Path){Assert-Regular $Path;if((Get-Item -LiteralPath $Path).Length -ne $pin.bytes -or (Get-Digest $Path) -cne $pin.sha256){throw 'BOOTSTRAP_CHECKSUM_MISMATCH'}}
+function Assert-Archive([string]$Path){Assert-Regular $Path;if((Get-Item -Force -LiteralPath $Path).Length -ne $pin.bytes -or (Get-Digest $Path) -cne $pin.sha256){throw 'BOOTSTRAP_CHECKSUM_MISMATCH'}}
 if($BootstrapRoot -notmatch '^(?:[A-Za-z]:[\\/]|\\\\[^\\]+\\[^\\]+\\)'){throw 'BOOTSTRAP_ABSOLUTE_ROOT_REQUIRED'}
 $root=[IO.Path]::GetFullPath($BootstrapRoot).TrimEnd('\','/');if($root -eq [IO.Path]::GetPathRoot($root).TrimEnd('\','/')){throw 'BOOTSTRAP_DRIVE_ROOT_DENIED'}
-for($at=$root;$at;$at=[IO.Path]::GetDirectoryName($at)){if(Test-Path -LiteralPath $at){$item=Get-Item -LiteralPath $at;if(!$item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'BOOTSTRAP_REPARSE_ROOT_DENIED'}}}
+for($at=$root;$at;$at=[IO.Path]::GetDirectoryName($at)){if(Test-Path -LiteralPath $at){$item=Get-Item -Force -LiteralPath $at;if(!$item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'BOOTSTRAP_REPARSE_ROOT_DENIED'}}}
 if($Mode -eq 'plan'){@{mode=$Mode;root=$root;pin=$pin;nodeRequired=$false;powershell7Required=$false;automaticStart=$false;applicationReady=$false}|ConvertTo-Json -Depth 5;exit 0}
 $marker=Join-Path $root 'bootstrap-owner.json'
 if(Test-Path -LiteralPath $root){Assert-Regular $marker;$owner=Get-Content -LiteralPath $marker -Raw|ConvertFrom-Json;if($owner.owner -cne 'siftwing-bootstrap' -or $owner.schemaVersion -ne 1){throw 'BOOTSTRAP_UNOWNED_ROOT'}}else{[void][IO.Directory]::CreateDirectory($root);[IO.File]::WriteAllText($marker,'{"owner":"siftwing-bootstrap","schemaVersion":1}')}

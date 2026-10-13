@@ -11,7 +11,7 @@ try {
  if($Sha256 -cnotmatch '^[a-f0-9]{64}$' -or $MaxExpandedBytes -lt 1 -or $MaxExpandedBytes -gt 2147483648 -or $MaxEntries -lt 1 -or $MaxEntries -gt 50000){throw 'INVALID_RUNTIME_PIN'}
  $archivePath=[IO.Path]::GetFullPath($Archive);$destinationPath=[IO.Path]::GetFullPath($Destination)
  if(Test-Path -LiteralPath $destinationPath){throw 'RUNTIME_DESTINATION_EXISTS'}
- $archiveItem=Get-Item -LiteralPath $archivePath
+ $archiveItem=Get-Item -Force -LiteralPath $archivePath
  if($archiveItem.PSIsContainer -or ($archiveItem.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'INVALID_RUNTIME_ARCHIVE'}
  $stream=[IO.File]::Open((Get-IOPath $archivePath),[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
  $hasher=[Security.Cryptography.SHA256]::Create()
@@ -36,7 +36,7 @@ try {
  $parent=[IO.Path]::GetDirectoryName($destinationPath)
  if(!$parent){throw 'INVALID_RUNTIME_DESTINATION'}
  $ancestor=$parent
- while($ancestor){if(Test-Path -LiteralPath $ancestor){$item=Get-Item -LiteralPath $ancestor;if(!$item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'RUNTIME_REPARSE_PARENT_DENIED'}};$ancestor=[IO.Path]::GetDirectoryName($ancestor)}
+ while($ancestor){if(Test-Path -LiteralPath $ancestor){$item=Get-Item -Force -LiteralPath $ancestor;if(!$item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'RUNTIME_REPARSE_PARENT_DENIED'}};$ancestor=[IO.Path]::GetDirectoryName($ancestor)}
  [void][IO.Directory]::CreateDirectory((Get-IOPath $parent))
  $stage=[IO.Path]::Combine($parent,'.siftwing-stage-'+[Guid]::NewGuid().ToString('N'))
  [void][IO.Directory]::CreateDirectory((Get-IOPath $stage))
