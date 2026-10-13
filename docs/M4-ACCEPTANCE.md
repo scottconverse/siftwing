@@ -609,7 +609,7 @@ README current-milestone paragraph and CLI M4 section change as documentation.
 | C — Console withholding fixture | PASS |
 | D — Main path restored | PASS |
 | E — Same everywhere | PASS |
-| F — Suite and process proof | NOT STARTED |
+| F — Suite and process proof | PASS |
 
 ### A — Two real council answers
 
@@ -1069,3 +1069,245 @@ answer text and citation IDs. Pasted narrow recheck:
 ```
 No further review loops. Final suite is rerun because this concrete rule-2 fix
 changed code after the earlier successful suite.
+
+### F — Final scoped suite and process proof
+
+Updated the three existing M4 test files in place. No new test files, no M3 test
+removals, and no package.json test-scope changes. Final scope check confirms
+only the README current-milestone paragraph, the CLI M4 section and this appended
+M4.1 acceptance section changed as documentation. Earlier acceptance content is
+unchanged.
+
+Command (temporary environment applies only to this check):
+```powershell
+$env:TEMP = (Resolve-Path work/m4-data/m4-1).Path + "\test-temp"
+$env:TMP = $env:TEMP
+$env:SIFTWING_PROCESS_LEDGER = (Get-Location).Path + "\work\m4-processes.txt"
+$env:NODE_OPTIONS = "--import=file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/work/m4-data/process-ledger.mjs"
+npm test
+# Get-Process checks every newly recorded PID after the suite exits.
+```
+
+Pasted final output on 74126d6:
+```text
+
+> siftwing@0.1.0-dev.2 test
+> node --test tests/check.test.mjs tests/cli-commands.test.mjs tests/collections.test.ts tests/config-loader.test.mjs tests/config-runtime.test.mjs tests/console-evidence.test.mjs tests/discovery-records.test.mjs tests/discovery-service.test.mjs tests/discovery-sitemap.test.mjs tests/discovery.test.ts tests/download-budget.test.mjs tests/evidence.test.ts tests/extraction-landmark.test.mjs tests/extraction-schema.test.mjs tests/integration.test.mjs tests/m3-cancel.test.mjs tests/m3-limits.test.mjs tests/m3-page-kinds.test.mjs tests/mcp-names.test.mjs tests/platform.test.mjs tests/primegov-acquisition.test.mjs tests/research-budgets.test.mjs tests/research-lifecycle.test.mjs tests/research-outcomes.test.mjs tests/research-passages.test.mjs tests/research-records-canonical.test.mjs tests/research-records-intent.test.mjs tests/research-records.test.mjs tests/research-transports.test.mjs tests/research.test.mjs tests/transports.test.mjs tests/m4-synthesis.test.mjs tests/m4-cancel.test.mjs tests/m4-failures.test.mjs
+
+(node:42896) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ public-tree scanner detects provider credentials without printing their values (0.7598ms)
+✔ public-tree scanner detects private keys but permits credential references (0.5747ms)
+✔ syntax check accepts executable native TypeScript and rejects malformed source (238.1357ms)
+✔ version is local and help advertises every required product CLI verb (758.1223ms)
+✔ serve starts the owned authenticated service and mcp uses that same live service (1724.7442ms)
+✔ product CLI verbs dispatch exact JSON to existing authenticated operations (3171.5433ms)
+✔ retained evidence search indexes late text, returns exact windows and survives restart (34.6525ms)
+✔ named pinned collections retain immutable evidence identities and export offline after restart (40.2998ms)
+✔ retained search locates passages using original Unicode character offsets (23.2139ms)
+✔ explicit bounded TOML policies normalize without defaults, leaking path/content or mutating configuration (151.348ms)
+✔ startup TOML policy reaches shared service consumers and changes only after restart (687.6291ms)
+✔ opening a matched retained source requests its original passage offset (4.1228ms)
+✔ records search uses actual configured catalog and strict bounded POST, retains native provenance and downloads only selected IDs under robots (116.9933ms)
+✔ HTTP 200 CAPTCHA is a blocked engine outcome rather than empty coverage (81.053ms)
+✔ named engine adapters search sequentially and signed pages survive offline restart (87.619ms)
+✔ explicit engine order is preserved and Wikipedia is an opt-in entity signal (58.4062ms)
+✔ one request per host is active and conditional refresh preserves original evidence identity (354.1261ms)
+✔ robots named agent rules block acquisition without fetching disallowed source (84.5333ms)
+✔ strict source guards reject private normalized IPv6 and redirect credentials before network (57.1059ms)
+✔ cancelled source stream is physically cancelled, byte limit is explicit and no evidence is written (115.9168ms)
+✔ explicit schema completion uses the shared broker and rejects controls before acquisition (201.5999ms)
+✔ PDF acquisition retains original bytes for document processing without treating binary content as source passages (51.3072ms)
+✔ fetch retains original bytes and full text before excerpts; extraction reads retained source offline (68.1758ms)
+✔ caller schema extraction shares strict operation validation and retained evidence without network (66.0253ms)
+✔ failed general discovery hands explicit Longmont intent to bounded retained sitemap candidates (113.5015ms)
+✔ discovery uses Wigolo reciprocal rank fusion and deduplicates per engine (1.545ms)
+✔ explicit attachment bytes are guarded, cache-checked and durably propagated through ordinary/native research (362.8124ms)
+✔ evidence acquisition persists separate raw and extracted hashes and pages offline after restart (43.6729ms)
+✔ evidence get and page detect modified extracted text without matching stored hash (83.693ms)
+✔ evidence rejects forged, expired, wrong-scope cursors and detects raw-byte corruption (78.1074ms)
+✔ primary landmark retains conditional introduction beside a larger article and table (25.1379ms)
+✔ deterministic schema fields require locally valid types and unique exact retained leaf bindings (50.2563ms)
+✔ explicit schema completion preserves deterministic fields and bounds protocol repair, grounding and settlement (27.7662ms)
+✔ real acquired Actor source becomes retained evidence and resolves after offline service restart (1394.6677ms)
+{"via":"API","status":"CANCELLED","elapsedMs":1399,"lateResultChanged":false}
+{"via":"CLI","status":"CANCELLED","elapsedMs":1434,"lateResultChanged":false}
+{"via":"MCP","status":"CANCELLED","elapsedMs":1409,"lateResultChanged":false}
+✔ M3-6 research_cancel is shared, bounded, terminal and rejects late search results (5261.4221ms)
+{
+  "status": "SUCCEEDED",
+  "gaps": [
+    {
+      "url": "https://fixture.example/redirect",
+      "code": "SSRF_DENIED"
+    },
+    {
+      "url": "https://fixture.example/big",
+      "code": "BODY_LIMIT"
+    },
+    {
+      "url": "https://fixture.example/slow",
+      "code": "TIMEOUT"
+    }
+  ],
+  "budget": {
+    "deadlineMs": 15000,
+    "requestTimeoutMs": 7000,
+    "requestBudgetScope": "logical searches and source fetches; robots checks and bounded redirects are additional requests",
+    "maxDownloadBytes": 1024,
+    "maxSearches": 1,
+    "maxFetches": 3,
+    "searchesUsed": 1,
+    "fetchesUsed": 3,
+    "remainingMs": 7897
+  },
+  "privateTargetRequested": false,
+  "streamClosed": true,
+  "sentBytes": 1536
+}
+✔ M3-11 private redirects, streaming byte limits and timeouts are recorded in a bounded research result (7361.3392ms)
+{
+  "status": "SUCCEEDED",
+  "gaps": [
+    {
+      "url": "https://fixture.example/blocked",
+      "code": "HTTP_403"
+    },
+    {
+      "url": "https://fixture.example/empty",
+      "code": "EMPTY_PAGE"
+    },
+    {
+      "url": "https://fixture.example/shell",
+      "code": "JAVASCRIPT_SHELL"
+    }
+  ],
+  "retainedSources": [
+    {
+      "url": "https://fixture.example/empty",
+      "completeness": "partial"
+    },
+    {
+      "url": "https://fixture.example/shell",
+      "completeness": "partial"
+    },
+    {
+      "url": "https://fixture.example/readable",
+      "completeness": "full"
+    }
+  ]
+}
+✔ M3-4 names HTTP 403, empty 200 and JS shell while continuing to retain readable evidence (304.8419ms)
+{"via":"API","status":"CANCELLED","elapsedMs":7,"lateResultChanged":false,"researchChanged":false}
+{"via":"CLI","status":"CANCELLED","elapsedMs":326,"lateResultChanged":false,"researchChanged":false}
+{"via":"MCP","status":"CANCELLED","elapsedMs":25,"lateResultChanged":false,"researchChanged":false}
+✔ M4 cancel is terminal within 5 seconds through API CLI MCP; late output cannot change it (1557.393ms)
+{"case":"down","status":"FAILED","failure":"GATEWAY_UNAVAILABLE","researchChanged":false,"dispatched":1}
+{"case":"401","status":"FAILED","failure":"GATEWAY_UNAUTHORIZED","researchChanged":false,"dispatched":1}
+{"case":"budget","status":"FAILED","failure":"PROMPT_BUDGET","researchChanged":false,"dispatched":0}
+{"case":"malformed","status":"FAILED","failure":"MALFORMED_MODEL_OUTPUT","researchChanged":false,"dispatched":2}
+{"case":"timeout","status":"TIMED-OUT","failure":"TIMEOUT","researchChanged":false,"dispatched":1}
+{"case":"401 during first route registration","status":"FAILED","failure":"GATEWAY_UNAUTHORIZED","crashed":false}
+✔ M4 gateway down, 401, prompt budget, malformed output and timeout are named and preserve M3 (268.7018ms)
+✔ M4.1 admits a plain sentence with an exact quote and withholds failed rules (12.4438ms)
+ℹ {"answer":"The Council meets on Tuesdays at 7pm.","quote":"Council 😊 meets on Tuesdays at 7pm.","withheld":[{"text":"The Council meets on Tuesdays at 9pm.","quote":"Council 😊 meets on Tuesdays at 7pm.","passageId":"P1","status":"WITHHELD","reason":"FACTS_NOT_IN_QUOTE","missingFacts":["9pm."]},{"text":"Agendas are published online.","quote":"Agendas are published online.","passageId":"unknown","status":"WITHHELD","reason":"QUOTE_NOT_FOUND"},{"text":"Agendas are published online.","quote":"Agendas are published online.","status":"WITHHELD","reason":"NO_CITATION"}]}
+✔ M4.1 all-withheld output is empty with an explicit reason (1.5853ms)
+✔ M4.1 does not shorten a claim to evade the 150-word answer limit (2.017ms)
+✔ M4.1 uses the specified normalization for times dates and dollar amounts (2.9115ms)
+✔ M4.1 checks capitalized names against quote source title and question (1.5686ms)
+✔ M4.1 preserves numeric signs and checks a capitalized name after a numeric first word (1.4955ms)
+ℹ {"signedAmount":"FACTS_NOT_IN_QUOTE","nameAfterYear":"NAMES_NOT_IN_CONTEXT"}
+✔ real MCP HTTP catalog advertises documented Siftwing names once and shares dispatch with canonical legacy calls (412.0231ms)
+✔ prefixed direct search cancellation reaches actual fixture work through HTTP and stdio (580.171ms)
+✔ documented extract/research/status/cancel verbs dispatch their shared operations without native work (63.8721ms)
+✔ real stdio and HTTP catalogs match and stdio dispatches prefixed and raw tools through authenticated canonical HTTP (988.2332ms)
+✔ Actor registry is persistent across restart (55.6132ms)
+✔ Actor run refuses changed source revision (61.7336ms)
+✔ native Actor registration rejects unsupported runtime settings and secrets (19.907ms)
+✔ a pending webhook survives restart and retries the same delivery to a real receiver (2907.9252ms)
+✔ forced supervisor death stops live Actor and its child, restart marks interrupted run (1096.198ms)
+✔ abort and timeout stop live Actor and its child without late writes (4589.0751ms)
+✔ schedule fires once and webhook outbox retries after restart (519.2795ms)
+✔ schedule disables across restart, skips overlapping work and atomically retains pending dispatch (1027.1843ms)
+✔ real Apify Actor persists dataset, records and task after restart (476.442ms)
+✔ PrimeGov schedule records retain bytes, explicit dates and document relationships; empty and malformed are distinct (92.3319ms)
+✔ PrimeGov portal HTML stays partial even when menu and form text are long (83.5857ms)
+✔ research collector does not fetch when all remaining fetch budget is reserved for another requirement (61.8465ms)
+✔ unexpected restart conservatively expires elapsed deadline without new network work (72.9167ms)
+✔ research refuses requirement support referencing absent retained evidence (40.6796ms)
+✔ research resumes after shutdown with prior acquired evidence and physical pause/cancel (140.5932ms)
+✔ research active deadline budget persists across pause and resume (3056.2287ms)
+✔ direct Platform close physically interrupts active research before closing its shared database (48.079ms)
+✔ generic year-end document relation persists from the current parent when download exceeds the bound (82.3918ms)
+✔ generic collector follows ordinary documents without specializing page headings into legal searches (76.996ms)
+✔ document follow-through uses remaining allowance and traverses generic portal attachment links (173.7204ms)
+✔ partial sitemap discovery stays PARTIAL even when the acquired page satisfies its requirement (46.1508ms)
+✔ attachment discovery uses the exact new acquisition rather than an older same-URL record (67.7953ms)
+✔ seed source evidence is retained but failed discovery prevents COMPLETE and preserves engine receipts (48.5462ms)
+✔ partial source matching all requirements remains PARTIAL (45.2551ms)
+✔ repeated failing discovery does not evade the physical search-call budget (42.5712ms)
+✔ explicit seed source is acquired before ranked alternatives consume the fetch budget (46.6114ms)
+✔ requirement tracks preserve explicit question context for municipal discovery (2.1177ms)
+✔ research passage offsets match retained source after trimming whitespace (1.7067ms)
+✔ research uses generic planning unless legal mode is explicitly requested (2.027ms)
+✔ bounded passages retain complete Markdown destinations and do not clip links at the character budget (2.0882ms)
+✔ paragraph context preserves conditional openings and later authority facts within existing bounds (0.4548ms)
+✔ collector-canonical native URL resolves only its pinned record identity and preserves the native download route (3.3281ms)
+✔ meeting and agenda discovery does not become a proceedings-only records search (3.1311ms)
+✔ bounded research selects catalogue-confirmed native records, retains PDF/provenance offline and preserves failed discovery gaps (146.5377ms)
+✔ HTTP discovery operations dispatch to the shared service and enforce enum/integer bounds (125.278ms)
+✔ HTTP research controls share durable runs and return honest partial packets (64.7205ms)
+✔ real MCP exposes discovery/research and sends invalid inputs as tool errors (105.8103ms)
+✔ named collections retain searchable evidence and export it offline across the same HTTP contract (55.6861ms)
+✔ MCP cancellation aborts direct discovery work rather than merely dropping the caller response (79.7697ms)
+✔ real reused discovery/research services expose full retained evidence through HTTP and MCP offline (140.2921ms)
+✔ generic default question preserves late named subject within the query character allowance (2.2548ms)
+✔ generic research query preserves custom requirement after a long question and unrelated context (1.1643ms)
+✔ research surface tokens prevent substring navigation from consuming the only acquisition (60.4708ms)
+✔ research persists shared runs, captures full evidence and exports exact supported passages without synthesis (51.8076ms)
+✔ HTTP enforces auth/origin, validates arguments and exposes console without secrets (464.7093ms)
+✔ HTTP Actor execution returns persistent dataset and abort controls same run (1273.4807ms)
+✔ real MCP SDK initialization, tools/list, calls and errors over Streamable HTTP (64.2783ms)
+✔ HTTP evidence import preserves raw bytes and signed offline pagination (46.9142ms)
+✔ HTTP Actor fetch imports actual source bytes into retained evidence automatically (490.7706ms)
+✔ real MCP SDK stdio proxy and CLI access the same authenticated platform (656.9474ms)
+ℹ tests 99
+ℹ suites 0
+ℹ pass 99
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12234.7946
+NPM_TEST_EXIT=0 DURATION_MS=12676
+
+```
+
+Every M4.1 standalone server was started with a recorded PID and port:
+38180 and replacement 55680 on port 4321, fixture 65840 on port 4323. Each was
+stopped only by its recorded PID and Get-Process returned not found. MCP helper
+19160 was recorded and verified gone. Both suite runs recorded their own
+listeners and stdio helpers; every newly recorded PID was verified absent.
+The ledger remains work/m4-processes.txt. No gateway service was stopped or changed.
+
+Final required process-list command:
+```powershell
+$remaining = @(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq "node.exe" -and $_.CommandLine -match "apps[\\/]server\.mjs" } | Select-Object ProcessId,CommandLine)
+ConvertTo-Json -InputObject $remaining
+```
+Pasted output:
+```json
+[]
+```
+
+Scratch after all services/tests exited:
+```json
+{"path":"work/m4-data","files":410,"bytes":9476509,"MiB":9.038}
+```
+
+All six pass lines complete. Rule 2 was preserved and the demonstrated sign/
+first-word holes were tightened. No question-specific model instructions.
+Active execution observed from 04:04:23 to 04:42:35 UTC, about 38 minutes;
+within the 90-minute total and 30-minute no-progress limits. No defect needed
+more than one corrective attempt. No pushes, subagents, package builds, extra
+model routes or old-spec document reads. No further work remains in this slice.
