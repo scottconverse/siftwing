@@ -1,6 +1,6 @@
 # Siftwing
 
-**Current milestone: M3 — model-free web research.** Use the console Research workspace to ask a question, read retained sources and export evidence. API, CLI and MCP share the same service. See [M3 acceptance](docs/M3-ACCEPTANCE.md) for the twelve checks and results. Legacy features documented below are outside M3.
+**Current milestone: M4 — cited answers over finished M3 research.** In the Research workspace, finish research, then press **Create cited answer**. Every accepted claim quotes retained text and opens its passage; unmatched claims are withheld. API, CLI and MCP use the same service. M3 research still runs without a model. See [M3 acceptance](docs/M3-ACCEPTANCE.md), [M4 acceptance](docs/M4-ACCEPTANCE.md) and [CLI instructions](docs/CLI.md). Other legacy features below remain deferred.
 
 Siftwing is a personal research and Actor platform built by reusing code from **Wagalo, Wigolo, and Crawlee Cloud**. It connects retained evidence with reusable collection jobs and exposes those jobs through a local console, HTTP API, CLI, and MCP.
 
@@ -18,7 +18,7 @@ The native Actor profile executes explicitly registered local code with the curr
 
 1. Clone this repository and change into its directory.
 2. Run `npm ci`.
-3. Run `npm test` for the active M3 suite. Deferred OCR, model, hardware, installer, host integration and other legacy test files remain on disk but are excluded from this command; the exact list is recorded in M3 acceptance.
+3. Run `npm test` for the active M3 plus M4 suite. Deferred OCR, model, hardware, installer, host integration and other legacy test files remain on disk but are excluded from this command; the exact list is recorded in M3 acceptance.
 4. Run `npm start` and open `http://127.0.0.1:4310`.
 5. Read the locally generated `.siftwing/api-token` file and enter its value in the console's connection field. In **Research workspace**, enter a question, press **Start research**, inspect progress, click **Read retained source**, and export the result. This path never calls an AI model.
 

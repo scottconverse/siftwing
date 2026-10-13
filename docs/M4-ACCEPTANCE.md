@@ -16,7 +16,7 @@ This file is also the compact execution note; no old handoff/log/status docs rea
 | M4-3 Honest gaps | PASS |
 | M4-4 Cancel | PASS |
 | M4-5 Failure kinds | PASS |
-| M4-6 Console | NOT STARTED |
+| M4-6 Console | PASS |
 | M4-7 Same everywhere | NOT STARTED |
 | M4-8 Scoped suite | NOT STARTED |
 
@@ -222,3 +222,61 @@ Pasted output:
 Retry ledger: all behavior assertions passed initially, but fixture cleanup lacked
 research.close; one correction added the fixture method and the check passed.
 No broker or deferred-feature repairs. Next: M4-6.
+
+## M4-6 — Console
+
+Actual Codex in-app browser at http://127.0.0.1:4321, using only the isolated
+M4 service. Enter its local service token and Connect. In Research workspace:
+select the completed council-meeting question, Inspect research, Create cited
+answer. Observe progress and completion. Click Source 1 to open the exact retained
+passage in a dialog; close it. Export answer JSON. Download completed and the
+actual file was parsed to confirm it contains the answer and every citation.
+The browser-managed download was collected into work/m4-data/downloads;
+work/m4-data/console-answer.json is the validation copy. No gateway key entered
+in the browser. No browser errors observed.
+
+Pasted console output:
+```text
+The City Clerk collects the list(s) right before the meeting begins at 7:00 p.m.[Source 1]
+
+There are various ways to view the livestream of the City Council meetings: * Via the [Interactive Agenda on the City’s Agenda Management Portal](https://longmont.primegov.com/public/portal). This method allows you to view the video, agenda and associated meeting materials in one window.[Source 1]
+
+Withheld claims
+No claims withheld.
+
+Retained passage
+https://longmontcolorado.gov/government/city-council-meetings/ · E485f00e1-f8f2-445f-85ee-c22db8b273bb · offsets 13712–13792
+The City Clerk collects the list(s) right before the meeting begins at 7:00 p.m.
+
+Exported answer and citations as one JSON file.
+```
+
+Parsed download:
+```json
+{
+  "jobId": "734f10d9-c8b3-431b-8cfd-2aafdcbaf903",
+  "status": "SUCCEEDED",
+  "claims": 2,
+  "citations": 2,
+  "withheld": 0,
+  "words": 56,
+  "reportedModel": "gpt-6.1-sol"
+}
+```
+
+Five screenshots in work/m4-data/screenshots:
+
+1. [Start/progress](../work/m4-data/screenshots/01-progress.jpg)
+2. [Completed answer and source buttons](../work/m4-data/screenshots/02-answer.jpg)
+3. [Opened retained passage](../work/m4-data/screenshots/03-passage.jpg)
+4. [Withholding list and terminal console cancellation](../work/m4-data/screenshots/04-withheld.jpg)
+5. [JSON export confirmation](../work/m4-data/screenshots/05-export.jpg)
+
+Also pressed Create cited answer, then Cancel answer during live generation.
+Observed CANCELLED, disabled cancel control and no retained answer. After reloading
+updated progress handling, the status remained CANCELLED with its named reason.
+New frontend code keeps terminal errors and export confirmation visible across polls.
+
+Process ledger: old owned PID 53768 stopped by that recorded PID and Get-Process
+returned not found; replacement PID 628, same port 4321, recorded at start.
+No product check failures or corrections in this row. Next: M4-7.

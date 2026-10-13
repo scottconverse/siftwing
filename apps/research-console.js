@@ -56,7 +56,62 @@ async function inspectResearch() {
   for (const failure of ledger.fetches || []) if (String(failure.evidenceId).startsWith('ERROR:')) message(panel, `Source acquisition failed: ${failure.evidenceId} · ${failure.canonicalUrl}`);
   const details = document.createElement('details'); const summary = document.createElement('summary'); summary.textContent = 'Inspect complete retained packet'; const pre = document.createElement('pre'); pre.textContent = JSON.stringify(researchPacket, null, 2); details.append(summary, pre); panel.append(details);
   $('researchPacket').replaceChildren(panel);
+  await refreshM4Answer(run);
 }
+
+let m4ResearchId, m4JobId, m4RenderedId;
+function m4Button(id,disabled) { $(id).dataset.stateDisabled=String(disabled);$(id).disabled=disabled; }
+async function refreshM4Answer(researchRun) {
+  if(m4ResearchId!==researchRun.id) {
+    m4ResearchId=researchRun.id;m4JobId=null;m4RenderedId=null;
+    $('m4Answer').replaceChildren();$('m4Withheld').textContent='No answer generated yet.';
+    $('m4Progress').textContent='Ready after research finishes.';
+    const jobs=await call('synthesis_list');
+    m4JobId=jobs.filter(job=>job.researchRunId===m4ResearchId).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))[0]?.id;
+  }
+  let job=m4JobId?await call('synthesis_get',{runId:m4JobId}):null;
+  m4Button('m4Synthesize',researchRun.status!=='SUCCEEDED'||job?.status==='RUNNING');
+  m4Button('m4Cancel',job?.status!=='RUNNING');m4Button('m4Export',!job||job.status==='RUNNING');
+  if(!job)return;
+  if(job.status==='RUNNING'){$('m4Progress').textContent='Generating cited answer through the Codex OAuth gateway…';return;}
+  if(m4RenderedId===job.id)return;
+  const result=await call('synthesis_result',{runId:job.id});
+  m4RenderedId=job.id;
+  const answer=document.createElement('div');
+  for(const claim of result.claims||[]) {
+    const p=document.createElement('p'),text=document.createElement('span');text.textContent=claim.text;p.append(text);
+    for(const [index,citation] of (claim.citations||[]).entries()) {
+      const button=document.createElement('button');button.className='m4-citation';button.textContent=`[Source ${index+1}]`;button.title=`${citation.evidenceId} · offsets ${citation.start}–${citation.end}`;
+      button.onclick=async()=>{try {
+        const page=await call('evidence_page',{evidenceId:citation.evidenceId,offset:citation.start,size:citation.end-citation.start});
+        $('m4PassageMeta').textContent=`${citation.sourceUrl} · ${citation.evidenceId} · offsets ${citation.start}–${citation.end}`;
+        $('m4PassageText').textContent=page.text;$('m4PassageDialog').showModal();
+      }catch(error){$('m4Progress').textContent=error.message;}};p.append(button);
+    }
+    answer.append(p);
+  }
+  if(!result.claims?.length)message(answer,result.emptyReason||'No answer retained.');
+  $('m4Answer').replaceChildren(answer);
+  const withheld=document.createElement('div');
+  for(const claim of result.withheld||[])message(withheld,`WITHHELD: ${claim.text} (${claim.reason==='ANSWER_WORD_BUDGET'?'Answer word limit':'No matching retained passage'})`);
+  if(!result.withheld?.length)message(withheld,'No claims withheld.');
+  $('m4Withheld').replaceChildren(withheld);
+  $('m4Progress').textContent=result.error?`${job.status} · ${result.error.code}: ${result.error.message}`:`${job.status} · ${result.wordCount??0} words · ${result.status}`;
+}
+
+action('m4Synthesize',async()=>{
+  if(!researchSelected)throw Error('Select a finished research run first');
+  const selected=researchSelected;
+  $('m4Progress').textContent='Starting cited answer through the Codex OAuth gateway…';
+  const job=await call('synthesis_create',{researchRunId:selected});
+  if(job.ok===false){$('m4Progress').textContent=`${job.error.code}: ${job.error.message}`;return;}
+  if(researchSelected!==selected)return;
+  m4ResearchId=selected;m4JobId=job.id;m4RenderedId=null;$('m4Answer').replaceChildren();$('m4Withheld').textContent='Waiting for model claims…';
+  await refreshM4Answer(await call('research_get',{runId:selected}));
+});
+action('m4Cancel',async()=>{if(!m4JobId)throw Error('No synthesis is running');await call('synthesis_cancel',{runId:m4JobId});m4RenderedId=null;await refreshM4Answer(await call('research_get',{runId:researchSelected}));});
+action('m4Export',async()=>{if(!m4JobId)throw Error('Create a cited answer first');download(await call('synthesis_export',{runId:m4JobId,format:'json'}),`siftwing-answer-${m4JobId}.json`,'json');$('m4Progress').textContent='Exported answer and citations as one JSON file.';});
+action('m4PassageClose',async()=>$('m4PassageDialog').close());
 function download(value, filename, format) {
   const text = typeof value === 'string' ? value : value?.body ?? JSON.stringify(value, null, 2);
   const url = URL.createObjectURL(new Blob([text], { type: format === 'json' ? 'application/json' : 'text/markdown' }));

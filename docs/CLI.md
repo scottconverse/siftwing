@@ -48,3 +48,49 @@ The entrypoint test starts an owned service with an empty temporary data directo
 M3 engine controls: `[discovery] disabled_engines = ["duckduckgo"]` in the selected data directory's `siftwing.toml` reports that engine as unavailable and allows other configured engines to continue. Restart the service after editing configuration.
 
 M3 collections: `collection_pin_source` takes `collectionId`, `evidenceId` and `pinned`. `cache_cleanup {}` clears disposable discovery indexes and preserves retained evidence and collections.
+
+## M4 cited answers
+
+Start the server with `SIFTWING_SECRET_M4_GATEWAY` in its environment. On this
+machine, the authorized gateway guide identifies the existing local client key:
+
+```powershell
+$env:SIFTWING_SECRET_M4_GATEWAY = (Get-Content -LiteralPath 'C:\Users\scott\Documents\Codex\2026-10-11\files-pasted-by-the-user-yes\work\cliproxyapi\client-key.txt' -Raw).Trim()
+npm start
+```
+
+The gateway URL is fixed to `http://127.0.0.1:8317/v1` and the model alias to
+`codex-oauth-gpt-6.1-sol`. The application reads only its environment for the
+credential. Do not put it in JSON arguments, source, configuration or receipts.
+No alternate route or fallback is used. The gateway forwards to the existing
+Codex OAuth account; source passages are sent through that approved route.
+
+From another terminal using the same Siftwing service data directory and URL:
+
+```powershell
+node apps/cli.mjs synthesis_create '{"researchRunId":"YOUR_FINISHED_RESEARCH_RUN"}'
+node apps/cli.mjs synthesis_get '{"runId":"RETURNED_SYNTHESIS_RUN"}'
+node apps/cli.mjs synthesis_result '{"runId":"RETURNED_SYNTHESIS_RUN"}'
+node apps/cli.mjs synthesis_cancel '{"runId":"RETURNED_SYNTHESIS_RUN"}'
+node apps/cli.mjs synthesis_export '{"runId":"RETURNED_SYNTHESIS_RUN","format":"json"}'
+node apps/cli.mjs evidence_page '{"evidenceId":"CITATION_EVIDENCE_ID","offset":0,"size":100}'
+```
+
+`routeId` is optional; the service registers and retains the approved gateway
+route on first use. An explicit route must identify that same gateway/model.
+Results contain `answer`, `claims[].citations[]` with `evidenceId`, `start`, `end`
+and exact text, `withheld` claims with their text and reason, and the invocation
+receipt's reported model, usage and duration. Answers have at most 300 words.
+Accepted text consists of exact retained excerpts; paraphrases without an exact
+match are withheld. An all-withheld result has an empty answer and an explicit
+reason. This verifies passage linkage, not the underlying source's truth.
+
+Cancellation immediately commits `CANCELLED`; late generation cannot change it.
+Gateway, authentication, timeout, prompt-budget and model-output errors are named
+failures. The research result remains independently readable.
+
+API: POST `/v1/tools/synthesis_create` (and the other canonical operation names).
+MCP: `siftwing_synthesis_create`, `siftwing_synthesis_get`,
+`siftwing_synthesis_result`, `siftwing_synthesis_cancel`, `siftwing_synthesis_export`.
+The console's Research workspace has **Create cited answer**, **Cancel answer**,
+clickable source citations, a withholding list and **Export answer JSON**.
