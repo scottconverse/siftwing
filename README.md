@@ -16,6 +16,8 @@ The native Actor profile executes explicitly registered local code with the curr
 
 ## Install on Windows
 
+Double-click `Install-Siftwing.cmd` from File Explorer; an install started from inside a packaged app (for example the Codex app) goes to that app's private copy of AppData and the Start Menu shortcuts will not find it.
+
 Open the reviewed local release kit and double-click `Install-Siftwing.cmd`. The installer puts the app in `%LOCALAPPDATA%\Siftwing` and adds **Siftwing**, **Stop Siftwing** and **Uninstall Siftwing** to the Start Menu. Click **Siftwing** to start the local service and open its console with the local token filled in. Use **Stop Siftwing** when finished. **Uninstall Siftwing** removes the program files and shortcuts but keeps research data and configuration for a later reinstall.
 
 For the approved gateway, the installer must be given `-GatewayKeyFile` with the path to the existing key file during install or upgrade. On this machine that file is `<path to your gateway key file>`. The config stores only its path; the installed service reads the key when it starts. The [M6 Install instructions](docs/CLI.md#m6-install) show the installer arguments and rollback command.
