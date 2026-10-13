@@ -65,6 +65,23 @@ async function inspectResearch() {
 }
 
 let m4ResearchId, m4JobId, m4RenderedId;
+const m4DocumentChoices=new Map();
+async function refreshM4Documents() {
+  const eligible=new Set(researchPacket?.evidenceIds||[]);
+  const jobs=(await call('document_list')).filter(job=>job.status==='SUCCEEDED'&&['COMPLETE','PARTIAL'].includes(job.outcome)&&eligible.has(job.evidenceId));
+  const ids=new Set(jobs.map(job=>job.id));for(const id of m4DocumentChoices.keys())if(!ids.has(id))m4DocumentChoices.delete(id);
+  const list=document.createElement('div');
+  for(const job of jobs){
+    const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.style.width='auto';check.dataset.documentRunId=job.id;
+    if(!m4DocumentChoices.has(job.id))m4DocumentChoices.set(job.id,job.input?.ocr===false&&[...m4DocumentChoices.values()].filter(Boolean).length<4);
+    check.checked=m4DocumentChoices.get(job.id);
+    check.onchange=()=>{if(check.checked&&[...m4DocumentChoices.values()].filter(Boolean).length>=4){check.checked=false;$('m4Progress').textContent='Choose at most four completed PDFs.';return;}m4DocumentChoices.set(job.id,check.checked);};
+    label.append(check,document.createTextNode(` ${job.sourceUrl||job.evidenceId} · ${job.outcome} · ${job.input?.ocr===false?'text layer':'OCR needs review'} · ${job.id.slice(0,8)}`));list.append(label);
+  }
+  if(!jobs.length)message(list,'No completed PDF jobs for this research.');
+  $('m4Documents').replaceChildren(list);
+}
+function m4SynthesisArgs(researchRunId,documentRunIds){return documentRunIds.length?{researchRunId,documentRunIds,maxCharsPerSource:12000}:{researchRunId};}
 // Display-only formatting keeps a raw UTF-16 position for every visible
 // character, so highlighting still follows the original retained offsets.
 function displayM4Text(container,raw,quoteStart=-1,quoteEnd=-1) {
@@ -91,12 +108,13 @@ function displayM4Text(container,raw,quoteStart=-1,quoteEnd=-1) {
 function m4Button(id,disabled) { $(id).dataset.stateDisabled=String(disabled);$(id).disabled=disabled; }
 async function refreshM4Answer(researchRun) {
   if(m4ResearchId!==researchRun.id) {
-    m4ResearchId=researchRun.id;m4JobId=null;m4RenderedId=null;
+    m4ResearchId=researchRun.id;m4JobId=null;m4RenderedId=null;m4DocumentChoices.clear();
     $('m4Answer').replaceChildren();$('m4Withheld').textContent='No answer generated yet.';
     $('m4Progress').textContent='Ready after research finishes.';
     const jobs=await call('synthesis_list');
     m4JobId=jobs.filter(job=>job.researchRunId===m4ResearchId).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))[0]?.id;
   }
+  await refreshM4Documents();
   let job=m4JobId?await call('synthesis_get',{runId:m4JobId}):null;
   m4Button('m4Synthesize',researchRun.status!=='SUCCEEDED'||job?.status==='RUNNING');
   m4Button('m4Cancel',job?.status!=='RUNNING');m4Button('m4Export',!job||job.status==='RUNNING');
@@ -140,7 +158,9 @@ action('m4Synthesize',async()=>{
   if(!researchSelected)throw Error('Select a finished research run first');
   const selected=researchSelected;
   $('m4Progress').textContent='Starting cited answer through the Codex OAuth gateway…';
-  const job=await call('synthesis_create',{researchRunId:selected});
+  const documents=[...m4DocumentChoices].filter(([,checked])=>checked).map(([id])=>id);
+  if(documents.length>4)throw Error('Choose at most four completed PDFs');
+  const job=await call('synthesis_create',m4SynthesisArgs(selected,documents));
   if(job.ok===false){$('m4Progress').textContent=`${job.error.code}: ${job.error.message}`;return;}
   if(researchSelected!==selected)return;
   m4ResearchId=selected;m4JobId=job.id;m4RenderedId=null;$('m4Answer').replaceChildren();$('m4Withheld').textContent='Waiting for model claims…';
