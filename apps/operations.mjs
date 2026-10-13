@@ -5,6 +5,14 @@ import Ajv from 'ajv';
 import { createStatusProjection } from '../packages/diagnostics/status.mjs';
 import { createDiagnostics } from '../packages/diagnostics/index.mjs';
 export const VERSION = packageInfo.version;
+export function interleaveEvidenceResults(web,pdf,limit){
+ const results=[];let a=0,b=0;
+ while(results.length<limit&&(a<web.length||b<pdf.length)){
+  if(a<web.length)results.push(web[a++]);
+  if(results.length<limit&&b<pdf.length)results.push(pdf[b++]);
+ }
+ return results;
+}
 const object = (properties = {}, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
 const str = { type: 'string', minLength: 1 };
 const id = { ...str, pattern: '^[A-Za-z0-9_-]+$' };
@@ -255,7 +263,7 @@ export async function executeOperation(platform, name, args = {}, { signal } = {
     case 'research_result': return platform.research.result(args.runId);
     case 'research_export': return platform.research.export(args.runId, args.format ?? 'json');
     case 'evidence_list': return platform.evidenceStore.list();
-    case 'evidence_search': { const options={limit:args.limit??10,collectionId:args.collectionId};return [...platform.evidenceStore.search(args.query,options),...(platform.documentJobs?.search?.(args.query,options)??[])].slice(0,options.limit); }
+    case 'evidence_search': { const options={limit:args.limit??10,collectionId:args.collectionId},web=platform.evidenceStore.search(args.query,options),pdf=platform.documentJobs?.search?.(args.query,options)??[];return interleaveEvidenceResults(web,pdf,options.limit); }
     case 'collection_create': return platform.evidenceStore.createCollection(args);
     case 'collection_get': return platform.evidenceStore.getCollection(args.collectionId);
     case 'collection_list': return platform.evidenceStore.listCollections();
