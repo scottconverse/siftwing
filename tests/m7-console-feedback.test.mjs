@@ -13,7 +13,7 @@ function localConsole(){
   const name=request.url==='/'?'console.html':request.url?.slice(1);
   if(!['console.html',...scripts].includes(name)){response.writeHead(404).end();return;}
   response.setHeader('content-type',name.endsWith('.js')?'text/javascript':'text/html');
-  response.setHeader('content-security-policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'");
+  response.setHeader('content-security-policy',"default-src 'self'; script-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'");
   response.end(readFileSync(join('apps',name)));
  });
  return server;
