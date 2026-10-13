@@ -30,7 +30,7 @@
     "documentArtifacts": "documents",
     "documentArtifactManifest": "application/packages/documents/artifacts-manifest.json"
   },
-  "documentArtifactManifestSha256": "9525eac339e20794231fe5ef2a7563b8ffe88b7056c94536d4016b028bd6a62d",
+  "documentArtifactManifestSha256": "f4939011bf98aeaca0aa3b87e179d35fa2e2e94ac65677417eec0ce2ba4dfe54",
   "readinessGaps": [
     "Review relocatable isolated Python ZIP including exact baseline dependency bytes; existing work venv is not a relocatable release",
     "Publish reviewed application ZIP with locked production Node dependencies and license notices; no npm install fallback",
