@@ -9,7 +9,7 @@ Budget: 4 active hours, 40 minutes per row, stop after 30 minutes without progre
 | M5-2 | PASS | Three scanned pages with text and images |
 | M5-3 | PASS | Real retained PDF, OCR A then embedded B |
 | M5-4 | PASS | Search completed document text with page provenance |
-| M5-5 | PENDING | Console PDF processing and page view |
+| M5-5 | PASS | Console PDF processing and page view |
 | M5-6 | PENDING | ABORTED within five seconds; both Python PIDs absent |
 | M5-7 | PENDING | Gateway cited PDF answer |
 | M5-8 | PENDING | Unreviewed OCR omitted; verified span available |
@@ -590,3 +590,89 @@ Search reads confirmed completed document results alongside the existing source 
   "mcpPid": 63584
 }
 ```
+
+## M5-5
+
+Observed research Process PDF button with OCR toggle. The console-created real job completed with 13 extracted text-layer pages. The request omitted maxPages and timeoutSecs; the shared service used 600 seconds. A nonempty zero deadline was rejected before job creation. Every page offers the retained text and original page image; Cancel is present.
+
+```json
+{
+  "status": "PASS",
+  "runId": "7b92a89f-857c-4e0d-87d2-7d4072e501f0",
+  "input": {
+    "evidenceId": "E2a5c005b-dc40-4883-96f0-c1a532edd24c",
+    "ocr": false
+  },
+  "serviceTimeoutSecs": 600,
+  "pages": [
+    {
+      "page": 1,
+      "outcome": "extracted"
+    },
+    {
+      "page": 2,
+      "outcome": "extracted"
+    },
+    {
+      "page": 3,
+      "outcome": "extracted"
+    },
+    {
+      "page": 4,
+      "outcome": "extracted"
+    },
+    {
+      "page": 5,
+      "outcome": "extracted"
+    },
+    {
+      "page": 6,
+      "outcome": "extracted"
+    },
+    {
+      "page": 7,
+      "outcome": "extracted"
+    },
+    {
+      "page": 8,
+      "outcome": "extracted"
+    },
+    {
+      "page": 9,
+      "outcome": "extracted"
+    },
+    {
+      "page": 10,
+      "outcome": "extracted"
+    },
+    {
+      "page": 11,
+      "outcome": "extracted"
+    },
+    {
+      "page": 12,
+      "outcome": "extracted"
+    },
+    {
+      "page": 13,
+      "outcome": "extracted"
+    }
+  ],
+  "screenshots": [
+    "M5-5-button.jpg",
+    "M5-5-progress.jpg",
+    "M5-5-pages.jpg",
+    "M5-5-page-view.jpg"
+  ],
+  "invalidNonemptyDeadlineRejected": true,
+  "pageViewImageLoaded": true
+}
+```
+
+![M5-5-button.jpg](../work/m5-data/M5-5-button.jpg)
+
+![M5-5-progress.jpg](../work/m5-data/M5-5-progress.jpg)
+
+![M5-5-pages.jpg](../work/m5-data/M5-5-pages.jpg)
+
+![M5-5-page-view.jpg](../work/m5-data/M5-5-page-view.jpg)

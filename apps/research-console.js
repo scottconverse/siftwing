@@ -4,6 +4,7 @@ let researchPacket;
 let sourceEvidence;
 let pollingResearch = false;
 const sourceRecords = new Map();
+const pdfOcrChoices = new Map();
 const lines = id => $(id).value.split('\n').map(value => value.trim()).filter(Boolean);
 function message(container, text) { const p = document.createElement('p'); p.textContent = text; container.append(p); }
 async function inspectEvidence(id, offset = 0) { sourceEvidence = id; $('evidenceId').value = id; try { showEvidence(await call('evidence_page', { evidenceId: id, offset, size: 2000 })); $('evidenceOutput').scrollIntoView({ block: 'nearest' }); } catch (error) { status(error.message, true); } }
@@ -16,6 +17,10 @@ async function renderSources(container, ids) {
     const link = document.createElement('a'); link.href = source.finalUrl || source.sourceUrl; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = source.sourceUrl; article.append(link);
     message(article, `${id} · retrieved ${source.retrievedAt} · ${source.sourceCompleteness} source extraction`);
     const button = document.createElement('button'); button.textContent = 'Read retained source'; button.onclick = () => inspectEvidence(id); article.append(button);
+    if (source.contentType?.split(';')[0].trim().toLowerCase() === 'application/pdf') {
+      const label=document.createElement('label'),ocr=document.createElement('input');ocr.type='checkbox';ocr.checked=pdfOcrChoices.get(id)??true;ocr.style.width='auto';ocr.onchange=()=>pdfOcrChoices.set(id,ocr.checked);label.append(ocr,document.createTextNode(' Use CPU OCR'));article.append(label);
+      const process=document.createElement('button');process.textContent='Process PDF';process.onclick=async()=>{process.disabled=true;try{await startRetainedPdf(id,ocr.checked);}catch(error){status(error.message,true);}finally{process.disabled=false;}};article.append(process);
+    }
     container.append(article);
   }
 }
@@ -178,5 +183,5 @@ async function inspectCollection() { const id = $('collections').value; if (!id)
 action('collectionInspect', inspectCollection);
 action('collectionPin', async () => { const collection = await call('collection_get', { collectionId: $('collections').value }); await call('collection_pin', { collectionId: collection.id, pinned: !collection.pinned }); await inspectCollection(); });
 for (const [button, format] of [['collectionJson', 'json'], ['collectionMarkdown', 'markdown']]) action(button, async () => { const collectionId = $('collections').value; if (!collectionId) throw new Error('Select a collection first'); download(await call('collection_export', { collectionId, format }), `siftwing-collection-${collectionId}.${format === 'json' ? 'json' : 'md'}`, format); });
-for (const [button, all] of [['evidenceSearch', false], ['evidenceSearchAll', true]]) action(button, async () => { const collectionId = $('collections').value; if (!all && !collectionId) throw new Error('Select a collection first'); const matches = await call('evidence_search', { query: $('evidenceQuery').value, limit: 10, ...(!all ? { collectionId } : {}) }); const panel = document.createElement('div'); if (!matches.length) message(panel, 'No retained passage matches found.'); for (const match of matches) { message(panel, match.snippet || match.text || JSON.stringify(match)); message(panel, `${match.sourceUrl} · ${match.evidenceId} · offsets ${match.start}–${match.end} · retrieved ${match.retrievedAt}`); const button = document.createElement('button'); button.textContent = 'Read matched source'; button.onclick = () => inspectEvidence(match.evidenceId || match.id, match.start ?? 0); panel.append(button); } $('collectionResults').replaceChildren(panel); });
+for (const [button, all] of [['evidenceSearch', false], ['evidenceSearchAll', true]]) action(button, async () => { const collectionId = $('collections').value; if (!all && !collectionId) throw new Error('Select a collection first'); const matches = await call('evidence_search', { query: $('evidenceQuery').value, limit: 10, ...(!all ? { collectionId } : {}) }); const panel = document.createElement('div'); if (!matches.length) message(panel, 'No retained passage matches found.'); for (const match of matches) { message(panel, match.snippet || match.text || JSON.stringify(match)); message(panel, `${match.sourceUrl} · ${match.evidenceId}${match.documentId?` · page ${match.page} · ${match.method}`:''} · offsets ${match.start}–${match.end} · retrieved ${match.retrievedAt}`); const button = document.createElement('button'); button.textContent = 'Read matched source'; button.onclick = () => match.documentRunId ? openDocumentPage(match.documentRunId,match.page).catch(error=>status(error.message,true)) : inspectEvidence(match.evidenceId || match.id, match.start ?? 0); panel.append(button); } $('collectionResults').replaceChildren(panel); });
 setInterval(() => { if (connected && document.visibilityState === 'visible') refreshResearch().catch(error => status(error.message, true)); }, 2000);
