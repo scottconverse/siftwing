@@ -608,7 +608,7 @@ README current-milestone paragraph and CLI M4 section change as documentation.
 | B — New budget research | PASS |
 | C — Console withholding fixture | PASS |
 | D — Main path restored | PASS |
-| E — Same everywhere | NOT STARTED |
+| E — Same everywhere | PASS |
 | F — Suite and process proof | NOT STARTED |
 
 ### A — Two real council answers
@@ -934,3 +934,96 @@ SERVER_SYNTHESIS_WIRING_MATCHES_MAIN_PLUS_M4_OPTION
 Original synthesis_create description restored with one added sentence about
 the default gateway route. Main malformed-output and cancellation error wording
 is preserved on the non-M4 synthesis path. Initial check passed. Next: E.
+
+### E — Same everywhere rerun once
+
+Command:
+```powershell
+node work/m4-data/same-everywhere.mjs
+```
+Ran the existing script exactly once, unchanged, against the M4.1 server. It
+creates fresh API/MCP answers, reads retained CLI/console results and compares
+complete retained results across transports. Additionally compared the fresh
+M4.1 CLI and console answers from A with those new API/MCP citation IDs.
+All four fresh M4.1 generations cite the same evidence ID.
+
+Pasted script output and fresh-generation comparison:
+```text
+{
+  "status": "PASS",
+  "researchRunId": "R3aaedd79-3e07-485a-b887-a59a94ea412c",
+  "createdThrough": {
+    "CLI": {
+      "jobId": "20932f41-751c-40da-8a11-c87dc0854fa6",
+      "evidenceIds": [
+        "E485f00e1-f8f2-445f-85ee-c22db8b273bb"
+      ],
+      "reportedModel": "gpt-6.1-sol"
+    },
+    "console": {
+      "jobId": "734f10d9-c8b3-431b-8cfd-2aafdcbaf903",
+      "evidenceIds": [
+        "E485f00e1-f8f2-445f-85ee-c22db8b273bb"
+      ],
+      "reportedModel": "gpt-6.1-sol"
+    },
+    "API": {
+      "jobId": "97055528-38a9-4dc5-a133-3962d0356f01",
+      "evidenceIds": [
+        "E485f00e1-f8f2-445f-85ee-c22db8b273bb"
+      ],
+      "reportedModel": "gpt-6.1-sol"
+    },
+    "MCP": {
+      "jobId": "5199067a-4441-4cde-8459-4faea297b713",
+      "evidenceIds": [
+        "E485f00e1-f8f2-445f-85ee-c22db8b273bb"
+      ],
+      "reportedModel": "gpt-6.1-sol"
+    }
+  },
+  "sameRetainedRun": "734f10d9-c8b3-431b-8cfd-2aafdcbaf903",
+  "completeResultsEqualAcross": [
+    "API",
+    "CLI",
+    "MCP",
+    "console JSON export"
+  ],
+  "researchChanged": false
+}
+
+{
+  "CLI": {
+    "jobId": "8ccac252-af5a-4bd7-8109-78e4539870ff",
+    "evidenceIds": [
+      "E485f00e1-f8f2-445f-85ee-c22db8b273bb"
+    ],
+    "reportedModel": "gpt-6.1-sol"
+  },
+  "console": {
+    "jobId": "d7658876-39da-47c7-be80-1a3ace633876",
+    "evidenceIds": [
+      "E485f00e1-f8f2-445f-85ee-c22db8b273bb"
+    ],
+    "reportedModel": "gpt-6.1-sol"
+  },
+  "API": {
+    "jobId": "97055528-38a9-4dc5-a133-3962d0356f01",
+    "evidenceIds": [
+      "E485f00e1-f8f2-445f-85ee-c22db8b273bb"
+    ],
+    "reportedModel": "gpt-6.1-sol"
+  },
+  "MCP": {
+    "jobId": "5199067a-4441-4cde-8459-4faea297b713",
+    "evidenceIds": [
+      "E485f00e1-f8f2-445f-85ee-c22db8b273bb"
+    ],
+    "reportedModel": "gpt-6.1-sol"
+  }
+}
+EXIT_VERIFIED PID=19160 Get-Process=NOT_FOUND
+```
+
+MCP helper PID recorded at start and verified absent after SDK close. Initial
+check passed. Next: F, final npm test and process proof.
