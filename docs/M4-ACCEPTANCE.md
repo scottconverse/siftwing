@@ -17,7 +17,7 @@ This file is also the compact execution note; no old handoff/log/status docs rea
 | M4-4 Cancel | PASS |
 | M4-5 Failure kinds | PASS |
 | M4-6 Console | PASS |
-| M4-7 Same everywhere | NOT STARTED |
+| M4-7 Same everywhere | PASS |
 | M4-8 Scoped suite | NOT STARTED |
 
 ## M4-1 — Gateway reachable
@@ -280,3 +280,67 @@ New frontend code keeps terminal errors and export confirmation visible across p
 Process ledger: old owned PID 53768 stopped by that recorded PID and Get-Process
 returned not found; replacement PID 628, same port 4321, recorded at start.
 No product check failures or corrections in this row. Next: M4-7.
+
+## M4-7 — Same everywhere
+
+Command:
+```powershell
+node work/m4-data/same-everywhere.mjs
+```
+Reuses the real CLI and console generation evidence, then creates answers over
+the same completed research through HTTP API and the actual cli mcp stdio proxy.
+All four answers use the approved gateway and have the same citation evidence IDs.
+Additionally reads the exact console-produced synthesis run through API, CLI and
+MCP and compares the entire result against its actual downloaded JSON.
+The research packet is compared before and after and remains identical.
+Pasted output:
+```json
+{
+  "status": "PASS",
+  "researchRunId": "R3aaedd79-3e07-485a-b887-a59a94ea412c",
+  "createdThrough": {
+    "CLI": {
+      "jobId": "20932f41-751c-40da-8a11-c87dc0854fa6",
+      "evidenceIds": [
+        "E485f00e1-f8f2-445f-85ee-c22db8b273bb"
+      ],
+      "reportedModel": "gpt-6.1-sol"
+    },
+    "console": {
+      "jobId": "734f10d9-c8b3-431b-8cfd-2aafdcbaf903",
+      "evidenceIds": [
+        "E485f00e1-f8f2-445f-85ee-c22db8b273bb"
+      ],
+      "reportedModel": "gpt-6.1-sol"
+    },
+    "API": {
+      "jobId": "65683783-331d-4fc9-bfcb-ab1341c71ffb",
+      "evidenceIds": [
+        "E485f00e1-f8f2-445f-85ee-c22db8b273bb"
+      ],
+      "reportedModel": "gpt-6.1-sol"
+    },
+    "MCP": {
+      "jobId": "f3dcc782-6b00-4239-bbe6-3580a6021ad8",
+      "evidenceIds": [
+        "E485f00e1-f8f2-445f-85ee-c22db8b273bb"
+      ],
+      "reportedModel": "gpt-6.1-sol"
+    }
+  },
+  "sameRetainedRun": "734f10d9-c8b3-431b-8cfd-2aafdcbaf903",
+  "completeResultsEqualAcross": [
+    "API",
+    "CLI",
+    "MCP",
+    "console JSON export"
+  ],
+  "researchChanged": false
+}
+```
+
+```text
+EXIT_VERIFIED PID=61052 Get-Process=NOT_FOUND
+```
+MCP helper PID recorded at start with PORT=stdio and verified gone after close.
+Initial check passed; no corrections. Next: M4-8, final scoped suite.
