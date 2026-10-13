@@ -42,7 +42,7 @@ if($Mode -in @('install','upgrade')){
  foreach($name in @('Manage-Siftwing.ps1','Bootstrap-Siftwing.ps1','Expand-VerifiedRuntime.ps1','Open-Siftwing.ps1','Uninstall-Siftwing.ps1','windows.mjs','zip-paths.mjs','assets.mjs','owned-lock.mjs','lifecycle.mjs','runtime-host.mjs','windows-release.json')){
   $source=Join-Path $PSScriptRoot $name;$target=Join-Path $installer $name
   if(!(Test-Path -LiteralPath $source)){throw "INSTALLER_SCRIPT_MISSING: $name"}
-  if(!(Test-Path -LiteralPath $target) -or (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash -cne (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash){Copy-Item -LiteralPath $source -Destination $target}
+  if(!(Test-Path -LiteralPath $target) -or [Convert]::ToBase64String([IO.File]::ReadAllBytes($source)) -cne [Convert]::ToBase64String([IO.File]::ReadAllBytes($target))){Copy-Item -LiteralPath $source -Destination $target}
  }
  [void][IO.Directory]::CreateDirectory([IO.Path]::GetFullPath($ShortcutFolder))
  $shell=New-Object -ComObject WScript.Shell
