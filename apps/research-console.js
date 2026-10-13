@@ -16,10 +16,10 @@ async function renderSources(container, ids) {
     const title = document.createElement('h3'); title.textContent = source.title || source.finalUrl || source.sourceUrl; article.append(title);
     const link = document.createElement('a'); link.href = source.finalUrl || source.sourceUrl; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = source.sourceUrl; article.append(link);
     message(article, `${id} · retrieved ${source.retrievedAt} · ${source.sourceCompleteness} source extraction`);
-    const button = document.createElement('button'); button.textContent = 'Read retained source'; button.onclick = () => inspectEvidence(id); article.append(button);
+    const button = document.createElement('button'); button.textContent = 'Read retained source'; article.append(button); bindFeedback(button, () => inspectEvidence(id), `read-source-${id}`);
     if (source.contentType?.split(';')[0].trim().toLowerCase() === 'application/pdf') {
       const label=document.createElement('label'),ocr=document.createElement('input');ocr.type='checkbox';ocr.checked=pdfOcrChoices.get(id)??true;ocr.style.width='auto';ocr.onchange=()=>pdfOcrChoices.set(id,ocr.checked);label.append(ocr,document.createTextNode(' Use CPU OCR'));article.append(label);
-      const process=document.createElement('button');process.textContent='Process PDF';process.onclick=async()=>{process.disabled=true;try{await startRetainedPdf(id,ocr.checked);}catch(error){status(error.message,true);}finally{process.disabled=false;}};article.append(process);
+      const process=document.createElement('button');process.textContent='Process PDF';article.append(process);bindFeedback(process,()=>startRetainedPdf(id,ocr.checked),`process-pdf-${id}`);
     }
     container.append(article);
   }
@@ -130,7 +130,7 @@ async function refreshM4Answer(researchRun) {
       const method=citation.channel==='ocr'?'OCR':'text layer';
       if(citation.documentRunId)p.append(document.createTextNode(` Page ${citation.page} · ${method} `));
       const button=document.createElement('button');button.className='m4-citation';button.textContent='[Source]';button.title=`${citation.evidenceId}${citation.documentRunId?` · page ${citation.page} · ${method}`:''} · offsets ${citation.start}–${citation.end}`;
-      button.onclick=async()=>{try {
+      p.append(button);bindFeedback(button,async()=>{try {
         if(citation.documentRunId){
           const page=await call('document_page',{runId:citation.documentRunId,page:citation.page}),passage=page.passages.find(p=>p.method===citation.channel&&p.start<=citation.start&&p.end>=citation.end);
           if(!passage||passage.text.slice(citation.start-passage.start,citation.end-passage.start)!==citation.quote)throw Error('Cited document quote no longer resolves');
@@ -141,7 +141,7 @@ async function refreshM4Answer(researchRun) {
         const page=await call('evidence_page',{evidenceId:citation.evidenceId,offset,size:end-offset});
         $('m4PassageMeta').textContent=`${citation.sourceUrl} · ${citation.evidenceId} · offsets ${citation.start}–${citation.end}`;
         displayM4Text($('m4PassageText'),page.text,citation.start-page.start,citation.end-page.start);$('m4PassageDialog').showModal();
-      }catch(error){$('m4Progress').textContent=error.message;}};p.append(button);
+      }catch(error){$('m4Progress').textContent=error.message;throw error;}},`m4-source-${citation.evidenceId}-${citation.start}-${index}`);
     }
     answer.append(p);
   }
@@ -182,7 +182,7 @@ action('sourceSearch', async () => {
     const panel = document.createElement('div');
     const items = result.results || result.items || [];
     if (!items.length) message(panel, 'No source listings returned. Inspect engine outcomes for empty, blocked or failed engines.');
-    for (const item of items) { const article = document.createElement('article'); const title = document.createElement('h3'); title.textContent = item.title || item.url; article.append(title); message(article, item.snippet || 'No snippet supplied.'); message(article, item.url); const button = document.createElement('button'); button.textContent = 'Acquire this source'; button.onclick = () => { $('sourceUrl').value = item.url; $('sourceFetch').click(); }; article.append(button); panel.append(article); }
+    for (const item of items) { const article = document.createElement('article'); const title = document.createElement('h3'); title.textContent = item.title || item.url; article.append(title); message(article, item.snippet || 'No snippet supplied.'); message(article, item.url); const button = document.createElement('button'); button.textContent = 'Acquire this source'; article.append(button); bindFeedback(button, () => { $('sourceUrl').value = item.url; $('sourceFetch').click(); }, `acquire-${item.url}`); panel.append(article); }
     $('sourceResults').replaceChildren(panel); status(`Returned ${items.length} source listings; sources must be acquired separately.`);
   } catch (error) { $('sourceResults').textContent = `Search failed: ${error.message}`; throw error; }
 });
@@ -211,5 +211,5 @@ async function inspectCollection() { const id = $('collections').value; if (!id)
 action('collectionInspect', inspectCollection);
 action('collectionPin', async () => { const collection = await call('collection_get', { collectionId: $('collections').value }); await call('collection_pin', { collectionId: collection.id, pinned: !collection.pinned }); await inspectCollection(); });
 for (const [button, format] of [['collectionJson', 'json'], ['collectionMarkdown', 'markdown']]) action(button, async () => { const collectionId = $('collections').value; if (!collectionId) throw new Error('Select a collection first'); download(await call('collection_export', { collectionId, format }), `siftwing-collection-${collectionId}.${format === 'json' ? 'json' : 'md'}`, format); });
-for (const [button, all] of [['evidenceSearch', false], ['evidenceSearchAll', true]]) action(button, async () => { const collectionId = $('collections').value; if (!all && !collectionId) throw new Error('Select a collection first'); const matches = await call('evidence_search', { query: $('evidenceQuery').value, limit: 10, ...(!all ? { collectionId } : {}) }); const panel = document.createElement('div'); if (!matches.length) message(panel, 'No retained passage matches found.'); for (const match of matches) { message(panel, match.snippet || match.text || JSON.stringify(match)); message(panel, `${match.sourceUrl} · ${match.evidenceId}${match.documentId?` · page ${match.page} · ${match.method}`:''} · offsets ${match.start}–${match.end} · retrieved ${match.retrievedAt}`); const button = document.createElement('button'); button.textContent = 'Read matched source'; button.onclick = () => match.documentRunId ? openDocumentPage(match.documentRunId,match.page).catch(error=>status(error.message,true)) : inspectEvidence(match.evidenceId || match.id, match.start ?? 0); panel.append(button); } $('collectionResults').replaceChildren(panel); });
+for (const [button, all] of [['evidenceSearch', false], ['evidenceSearchAll', true]]) action(button, async () => { const collectionId = $('collections').value; if (!all && !collectionId) throw new Error('Select a collection first'); const matches = await call('evidence_search', { query: $('evidenceQuery').value, limit: 10, ...(!all ? { collectionId } : {}) }); const panel = document.createElement('div'); if (!matches.length) message(panel, 'No retained passage matches found.'); for (const match of matches) { message(panel, match.snippet || match.text || JSON.stringify(match)); message(panel, `${match.sourceUrl} · ${match.evidenceId}${match.documentId?` · page ${match.page} · ${match.method}`:''} · offsets ${match.start}–${match.end} · retrieved ${match.retrievedAt}`); const button = document.createElement('button'); button.textContent = 'Read matched source'; panel.append(button); bindFeedback(button, () => match.documentRunId ? openDocumentPage(match.documentRunId,match.page) : inspectEvidence(match.evidenceId || match.id, match.start ?? 0), `read-match-${match.evidenceId || match.id}-${match.start ?? 0}`); } $('collectionResults').replaceChildren(panel); });
 setInterval(() => { if (connected && document.visibilityState === 'visible') refreshResearch().catch(error => status(error.message, true)); }, 2000);
