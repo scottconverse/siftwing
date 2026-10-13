@@ -110,3 +110,69 @@ MCP: `siftwing_synthesis_create`, `siftwing_synthesis_get`,
 `siftwing_synthesis_result`, `siftwing_synthesis_cancel`, `siftwing_synthesis_export`.
 The console's Research workspace has **Create cited answer**, **Cancel answer**,
 clickable source citations, a withholding list and **Export answer JSON**.
+
+## M5 PDFs and OCR
+
+Research retains original PDF bytes with empty evidence text. On a retained PDF
+source, **Process PDF** starts the shared document service with an OCR toggle.
+The console shows the conversion stage, then every page's method and outcome;
+each page opens its text and original rendered image. New button requests omit
+page and deadline limits unless explicitly entered. The document service defaults
+to 500 pages and 600 seconds; explicit shorter limits remain supported.
+
+The existing private Python runtime runs Docling and RapidOCR on CPU, one document
+job at a time, with the unchanged 4 GiB worker RSS cap. Set these environment
+variables before starting the server to override the defaults:
+
+```powershell
+$env:SIFTWING_DOCUMENT_MIN_FREE_GB = '6'
+$env:SIFTWING_DOCUMENT_THREADS = '8'
+```
+
+The first value is the minimum available physical memory reserve in GiB. A memory
+refusal reports the actual free memory and required reserve. The second controls
+Docling's CPU threads and the four native thread environment settings. No engine,
+model, package installation or stronger OCR route is selected by PDF processing.
+
+Canonical operations work through the existing CLI against the running service:
+
+```powershell
+npm run cli -- document_create '{"evidenceId":"E...","ocr":true}'
+npm run cli -- document_get '{"runId":"document-job-id"}'
+npm run cli -- document_result '{"runId":"document-job-id"}'
+npm run cli -- document_page '{"runId":"document-job-id","page":13}'
+npm run cli -- document_page_image '{"runId":"document-job-id","page":13}'
+npm run cli -- evidence_search '{"query":"retained page phrase"}'
+npm run cli -- document_cancel '{"runId":"document-job-id"}'
+npm run cli -- synthesis_create '{"researchRunId":"R...","documentRunIds":["document-job-id"],"maxCharsPerSource":12000}'
+npm run cli -- synthesis_result '{"runId":"synthesis-job-id"}'
+```
+
+Document jobs finish with execution status `SUCCEEDED` and a `COMPLETE` or
+`PARTIAL` result. The ledger retains extracted, uncertain, failed and skipped
+pages. `document_page_image` returns the original page rendering as PNG base64.
+Search reads completed document passages without copying their text into the
+evidence table. PDF search hits include `documentId`, `documentRunId`, `page`,
+`method` (`text-layer` or `ocr`) and canonical document offsets. Cancellation
+settles the existing worker tree and returns `ABORTED`; progress retains the
+actual Python worker PID while the job is running.
+
+M5 allows baseline `documentRunIds` on the default gateway route, superseding
+their M4 exclusion above. Other routes and enhancement jobs keep their existing
+main path. The approved gateway and its environment-only secret remain unchanged.
+The answer still contains at most 150 words in plain sentences, each backed by an
+exact verbatim quote and citation. A normalized fact token may now occur in the
+research question as well as the quote; the other admission rules and WITHHELD
+reasons are unchanged. PDF citations include the page and method and open the
+page text with the quote highlighted, without an image overlay.
+
+OCR never contributes supported facts automatically. Use **Review retained OCR**
+to compare an exact span with its original page image and record a
+`verified-exact` review, reviewer identity and kind, and checked critical values.
+Only that current hash-bound span becomes eligible on an explicit new synthesis;
+all remaining OCR ranges stay omitted. An uncertain page remains uncertain.
+An all-withheld model answer is empty with its reason. These controls do not
+certify a source's truth or the model's interpretation.
+
+API uses POST `/v1/tools/<operation>` with the same JSON. MCP prefixes the same
+operation names with `siftwing_`; it calls the same service as the console and CLI.
