@@ -26,7 +26,7 @@ export function createDocumentJobs({platform,documents,evidenceStore}:any){
   const timer=setTimeout(()=>{state.reason='TIMED-OUT';controller.abort(Object.assign(Error('Document deadline exceeded'),{code:'TIMEOUT'}));},(input.timeoutSecs??600)*1000);
   state.done=Promise.resolve().then(async()=>{
    try{
-    const output=await documents.process(input,{signal:controller.signal,runId:id,onProgress:(event:any)=>{const run=get(id);if(!controller.signal.aborted)platform.save('run',{...run,progress:{stage:event.stage,page:event.page,totalPages:event.totalPages,updatedAt:new Date().toISOString()}});}});
+    const output=await documents.process(input,{signal:controller.signal,runId:id,onProgress:(event:any)=>{const run=get(id);if(!controller.signal.aborted)platform.save('run',{...run,progress:{stage:event.stage,page:event.page,totalPages:event.totalPages,pid:event.pid??run.progress?.pid,updatedAt:new Date().toISOString()}});}});
     controller.signal.throwIfAborted();const retained=retainOutput(output);storeOutput(get(id),retained);platform.save('run',{...get(id),status:'SUCCEEDED',outcome:retained.status,documentId:retained.documentId,finishedAt:new Date().toISOString(),progress:{stage:'finished'}});
    }catch(error:any){
     let receipt;

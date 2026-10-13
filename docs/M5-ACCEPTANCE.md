@@ -10,7 +10,7 @@ Budget: 4 active hours, 40 minutes per row, stop after 30 minutes without progre
 | M5-3 | PASS | Real retained PDF, OCR A then embedded B |
 | M5-4 | PASS | Search completed document text with page provenance |
 | M5-5 | PASS | Console PDF processing and page view |
-| M5-6 | PENDING | ABORTED within five seconds; both Python PIDs absent |
+| M5-6 | PASS | ABORTED within five seconds; both Python PIDs absent |
 | M5-7 | PENDING | Gateway cited PDF answer |
 | M5-8 | PENDING | Unreviewed OCR omitted; verified span available |
 | M5-9 | PENDING | Final scoped suite and three empty process lists |
@@ -676,3 +676,24 @@ Observed research Process PDF button with OCR toggle. The console-created real j
 ![M5-5-pages.jpg](../work/m5-data/M5-5-pages.jpg)
 
 ![M5-5-page-view.jpg](../work/m5-data/M5-5-page-view.jpg)
+
+## M5-6
+
+The existing worker taskkill /PID /T settlement is unchanged. Both launcher and actual progress-event child PID were recorded before cancellation.
+
+```json
+{
+  "status": "PASS",
+  "runId": "9c22c88c-4ab1-4f04-8fd5-cf89c9796717",
+  "cancelledStatus": "ABORTED",
+  "cancelMs": 493,
+  "progressBeforeCancel": {
+    "stage": "import-numpy",
+    "pid": 63264,
+    "updatedAt": "2026-10-13T06:27:31.058Z"
+  },
+  "launcherPid": 47944,
+  "childPid": 63264,
+  "processProof": "Get-Process -Id 47944 failed: process absent\r\nGet-Process -Id 63264 failed: process absent\r\n"
+}
+```
