@@ -605,7 +605,7 @@ README current-milestone paragraph and CLI M4 section change as documentation.
 | Pass line | Status |
 |---|---|
 | A — Two real council answers | PASS |
-| B — New budget research | NOT STARTED |
+| B — New budget research | PASS |
 | C — Console withholding fixture | NOT STARTED |
 | D — Main path restored | NOT STARTED |
 | E — Same everywhere | NOT STARTED |
@@ -779,3 +779,41 @@ passed initially. The admission unit check found the dollar-token regex included
 sentence-final punctuation; one correction removed that punctuation from the
 raw token. Its normalized value and the admission rule are unchanged. All five
 M4.1 admission tests then passed. No rule 2 weakening.
+
+### B — One new budget research job
+
+Command:
+```powershell
+node work/m4-data/m4-1/budget-check.mjs
+```
+Created exactly one new M3 research job with the required question. Used the
+known primary council page as a seed and ordinary bounded M3 discovery. The
+retained packet did not support a budget-decision answer; the real gateway
+returned no claims. An empty answer is explicitly permitted by B. This is not
+a claim that the council made no decision. No factual claim was admitted.
+
+Pasted answer, every admitted claim/quote, withheld list and provider usage:
+```json
+{
+  "status": "PASS",
+  "question": "What did the Longmont City Council decide about the 2027 budget?",
+  "researchRunId": "R78c40b57-b48b-4b4e-a7c8-daaa493c27de",
+  "researchStatus": "SUCCEEDED",
+  "sourceCount": 1,
+  "synthesisRunId": "537207a5-54ce-4e4f-8662-efc985bab461",
+  "answer": "",
+  "emptyReason": "No model claims passed quote, fact and name admission; the answer is empty.",
+  "admitted": [],
+  "withheld": [],
+  "reportedModel": "gpt-6.1-sol",
+  "usage": {
+    "inputTokens": 2582,
+    "outputTokens": 8,
+    "cacheReadTokens": 0,
+    "cacheWriteTokens": null,
+    "reasoningTokens": 0,
+    "totalTokens": 2590
+  }
+}
+```
+Initial check passed; no corrections. Next: C.
