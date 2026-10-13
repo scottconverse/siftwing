@@ -29,5 +29,6 @@ test('PowerShell manager creates three shortcuts in explicit test folder and rem
   assert.equal(existsSync(join(root,'installer','Manage-Siftwing.ps1')),true);
   run('uninstall');for(const name of ['Siftwing','Stop Siftwing','Uninstall Siftwing'])assert.equal(existsSync(join(shortcuts,name+'.lnk')),false,name);
   assert.equal(existsSync(join(root,'installer','Manage-Siftwing.ps1')),true);
+  run('install');for(const name of ['Siftwing','Stop Siftwing','Uninstall Siftwing'])assert.equal(existsSync(join(shortcuts,name+'.lnk')),true,'reinstall '+name);
  }finally{assert.ok(temp.startsWith(scratch+sep));rmSync(temp,{recursive:true});}
 });
