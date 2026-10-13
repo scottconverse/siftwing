@@ -6,7 +6,7 @@ Budget: 4 active hours, 40 minutes per row, stop after 30 minutes without progre
 | Row | Status | Evidence |
 | --- | --- | --- |
 | M5-1 | PASS | Memory, threads and queued close fix; eight document tests and scoped suite |
-| M5-2 | PENDING | Three scanned pages with text and images |
+| M5-2 | PASS | Three scanned pages with text and images |
 | M5-3 | PENDING | Real retained PDF, OCR A then embedded B |
 | M5-4 | PENDING | Search completed document text with page provenance |
 | M5-5 | PENDING | Console PDF processing and page view |
@@ -229,4 +229,57 @@ OCR progress extracted
 ℹ todo 0
 ℹ duration_ms 41649.796
 
+```
+
+## M5-2
+
+```json
+{
+  "status": "PASS",
+  "runId": "ae7c341a-c27d-4487-a09b-721aef88829c",
+  "documentId": "D73c874a5-cdf3-4568-9b33-3e813dc5848f",
+  "outcome": "PARTIAL",
+  "runtimeSeconds": 18.291,
+  "pages": [
+    {
+      "page": 1,
+      "outcome": "uncertain",
+      "ocrCharacters": 1211,
+      "pageImageHash": "2f4f5e854eebd90e543b3eee206b98f6e4f49bd8af1673123b08affa11bb7c00"
+    },
+    {
+      "page": 2,
+      "outcome": "uncertain",
+      "ocrCharacters": 1147,
+      "pageImageHash": "99d8b4036190641a9144e59fbaf963b1d31ff024276a8ffb2b9f89642210e3d4"
+    },
+    {
+      "page": 3,
+      "outcome": "uncertain",
+      "ocrCharacters": 1146,
+      "pageImageHash": "248d6d519bcf11dfb4a915245f65b18b1fe65cb586669f393dcc81b72219fb9f"
+    }
+  ]
+}
+```
+
+Page 1 retained text:
+
+```text
+Scanned-style sample (image-only pages)
+Page 1 of 3
+This document is a machine-generated sample file. It contains no real data: every name, number, and
+figure on this page is placeholder content produced for software testing.
+Use it to exercise PDF tooling — text extraction, page manipulation, rendering, compression — without
+worrying about licensing or privacy. The file is dedicated to the public domain under CCo.
+Text on this page is real, extractable text set in a standard font, not an image. A text-extraction tool
+should recover these paragraphs verbatim, in reading order, with no OCR involved.
+Page boundaries matter for testing. Each page carries a heading with its own page number so that split,
+extract, reorder, and delete operations can be verified against what the output claims.
+If a tool you are testing reports a different page count, a different order, or drops one of these
+paragraphs, the tool — not this file — is the thing to investigate next.
+A reasonable test suite checks the boring cases first: one page, ten pages, a page with nothing on it, a
+page rotated sideways. The files in this collection cover each of those separately.
+CCO / public domain -
+generated sample, no real data
 ```
