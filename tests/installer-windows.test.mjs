@@ -30,5 +30,6 @@ test('PowerShell manager creates three shortcuts in explicit test folder and rem
   run('uninstall');for(const name of ['Siftwing','Stop Siftwing','Uninstall Siftwing'])assert.equal(existsSync(join(shortcuts,name+'.lnk')),false,name);
   assert.equal(existsSync(join(root,'installer','Manage-Siftwing.ps1')),true);
   run('install');for(const name of ['Siftwing','Stop Siftwing','Uninstall Siftwing'])assert.equal(existsSync(join(shortcuts,name+'.lnk')),true,'reinstall '+name);
+  const linkPath=join(shortcuts,'Siftwing.lnk').replaceAll("'","''");const target=execFileSync('powershell.exe',['-NoProfile','-Command',`$l=(New-Object -ComObject WScript.Shell).CreateShortcut('${linkPath}');$l.TargetPath`],{encoding:'utf8'}).trim();assert.equal(existsSync(target),true,'Start Menu target must exist after reinstall');
  }finally{assert.ok(temp.startsWith(scratch+sep));rmSync(temp,{recursive:true});}
 });

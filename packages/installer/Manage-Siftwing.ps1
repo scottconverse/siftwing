@@ -46,7 +46,8 @@ if($Mode -in @('install','upgrade')){
  }
  [void][IO.Directory]::CreateDirectory([IO.Path]::GetFullPath($ShortcutFolder))
  $shell=New-Object -ComObject WScript.Shell
- $target=Join-Path $PSHOME 'powershell.exe'
+ $target=Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
+ if(!(Test-Path -LiteralPath $target)){throw 'WINDOWS_POWERSHELL_MISSING: Start Menu launcher cannot be created'}
  $entries=@(
   @{Name='Siftwing';Script=(Join-Path $installer 'Open-Siftwing.ps1');Extra=''},
   @{Name='Stop Siftwing';Script=(Join-Path $resolvedRoot 'bin/siftwing.ps1');Extra=' stop'},
