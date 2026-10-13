@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+import {createServer} from 'node:http';
+import {join,resolve} from 'node:path';
+import {chromium} from 'playwright-core';
+
+const chrome=process.env.SIFTWING_TEST_CHROME || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+const scripts=['console.js','research-console.js','model-console.js','document-console.js','support-console.js','browser-console.js'];
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function localConsole(){
+ const server=createServer((request,response)=>{
+  const name=request.url==='/'?'console.html':request.url?.slice(1);
+  if(!['console.html',...scripts].includes(name)){response.writeHead(404).end();return;}
+  response.setHeader('content-type',name.endsWith('.js')?'text/javascript':'text/html');
+  response.setHeader('content-security-policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'");
+  response.end(readFileSync(join('apps',name)));
+ });
+ return server;
+}
+function fakeData(name){
+ if(/_list$/.test(name)||['actors_list','tasks_list','runs_list','schedules_list','research_list','collection_list','document_list','synthesis_list','ask_list','browser_list'].includes(name))return [];
+ if(name==='research_result')return {evidenceIds:[],requirements:[],accessGaps:[],searchReceipts:[],warnings:[]};
+ return {};
+}
+test('every visible enabled console button gives immediate busy feedback and a result',async t=>{
+ if(!existsSync(chrome)){t.skip('Chrome not found');return;}
+ const server=localConsole();await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ t.after(()=>new Promise(resolve=>server.close(resolve)));
+ const browser=await chromium.launch({executablePath:chrome,headless:true});t.after(()=>browser.close());
+ const context=await browser.newContext({acceptDownloads:true});const page=await context.newPage();
+ await page.route('**/v1/tools**',async route=>{
+  await sleep(600);
+  const name=new URL(route.request().url()).pathname.split('/').pop();
+  await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({data:fakeData(name)})});
+ });
+ await page.goto(`http://127.0.0.1:${server.address().port}/`);
+ await page.locator('#token').fill('test-token');
+ await page.locator('#connect').click();
+ await page.locator('#connect + .click-result').waitFor({state:'visible',timeout:10000});
+ const buttons=await page.locator('button:visible:not([disabled])').evaluateAll(elements=>elements.map(el=>({id:el.id,label:el.textContent})).filter(item=>item.id));
+ assert.ok(buttons.length>=50,`expected broad console coverage, got ${buttons.length}`);
+ for(const {id} of buttons){
+  const button=page.locator(`#${id}`);
+  if(!await button.isVisible()||!await button.isEnabled())continue;
+  await button.click();
+  assert.equal(await button.getAttribute('aria-busy'),'true',`${id} did not show busy immediately`);
+  assert.match(await button.innerText(),/Working…/,`${id} did not change label`);
+  await page.locator(`#${id} + .click-result`).waitFor({state:'visible',timeout:10000});
+  const result=await page.locator(`#${id} + .click-result`).innerText();
+  assert.ok(result.length>0,`${id} result line is empty`);
+  for(const dialogId of ['documentViewDialog','m4PassageDialog']){
+   const dialog=page.locator(`#${dialogId}`);
+   if(await dialog.evaluate(el=>el.open))await dialog.locator('button').first().click();
+  }
+ }
+});
+
+test('button click handlers use only the shared feedback helper',()=>{
+ for(const name of scripts){
+  const text=readFileSync(resolve('apps',name),'utf8');
+  assert.doesNotMatch(text,/\.onclick\s*=/,`${name} has direct onclick`);
+  const matches=[...text.matchAll(/addEventListener\(\s*['"]click['"]/g)];
+  assert.equal(matches.length,name==='console.js'?1:0,`${name} has an unwrapped click listener`);
+  if(name==='console.js')assert.ok(text.indexOf('function bindFeedback')<matches[0].index);
+ }
+});

@@ -15,7 +15,65 @@ async function call(name, args = {}) {
   const body = await response.json(); if (!response.ok) throw new Error(body.error ?? `HTTP ${response.status}`); return body.data;
 }
 function status(message, error = false) { $('status').textContent = message; $('status').className = error ? 'error' : ''; }
-function action(id, fn) { $(id).addEventListener('click', async event => { event.preventDefault(); $(id).disabled = true; try { await fn(); } catch (error) { status(error.message, true); } finally { $(id).disabled = $(id).dataset.stateDisabled === 'true'; } }); }
+const feedbackStates = new Map();
+function feedbackApply(state) {
+  const button = state.element;
+  if (!button) return;
+  if (state.busy) {
+    button.textContent = 'Working…';
+    button.disabled = true;
+    button.setAttribute?.('aria-busy', 'true');
+  } else {
+    button.textContent = state.label;
+    button.disabled = button.dataset?.stateDisabled === 'true' || (button.dataset?.stateDisabled === undefined && state.initiallyDisabled);
+    button.setAttribute?.('aria-busy', 'false');
+  }
+  if (!state.result) {
+    if (state.resultElement) state.resultElement.textContent = '';
+    return;
+  }
+  if (!state.resultElement && typeof document.createElement === 'function' && typeof button.after === 'function') {
+    state.resultElement = document.createElement('span');
+    button.after(state.resultElement);
+  }
+  if (state.resultElement) {
+    state.resultElement.className = `click-result ${state.failed ? 'error' : 'done'}`;
+    state.resultElement.textContent = state.result;
+  }
+}
+function bindFeedback(button, fn, key = button.id) {
+  const state = feedbackStates.get(key) ?? { busy: false, result: '', failed: false };
+  state.element = button;
+  state.label = button.textContent;
+  state.initiallyDisabled = button.disabled;
+  state.resultElement = null;
+  feedbackStates.set(key, state);
+  feedbackApply(state);
+  button.addEventListener('click', async event => {
+    event.preventDefault();
+    if (state.busy) return;
+    state.busy = true;
+    state.result = '';
+    feedbackApply(state);
+    const began = Date.now();
+    try {
+      await fn();
+      state.failed = false;
+      state.result = 'Done';
+    } catch (error) {
+      state.failed = true;
+      state.result = error?.message || 'Something went wrong';
+      status(state.result, true);
+    } finally {
+      const wait = Math.max(0, 400 - (Date.now() - began));
+      if (wait) await new Promise(resolve => setTimeout(resolve, wait));
+      state.busy = false;
+      feedbackApply(state);
+    }
+  });
+  return button;
+}
+function action(id, fn) { bindFeedback($(id), fn, id); }
 function options(id, values) { const prior = $(id).value; $(id).replaceChildren(...values.map(item => { const option = document.createElement('option'); option.value = item.id; option.textContent = `${item.name} (${item.id.slice(0, 8)})`; return option; })); if (values.some(v => v.id === prior)) $(id).value = prior; }
 function input() { return JSON.parse($('input').value); }
 async function refresh() {
@@ -23,8 +81,8 @@ async function refresh() {
   options('actors', actors); options('tasks', tasks);
   const table = document.createElement('table');
   const header = document.createElement('tr'); for (const title of ['Run', 'Status', 'Started', 'Inspect']) { const th = document.createElement('th'); th.textContent = title; header.append(th); } table.append(header);
-  for (const run of runs) { const row = document.createElement('tr'); for (const value of [run.id.slice(0, 8), run.status, run.startedAt ?? run.createdAt ?? '']) { const td = document.createElement('td'); td.textContent = String(value); row.append(td); } const td = document.createElement('td'); const button = document.createElement('button'); button.textContent = 'Inspect'; button.onclick = () => { selectedRun = run.id; $('selected').textContent = run.id; $('output').textContent = JSON.stringify(run, null, 2); }; td.append(button); row.append(td); table.append(row); } $('runs').replaceChildren(table);
-  $('schedules').replaceChildren(...schedules.map(schedule => { const div = document.createElement('div'); const text = document.createElement('span'); text.textContent = `${schedule.name}: ${schedule.cronExpression} (${schedule.isEnabled ? 'enabled' : 'disabled'}) `; const button = document.createElement('button'); button.textContent = schedule.isEnabled ? 'Disable' : 'Enable'; button.onclick = async () => { try { await call('schedule_update', { scheduleId: schedule.id, patch: { isEnabled: !schedule.isEnabled } }); await refresh(); } catch (error) { status(error.message, true); } }; div.append(text, button); return div; }));
+  for (const run of runs) { const row = document.createElement('tr'); for (const value of [run.id.slice(0, 8), run.status, run.startedAt ?? run.createdAt ?? '']) { const td = document.createElement('td'); td.textContent = String(value); row.append(td); } const td = document.createElement('td'); const button = document.createElement('button'); button.textContent = 'Inspect'; td.append(button); bindFeedback(button, () => { selectedRun = run.id; $('selected').textContent = run.id; $('output').textContent = JSON.stringify(run, null, 2); }, `run-inspect-${run.id}`); row.append(td); table.append(row); } $('runs').replaceChildren(table);
+  $('schedules').replaceChildren(...schedules.map(schedule => { const div = document.createElement('div'); const text = document.createElement('span'); text.textContent = `${schedule.name}: ${schedule.cronExpression} (${schedule.isEnabled ? 'enabled' : 'disabled'}) `; const button = document.createElement('button'); button.textContent = schedule.isEnabled ? 'Disable' : 'Enable'; div.append(text, button); bindFeedback(button, async () => { await call('schedule_update', { scheduleId: schedule.id, patch: { isEnabled: !schedule.isEnabled } }); await refresh(); }, `schedule-${schedule.id}`); return div; }));
 }
 action('connect', async () => { await refresh(); connected = true; status('Connected to the local authenticated service.'); });
 action('refresh', refresh);
