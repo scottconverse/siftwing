@@ -14,7 +14,7 @@ Branch: m3 from wip-2026-10-12-stop (dd4f530).
 | M3-5 | PASS |
 | M3-3 | PASS |
 | M3-4 | PASS |
-| M3-8 | NOT STARTED |
+| M3-8 | PASS |
 | M3-9 | NOT STARTED |
 | M3-10 | NOT STARTED |
 | M3-11 | NOT STARTED |
@@ -289,4 +289,189 @@ Command: `node --test tests/m3-page-kinds.test.mjs`. One test starts an owned re
 ℹ todo 0
 ℹ duration_ms 748.6646
 
+```
+
+## M3-8 — PASS
+
+Added a source pin using the existing collection record, plus cache_cleanup for disposable discovery indexes. Cleanup preserves all retained source evidence, including pinned sources; it is not evidence deletion. The following actual CLI commands and outputs use the M3-2 environment. Full repeated source text is abbreviated; equality was checked byte-for-byte as JSON before/after cleanup.
+
+```json
+{
+  "steps": [
+    {
+      "command": "node apps/cli.mjs collection_create '{\"name\":\"M3 retained sources\",\"pinned\":false}'",
+      "output": {
+        "data": {
+          "id": "C04c74e48-607d-4532-ac58-0b5b2032a76d",
+          "name": "M3 retained sources",
+          "evidenceIds": [],
+          "pinned": false,
+          "createdAt": "2026-10-13T00:18:59.739Z",
+          "updatedAt": "2026-10-13T00:18:59.739Z"
+        }
+      }
+    },
+    {
+      "command": "node apps/cli.mjs collection_add '{\"collectionId\":\"C04c74e48-607d-4532-ac58-0b5b2032a76d\",\"evidenceIds\":[\"Ecf1abd43-a796-4445-819e-3abe42ba0cf4\",\"Ee3dea774-d815-41d6-8e54-8e592b6b649b\"]}'",
+      "output": {
+        "data": {
+          "id": "C04c74e48-607d-4532-ac58-0b5b2032a76d",
+          "name": "M3 retained sources",
+          "evidenceIds": [
+            "Ecf1abd43-a796-4445-819e-3abe42ba0cf4",
+            "Ee3dea774-d815-41d6-8e54-8e592b6b649b"
+          ],
+          "pinned": false,
+          "createdAt": "2026-10-13T00:18:59.739Z",
+          "updatedAt": "2026-10-13T00:18:59.990Z"
+        }
+      }
+    },
+    {
+      "command": "node apps/cli.mjs collection_pin_source '{\"collectionId\":\"C04c74e48-607d-4532-ac58-0b5b2032a76d\",\"evidenceId\":\"Ecf1abd43-a796-4445-819e-3abe42ba0cf4\",\"pinned\":true}'",
+      "output": {
+        "data": {
+          "id": "C04c74e48-607d-4532-ac58-0b5b2032a76d",
+          "name": "M3 retained sources",
+          "evidenceIds": [
+            "Ecf1abd43-a796-4445-819e-3abe42ba0cf4",
+            "Ee3dea774-d815-41d6-8e54-8e592b6b649b"
+          ],
+          "pinned": false,
+          "createdAt": "2026-10-13T00:18:59.739Z",
+          "updatedAt": "2026-10-13T00:19:00.240Z",
+          "pinnedEvidenceIds": [
+            "Ecf1abd43-a796-4445-819e-3abe42ba0cf4"
+          ]
+        }
+      }
+    },
+    {
+      "command": "node apps/cli.mjs collection_export '{\"collectionId\":\"C04c74e48-607d-4532-ac58-0b5b2032a76d\",\"format\":\"json\"}'",
+      "output": {
+        "data": {
+          "version": "siftwing-collection-v1",
+          "collection": {
+            "id": "C04c74e48-607d-4532-ac58-0b5b2032a76d",
+            "name": "M3 retained sources",
+            "evidenceIds": [
+              "Ecf1abd43-a796-4445-819e-3abe42ba0cf4",
+              "Ee3dea774-d815-41d6-8e54-8e592b6b649b"
+            ],
+            "pinned": false,
+            "createdAt": "2026-10-13T00:18:59.739Z",
+            "updatedAt": "2026-10-13T00:19:00.240Z",
+            "pinnedEvidenceIds": [
+              "Ecf1abd43-a796-4445-819e-3abe42ba0cf4"
+            ]
+          },
+          "sources": [
+            {
+              "id": "Ecf1abd43-a796-4445-819e-3abe42ba0cf4",
+              "sourceUrl": "https://longmontcolorado.gov/recreation-services/",
+              "finalUrl": "https://longmontcolorado.gov/recreation-services/",
+              "title": "Recreation Services - City of Longmont",
+              "contentType": "text/html",
+              "bytesHash": "547a0ae6360163a96ac153d0b41e1877b8a20614173a7a0a38f68ab43587cc0a",
+              "textHash": "536416c31d17f9fea5487c50c07fbf1da7bc66aa1463337d101d653e866a161d",
+              "runId": "R35e40608-ef83-4b50-a45b-e2dad15d5cac",
+              "sourceCompleteness": "full",
+              "retrievedAt": "2026-10-13T00:11:15.654Z",
+              "textCharacters": 9851
+            },
+            {
+              "id": "Ee3dea774-d815-41d6-8e54-8e592b6b649b",
+              "sourceUrl": "https://longmontcolorado.gov/recreation-services/locations/recreation-centers/",
+              "finalUrl": "https://longmontcolorado.gov/recreation-services/locations/recreation-centers/",
+              "title": "Recreation Centers - City of Longmont",
+              "contentType": "text/html",
+              "bytesHash": "6d3fd15ef3ae11f1560c96fd102bad190626ad752b6cf612e73d281677ccd734",
+              "textHash": "ec9a9866675ab23354001d371606d7c5aab1479abbf32613d891c3f4978d259d",
+              "runId": "R35e40608-ef83-4b50-a45b-e2dad15d5cac",
+              "sourceCompleteness": "full",
+              "retrievedAt": "2026-10-13T00:11:16.549Z",
+              "textCharacters": 5854
+            }
+          ],
+          "warnings": [
+            "UNTRUSTED_EVIDENCE",
+            "FACTUAL_SUPPORT_NOT_VERIFIED"
+          ]
+        }
+      }
+    },
+    {
+      "command": "node apps/cli.mjs evidence_get '{\"evidenceId\":\"Ecf1abd43-a796-4445-819e-3abe42ba0cf4\"}'",
+      "output": {
+        "data": {
+          "id": "Ecf1abd43-a796-4445-819e-3abe42ba0cf4",
+          "sourceUrl": "https://longmontcolorado.gov/recreation-services/",
+          "finalUrl": "https://longmontcolorado.gov/recreation-services/",
+          "title": "Recreation Services - City of Longmont",
+          "contentType": "text/html",
+          "bytesHash": "547a0ae6360163a96ac153d0b41e1877b8a20614173a7a0a38f68ab43587cc0a",
+          "textHash": "536416c31d17f9fea5487c50c07fbf1da7bc66aa1463337d101d653e866a161d",
+          "text": "[9851 characters; exact equality checked before/after cleanup]",
+          "runId": "R35e40608-ef83-4b50-a45b-e2dad15d5cac",
+          "sourceCompleteness": "full",
+          "retrievedAt": "2026-10-13T00:11:15.654Z"
+        }
+      }
+    },
+    {
+      "command": "node apps/cli.mjs cache_cleanup '{}'",
+      "output": {
+        "data": {
+          "searchSnapshotsRemoved": 3,
+          "acquisitionCacheEntriesRemoved": 7,
+          "retainedEvidenceDeleted": 0
+        }
+      }
+    },
+    {
+      "command": "node apps/cli.mjs evidence_get '{\"evidenceId\":\"Ecf1abd43-a796-4445-819e-3abe42ba0cf4\"}'",
+      "output": {
+        "data": {
+          "id": "Ecf1abd43-a796-4445-819e-3abe42ba0cf4",
+          "sourceUrl": "https://longmontcolorado.gov/recreation-services/",
+          "finalUrl": "https://longmontcolorado.gov/recreation-services/",
+          "title": "Recreation Services - City of Longmont",
+          "contentType": "text/html",
+          "bytesHash": "547a0ae6360163a96ac153d0b41e1877b8a20614173a7a0a38f68ab43587cc0a",
+          "textHash": "536416c31d17f9fea5487c50c07fbf1da7bc66aa1463337d101d653e866a161d",
+          "text": "[9851 characters; exact equality checked before/after cleanup]",
+          "runId": "R35e40608-ef83-4b50-a45b-e2dad15d5cac",
+          "sourceCompleteness": "full",
+          "retrievedAt": "2026-10-13T00:11:15.654Z"
+        }
+      }
+    },
+    {
+      "command": "node apps/cli.mjs collection_get '{\"collectionId\":\"C04c74e48-607d-4532-ac58-0b5b2032a76d\"}'",
+      "output": {
+        "data": {
+          "id": "C04c74e48-607d-4532-ac58-0b5b2032a76d",
+          "name": "M3 retained sources",
+          "evidenceIds": [
+            "Ecf1abd43-a796-4445-819e-3abe42ba0cf4",
+            "Ee3dea774-d815-41d6-8e54-8e592b6b649b"
+          ],
+          "pinned": false,
+          "createdAt": "2026-10-13T00:18:59.739Z",
+          "updatedAt": "2026-10-13T00:19:00.240Z",
+          "pinnedEvidenceIds": [
+            "Ecf1abd43-a796-4445-819e-3abe42ba0cf4"
+          ]
+        }
+      }
+    }
+  ],
+  "exportIdsResolvable": true,
+  "pinnedSourceUnchanged": true,
+  "cleanup": {
+    "searchSnapshotsRemoved": 3,
+    "acquisitionCacheEntriesRemoved": 7,
+    "retainedEvidenceDeleted": 0
+  }
+}
 ```

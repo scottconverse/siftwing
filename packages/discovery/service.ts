@@ -104,6 +104,7 @@ export function createDiscovery(options:any){
    }
    signal?.throwIfAborted();const id=randomUUID();const items=fuseSearchResults(groups).map((row:any,index:number)=>({...row,citationId:`S${id}:${index+1}`,snippet:row.snippet??'',rrf:row.relevanceScore,rank:index+1}));const snapshot={id,query:args.query,createdAt:new Date().toISOString(),items,engineOutcomes:outcomes,coverage:{requested:outcomes.length,succeeded:outcomes.filter(o=>o.ok).length,contributing:outcomes.filter(o=>o.count>0).length,empty:outcomes.filter(o=>o.status==='empty').length,failed:outcomes.filter(o=>!o.ok).length},warnings};save(snapshot,key);return page(snapshot,0,size,false);
   },
+  clearCache(){const searches=db.prepare('DELETE FROM snapshots').run().changes;const acquisitions=db.prepare('DELETE FROM acquisitions').run().changes;return {searchSnapshotsRemoved:Number(searches),acquisitionCacheEntriesRemoved:Number(acquisitions),retainedEvidenceDeleted:0};},
   fetch:acquire,
   async extract(raw:any,{signal,broker}:any={}){
    signal=combined(signal);
