@@ -74,6 +74,7 @@ documentReviewDisabled(true);
 // Product workflow glue over existing document/synthesis operations. Every
 // expensive operation requires its own button; listing/inspection is read-only.
 let documentWorkflowJobs = [];
+let documentWatching=false,documentInspectBusy=false;
 function workflowAction(id, statusId, fn) {
   action(id, async () => { if (!connected) throw new Error('Connect to Siftwing first'); try { await fn(); } catch (error) { $(statusId).textContent = `Operation failed: ${error.message}`; throw error; } });
 }
@@ -91,19 +92,41 @@ async function refreshDocumentWorkflow() {
   $('documentJobStatus').textContent = documentWorkflowJobs.length ? `${documentWorkflowJobs.length} retained document jobs. Select and inspect for current progress, page ledger and gaps.` : 'No document jobs retained. Choose acquired PDF evidence and start explicitly.';
 }
 async function inspectDocumentWorkflow() {
+  if(documentInspectBusy)return;documentInspectBusy=true;
+  try {
   const runId = $('documentJobs').value; if (!runId) throw new Error('Select a document job');
   const run = await call('document_get', { runId });
   let result = null; if (run.status === 'SUCCEEDED') result = await call('document_result', { runId });
+  if($('documentJobs').value!==runId)return;
+  documentWatching=run.status==='RUNNING';
   $('documentJobReceipt').textContent = JSON.stringify({ run, result }, null, 2);
   $('documentJobStatus').textContent = `${run.status} · outcome ${result?.status ?? run.outcome ?? 'pending'} · progress ${run.progress?.stage ?? 'unknown'}. Inspect the ledger for uncertain, failed or skipped pages; OCR facts remain withheld until explicit review.`;
+  const table=document.createElement('table'),header=document.createElement('tr');
+  for(const title of ['Page','Method','Outcome','Read']){const th=document.createElement('th');th.textContent=title;header.append(th);}table.append(header);
+  for(const page of result?.ledger?.pages??[]){const row=document.createElement('tr'),methods=[...new Set((result.passages??[]).filter(p=>p.page===page.page).map(p=>p.method==='ocr'?'OCR':'Text layer'))];for(const value of [page.page,methods.join(' + ')||'No text',page.outcome]){const td=document.createElement('td');td.textContent=String(value);row.append(td);}const td=document.createElement('td'),button=document.createElement('button');button.textContent=`Read page ${page.page}`;button.onclick=()=>openDocumentPage(runId,page.page).catch(error=>{$('documentJobStatus').textContent=error.message;});td.append(button);row.append(td);table.append(row);}
+  $('documentPages').replaceChildren(...(result?[table]:[]));
   if (run.status === 'SUCCEEDED') { clearDocumentReview(); $('documentReviewMode').value = 'baseline'; $('documentReviewRun').value = runId; }
+  }finally{documentInspectBusy=false;}
 }
+async function openDocumentPage(runId,page){
+ const [record,image]=await Promise.all([call('document_page',{runId,page}),call('document_page_image',{runId,page})]);
+ $('documentViewMeta').textContent=`Page ${page} · ${record.documentId} · ${record.outcome} · ${record.passages.map(p=>p.method==='ocr'?'OCR':'Text layer').join(' + ')||'No text'}`;
+ $('documentViewText').textContent=record.text||'No retained text on this page.';$('documentViewImage').src='data:image/png;base64,'+image.base64;$('documentViewImage').alt=`Retained PDF page ${page}`;$('documentViewDialog').showModal();
+}
+action('documentViewClose',async()=>$('documentViewDialog').close());
+async function startRetainedPdf(evidenceId,ocr,budgets={}){
+ if(!connected)throw Error('Connect to Siftwing first');
+ const run=await call('document_create',{evidenceId,ocr,...budgets});
+ await refreshDocumentWorkflow();$('documentJobs').value=run.id;documentWatching=true;await inspectDocumentWorkflow();$('documentJobStatus').scrollIntoView({block:'nearest'});return run;
+}
+$('documentMaxPages').addEventListener('input',()=>{$('documentMaxPages').dataset.userEntered='true';});
+$('documentJobs').addEventListener('change',()=>{documentWatching=false;$('documentPages').replaceChildren();});
+setInterval(()=>{if(connected&&documentWatching)inspectDocumentWorkflow().catch(error=>{documentWatching=false;$('documentJobStatus').textContent=error.message;});},2000);
 workflowAction('documentUseEvidence', 'documentJobStatus', async () => { const id = $('evidenceId').value.trim() || (typeof sourceEvidence === 'string' ? sourceEvidence : ''); if (!id) throw new Error('Acquire or select retained PDF evidence first'); $('documentEvidenceId').value = id; $('documentJobStatus').textContent = 'Retained evidence selected. Start OCR explicitly; no job was created.'; });
 workflowAction('documentStart', 'documentJobStatus', async () => {
-  const evidenceId = $('documentEvidenceId').value.trim(), maxPages = Number($('documentMaxPages').value), timeoutSecs = Number($('documentTimeout').value);
-  if (!evidenceId || !Number.isInteger(maxPages) || maxPages < 1 || maxPages > 500 || !Number.isInteger(timeoutSecs) || timeoutSecs < 1 || timeoutSecs > 600) throw new Error('Choose retained PDF evidence, 1–500 pages and a 1–600 second CPU deadline');
-  const run = await call('document_create', { evidenceId, ocr: true, maxPages, timeoutSecs });
-  await refreshDocumentWorkflow(); $('documentJobs').value = run.id; $('documentJobStatus').textContent = `Started ${run.id} · ${run.status}. Inspect explicitly for progress and the all-page ledger.`;
+  const evidenceId = $('documentEvidenceId').value.trim(), pageRaw=$('documentMaxPages').value.trim(), deadlineRaw=$('documentTimeout').value.trim(),maxPages=Number(pageRaw),timeoutSecs=Number(deadlineRaw);
+  if (!evidenceId || pageRaw&&(!Number.isInteger(maxPages)||maxPages<1||maxPages>500) || deadlineRaw&&(!Number.isInteger(timeoutSecs)||timeoutSecs<1||timeoutSecs>600)) throw new Error('Choose retained PDF evidence; optional budgets must be 1–500 pages and 1–600 seconds');
+  await startRetainedPdf(evidenceId,$('documentOcr').checked,{...(pageRaw&&$('documentMaxPages').dataset.userEntered==='true'?{maxPages}:{}),...(deadlineRaw?{timeoutSecs}:{})});
 });
 workflowAction('documentJobsRefresh', 'documentJobStatus', refreshDocumentWorkflow);
 workflowAction('documentInspect', 'documentJobStatus', inspectDocumentWorkflow);
