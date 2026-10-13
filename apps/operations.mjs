@@ -117,7 +117,7 @@ export const TOOLS = [
   ['research_result', 'Read a retained research packet. Candidate support is heuristic, not semantic fact verification.', object({ runId: id }, ['runId'])],
   ['research_export', 'Export the retained research packet offline as JSON or Markdown.', object({ runId: id, format: { type: 'string', enum: ['json', 'markdown'] } }, ['runId'])],
   ['evidence_list', 'List retained source evidence metadata.', object()],
-  ['evidence_search', 'Search full retained source text offline, optionally within a named collection.', object({ query: { ...str, maxLength: 500 }, limit: { type: 'integer', minimum: 1, maximum: 50 }, collectionId: id }, ['query'])],
+  ['evidence_search', 'Search full retained source and completed PDF page text offline, optionally within a named collection. PDF hits include document, page and text-layer or OCR provenance.', object({ query: { ...str, maxLength: 500 }, limit: { type: 'integer', minimum: 1, maximum: 50 }, collectionId: id }, ['query'])],
   ['collection_create', 'Create a named evidence collection. Pinning retains membership; it does not verify its sources.', object({ name: { ...str, maxLength: 200 }, evidenceIds: { type: 'array', items: id, maxItems: 500, uniqueItems: true }, pinned: { type: 'boolean' } }, ['name'])],
   ['collection_get', 'Inspect a retained named source collection.', object({ collectionId: id }, ['collectionId'])],
   ['collection_list', 'List retained named collections.', object()],
@@ -255,7 +255,7 @@ export async function executeOperation(platform, name, args = {}, { signal } = {
     case 'research_result': return platform.research.result(args.runId);
     case 'research_export': return platform.research.export(args.runId, args.format ?? 'json');
     case 'evidence_list': return platform.evidenceStore.list();
-    case 'evidence_search': return platform.evidenceStore.search(args.query, { limit: args.limit, collectionId: args.collectionId });
+    case 'evidence_search': { const options={limit:args.limit??10,collectionId:args.collectionId};return [...platform.evidenceStore.search(args.query,options),...(platform.documentJobs?.search?.(args.query,options)??[])].slice(0,options.limit); }
     case 'collection_create': return platform.evidenceStore.createCollection(args);
     case 'collection_get': return platform.evidenceStore.getCollection(args.collectionId);
     case 'collection_list': return platform.evidenceStore.listCollections();
