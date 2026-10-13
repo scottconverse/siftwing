@@ -15,7 +15,7 @@ This file is also the compact execution note; no old handoff/log/status docs rea
 | M4-2 Cited CLI answer | PASS |
 | M4-3 Honest gaps | PASS |
 | M4-4 Cancel | PASS |
-| M4-5 Failure kinds | NOT STARTED |
+| M4-5 Failure kinds | PASS |
 | M4-6 Console | NOT STARTED |
 | M4-7 Same everywhere | NOT STARTED |
 | M4-8 Scoped suite | NOT STARTED |
@@ -183,3 +183,42 @@ EXIT_VERIFIED PID=31216 Get-Process=NOT_FOUND
 Test server PID and port recorded at start. Get-Process verified its PID gone
 after the test runner exited. Initial check passed; no corrections.
 Next: M4-5.
+
+## M4-5 — Named failures
+
+Reused the working gateway broker unchanged. M4 translates gateway errors into
+GATEWAY_UNAVAILABLE, GATEWAY_UNAUTHORIZED, GATEWAY_KEY_UNAVAILABLE and
+GATEWAY_TIMEOUT; malformed claim JSON is MALFORMED_MODEL_OUTPUT. Prompt overflow
+is PROMPT_BUDGET before any request. A job deadline is TIMED-OUT with TIMEOUT.
+Even first-use route registration returns a named FAILED result instead of a crash.
+
+Command:
+```powershell
+node --test tests/m4-failures.test.mjs
+```
+Uses the real broker, synthesis service and durable synthesis jobs with controlled
+HTTP transport failures. No live gateway was stopped or reconfigured. A generated
+ephemeral test credential stays in memory; no actual key appears in fixtures.
+Checks original research run, packet and source are unchanged in every case.
+Pasted output:
+```text
+{"case":"down","status":"FAILED","failure":"GATEWAY_UNAVAILABLE","researchChanged":false,"dispatched":1}
+{"case":"401","status":"FAILED","failure":"GATEWAY_UNAUTHORIZED","researchChanged":false,"dispatched":1}
+{"case":"budget","status":"FAILED","failure":"PROMPT_BUDGET","researchChanged":false,"dispatched":0}
+{"case":"malformed","status":"FAILED","failure":"MALFORMED_MODEL_OUTPUT","researchChanged":false,"dispatched":2}
+{"case":"timeout","status":"TIMED-OUT","failure":"TIMEOUT","researchChanged":false,"dispatched":1}
+{"case":"401 during first route registration","status":"FAILED","failure":"GATEWAY_UNAUTHORIZED","crashed":false}
+✔ M4 gateway down, 401, prompt budget, malformed output and timeout are named and preserve M3 (239.2255ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 694.5508
+
+```
+Retry ledger: all behavior assertions passed initially, but fixture cleanup lacked
+research.close; one correction added the fixture method and the check passed.
+No broker or deferred-feature repairs. Next: M4-6.
