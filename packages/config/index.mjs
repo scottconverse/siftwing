@@ -15,6 +15,7 @@ const hardwareSchema = z.object({
 const policySchema = z.object({
   hardware: hardwareSchema.optional(),
   discovery: z.object({
+    disabled_engines: z.array(z.enum(['duckduckgo', 'mojeek', 'wikipedia'])).max(3).optional(),
     engine_order: z.array(z.enum(['duckduckgo', 'mojeek', 'wikipedia'])).min(1).max(3)
       .refine(value => new Set(value).size === value.length).optional(),
   }).strict().optional(),
@@ -33,14 +34,14 @@ function failure(code) {
   return Object.assign(new Error(messages[code]), { code });
 }
 
-function snapshot(supplied, present, bytes, hardwareOverrides = {}, discoveryEngineOrder = []) {
+function snapshot(supplied, present, bytes, hardwareOverrides = {}, discoveryEngineOrder = [], discoveryDisabledEngines = []) {
   return {
-    hardwareOverrides, discoveryEngineOrder,
+    hardwareOverrides, discoveryEngineOrder, discoveryDisabledEngines,
     receipt: {
-      supplied, present, configured: Object.keys(hardwareOverrides).length > 0 || discoveryEngineOrder.length > 0,
+      supplied, present, configured: Object.keys(hardwareOverrides).length > 0 || discoveryEngineOrder.length > 0 || discoveryDisabledEngines.length > 0,
       configHash: bytes === null ? null : createHash('sha256').update(bytes).digest('hex'),
       bytes: bytes?.length ?? 0,
-      hardwareOverrides: { ...hardwareOverrides }, discoveryEngineOrder: [...discoveryEngineOrder],
+      hardwareOverrides: { ...hardwareOverrides }, discoveryEngineOrder: [...discoveryEngineOrder], discoveryDisabledEngines: [...discoveryDisabledEngines],
     },
   };
 }
@@ -90,5 +91,5 @@ export function loadSiftwingConfig({ path, required = false } = {}) {
     throw failure('CONFIG_INVALID');
   }
   const hardwareOverrides = Object.fromEntries(Object.entries(policy.hardware ?? {}).map(([key, value]) => [names[key], value]));
-  return snapshot(true, true, bytes, hardwareOverrides, policy.discovery?.engine_order ?? []);
+  return snapshot(true, true, bytes, hardwareOverrides, policy.discovery?.engine_order ?? [], policy.discovery?.disabled_engines ?? []);
 }

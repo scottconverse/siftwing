@@ -12,7 +12,7 @@ Branch: m3 from wip-2026-10-12-stop (dd4f530).
 | M3-6 | PASS |
 | M3-7 | PASS |
 | M3-5 | PASS |
-| M3-3 | NOT STARTED |
+| M3-3 | PASS |
 | M3-4 | NOT STARTED |
 | M3-8 | NOT STARTED |
 | M3-9 | NOT STARTED |
@@ -181,5 +181,64 @@ Actual output (full document length from evidence_get, search hit unchanged):
       "UNTRUSTED_EVIDENCE"
     ]
   }
+}
+```
+
+## M3-3 — PASS
+
+Added discovery.disabled_engines as scoped configuration, reported as unavailable without a request. Other engines continue. Research reports blocked as error and empty as ok/count=0 while preserving nativeStatus. No system hosts file or unrelated configuration changed.
+
+Create work/m3-engine-data/siftwing.toml:
+```toml
+[discovery]
+engine_order = ["duckduckgo", "mojeek", "wikipedia"]
+disabled_engines = ["duckduckgo"]
+
+```
+Start the service with SIFTWING_DATA_DIR pointing there and SIFTWING_PORT=4319. Set SIFTWING_URL=http://127.0.0.1:4319 for CLI:
+```powershell
+node apps/cli.mjs research '{"question":"Longmont Colorado","maxSearches":1,"maxFetches":3,"deadlineMs":30000}'
+node apps/cli.mjs research_result '{"runId":"R238975f9-2354-4bd5-b3c8-43622185de06"}'
+```
+Actual output (selected fields):
+```json
+{
+  "runId": "R238975f9-2354-4bd5-b3c8-43622185de06",
+  "executionStatus": "SUCCEEDED",
+  "outcomes": [
+    {
+      "engine": "duckduckgo",
+      "status": "unavailable",
+      "ok": false,
+      "count": 0,
+      "code": "ENGINE_DISABLED",
+      "message": "Disabled by discovery configuration"
+    },
+    {
+      "engine": "mojeek",
+      "backend": "wigolo",
+      "provider": "unknown",
+      "status": "error",
+      "ok": false,
+      "count": 0,
+      "code": "ENGINE_CHALLENGE",
+      "message": "Search engine returned a challenge interstitial",
+      "elapsedMs": 440,
+      "nativeStatus": "blocked"
+    },
+    {
+      "engine": "wikipedia",
+      "backend": "wigolo",
+      "provider": "unknown",
+      "status": "ok",
+      "ok": true,
+      "count": 1,
+      "elapsedMs": 180
+    }
+  ],
+  "sources": [
+    "https://en.wikipedia.org/wiki/Longmont,_Colorado",
+    "https://web.archive.org/web/20220513001442/https://www.fbi.gov/history/famous-cases/jack-gilbert-graham"
+  ]
 }
 ```

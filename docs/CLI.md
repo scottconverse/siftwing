@@ -44,3 +44,5 @@ The entrypoint test starts an owned service with an empty temporary data directo
 ## M3 research cancellation
 
 `node apps/cli.mjs research_cancel '{"runId":"YOUR_RUN_ID"}'` cancels research through the same operation as API, MCP (`siftwing_research_cancel`) and the console. The retained terminal status is `CANCELLED`.
+
+M3 engine controls: `[discovery] disabled_engines = ["duckduckgo"]` in the selected data directory's `siftwing.toml` reports that engine as unavailable and allows other configured engines to continue. Restart the service after editing configuration.
