@@ -54,3 +54,12 @@ test('M4.1 checks capitalized names against quote source title and question',asy
  const f=fixture([{text:'The Council meets in Boulder.',quote,passageId:'P1'},{text:'The Longmont Council meets at 7pm.',quote,passageId:'P1'}]);t.after(()=>f.service.close());
  const result=await f.service.synthesize(f.input);assert.equal(result.withheld[0].reason,'NAMES_NOT_IN_CONTEXT');assert.deepEqual(result.withheld[0].missingNames,['Boulder']);assert.equal(result.claims.length,1);
 });
+
+test('M4.1 preserves numeric signs and checks a capitalized name after a numeric first word',async t=>{
+ const signed=fixture([{text:'The cost is -$500.',quote:'The cost is $500.',passageId:'P1'}],{text:'The cost is $500.'});
+ const named=fixture([{text:'2026 Boulder Council meets at 7pm.',quote:'2026 Council meets at 7pm.',passageId:'P1'}],{text:'2026 Council meets at 7pm.'});
+ t.after(()=>Promise.all([signed.service.close(),named.service.close()]));
+ const [signedResult,namedResult]=await Promise.all([signed.service.synthesize(signed.input),named.service.synthesize(named.input)]);
+ t.diagnostic(JSON.stringify({signedAmount:signedResult.withheld[0]?.reason??'ADMITTED',nameAfterYear:namedResult.withheld[0]?.reason??'ADMITTED'}));
+ assert.deepEqual([signedResult.withheld[0]?.reason,namedResult.withheld[0]?.reason],['FACTS_NOT_IN_QUOTE','NAMES_NOT_IN_CONTEXT']);
+});

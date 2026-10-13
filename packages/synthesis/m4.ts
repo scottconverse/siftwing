@@ -49,11 +49,11 @@ export function m4FactTokens(text:string) {
  const month='(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\\.?';
  const day='\\d{1,2}(?:st|nd|rd|th)?';
  const date=month+'\\s+'+day+'(?:,?\\s+\\d{4})?|'+day+'\\s+'+month+'(?:\\s+\\d{4})?|\\b\\d{1,4}[/-]\\d{1,2}(?:[/-]\\d{1,4})?\\b';
- const money='\\$\\s*\\d+(?:[.,]\\d+)*(?:\\s*(?:thousand|million|billion|trillion))?';
+ const money='\\$\\s*(?:[-+]\\s*)?\\d+(?:[.,]\\d+)*(?:\\s*(?:thousand|million|billion|trillion))?';
  const time='\\b\\d{1,2}(?::\\d{2}){0,2}\\s*[ap]\\.?m\\.?(?![a-z])|\\b\\d{1,2}:\\d{2}(?::\\d{2})?\\b';
  const number='\\b\\d+(?:[.,]\\d+)*(?:st|nd|rd|th)?\\b';
  const words='\\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|trillion|noon|midnight)\\b';
- return [...text.matchAll(new RegExp(date+'|'+money+'|'+time+'|'+number+'|'+words,'giu'))].map(match=>match[0]);
+ return [...text.matchAll(new RegExp('(?:[-+]\\s*)?(?:'+date+'|'+money+'|'+time+'|'+number+'|'+words+')','giu'))].map(match=>match[0]);
 }
 export function admitM4Claims(claims:any[],selected:any[],question='') {
  const cited:any[]=[],withheld:any[]=[];let words=0;
@@ -63,7 +63,7 @@ export function admitM4Claims(claims:any[],selected:any[],question='') {
   const quoteNormalized=normalizeM4Fact(claim.quote??'');
   const missingFacts=m4FactTokens(claim.text).filter(token=>!quoteNormalized.includes(normalizeM4Fact(token)));
   const context=[claim.quote??'',passage?.title??'',question].join(' ').toLowerCase().replace(/['’]s\b/gu,'');
-  const sentenceWords=[...claim.text.matchAll(/\b\p{L}[\p{L}\p{M}]*(?:['’]s)?\b/gu)].map(match=>match[0]);
+  const sentenceWords=[...claim.text.matchAll(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:['’]s)?/gu)].map(match=>match[0]);
   const missingNames=sentenceWords.slice(1).filter(word=>/^\p{Lu}/u.test(word)&&!context.includes(word.toLowerCase().replace(/['’]s$/u,'')));
   reason??=missingFacts.length?'FACTS_NOT_IN_QUOTE':missingNames.length?'NAMES_NOT_IN_CONTEXT':null;
   const count=claim.text.trim().split(/\s+/u).length;
