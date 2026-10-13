@@ -109,8 +109,16 @@ async function refreshM4Answer(researchRun) {
   for(const claim of result.claims||[]) {
     const p=document.createElement('p'),text=document.createElement('span');displayM4Text(text,claim.text);p.append(text);
     for(const [index,citation] of (claim.citations||[]).entries()) {
-      const button=document.createElement('button');button.className='m4-citation';button.textContent='[Source]';button.title=`${citation.evidenceId} · offsets ${citation.start}–${citation.end}`;
+      const method=citation.channel==='ocr'?'OCR':'text layer';
+      if(citation.documentRunId)p.append(document.createTextNode(` Page ${citation.page} · ${method} `));
+      const button=document.createElement('button');button.className='m4-citation';button.textContent='[Source]';button.title=`${citation.evidenceId}${citation.documentRunId?` · page ${citation.page} · ${method}`:''} · offsets ${citation.start}–${citation.end}`;
       button.onclick=async()=>{try {
+        if(citation.documentRunId){
+          const page=await call('document_page',{runId:citation.documentRunId,page:citation.page}),passage=page.passages.find(p=>p.method===citation.channel&&p.start<=citation.start&&p.end>=citation.end);
+          if(!passage||passage.text.slice(citation.start-passage.start,citation.end-passage.start)!==citation.quote)throw Error('Cited document quote no longer resolves');
+          $('m4PassageMeta').textContent=`${citation.sourceUrl} · ${citation.evidenceId} · page ${citation.page} · ${method} · offsets ${citation.start}–${citation.end}`;
+          displayM4Text($('m4PassageText'),passage.text,citation.start-passage.start,citation.end-passage.start);$('m4PassageDialog').showModal();return;
+        }
         const offset=citation.passageStart??citation.start,end=citation.passageEnd??citation.end;
         const page=await call('evidence_page',{evidenceId:citation.evidenceId,offset,size:end-offset});
         $('m4PassageMeta').textContent=`${citation.sourceUrl} · ${citation.evidenceId} · offsets ${citation.start}–${citation.end}`;
