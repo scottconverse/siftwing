@@ -1,6 +1,12 @@
 // Console uses the same operations as HTTP, CLI and MCP. Actor/run/storage concepts
 // follow Crawlee Cloud console flows; native service needs this smaller adapter UI.
 const $ = id => document.getElementById(id);
+// A Start Menu shortcut may provide a one-use local token in the fragment.
+// Remove it before any request or ordinary browser navigation can retain the URL.
+if (typeof location !== 'undefined' && location.hash.startsWith('#token=')) {
+  try {$('token').value = decodeURIComponent(location.hash.slice(7));} catch {$('token').value='';}
+  history.replaceState(null, '', location.pathname + location.search);
+}
 let selectedRun;
 let connected = false;
 let evidenceCursor;
