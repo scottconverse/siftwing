@@ -15,7 +15,7 @@ let evidenceCursor;
 async function call(name, args = {}) {
   let response;
   try { response = await fetch(`/v1/tools/${name}`, { method: 'POST', headers: { authorization: `Bearer ${$('token').value}`, 'content-type': 'application/json' }, body: JSON.stringify(args) }); }
-  catch { connected = false; updateConnectionBar('service unreachable'); throw new Error('Siftwing is not running. Start it from the Start Menu.'); }
+  catch (error) { if (!(error instanceof TypeError)) throw error; connected = false; updateConnectionBar('service unreachable'); throw new Error('Siftwing is not running. Start it from the Start Menu.'); }
   const body = await response.json();
   if (response.status === 401) { connected = false; updateConnectionBar('access key does not match'); throw new Error('Not connected: the access key does not match. Close this tab and start Siftwing from the Start Menu again.'); }
   if (!response.ok) throw new Error(body.error ?? `HTTP ${response.status}`);
