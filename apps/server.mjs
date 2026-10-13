@@ -48,7 +48,7 @@ export async function createHttpService({ platform, token, discovery, research, 
   const ownsEvidence = !platform.evidenceStore && !platform.evidence;
   platform.evidenceStore ??= platform.evidence ?? createEvidenceStore(platform.dataDir);
   const ownsDiscovery = !discovery && !platform.discovery;
-  platform.discovery = discovery ?? platform.discovery ?? (await import('../packages/discovery/service.ts')).createDiscovery({ dataDir: platform.dataDir, evidenceStore: platform.evidenceStore, ...(configuration.discoveryEngineOrder.length ? { engineOrder: configuration.discoveryEngineOrder } : {}) });
+  platform.discovery = discovery ?? platform.discovery ?? (await import('../packages/discovery/service.ts')).createDiscovery({ dataDir: platform.dataDir, evidenceStore: platform.evidenceStore, disabledEngines: configuration.discoveryDisabledEngines, ...(configuration.discoveryEngineOrder.length ? { engineOrder: configuration.discoveryEngineOrder } : {}) });
   const previousBrowserRenderer = platform.browserRenderer, previousBrowserJobs = platform.browserJobs;
   const ownsBrowserRenderer = !browserRenderer && !previousBrowserRenderer;
   platform.browserRenderer = browserRenderer ?? previousBrowserRenderer ?? (await import('../packages/browser/index.ts')).createBrowserRenderer({ evidenceStore: platform.evidenceStore, requestBytes: (url, opts) => platform.discovery.guardedBrowserRequest(url, opts), executablePath: browserExecutablePath });
