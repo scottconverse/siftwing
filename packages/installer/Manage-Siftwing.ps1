@@ -17,7 +17,7 @@ if(!$BootstrapNode){
  $BootstrapNode=$bootstrapResult.nodeExecutable
 }
 if($BootstrapNode -notmatch '^(?:[A-Za-z]:[\\/]|\\\\[^\\]+\\[^\\]+\\)'){throw 'An explicit absolute bootstrap Node executable is required'}
-$bootstrapItem=Get-Item -LiteralPath $BootstrapNode
+$bootstrapItem=Get-Item -Force -LiteralPath $BootstrapNode
 if($bootstrapItem.PSIsContainer -or ($bootstrapItem.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Bootstrap Node must be a regular executable'}
 $version=& $BootstrapNode -p 'process.versions.node'
 if($LASTEXITCODE -ne 0 -or $version -notmatch '^24\.(\d+)\.(\d+)$' -or [int]$Matches[1] -lt 21){throw 'Bootstrap Node must satisfy >=24.21.0 <25'}
@@ -28,7 +28,7 @@ if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
 $resolvedRoot=[IO.Path]::GetFullPath($InstallRoot)
 if($GatewayKeyFile -and $Mode -in @('install','upgrade')){
  $keyPath=[IO.Path]::GetFullPath($GatewayKeyFile)
- $keyItem=Get-Item -LiteralPath $keyPath
+ $keyItem=Get-Item -Force -LiteralPath $keyPath
  if($keyItem.PSIsContainer -or ($keyItem.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Gateway key must be a regular file'}
  $configPath=Join-Path $resolvedRoot 'config.json'
  $config=Get-Content -LiteralPath $configPath -Raw | ConvertFrom-Json

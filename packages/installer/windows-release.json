@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "0.1.0-dev.7",
+  "version": "0.1.0-dev.8",
   "qualification": "candidate-missing-reviewed-archives",
   "platform": "win32",
   "architecture": "x64",
