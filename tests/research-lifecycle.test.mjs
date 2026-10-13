@@ -22,7 +22,7 @@ test('research resumes after shutdown with prior acquired evidence and physical 
   await waitFor(()=>service.get(run.id).status==='SUCCEEDED');const packet=service.result(run.id);
   assert.equal(packet.evidenceIds.length,2);assert.equal(fetched.filter(url=>url.endsWith('/a')).length,1,'completed acquisition must not be repeated');
   assert.equal(packet.requirements[0].status,'candidate_supported','resume must assess retained pre-shutdown evidence');
-  const next=service.create({question:'widget battery and screen resolution',requirements:['widget battery','screen resolution'],maxSearches:5,maxFetches:5});blocked=true;await waitFor(()=>entering===3);await platform.abortRun(next.id);assert.equal(service.get(next.id).status,'ABORTED');assert.equal(aborted,3);
+  const next=service.create({question:'widget battery and screen resolution',requirements:['widget battery','screen resolution'],maxSearches:5,maxFetches:5});blocked=true;await waitFor(()=>entering===3);await platform.abortRun(next.id);assert.equal(service.get(next.id).status,'CANCELLED');assert.equal(aborted,3);
  }finally{await service.close();await platform.close();evidence.close();rmSync(dir,{recursive:true});}
 });
 test('research active deadline budget persists across pause and resume',async()=>{
