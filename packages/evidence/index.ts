@@ -51,7 +51,7 @@ export function createEvidenceStore(dataDir: string) {
       sourceCompleteness: record.sourceCompleteness, retrievedAt: record.retrievedAt, textHash: record.textHash, bytesHash: record.bytesHash, warnings: ['UNTRUSTED_EVIDENCE'],
       cursor: window.nextOffset === null ? undefined : signCursor(record.id, window.nextOffset, `evidence:${size}`, secret) };
   }
-  type Collection = { id: string; name: string; evidenceIds: string[]; pinned: boolean; createdAt: string; updatedAt: string };
+  type Collection = { id: string; name: string; evidenceIds: string[]; pinned: boolean; pinnedEvidenceIds?: string[]; createdAt: string; updatedAt: string };
   function getCollection(id: string): Collection {
     const row = db.prepare('SELECT record FROM collections WHERE id=?').get(id);
     if (!row) throw new Error('COLLECTION_NOT_FOUND');
@@ -119,6 +119,12 @@ export function createEvidenceStore(dataDir: string) {
     pinCollection(id: string, pinned: boolean) {
       if (typeof pinned !== 'boolean') throw new Error('INVALID_COLLECTION');
       return saveCollection({ ...getCollection(id), pinned, updatedAt: new Date().toISOString() });
+    },
+    pinCollectionSource(id: string, evidenceId: string, pinned: boolean) {
+      const collection=getCollection(id);
+      if(typeof pinned!=='boolean'||!collection.evidenceIds.includes(evidenceId))throw new Error('INVALID_COLLECTION_SOURCE_PIN');
+      const ids=new Set(collection.pinnedEvidenceIds??[]);if(pinned)ids.add(evidenceId);else ids.delete(evidenceId);
+      return saveCollection({...collection,pinnedEvidenceIds:[...ids],updatedAt:new Date().toISOString()});
     },
     exportCollection(id: string, format = 'json') {
       if (!['json', 'markdown'].includes(format)) throw new Error('INVALID_EXPORT');

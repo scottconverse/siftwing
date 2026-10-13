@@ -123,6 +123,8 @@ export const TOOLS = [
   ['collection_list', 'List retained named collections.', object()],
   ['collection_add', 'Add existing evidence identities to a named collection.', object({ collectionId: id, evidenceIds: { type: 'array', items: id, minItems: 1, maxItems: 500, uniqueItems: true } }, ['collectionId', 'evidenceIds'])],
   ['collection_pin', 'Set a named collection pin state.', object({ collectionId: id, pinned: { type: 'boolean' } }, ['collectionId', 'pinned'])],
+  ['collection_pin_source', 'Pin one source within a retained collection.', object({ collectionId: id, evidenceId: id, pinned: { type: 'boolean' } }, ['collectionId','evidenceId','pinned'])],
+  ['cache_cleanup', 'Clear disposable discovery caches; retained evidence and collections are preserved.', object()],
   ['collection_export', 'Export a named collection with retained source text and provenance, without network access.', object({ collectionId: id, format: { type: 'string', enum: ['json', 'markdown'] } }, ['collectionId'])],
   ['model_connection_create', 'Register an explicit local server, authenticated OpenAI-compatible gateway, official hosted API origin or subscription CLI executable. Gateway client keys use a server secretRef; upstream capabilities and billing are unknown. CLI registration requires executablePath and rejects endpoint, secretRef and gpuId; registration never executes a CLI or verifies sign-in. Hosted APIs may incur provider charges.', connectionSchema],
   ['model_connections_list', 'List explicitly registered model connections. Does not discover or modify other app settings.', object()],
@@ -259,6 +261,8 @@ export async function executeOperation(platform, name, args = {}, { signal } = {
     case 'collection_list': return platform.evidenceStore.listCollections();
     case 'collection_add': return platform.evidenceStore.addToCollection(args.collectionId, args.evidenceIds);
     case 'collection_pin': return platform.evidenceStore.pinCollection(args.collectionId, args.pinned);
+    case 'collection_pin_source': return platform.evidenceStore.pinCollectionSource(args.collectionId,args.evidenceId,args.pinned);
+    case 'cache_cleanup': return platform.discovery.clearCache();
     case 'collection_export': return platform.evidenceStore.exportCollection(args.collectionId, args.format ?? 'json');
     case 'model_connection_create': return platform.broker.addConnection(args);
     case 'model_connections_list': return platform.broker.listConnections();
