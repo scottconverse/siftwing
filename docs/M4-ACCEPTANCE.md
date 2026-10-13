@@ -606,7 +606,7 @@ README current-milestone paragraph and CLI M4 section change as documentation.
 |---|---|
 | A — Two real council answers | PASS |
 | B — New budget research | PASS |
-| C — Console withholding fixture | NOT STARTED |
+| C — Console withholding fixture | PASS |
 | D — Main path restored | NOT STARTED |
 | E — Same everywhere | NOT STARTED |
 | F — Suite and process proof | NOT STARTED |
@@ -817,3 +817,66 @@ Pasted answer, every admitted claim/quote, withheld list and provider usage:
 }
 ```
 Initial check passed; no corrections. Next: C.
+
+### C — Real service fixture shown in the console
+
+Command:
+```powershell
+node work/m4-data/m4-1/fixture-server.mjs
+```
+Uses the actual createSynthesisService, durable jobs and console with a controlled
+model-output fixture supplied through the existing broker dependency. No product
+injection endpoint and no live provider call. Receipt explicitly says
+FIXTURE_NOT_LIVE_PROVIDER. This exercises the actual admission service and UI.
+
+Pasted fixture input/result:
+```json
+{
+  "fixture": true,
+  "input": {
+    "text": "Council meets on Tuesdays at 9pm.",
+    "quote": "Council meets on Tuesdays at 7pm.",
+    "passageId": "P1"
+  },
+  "answer": "",
+  "emptyReason": "No model claims passed quote, fact and name admission; the answer is empty.",
+  "claims": [],
+  "withheld": [
+    {
+      "text": "Council meets on Tuesdays at 9pm.",
+      "quote": "Council meets on Tuesdays at 7pm.",
+      "passageId": "P1",
+      "status": "WITHHELD",
+      "reason": "FACTS_NOT_IN_QUOTE",
+      "missingFacts": [
+        "9pm."
+      ]
+    }
+  ]
+}
+```
+
+Console clicks: Connect to the isolated fixture at 127.0.0.1:4323, select Fixture
+time admission check, Inspect research. Pasted visible console text:
+```text
+Cited answer
+
+Create a plain answer of at most 150 words through the approved Codex OAuth gateway. Each sentence links to its supporting quote. Claims that fail admission appear below with their reasons.
+
+Create cited answerCancel answerExport answer JSON
+SUCCEEDED · 0 words · EMPTY
+
+No model claims passed quote, fact and name admission; the answer is empty.
+
+Withheld claims
+
+WITHHELD (FACTS_NOT_IN_QUOTE): Council meets on Tuesdays at 9pm.
+```
+
+[Console withholding screenshot](../work/m4-data/m4-1/console-withheld.jpg)
+
+The first UI check found markdown display cleanup removed underscores from the
+reason label. One correction keeps generated reason labels outside markdown
+formatting; the actual reason FACTS_NOT_IN_QUOTE is now visibly preserved.
+No admission change. Fixture server PID 65840 recorded at start on port 4323;
+stopped by that PID and Get-Process=NOT_FOUND verified. Next: D.
