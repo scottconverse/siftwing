@@ -1,11 +1,11 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createSynthesisService} from '../packages/synthesis/service.ts';
-import {M4_MODEL,M4_ENDPOINT,normalizeM4Fact,m4FactTokens} from '../packages/synthesis/m4.ts';
+import {M4_MODEL,M4_ENDPOINT,normalizeM4Fact,m4FactTokens,isM4Request} from '../packages/synthesis/m4.ts';
 
-function fixture(claims,{text='Council 😊 meets on Tuesdays at 7pm. Agendas are published online.'}={}) {
+function fixture(claims,{text='Council 😊 meets on Tuesdays at 7pm. Agendas are published online.',question='When does council meet?'}={}) {
  const source={id:'E1',text,sourceUrl:'https://example.org/council',finalUrl:'https://example.org/council',textHash:'fixture-text-hash',bytesHash:'fixture-bytes-hash',sourceCompleteness:'full',title:'Longmont City Council Meetings'};
- const packet={executionStatus:'SUCCEEDED',question:'When does council meet?',outcome:'COMPLETE',evidenceIds:['E1'],passages:[{evidenceId:'E1',start:0,end:text.length,text}],accessGaps:[],contradictions:[],requirements:[]};
+ const packet={executionStatus:'SUCCEEDED',question,outcome:'COMPLETE',evidenceIds:['E1'],passages:[{evidenceId:'E1',start:0,end:text.length,text}],accessGaps:[],contradictions:[],requirements:[]};
  const broker={getRoute:id=>({id,family:'openai-compatible',endpoint:M4_ENDPOINT,modelId:M4_MODEL,secretRef:'M4_GATEWAY'}),async generate({routeId}){return {text:JSON.stringify({claims}),receipt:{id:'I1',routeId,status:'SUCCEEDED',requested:{modelId:M4_MODEL},actual:{modelId:'gpt-6.1-sol'}}};}};
  const service=createSynthesisService({m4:true,broker,evidenceStore:{get:()=>source},research:{get:id=>({id,kind:'research',status:'SUCCEEDED'}),result:()=>packet}});
  return {source,service,input:{researchRunId:'R1',routeId:'M4'}};
@@ -62,4 +62,15 @@ test('M4.1 preserves numeric signs and checks a capitalized name after a numeric
  const [signedResult,namedResult]=await Promise.all([signed.service.synthesize(signed.input),named.service.synthesize(named.input)]);
  t.diagnostic(JSON.stringify({signedAmount:signedResult.withheld[0]?.reason??'ADMITTED',nameAfterYear:namedResult.withheld[0]?.reason??'ADMITTED'}));
  assert.deepEqual([signedResult.withheld[0]?.reason,namedResult.withheld[0]?.reason],['FACTS_NOT_IN_QUOTE','NAMES_NOT_IN_CONTEXT']);
+});
+
+test('M5 admits question fact context while withholding unrelated fact tokens',async t=>{
+ const quote='Permits issued: 5,377.',f=fixture([{text:'The city issued 5,377 permits in 2025.',quote,passageId:'P1'},{text:'The city issued 5,377 permits in 2024.',quote,passageId:'P1'}],{text:quote,question:'How many permits in 2025?'});t.after(()=>f.service.close());
+ const result=await f.service.synthesize(f.input);assert.equal(result.claims.length,1);assert.equal(result.claims[0].text,'The city issued 5,377 permits in 2025.');assert.equal(result.withheld[0].reason,'FACTS_NOT_IN_QUOTE');assert.deepEqual(result.withheld[0].missingFacts,['2024']);
+});
+
+test('M5 gateway document calls use cited-sentence admission; other routes and enhancements retain the main path',()=>{
+ const broker={getRoute:id=>id==='gateway'?{family:'openai-compatible',endpoint:M4_ENDPOINT,modelId:M4_MODEL}:{family:'other',endpoint:'http://example.invalid',modelId:'other'}};
+ assert.equal(isM4Request({documentRunIds:['document']},broker),true);assert.equal(isM4Request({routeId:'gateway',documentRunIds:['document']},broker),true);
+ assert.equal(isM4Request({routeId:'other',documentRunIds:['document']},broker),false);assert.equal(isM4Request({enhancementRunIds:['enhancement']},broker),false);
 });

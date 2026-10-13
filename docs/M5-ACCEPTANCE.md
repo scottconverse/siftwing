@@ -11,7 +11,7 @@ Budget: 4 active hours, 40 minutes per row, stop after 30 minutes without progre
 | M5-4 | PASS | Search completed document text with page provenance |
 | M5-5 | PASS | Console PDF processing and page view |
 | M5-6 | PASS | ABORTED within five seconds; both Python PIDs absent |
-| M5-7 | PENDING | Gateway cited PDF answer |
+| M5-7 | PASS | Gateway cited PDF answer |
 | M5-8 | PENDING | Unreviewed OCR omitted; verified span available |
 | M5-9 | PENDING | Final scoped suite and three empty process lists |
 
@@ -697,3 +697,82 @@ The existing worker taskkill /PID /T settlement is unchanged. Both launcher and 
   "processProof": "Get-Process -Id 47944 failed: process absent\r\nGet-Process -Id 63264 failed: process absent\r\n"
 }
 ```
+
+## M5-7
+
+The approved default gateway now admits baseline document jobs using the unchanged main-path binding and OCR omission checks. Enhancements and other routes remain on the main path. The sole fact-rule change permits normalized tokens from the research question as well as the quote. No question-specific prompt wording was added.
+
+```json
+{
+  "status": "PASS",
+  "runId": "3e9f5102-2018-401d-9c4f-3a13e29569e0",
+  "answer": "Longmont issued 5,377 building permits year to date.",
+  "claims": [
+    {
+      "text": "Longmont issued 5,377 building permits year to date.",
+      "quote": "Building Services Division\nPermits Month Year to Date Month Year to Date Month Year to Date Month Year to Date\nTotal Number of Permits Issued 363 5,377 $20,621,120 $404,289,141 390 6,839 $39,336,419 $458,752,781",
+      "passageId": "P3",
+      "status": "ADMITTED",
+      "evidenceIds": [
+        "E2a5c005b-dc40-4883-96f0-c1a532edd24c"
+      ],
+      "citations": [
+        {
+          "passageId": "P3",
+          "title": "longmontcolorado.gov",
+          "evidenceId": "E2a5c005b-dc40-4883-96f0-c1a532edd24c",
+          "start": 22,
+          "end": 233,
+          "text": "Building Services Division\nPermits Month Year to Date Month Year to Date Month Year to Date Month Year to Date\nTotal Number of Permits Issued 363 5,377 $20,621,120 $404,289,141 390 6,839 $39,336,419 $458,752,781",
+          "page": 1,
+          "pageVerification": true,
+          "documentRunId": "0a4f11bc-3ed0-478d-b350-f4ddf9a53442",
+          "documentId": "D2ab908cb-db1c-46d8-959f-2bad40617d6e",
+          "channel": "embedded",
+          "documentTextHash": "017c29d447947162a24b3cd63c2f6f726dbbb6bd80b6dabd65e8ea9b565c9d80",
+          "offsetScope": "retained-document-text",
+          "ledgerLocator": {
+            "documentRunId": "0a4f11bc-3ed0-478d-b350-f4ddf9a53442",
+            "documentId": "D2ab908cb-db1c-46d8-959f-2bad40617d6e",
+            "page": 1,
+            "channel": "embedded"
+          },
+          "verificationScope": "retained-ledger-text-offsets",
+          "coordinateAccuracy": "page",
+          "artifactImmutabilityVerified": false,
+          "pageImage": {
+            "file": "page-1.png",
+            "sha256": "8eb0cdd4d52f59d694ff65011acd6bff6cc92fe9a23681ee70787dbf02e0b619",
+            "width": 1584,
+            "height": 1224,
+            "dpi": 144
+          },
+          "imageHashVerified": true,
+          "method": "text-layer",
+          "retrievedAt": "2026-10-13T06:07:52.382Z",
+          "sourceUrl": "https://longmontcolorado.gov/wp-content/uploads/2026/01/December-2025-Month-In-Review.pdf",
+          "finalUrl": "https://longmontcolorado.gov/wp-content/uploads/2026/01/December-2025-Month-In-Review.pdf",
+          "textHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytesHash": "cf624a9660dc3a1868206960f25572ee48130edc9bc3aeb4c367c5bf56f47378",
+          "sourceCompleteness": "partial",
+          "quote": "Building Services Division\nPermits Month Year to Date Month Year to Date Month Year to Date Month Year to Date\nTotal Number of Permits Issued 363 5,377 $20,621,120 $404,289,141 390 6,839 $39,336,419 $458,752,781",
+          "passageStart": 22,
+          "passageEnd": 1859
+        }
+      ],
+      "support": "exact_quote_fact_and_name_checks",
+      "semanticSupportVerified": false
+    }
+  ],
+  "withheld": [],
+  "reportedModel": "gpt-6.1-sol",
+  "page1Omissions": [],
+  "documentRunIds": [
+    "0a4f11bc-3ed0-478d-b350-f4ddf9a53442"
+  ]
+}
+```
+
+Console citation verified: page 1, text layer, original quote offsets 22–233. The exact complete quote is highlighted in the document text view; no page-image overlay is used.
+
+![PDF citation highlight](../work/m5-data/M5-7-citation.jpg)
