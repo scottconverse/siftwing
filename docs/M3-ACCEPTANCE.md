@@ -11,7 +11,7 @@ Branch: m3 from wip-2026-10-12-stop (dd4f530).
 | M3-2 | PASS |
 | M3-6 | PASS |
 | M3-7 | PASS |
-| M3-5 | NOT STARTED |
+| M3-5 | PASS |
 | M3-3 | NOT STARTED |
 | M3-4 | NOT STARTED |
 | M3-8 | NOT STARTED |
@@ -151,4 +151,35 @@ Actual output:
   "evidenceUnchanged": 3
 }
 
+```
+
+## M3-5 — PASS
+
+Long HTML path; no PDF page processing. No implementation change. With the M3-2 CLI environment:
+```powershell
+node apps/cli.mjs web_fetch '{"url":"https://www.rfc-editor.org/rfc/rfc9110.html","maxDownloadBytes":2000000}'
+node apps/cli.mjs evidence_search '{"query":"Hafenweg","limit":10}'
+```
+Actual output (full document length from evidence_get, search hit unchanged):
+```json
+{
+  "characters": 770229,
+  "matchStart": 770093,
+  "fractionThroughDocument": 0.9998234291360102,
+  "hit": {
+    "evidenceId": "E13186e86-41ce-4d8c-8111-87829d788b75",
+    "sourceUrl": "https://www.rfc-editor.org/rfc/rfc9110.html",
+    "title": "RFC 9110: HTTP Semantics",
+    "retrievedAt": "2026-10-13T00:15:07.088Z",
+    "textHash": "ce657ff0393a1acc15e2e2a6933df2b13ee4ca7661dc8b4905a2507bd767459b",
+    "sourceCompleteness": "full",
+    "score": 0.4415403962745423,
+    "start": 770093,
+    "end": 770229,
+    "text": "ca\n\nMark Nottingham (editor)\n\nFastly\n\nPrahran\n\nAustralia\n\nJulian Reschke (editor)\n\ngreenbytes GmbH\n\nHafenweg 16  \n48155 Münster\n\nGermany",
+    "warnings": [
+      "UNTRUSTED_EVIDENCE"
+    ]
+  }
+}
 ```
