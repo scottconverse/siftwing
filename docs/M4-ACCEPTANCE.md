@@ -607,7 +607,7 @@ README current-milestone paragraph and CLI M4 section change as documentation.
 | A — Two real council answers | PASS |
 | B — New budget research | PASS |
 | C — Console withholding fixture | PASS |
-| D — Main path restored | NOT STARTED |
+| D — Main path restored | PASS |
 | E — Same everywhere | NOT STARTED |
 | F — Suite and process proof | NOT STARTED |
 
@@ -880,3 +880,57 @@ reason label. One correction keeps generated reason labels outside markdown
 formatting; the actual reason FACTS_NOT_IN_QUOTE is now visibly preserved.
 No admission change. Fixture server PID 65840 recorded at start on port 4323;
 stopped by that PID and Get-Process=NOT_FOUND verified. Next: D.
+
+### D — Restore main wiring and per-call path
+
+Command and pasted exact diff:
+```powershell
+git diff main..m4 -- apps/server.mjs
+```
+```diff
+diff --git a/apps/server.mjs b/apps/server.mjs
+index 399ae31..bc204c1 100644
+--- a/apps/server.mjs
++++ b/apps/server.mjs
+@@ -73,7 +73,7 @@ export async function createHttpService({ platform, token, discovery, research,
+   platform.enhancementJobs = enhancementJobs ?? previousEnhancementJobs ?? (await import('../packages/documents/enhancement-jobs.ts')).createDocumentEnhancementJobs({ platform, documentJobs: platform.documentJobs, fetchImpl: strongerFetchImpl, secretResolver: async ref => /^[A-Za-z0-9_]{1,100}$/.test(ref) ? process.env[`SIFTWING_SECRET_${ref}`] : undefined });
+   const previousSynthesis = platform.synthesis, previousSynthesisJobs = platform.synthesisJobs;
+   const ownsSynthesis = !synthesis && !previousSynthesis;
+-  platform.synthesis = synthesis ?? previousSynthesis ?? (await import('../packages/synthesis/service.ts')).createSynthesisService({ research: platform.research, evidenceStore: platform.evidenceStore, broker: platform.broker, documentJobs: platform.documentJobs, documents: platform.documents, enhancementJobs: platform.enhancementJobs });
++  platform.synthesis = synthesis ?? previousSynthesis ?? (await import('../packages/synthesis/service.ts')).createSynthesisService({ research: platform.research, evidenceStore: platform.evidenceStore, broker: platform.broker, documentJobs: platform.documentJobs, documents: platform.documents, enhancementJobs: platform.enhancementJobs, m4: true });
+   const ownsSynthesisJobs = !!synthesis || !previousSynthesisJobs;
+   platform.synthesisJobs = ownsSynthesisJobs ? (await import('../packages/synthesis/jobs.ts')).createSynthesisJobs({ platform, synthesis: platform.synthesis, research: platform.research, broker: platform.broker }) : previousSynthesisJobs;
+   const previousSupportJobs = platform.supportJobs;
+
+```
+
+Pasted synthesis_create case from apps/operations.mjs:
+```javascript
+    case 'synthesis_create': { const {ensureM4Route,isM4Request,m4Failure}=await import('../packages/synthesis/m4.ts');if(!isM4Request(args,platform.broker))return platform.synthesisJobs.create(args);try{return platform.synthesisJobs.create({...args,routeId:await ensureM4Route(platform,args.routeId)});}catch(error){return {ok:false,status:'FAILED',answer:'',claims:[],withheld:[],error:m4Failure(error)};} }
+
+```
+
+The main return platform.synthesisJobs.create(args) is used unchanged when
+isM4Request is false. A controlled dispatch-only call, with no model/document
+execution, demonstrates a non-gateway route reaches that return and receives
+the original argument object. No legacy model or document functionality was
+fixed or tested. Static comparisons also confirm the main claim schema and
+main prompt are unchanged, and the server wiring differs only by m4: true.
+
+Pasted dispatch/static comparison output:
+```text
+{
+  "nonGatewayRouteId": "non-gateway-fixture",
+  "selected": "MAIN",
+  "originalArgsPreserved": true,
+  "modelOrDocumentExecution": false
+}
+MAIN_CLAIM_SCHEMA_AND_PROMPT_UNCHANGED
+    case 'synthesis_create': { const {ensureM4Route,isM4Request,m4Failure}=await import('../packages/synthesis/m4.ts');if(!isM4Request(args,platform.broker))return platform.synthesisJobs.create(args);try{return platform.synthesisJobs.create({...args,routeId:await ensureM4Route(platform,args.routeId)});}catch(error){return {ok:false,status:'FAILED',answer:'',claims:[],withheld:[],error:m4Failure(error)};} }
+SERVER_SYNTHESIS_WIRING_MATCHES_MAIN_PLUS_M4_OPTION
+
+```
+
+Original synthesis_create description restored with one added sentence about
+the default gateway route. Main malformed-output and cancellation error wording
+is preserved on the non-M4 synthesis path. Initial check passed. Next: E.
