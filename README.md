@@ -1,6 +1,6 @@
 # Siftwing
 
-**Current milestone: M5 — PDFs and CPU OCR in the research flow.** Research retains original PDFs. Use **Process PDF** with its OCR toggle, inspect every page's outcome, and open its retained text and image. Offline search includes completed PDF pages with document, page and extraction-method provenance. Pass completed document jobs to the approved gateway for an answer of at most 150 words in plain sentences, each with a verbatim quote and citation. PDF citations open the page text with the quote highlighted. Unreviewed OCR stays omitted; an explicit review admits only its exact verified span. Claims that fail admission remain WITHHELD with reasons. Console, API, CLI and MCP share the same services. See [M5 acceptance](docs/M5-ACCEPTANCE.md) and [CLI instructions](docs/CLI.md).
+**Current milestone: M6 — a usable Windows install.** The local release kit installs without a system Node or a terminal. Start and stop Siftwing from the Start Menu; its console opens with the local token already entered. Research can process retained PDFs and use completed PDF passages in a cited answer through the approved gateway. Answers remain at most 150 words, each sentence backed by a verbatim quote and citation, with unsupported claims listed as WITHHELD. Upgrade, rollback and uninstall preserve research data. See [M6 acceptance](docs/M6-ACCEPTANCE.md) and [CLI instructions](docs/CLI.md).
 
 Siftwing is a personal research and Actor platform built by reusing code from **Wagalo, Wigolo, and Crawlee Cloud**. It connects retained evidence with reusable collection jobs and exposes those jobs through a local console, HTTP API, CLI, and MCP.
 
@@ -14,11 +14,17 @@ The current development build runs native Actors and bounded source research, re
 
 The native Actor profile executes explicitly registered local code with the current user's capabilities. It is not a security sandbox. Actor files must be beneath the configured trusted Actor root.
 
+## Install on Windows
+
+Open the reviewed local release kit and double-click `Install-Siftwing.cmd`. The installer puts the app in `%LOCALAPPDATA%\Siftwing` and adds **Siftwing**, **Stop Siftwing** and **Uninstall Siftwing** to the Start Menu. Click **Siftwing** to start the local service and open its console with the local token filled in. Use **Stop Siftwing** when finished. **Uninstall Siftwing** removes the program files and shortcuts but keeps research data and configuration for a later reinstall.
+
+For the approved gateway, the installer must be given `-GatewayKeyFile` with the path to the existing key file during install or upgrade. On this machine that file is `C:\Users\scott\Documents\Codex\2026-10-11\files-pasted-by-the-user-yes\work\cliproxyapi\client-key.txt`. The config stores only its path; the installed service reads the key when it starts. The [M6 Install instructions](docs/CLI.md#m6-install) show the installer arguments and rollback command.
+
 ## Quick start
 
 1. Clone this repository and change into its directory.
 2. Run `npm ci`.
-3. Run `npm test` for the active M3 plus M4 suite. Deferred OCR, model, hardware, installer, host integration and other legacy test files remain on disk but are excluded from this command; the exact list is recorded in M3 acceptance.
+3. Run `npm test` for the active research, synthesis, document and installer suite.
 4. Run `npm start` and open `http://127.0.0.1:4310`.
 5. Read the locally generated `.siftwing/api-token` file and enter its value in the console's connection field. In **Research workspace**, enter a question, press **Start research**, inspect progress, click **Read retained source**, and export the result. This path never calls an AI model.
 

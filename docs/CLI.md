@@ -176,3 +176,31 @@ certify a source's truth or the model's interpretation.
 
 API uses POST `/v1/tools/<operation>` with the same JSON. MCP prefixes the same
 operation names with `siftwing_`; it calls the same service as the console and CLI.
+
+## M6 Install
+
+The local Windows kit contains `Install-Siftwing.cmd`, the four pinned ZIP archives,
+`manifest.json` and the PowerShell installer scripts. Double-click the CMD file to
+install into `%LOCALAPPDATA%\Siftwing`. It bootstraps a private Node runtime under
+`%LOCALAPPDATA%\SiftwingBootstrap`; no system Node installation is needed.
+The Start Menu then has **Siftwing** (start and open the signed-in local console),
+**Stop Siftwing**, and **Uninstall Siftwing**.
+
+On initial installation, pass the existing gateway key filename with
+`-GatewayKeyFile <absolute path>` to `Install-Siftwing.cmd`, or to
+`Manage-Siftwing.ps1 -Mode install -Manifest <manifest.json> -CachedNodeArchive
+<node-windows-x64.zip> -Offline`. The key file path is the one shown in the M4
+section above. `config.json` stores only `secretFiles.M4_GATEWAY`, not its contents.
+At each start, the installed lifecycle reads that file, trims whitespace and sets
+`SIFTWING_SECRET_M4_GATEWAY` only in the app's process environment. If the file
+is unavailable, start JSON and `logs\lifecycle.log` name its path without exposing
+the key, and a pre-existing environment value still passes through.
+
+`Manage-Siftwing.ps1` accepts `-Mode plan|install|upgrade|rollback|uninstall`,
+`-InstallRoot`, `-BootstrapRoot`, `-ShortcutFolder`, and `-GatewayKeyFile` on
+install and upgrade. `-ShortcutFolder` defaults to
+`%APPDATA%\Microsoft\Windows\Start Menu\Programs\Siftwing`. Upgrade uses a new
+manifest version and keeps the active and prior releases. With the app stopped,
+rollback switches to the prior release without a manifest; running it again
+switches back. Uninstall removes app binaries and shortcuts while retaining data,
+config, receipts, logs and installer scripts. The separate bootstrap stays installed.
