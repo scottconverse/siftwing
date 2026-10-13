@@ -10,7 +10,7 @@ Branch: m3 from wip-2026-10-12-stop (dd4f530).
 |---|---|
 | M3-2 | PASS |
 | M3-6 | PASS |
-| M3-7 | NOT STARTED |
+| M3-7 | PASS |
 | M3-5 | NOT STARTED |
 | M3-3 | NOT STARTED |
 | M3-4 | NOT STARTED |
@@ -105,4 +105,50 @@ Actual console clicks: open http://127.0.0.1:4318, enter the local token, Connec
 ```text
 RUNNING · collection outcome pending · searches 0/6 · fetches 0/10
 CANCELLED · collection outcome FAILED · searches 0/6 · fetches 0/10 · Research cancelled
+```
+
+## M3-7 — PASS
+
+No implementation change. The existing persisted research checkpoint resumes after a forced server exit. Stop the owned foreground M3 server before this check. Save the following as work/m3-restart.mjs, then run `node work/m3-restart.mjs` from the repo root:
+
+```js
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {setTimeout as delay} from 'node:timers/promises';
+const env={...process.env,SIFTWING_DATA_DIR:process.cwd()+'/work/m3-data',SIFTWING_PORT:'4318'};
+const token=fs.readFileSync(env.SIFTWING_DATA_DIR+'/api-token','utf8').trim();
+async function start(){const child=spawn(process.execPath,['apps/server.mjs'],{env,windowsHide:true,stdio:['ignore','pipe','pipe']});const exited=new Promise(r=>child.on('exit',r));await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Startup timeout')),10000);child.stdout.on('data',b=>{if(b.toString().includes('Siftwing console:')){clearTimeout(timer);resolve();}});child.once('error',reject);});return {child,exited};}
+async function op(name,args={}){const r=await fetch('http://127.0.0.1:4318/v1/tools/'+name,{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify(args)});const j=await r.json();assert.equal(r.status,200,JSON.stringify(j));return j.data;}
+let server=await start();
+try{
+ const finishedId=JSON.parse(fs.readFileSync('work/m3-create2.json','utf8')).data.id;
+ const before=await op('research_result',{runId:finishedId});
+ const pages=await Promise.all(before.evidenceIds.map(evidenceId=>op('evidence_get',{evidenceId})));
+ const run=await op('research_create',{question:'Longmont public library opening times and city council agenda',maxSearches:2,maxFetches:4,deadlineMs:15000});
+ assert.equal(run.status,'RUNNING');server.child.kill('SIGKILL');await server.exited;
+ server=await start();const recovered=await op('research_get',{runId:run.id});
+ assert.ok(['RUNNING','SUCCEEDED','FAILED','TIMED-OUT'].includes(recovered.status));
+ let terminal=recovered;const end=Date.now()+20000;
+ while(['RUNNING','READY'].includes(terminal.status)&&Date.now()<end){await delay(500);terminal=await op('research_get',{runId:run.id});}
+ assert.ok(!['RUNNING','READY'].includes(terminal.status),'Must not remain stuck');
+ assert.deepEqual(await op('research_result',{runId:finishedId}),before);
+ assert.deepEqual(await Promise.all(before.evidenceIds.map(evidenceId=>op('evidence_get',{evidenceId}))),pages);
+ console.log(JSON.stringify({row:'M3-7',killedWhile:run.status,afterRestart:recovered.status,terminal:terminal.status,reason:terminal.statusMessage??terminal.research.stopReason,finishedRunUnchanged:true,evidenceUnchanged:pages.length},null,2));
+}finally{server.child.kill();await server.exited;}
+
+```
+
+Actual output:
+```json
+{
+  "row": "M3-7",
+  "killedWhile": "RUNNING",
+  "afterRestart": "RUNNING",
+  "terminal": "SUCCEEDED",
+  "reason": "requirements_resolved",
+  "finishedRunUnchanged": true,
+  "evidenceUnchanged": 3
+}
+
 ```
