@@ -5,6 +5,11 @@ import Ajv from 'ajv';
 import { createStatusProjection } from '../packages/diagnostics/status.mjs';
 import { createDiagnostics } from '../packages/diagnostics/index.mjs';
 export const VERSION = packageInfo.version;
+export function withDocumentPromptBudget(args){
+ if(args.documentRunIds?.length&&args.maxPromptChars===undefined)return {...args,maxPromptChars:100000};
+ return args;
+}
+
 export function interleaveEvidenceResults(web,pdf,limit){
  const results=[];let a=0,b=0;
  while(results.length<limit&&(a<web.length||b<pdf.length)){
@@ -234,7 +239,7 @@ export async function executeOperation(platform, name, args = {}, { signal } = {
     case 'document_page_image': return platform.documentJobs.pageImage(args.runId, args.page);
     case 'document_review': { const { runId, ...review } = args; return platform.documentJobs.review(runId, review); }
     case 'document_review_get': { const { runId, ...passage } = args; return platform.documentJobs.reviewGet(runId, passage); }
-    case 'synthesis_create': { const {ensureM4Route,isM4Request,m4Failure}=await import('../packages/synthesis/m4.ts');if(!isM4Request(args,platform.broker))return platform.synthesisJobs.create(args.documentRunIds?.length&&args.maxPromptChars===undefined?{...args,maxPromptChars:100000}:args);try{return platform.synthesisJobs.create({...args,routeId:await ensureM4Route(platform,args.routeId)});}catch(error){return {ok:false,status:'FAILED',answer:'',claims:[],withheld:[],error:m4Failure(error)};} }
+    case 'synthesis_create': { const {ensureM4Route,isM4Request,m4Failure}=await import('../packages/synthesis/m4.ts');if(!isM4Request(args,platform.broker))return platform.synthesisJobs.create(args);try{return platform.synthesisJobs.create({...withDocumentPromptBudget(args),routeId:await ensureM4Route(platform,args.routeId)});}catch(error){return {ok:false,status:'FAILED',answer:'',claims:[],withheld:[],error:m4Failure(error)};} }
     case 'synthesis_list': return platform.synthesisJobs.list();
     case 'synthesis_get': return platform.synthesisJobs.get(args.runId);
     case 'synthesis_cancel': return platform.synthesisJobs.cancel(args.runId);
