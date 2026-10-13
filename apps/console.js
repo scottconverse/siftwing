@@ -14,7 +14,52 @@ async function call(name, args = {}) {
   const response = await fetch(`/v1/tools/${name}`, { method: 'POST', headers: { authorization: `Bearer ${$('token').value}`, 'content-type': 'application/json' }, body: JSON.stringify(args) });
   const body = await response.json(); if (!response.ok) throw new Error(body.error ?? `HTTP ${response.status}`); return body.data;
 }
-function status(message, error = false) { $('status').textContent = message; $('status').className = error ? 'error' : ''; }
+function status(message, error = false) { $('status').textContent = message; $('status').className = error ? 'error' : ''; if (error && $('m7Error')) { $('m7Error').textContent = message; $('m7Error').className = 'error'; } }
+function updateConnectionBar(reason = '') { if ($('m7Connection')) $('m7Connection').textContent = connected ? 'Connected' : `Not connected${reason ? `: ${reason}` : ''}`; }
+const runningKinds = [
+  ['research_list', 'research', 'researchStart'],
+  ['document_list', 'PDF', 'documentStart'],
+  ['synthesis_list', 'answer', 'm4Synthesize'],
+  ['ask_list', 'question', 'askStart'],
+  ['browser_list', 'page render', 'browserStart']
+];
+let runningJobs = [], runningPollBusy = false;
+function plainStage(value) {
+  const stage = String(value || 'starting').toLowerCase();
+  const known = { 'import-pdf': 'Opening PDF', 'parse-pdf': 'Parsing PDF', 'convert-docling': 'Reading PDF pages', 'finished': 'Finishing', 'ready': 'Waiting', 'running': 'Running', 'queued': 'Waiting', 'search': 'Finding sources', 'synthesis': 'Writing answer', 'ocr': 'Reading page image' };
+  return known[stage] || stage.replace(/[-_]/g, ' ').replace(/^./, char => char.toUpperCase());
+}
+function elapsedClock(started) { const seconds = Math.max(0, Math.floor((Date.now() - (Date.parse(started) || Date.now())) / 1000)); return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`; }
+function runningName(run, kind) {
+  const raw = run.question || run.input?.question || run.sourceUrl || run.input?.url || run.url || `${kind} job`;
+  const name = kind === 'PDF' ? String(raw).split('/').pop() : String(raw);
+  return name.length > 60 ? `${name.slice(0, 57)}…` : name;
+}
+function renderRunningBar() {
+  const target = $('m7Running'); if (!target || typeof document.createElement !== 'function') return;
+  if (!runningJobs.length) { target.textContent = 'Nothing running'; return; }
+  const links = runningJobs.map(job => { const link = document.createElement('a'); link.href = `#${job.target}`; link.textContent = `${job.name} · ${plainStage(job.stage)} · ${elapsedClock(job.started)}`; return link; });
+  target.replaceChildren(...links);
+}
+async function pollRunningJobs() {
+  if (!connected || runningPollBusy || document.visibilityState !== 'visible') return;
+  runningPollBusy = true;
+  try {
+    const replies = await Promise.allSettled(runningKinds.map(([operation]) => call(operation)));
+    const active = [];
+    replies.forEach((reply, index) => {
+      if (reply.status === 'rejected') { status(reply.reason?.message || 'Could not read running jobs', true); return; }
+      const [, kind, target] = runningKinds[index];
+      for (const run of Array.isArray(reply.value) ? reply.value : []) {
+        if (!['READY', 'RUNNING', 'QUEUED', 'PENDING', 'PAUSED'].includes(run.status)) continue;
+        active.push({ id: run.id, kind, target, name: runningName(run, kind), stage: run.progress?.stage || run.status, started: run.startedAt || run.createdAt });
+      }
+    });
+    runningJobs = active; renderRunningBar();
+  } finally { runningPollBusy = false; }
+}
+setInterval(() => { if (connected && document.visibilityState === 'visible') pollRunningJobs().catch(error => status(error.message, true)); }, 2000);
+setInterval(renderRunningBar, 1000);
 const feedbackStates = new Map();
 function feedbackApply(state) {
   const button = state.element;
@@ -84,7 +129,7 @@ async function refresh() {
   for (const run of runs) { const row = document.createElement('tr'); for (const value of [run.id.slice(0, 8), run.status, run.startedAt ?? run.createdAt ?? '']) { const td = document.createElement('td'); td.textContent = String(value); row.append(td); } const td = document.createElement('td'); const button = document.createElement('button'); button.textContent = 'Inspect'; td.append(button); bindFeedback(button, () => { selectedRun = run.id; $('selected').textContent = run.id; $('output').textContent = JSON.stringify(run, null, 2); }, `run-inspect-${run.id}`); row.append(td); table.append(row); } $('runs').replaceChildren(table);
   $('schedules').replaceChildren(...schedules.map(schedule => { const div = document.createElement('div'); const text = document.createElement('span'); text.textContent = `${schedule.name}: ${schedule.cronExpression} (${schedule.isEnabled ? 'enabled' : 'disabled'}) `; const button = document.createElement('button'); button.textContent = schedule.isEnabled ? 'Disable' : 'Enable'; div.append(text, button); bindFeedback(button, async () => { await call('schedule_update', { scheduleId: schedule.id, patch: { isEnabled: !schedule.isEnabled } }); await refresh(); }, `schedule-${schedule.id}`); return div; }));
 }
-action('connect', async () => { await refresh(); connected = true; status('Connected to the local authenticated service.'); });
+action('connect', async () => { await refresh(); connected = true; updateConnectionBar(); status('Connected to the local authenticated service.'); await pollRunningJobs(); });
 action('refresh', refresh);
 action('register', async () => { const actor = await call('actor_create', { name: $('actorName').value, entrypoint: $('entrypoint').value }); await refresh(); $('actors').value = actor.id; status(`Registered ${actor.name}`); });
 action('run', async () => { const run = await call('actor_run', { actorId: $('actors').value, input: input(), timeoutSecs: Number($('timeout').value) }); selectedRun = run.id; $('selected').textContent = run.id; $('output').textContent = JSON.stringify(run, null, 2); await refresh(); status(`Started run ${run.id}`); });
