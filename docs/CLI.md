@@ -62,7 +62,7 @@ npm start
 The gateway URL is fixed to `http://127.0.0.1:8317/v1` and the model alias to
 `codex-oauth-gpt-6.1-sol`. The application reads only its environment for the
 credential. Do not put it in JSON arguments, source, configuration or receipts.
-No alternate route or fallback is used. The gateway forwards to the existing
+The M4.1 default has no alternate route or fallback. The gateway forwards to the existing
 Codex OAuth account; source passages are sent through that approved route.
 
 From another terminal using the same Siftwing service data directory and URL:
@@ -77,13 +77,29 @@ node apps/cli.mjs evidence_page '{"evidenceId":"CITATION_EVIDENCE_ID","offset":0
 ```
 
 `routeId` is optional; the service registers and retains the approved gateway
-route on first use. An explicit route must identify that same gateway/model.
-Results contain `answer`, `claims[].citations[]` with `evidenceId`, `start`, `end`
-and exact text, `withheld` claims with their text and reason, and the invocation
-receipt's reported model, usage and duration. Answers have at most 300 words.
-Accepted text consists of exact retained excerpts; paraphrases without an exact
-match are withheld. An all-withheld result has an empty answer and an explicit
-reason. This verifies passage linkage, not the underlying source's truth.
+route on first use. M4.1 applies per call when the route is absent or is that
+gateway/model and no document or enhancement run IDs are passed. Other explicit
+routes and attachment calls use the existing main path unchanged.
+
+The M4.1 model returns `{text, quote, passageId}` per claim. `text` is one plain
+sentence it writes; `quote` is a verbatim excerpt of the cited retained passage.
+The answer joins admitted sentences and contains at most 150 words. Admission
+requires an exact quote, every normalized number/time/date/dollar token in the
+sentence to appear in the normalized quote, and every capitalized word after the
+first word to occur in the quote, source title or research question. Fact
+normalization lowercases, removes spaces, periods and commas, and removes `:00`.
+Failed claims remain WITHHELD with their text and reason (`NO_CITATION`,
+`QUOTE_NOT_FOUND`, `FACTS_NOT_IN_QUOTE`, `NAMES_NOT_IN_CONTEXT` or
+`ANSWER_WORD_BUDGET`). An all-withheld answer is empty with an explicit reason.
+
+Results retain `answer`, each claim's `text`, `quote` and `passageId`,
+`claims[].citations[]` with `evidenceId`, exact quote offsets `start`/`end` and
+original passage bounds, the withheld list, and the invocation receipt's reported
+model, usage and duration. Each console sentence has a **[Source]** button that
+opens its retained passage with the quote highlighted. Markdown links display as
+link text (url), and other markdown symbols are removed for display only; stored
+evidence, hashes and offsets are unchanged. These checks do not certify the
+underlying source's truth.
 
 Cancellation immediately commits `CANCELLED`; late generation cannot change it.
 Gateway, authentication, timeout, prompt-budget and model-output errors are named

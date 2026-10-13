@@ -60,6 +60,29 @@ async function inspectResearch() {
 }
 
 let m4ResearchId, m4JobId, m4RenderedId;
+// Display-only formatting keeps a raw UTF-16 position for every visible
+// character, so highlighting still follows the original retained offsets.
+function displayM4Text(container,raw,quoteStart=-1,quoteEnd=-1) {
+  const fragment=document.createDocumentFragment();let buffered='',marked=false;
+  const flush=()=>{if(!buffered)return;const node=marked?document.createElement('mark'):document.createTextNode('');node.textContent=buffered;fragment.append(node);buffered='';};
+  const emit=(text,position)=>{const next=position>=quoteStart&&position<quoteEnd;if(next!==marked){flush();marked=next;}buffered+=text;};
+  const plain=(text,offset)=>{for(let i=0;i<text.length;i++){
+    const char=text[i],position=offset+i;
+    if(/[*_`#>~\[\]|\\]/u.test(char))continue;
+    if(/[-+]/u.test(char)&&/^\s*$/u.test(raw.slice(raw.lastIndexOf('\n',position-1)+1,position))&&/\s/u.test(raw[position+1]??''))continue;
+    if(/[-=]/u.test(char)&&/^\s*[-=]{3,}\s*$/u.test(raw.slice(raw.lastIndexOf('\n',position-1)+1,raw.indexOf('\n',position)===-1?raw.length:raw.indexOf('\n',position))))continue;
+    emit(char,position);
+  }};
+  let cursor=0;
+  for(const match of raw.matchAll(/!?\[([^\]]*)\]\(([^)]+)\)/gu)) {
+    plain(raw.slice(cursor,match.index),cursor);
+    const labelStart=match.index+match[0].indexOf('[')+1,urlStart=match.index+match[0].indexOf('](')+2;
+    plain(match[1],labelStart);emit(' (',urlStart);
+    for(let i=0;i<match[2].length;i++)emit(match[2][i],urlStart+i);
+    emit(')',match.index+match[0].length-1);cursor=match.index+match[0].length;
+  }
+  plain(raw.slice(cursor),cursor);flush();container.replaceChildren(fragment);
+}
 function m4Button(id,disabled) { $(id).dataset.stateDisabled=String(disabled);$(id).disabled=disabled; }
 async function refreshM4Answer(researchRun) {
   if(m4ResearchId!==researchRun.id) {
@@ -79,13 +102,14 @@ async function refreshM4Answer(researchRun) {
   m4RenderedId=job.id;
   const answer=document.createElement('div');
   for(const claim of result.claims||[]) {
-    const p=document.createElement('p'),text=document.createElement('span');text.textContent=claim.text;p.append(text);
+    const p=document.createElement('p'),text=document.createElement('span');displayM4Text(text,claim.text);p.append(text);
     for(const [index,citation] of (claim.citations||[]).entries()) {
-      const button=document.createElement('button');button.className='m4-citation';button.textContent=`[Source ${index+1}]`;button.title=`${citation.evidenceId} · offsets ${citation.start}–${citation.end}`;
+      const button=document.createElement('button');button.className='m4-citation';button.textContent='[Source]';button.title=`${citation.evidenceId} · offsets ${citation.start}–${citation.end}`;
       button.onclick=async()=>{try {
-        const page=await call('evidence_page',{evidenceId:citation.evidenceId,offset:citation.start,size:citation.end-citation.start});
+        const offset=citation.passageStart??citation.start,end=citation.passageEnd??citation.end;
+        const page=await call('evidence_page',{evidenceId:citation.evidenceId,offset,size:end-offset});
         $('m4PassageMeta').textContent=`${citation.sourceUrl} · ${citation.evidenceId} · offsets ${citation.start}–${citation.end}`;
-        $('m4PassageText').textContent=page.text;$('m4PassageDialog').showModal();
+        displayM4Text($('m4PassageText'),page.text,citation.start-page.start,citation.end-page.start);$('m4PassageDialog').showModal();
       }catch(error){$('m4Progress').textContent=error.message;}};p.append(button);
     }
     answer.append(p);
@@ -93,7 +117,7 @@ async function refreshM4Answer(researchRun) {
   if(!result.claims?.length)message(answer,result.emptyReason||'No answer retained.');
   $('m4Answer').replaceChildren(answer);
   const withheld=document.createElement('div');
-  for(const claim of result.withheld||[])message(withheld,`WITHHELD: ${claim.text} (${claim.reason==='ANSWER_WORD_BUDGET'?'Answer word limit':'No matching retained passage'})`);
+  for(const claim of result.withheld||[]){const p=document.createElement('p');displayM4Text(p,`WITHHELD (${claim.reason}): ${claim.text}`);withheld.append(p);}
   if(!result.withheld?.length)message(withheld,'No claims withheld.');
   $('m4Withheld').replaceChildren(withheld);
   $('m4Progress').textContent=result.error?`${job.status} · ${result.error.code}: ${result.error.message}`:`${job.status} · ${result.wordCount??0} words · ${result.status}`;

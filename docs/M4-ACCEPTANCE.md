@@ -593,3 +593,189 @@ once. No unresolved defects, no further authorized step required.
 Active execution observed from 02:51:28 to 03:27:18 UTC, about 36 minutes.
 All row, no-progress, retry and total budgets remained within the directive.
 No pushes, packages, subagents, other model routes or old-spec document reads.
+
+## M4.1
+
+Baseline: m4 at 50a27c1. Started 2026-10-13 04:04:23 UTC.
+Budget: 90 active minutes total, 30 minutes without progress, initial failure plus
+two corrections per defect. Same process/PID rules; scratch under work/m4-data.
+No new test files. No old-spec docs read. Only this acceptance addition, the
+README current-milestone paragraph and CLI M4 section change as documentation.
+
+| Pass line | Status |
+|---|---|
+| A — Two real council answers | PASS |
+| B — New budget research | NOT STARTED |
+| C — Console withholding fixture | NOT STARTED |
+| D — Main path restored | NOT STARTED |
+| E — Same everywhere | NOT STARTED |
+| F — Suite and process proof | NOT STARTED |
+
+### A — Two real council answers
+
+Initial two real gateway syntheses both passed. No prompt or admission changes
+were needed to make A pass. Prompt is generic and includes no question-specific
+wording. Quote, fact normalization and capitalized-name rules were not loosened.
+First generation used the CLI; second used the console button. For each, the
+check reads synthesis_result and resolves every exact quote with evidence_page.
+
+Commands:
+```powershell
+node work/m4-data/m4-1/council-check.mjs a1
+# Console: select finished council research, Create cited answer.
+node work/m4-data/m4-1/council-check.mjs a2 d7658876-39da-47c7-be80-1a3ace633876
+```
+
+First answer and every claim/quote:
+```json
+{
+  "status": "PASS",
+  "label": "a1",
+  "jobId": "8ccac252-af5a-4bd7-8109-78e4539870ff",
+  "checks": {
+    "succeeded": true,
+    "m41": true,
+    "day": true,
+    "time": true,
+    "location": true,
+    "agendas": true,
+    "wordLimit": true,
+    "plain": true,
+    "allQuotesResolve": true
+  },
+  "answer": "Longmont City Council meets Tuesdays at 7pm in Council Chambers at the Civic Center, 350 Kimbark St., Longmont, CO 80501, according to its 2026 schedule. City Council meeting agendas are available at https://longmont.primegov.com/public/portal.",
+  "claims": [
+    {
+      "text": "Longmont City Council meets Tuesdays at 7pm in Council Chambers at the Civic Center, 350 Kimbark St., Longmont, CO 80501, according to its 2026 schedule.",
+      "quote": "2026 City Council Schedule\n\nTuesdays at 7pm Council Chambers Civic Center 350 Kimbark St. Longmont, CO 80501",
+      "passageId": "P3",
+      "citations": [
+        {
+          "evidenceId": "E485f00e1-f8f2-445f-85ee-c22db8b273bb",
+          "start": 537,
+          "end": 645,
+          "passageStart": 197,
+          "passageEnd": 901
+        }
+      ]
+    },
+    {
+      "text": "City Council meeting agendas are available at https://longmont.primegov.com/public/portal.",
+      "quote": "City Council Meeting Agendas\n\n](https://longmont.primegov.com/public/portal)",
+      "passageId": "P3",
+      "citations": [
+        {
+          "evidenceId": "E485f00e1-f8f2-445f-85ee-c22db8b273bb",
+          "start": 714,
+          "end": 790,
+          "passageStart": 197,
+          "passageEnd": 901
+        }
+      ]
+    }
+  ],
+  "withheld": [],
+  "reportedModel": "gpt-6.1-sol",
+  "error": null
+}
+```
+
+Second answer and every claim/quote:
+```json
+{
+  "status": "PASS",
+  "label": "a2",
+  "jobId": "d7658876-39da-47c7-be80-1a3ace633876",
+  "checks": {
+    "succeeded": true,
+    "m41": true,
+    "day": true,
+    "time": true,
+    "location": true,
+    "agendas": true,
+    "wordLimit": true,
+    "plain": true,
+    "allQuotesResolve": true
+  },
+  "answer": "The 2026 Longmont City Council schedule lists meetings on Tuesdays at 7pm in Council Chambers at Civic Center, 350 Kimbark St., Longmont, CO 80501. City Council meeting agendas are available at https://longmont.primegov.com/public/portal.",
+  "claims": [
+    {
+      "text": "The 2026 Longmont City Council schedule lists meetings on Tuesdays at 7pm in Council Chambers at Civic Center, 350 Kimbark St., Longmont, CO 80501.",
+      "quote": "2026 City Council Schedule\n\nTuesdays at 7pm Council Chambers Civic Center 350 Kimbark St. Longmont, CO 80501",
+      "passageId": "P3",
+      "citations": [
+        {
+          "evidenceId": "E485f00e1-f8f2-445f-85ee-c22db8b273bb",
+          "start": 537,
+          "end": 645,
+          "passageStart": 197,
+          "passageEnd": 901
+        }
+      ]
+    },
+    {
+      "text": "City Council meeting agendas are available at https://longmont.primegov.com/public/portal.",
+      "quote": "City Council Meeting Agendas\n\n](https://longmont.primegov.com/public/portal)",
+      "passageId": "P3",
+      "citations": [
+        {
+          "evidenceId": "E485f00e1-f8f2-445f-85ee-c22db8b273bb",
+          "start": 714,
+          "end": 790,
+          "passageStart": 197,
+          "passageEnd": 901
+        }
+      ]
+    }
+  ],
+  "withheld": [],
+  "reportedModel": "gpt-6.1-sol",
+  "error": null
+}
+```
+
+Clicked every sentence's Source button in both console answers. Each opened its
+original passage with the correct raw-offset quote visibly highlighted. Display
+formatting maps visible characters to original UTF-16 offsets. No evidence, hash
+or retained offset was changed. Pasted browser highlight observations:
+```json
+[
+  {
+    "answer": "a1",
+    "claim": 1,
+    "highlight": "2026 City Council Schedule\n\nTuesdays at 7pm Council Chambers Civic Center 350 Kimbark St. Longmont, CO 80501",
+    "metadata": "https://longmontcolorado.gov/government/city-council-meetings/ · E485f00e1-f8f2-445f-85ee-c22db8b273bb · offsets 537–645"
+  },
+  {
+    "answer": "a1",
+    "claim": 2,
+    "highlight": "City Council Meeting Agendas\n\n (https://longmont.primegov.com/public/portal)",
+    "metadata": "https://longmontcolorado.gov/government/city-council-meetings/ · E485f00e1-f8f2-445f-85ee-c22db8b273bb · offsets 714–790"
+  }
+]
+[
+  {
+    "answer": "a2",
+    "claim": 1,
+    "highlight": "2026 City Council Schedule\n\nTuesdays at 7pm Council Chambers Civic Center 350 Kimbark St. Longmont, CO 80501",
+    "metadata": "https://longmontcolorado.gov/government/city-council-meetings/ · E485f00e1-f8f2-445f-85ee-c22db8b273bb · offsets 537–645"
+  },
+  {
+    "answer": "a2",
+    "claim": 2,
+    "highlight": "City Council Meeting Agendas\n\n (https://longmont.primegov.com/public/portal)",
+    "metadata": "https://longmontcolorado.gov/government/city-council-meetings/ · E485f00e1-f8f2-445f-85ee-c22db8b273bb · offsets 714–790"
+  }
+]
+```
+
+Two console screenshots:
+- [Answer 1](../work/m4-data/m4-1/console-a1.jpg)
+- [Answer 2](../work/m4-data/m4-1/console-a2.jpg)
+
+Retry ledger: scratch-check module path and browser-check local variable each
+needed one correction before completing their checks. A model/admission checks
+passed initially. The admission unit check found the dollar-token regex included
+sentence-final punctuation; one correction removed that punctuation from the
+raw token. Its normalized value and the admission rule are unchanged. All five
+M4.1 admission tests then passed. No rule 2 weakening.

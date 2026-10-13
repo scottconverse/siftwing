@@ -18,7 +18,7 @@ test('M4 gateway down, 401, prompt budget, malformed output and timeout are name
   if(mode==='down')throw TypeError('fetch failed');
   if(mode==='401')return new Response('{}',{status:401});
   if(mode==='timeout')return new Promise((_,reject)=>{options.signal.addEventListener('abort',()=>reject(options.signal.reason),{once:true});});
-  return new Response(JSON.stringify(options.method==='GET'?{data:[{id:M4_MODEL}]}:{model:'gpt-6.1-sol',choices:[{message:{role:'assistant',content:mode==='malformed'?'This is not claim JSON.':JSON.stringify({claims:[{text:'Council meets on Tuesdays.',evidenceIds:['E1'],passageIds:['P1']}]})},finish_reason:'stop'}],usage:{prompt_tokens:50,completion_tokens:10}}));
+  return new Response(JSON.stringify(options.method==='GET'?{data:[{id:M4_MODEL}]}:{model:'gpt-6.1-sol',choices:[{message:{role:'assistant',content:mode==='malformed'?'This is not claim JSON.':JSON.stringify({claims:[{text:'Council meets on Tuesdays.',quote:'Council meets on Tuesdays.',passageId:'P1'}]})},finish_reason:'stop'}],usage:{prompt_tokens:50,completion_tokens:10}}));
  }});platform.broker=broker;
  const source={id:'E1',text:'Council meets on Tuesdays.',sourceUrl:'https://example.org/council',finalUrl:'https://example.org/council',sourceCompleteness:'full'};
  const run={id:'R1',kind:'research',status:'SUCCEEDED'};

@@ -1,6 +1,6 @@
 # Siftwing
 
-**Current milestone: M4 — cited answers over finished M3 research.** In the Research workspace, finish research, then press **Create cited answer**. Every accepted claim quotes retained text and opens its passage; unmatched claims are withheld. API, CLI and MCP use the same service. M3 research still runs without a model. See [M3 acceptance](docs/M3-ACCEPTANCE.md), [M4 acceptance](docs/M4-ACCEPTANCE.md) and [CLI instructions](docs/CLI.md). Other legacy features below remain deferred.
+**Current milestone: M4.1 — plain cited answers over finished M3 research.** In the Research workspace, finish research, then press **Create cited answer**. The answer contains at most 150 words in plain sentences. Each admitted sentence has a verbatim supporting quote and a citation that opens the passage with the quote highlighted. Quote, fact-token and name admission failures appear as WITHHELD with their reasons; an all-withheld answer is empty with an explanation. API, CLI and MCP share the service. M3 research still runs without a model. See [M4 acceptance](docs/M4-ACCEPTANCE.md) and [CLI instructions](docs/CLI.md). Other legacy features below retain their main code path.
 
 Siftwing is a personal research and Actor platform built by reusing code from **Wagalo, Wigolo, and Crawlee Cloud**. It connects retained evidence with reusable collection jobs and exposes those jobs through a local console, HTTP API, CLI, and MCP.
 
