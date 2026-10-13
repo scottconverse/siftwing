@@ -15,7 +15,7 @@ Branch: m3 from wip-2026-10-12-stop (dd4f530).
 | M3-3 | PASS |
 | M3-4 | PASS |
 | M3-8 | PASS |
-| M3-9 | NOT STARTED |
+| M3-9 | PASS |
 | M3-10 | NOT STARTED |
 | M3-11 | NOT STARTED |
 | M3-12 | NOT STARTED |
@@ -475,3 +475,33 @@ Added a source pin using the existing collection record, plus cache_cleanup for 
   }
 }
 ```
+
+## M3-9 — PASS
+
+Actual browser at http://127.0.0.1:4318. No implementation change. Clicks: Connect with the owned service token; Research question = “Longmont city services library recreation council”; search budget 2; fetch budget 6; Start research; observe RUNNING then SUCCEEDED/PARTIAL; Read retained source under Recreation Services; read the retained text; Export research JSON. A real browser download completed and its JSON parsed with three evidence IDs.
+
+```json
+{
+  "runId": "Rc5411891-c1c2-475b-b8f2-943f9ec3e10b",
+  "status": "SUCCEEDED",
+  "outcome": "PARTIAL",
+  "evidenceIds": [
+    "E474f0abb-f720-4115-88fc-e2f2878f63e7",
+    "E10b63998-99ea-4761-96cb-f389f8b164c2",
+    "Ec5986255-a0ca-4e9f-bc0b-5d34abbe5c8a"
+  ],
+  "download": "siftwing-research-Rc5411891-c1c2-475b-b8f2-943f9ec3e10b.json"
+}
+```
+
+Screenshots captured at each step:
+
+![01-question](C:/Users/scott/Documents/Codex/2026-10-12/c-users-scott-desktop-siftwing-full/outputs/m3-console/01-question.jpg)
+
+![02-start-progress](C:/Users/scott/Documents/Codex/2026-10-12/c-users-scott-desktop-siftwing-full/outputs/m3-console/02-start-progress.jpg)
+
+![03-results](C:/Users/scott/Documents/Codex/2026-10-12/c-users-scott-desktop-siftwing-full/outputs/m3-console/03-results.jpg)
+
+![04-read-source](C:/Users/scott/Documents/Codex/2026-10-12/c-users-scott-desktop-siftwing-full/outputs/m3-console/04-read-source.jpg)
+
+![05-export](C:/Users/scott/Documents/Codex/2026-10-12/c-users-scott-desktop-siftwing-full/outputs/m3-console/05-export.jpg)
