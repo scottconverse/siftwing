@@ -9,7 +9,7 @@ Branch: m3 from wip-2026-10-12-stop (dd4f530).
 | Row | Status |
 |---|---|
 | M3-2 | PASS |
-| M3-6 | NOT STARTED |
+| M3-6 | PASS |
 | M3-7 | NOT STARTED |
 | M3-5 | NOT STARTED |
 | M3-3 | NOT STARTED |
@@ -77,4 +77,32 @@ Actual result output (source fields projected without modification):
     }
   ]
 }
+```
+
+## M3-6 — PASS
+
+Added canonical research_cancel to the shared operation registry; CLI and MCP inherit it. Console Cancel research calls it. Existing research cancellation now records CANCELLED. Existing abort-signal checks reject late search/fetch completion. No copied upstream files.
+
+Command: `node --test tests/m3-cancel.test.mjs`. One row-specific test exercises real HTTP, CLI and cli mcp with a deliberately late discovery reply. Initial test interval was shorter than CLI startup; corrected once to keep the job running before cancellation.
+
+```text
+{"via":"API","status":"CANCELLED","elapsedMs":1401,"lateResultChanged":false}
+{"via":"CLI","status":"CANCELLED","elapsedMs":1435,"lateResultChanged":false}
+{"via":"MCP","status":"CANCELLED","elapsedMs":1418,"lateResultChanged":false}
+✔ M3-6 research_cancel is shared, bounded, terminal and rejects late search results (4788.418ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5153.3649
+
+```
+
+Actual console clicks: open http://127.0.0.1:4318, enter the local token, Connect, enter “Longmont public library hours and recreation classes” in Research question, Start research, Cancel research. Observed output:
+```text
+RUNNING · collection outcome pending · searches 0/6 · fetches 0/10
+CANCELLED · collection outcome FAILED · searches 0/6 · fetches 0/10 · Research cancelled
 ```
