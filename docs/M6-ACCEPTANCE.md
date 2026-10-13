@@ -3,7 +3,7 @@
 | Row | Status | Evidence |
 | --- | --- | --- |
 | M6-1 | PASS | Corrected `documentArtifactManifestSha256` to the current LF file hash `f4939011bf98aeaca0aa3b87e179d35fa2e2e94ac65677417eec0ce2ba4dfe54`; restored the five installer test files to `npm test`. Host run: 121 tests, 121 passed, 0 failed, exit 0. |
-| M6-2 | PENDING | |
+| M6-2 | PASS (fixture; real kit check scheduled in M6-7) | ZIP central-directory path guard runs before local install folder creation and before downloaded ZIP extraction. Deep-root fixture returns `INSTALL_PATH_TOO_LONG`, identifies the longest path and 260-character limit, leaves root absent. Installer path and existing transaction tests: 2 passed, 0 failed. |
 | M6-3 | PENDING | |
 | M6-4 | PENDING | |
 | M6-5 | PENDING | |
