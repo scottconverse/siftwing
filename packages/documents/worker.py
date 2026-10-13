@@ -370,7 +370,7 @@ def run(request):
     native_receipts.install_torch(TransformersObjectDetectionEngine, tf_predictor)
     pipeline = PdfPipelineOptions(
         artifacts_path=Path(request['artifactsPath']),
-        accelerator_options=AcceleratorOptions(device=AcceleratorDevice.CPU, num_threads=1),
+        accelerator_options=AcceleratorOptions(device=AcceleratorDevice.CPU, num_threads=request.get('threads', 1)),
         ocr_options=RapidOcrOptions(backend='onnxruntime', lang=['en'], mode=OcrMode.PDF_AWARE_LAYOUT_REGIONS),
         do_ocr=request['ocr'], do_table_structure=True, generate_parsed_pages=True,
         document_timeout=request['timeoutSecs'],

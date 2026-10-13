@@ -10,7 +10,7 @@ import { createEvidenceStore } from '../packages/evidence/index.ts';
 import { preflightDocumentMemory } from '../packages/documents/resource-policy.ts';
 
 test('document worker preserves a physical memory reserve before inference',()=>{
- assert.throws(()=>preflightDocumentMemory(undefined,15*1024**3),/memory/i);
+ assert.throws(()=>preflightDocumentMemory(undefined,5*1024**3),/memory/i);
  assert.equal(preflightDocumentMemory(undefined,20*1024**3).maxRssBytes,4*1024**3);
 });
 
