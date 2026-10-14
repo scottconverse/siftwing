@@ -38,6 +38,6 @@ test('console consumes fragment token, clears address, and offers only related c
   await runInNewContext("researchPacket={evidenceIds:['PDF1']}; refreshM4Documents()",context);
   const offered=runInNewContext('[...m4DocumentChoices]',context);
   assert.deepEqual(Array.from(offered,([id,checked])=>[id,checked]),[['text-job',true],['ocr-job',false]]);
-  assert.equal(JSON.stringify(runInNewContext("m4SynthesisArgs('run-1',[])",context)),'{"researchRunId":"run-1"}');
-  assert.equal(JSON.stringify(runInNewContext("m4SynthesisArgs('run-1',['text-job'])",context)),'{"researchRunId":"run-1","documentRunIds":["text-job"],"maxCharsPerSource":12000}');
+  assert.equal(JSON.stringify(runInNewContext("m4SynthesisArgs('run-1',[],'route-1')",context)),'{"researchRunId":"run-1","routeId":"route-1"}');
+  assert.equal(JSON.stringify(runInNewContext("m4SynthesisArgs('run-1',['text-job'],'route-1')",context)),'{"researchRunId":"run-1","routeId":"route-1","documentRunIds":["text-job"],"maxCharsPerSource":12000}');
 });

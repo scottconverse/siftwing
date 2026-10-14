@@ -87,7 +87,8 @@ async function refreshM4Documents() {
   if(!jobs.length)message(list,'No completed PDF jobs for this research.');
   $('m4Documents').replaceChildren(list);
 }
-function m4SynthesisArgs(researchRunId,documentRunIds){return documentRunIds.length?{researchRunId,documentRunIds,maxCharsPerSource:12000}:{researchRunId};}
+// The console always names the saved answer model; it never relies on the engine's default route.
+function m4SynthesisArgs(researchRunId,documentRunIds,routeId){return documentRunIds.length?{researchRunId,routeId,documentRunIds,maxCharsPerSource:12000}:{researchRunId,routeId};}
 // Display-only formatting keeps a raw UTF-16 position for every visible
 // character, so highlighting still follows the original retained offsets.
 function displayM4Text(container,raw,quoteStart=-1,quoteEnd=-1) {
@@ -126,7 +127,7 @@ async function refreshM4Answer(researchRun) {
   m4Button('m4Cancel',job?.status!=='RUNNING');m4Button('m4Export',!job||job.status==='RUNNING');
   if(!job)return;
   progressFromRun('m4Synthesize',job);
-  if(job.status==='RUNNING'){$('m4Progress').textContent='Generating cited answer through the Codex OAuth gateway…';return;}
+  if(job.status==='RUNNING'){$('m4Progress').textContent=`Generating cited answer with ${job.routeId&&job.routeId===modelFrozenRoute?.id?answerModelName():'the chosen model'}…`;return;}
   if(m4RenderedId===job.id)return;
   const result=await call('synthesis_result',{runId:job.id});
   m4RenderedId=job.id;
@@ -165,12 +166,14 @@ async function refreshM4Answer(researchRun) {
 
 action('m4Synthesize',async()=>{
   if(!researchSelected)throw Error('Select a finished research run first');
+  const route=typeof modelFrozenRoute!=='undefined'?modelFrozenRoute:null;
+  if(!route?.id){const link=document.createElement('a');link.href='#modelFamily';link.textContent='Settings, Answer model';$('m4Progress').replaceChildren('Choose an answer model first. Go to ',link,'.');throw Error('Choose an answer model first.');}
   const selected=researchSelected;
   progressBegin('m4Synthesize');
-  $('m4Progress').textContent='Starting cited answer through the Codex OAuth gateway…';
+  $('m4Progress').textContent=`Starting cited answer with ${answerModelName(route)}…`;
   const documents=[...m4DocumentChoices].filter(([,checked])=>checked).map(([id])=>id);
   if(documents.length>4)throw Error('Choose at most four completed PDFs');
-  const job=await call('synthesis_create',m4SynthesisArgs(selected,documents));
+  const job=await call('synthesis_create',m4SynthesisArgs(selected,documents,route.id));
   if(job.ok===false){$('m4Progress').textContent=`${job.error.code}: ${job.error.message}`;throw Error(job.error.message);}
   if(researchSelected!==selected)return;
   m4ResearchId=selected;m4JobId=job.id;m4RenderedId=null;progressSet('m4Synthesize',{runId:job.id,state:'Running',stage:'Writing answer'});$('m4Answer').replaceChildren();$('m4Withheld').textContent='Waiting for model claims…';

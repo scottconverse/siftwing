@@ -18,6 +18,19 @@ function modelState(text, error = false) { $('modelStatus').textContent = text; 
 function modelDisabled(id, disabled) { $(id).dataset.stateDisabled = String(disabled); $(id).disabled = disabled; }
 function modelOption(value, text) { const option = document.createElement('option'); option.value = value; option.textContent = text; return option; }
 function clearModelRoute() { modelSelectionRevision++; modelFrozenRoute = null; modelDisabled('modelGenerate', true); }
+// The last frozen route is the saved answer model. Only its id is kept in this
+// browser; the route itself is re-read from the service after each connect.
+const answerModelKey = 'siftwing.answerRouteId';
+function saveAnswerModel(route) { try { localStorage.setItem(answerModelKey, route.id); } catch {} }
+function answerModelName(route = modelFrozenRoute) { return route ? `${route.label || route.modelId || 'the chosen model'}${route.label && route.modelId && route.label !== route.modelId ? ` (${route.modelId})` : ''}` : 'the chosen model'; }
+async function restoreAnswerModel() {
+  if (modelFrozenRoute) return modelFrozenRoute;
+  let routeId = null; try { routeId = localStorage.getItem(answerModelKey); } catch {}
+  if (!routeId) return null;
+  try { const route = await call('model_route_get', { routeId }); if (route?.id === routeId && !modelFrozenRoute) { modelFrozenRoute = route; modelDisabled('modelGenerate', false); } }
+  catch { try { localStorage.removeItem(answerModelKey); } catch {} }
+  return modelFrozenRoute;
+}
 function selectedModel() { return modelCatalog?.models?.find(model => model.id === $('modelChoices').value); }
 function selectedModelInstance() { return selectedModel()?.instances?.find(instance => instance.id === $('modelInstances').value); }
 function modelAction(id, fn) {
@@ -158,7 +171,7 @@ modelAction('modelFreeze', async () => {
   $('modelRouteId').value = route.id; $('modelRouteReceipt').textContent = JSON.stringify(route, null, 2);
   if (revision !== modelSelectionRevision) { modelState('Retained route created, but selection changed. Freeze the current selection again before generating.'); return; }
   if (!route.id || route.modelId !== model.id || (isHosted || isCli ? route.kind !== (isCli ? 'subscription-cli' : gatewayModelCatalog() ? 'gateway' : 'hosted') || route.instanceId !== null || route.contextLength !== null || route.residencyGuarantee !== 'not-applicable' : route.kind === 'hosted' || route.kind === 'gateway' || route.kind === 'subscription-cli' || route.instanceId !== instance.id || route.contextLength !== instance.contextLength)) throw new Error('Native route changed during freeze. Refresh inventory and freeze again.');
-  modelFrozenRoute = route;
+  modelFrozenRoute = route; saveAnswerModel(route);
   if (gatewayModelCatalog()) { modelDisabled('modelGenerate', false); modelState(`Frozen gateway alias ${route.modelId} · route ${route.id}. Upstream locality, billing, context and reasoning are unknown. Requested and reported model IDs remain distinct in receipts.`); return; }
   modelDisabled('modelGenerate', false); modelState(isCli ? `Frozen route ${route.id} · manual exact model ${route.modelId}. CLI generation/auth remain unverified until invocation; native tools must be empty. Requested token limit is not enforced by the CLI. Billing, actual context and effort are unknown.` : isHosted ? `Frozen route ${route.id} · ${route.modelId} · remote hosted API. API billing may apply. Native catalog is rechecked on invocation; residency is not applicable and actual inference context is unknown.` : `Frozen route ${route.id} · ${route.modelId} · ${route.instanceId} · context ${route.contextLength}. Fresh provider preflight occurs on invocation; atomic residency is unavailable.`);
 });

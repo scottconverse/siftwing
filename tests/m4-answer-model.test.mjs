@@ -1,0 +1,41 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+
+// The cited-answer panel must always send the saved answer model and never
+// fall back silently to the engine's default route.
+function consolePage() {
+  const elements = new Map(), requests = [];
+  const make = id => ({ id, value: id === 'token' ? 'test-only' : '', dataset: {}, style: {}, children: [], classList: { add() {}, remove() {} },
+    addEventListener(event, handler) { if (event === 'click') this.handler = handler; }, click() { return this.handler?.({ preventDefault() {} }); },
+    replaceChildren(...children) { this.children = children; }, append(...children) { this.children.push(...children); }, after() {}, setAttribute() {},
+    scrollIntoView() {}, textContent: '', disabled: false });
+  const element = id => { if (!elements.has(id)) elements.set(id, make(id)); return elements.get(id); };
+  const document = { getElementById: element, visibilityState: 'visible', createElement: tag => ({ ...make(`new-${Math.random()}`), tagName: tag.toUpperCase() }), createTextNode: text => ({ textContent: text }) };
+  const replies = { synthesis_create: { id: 'job-1', status: 'RUNNING', routeId: 'route-1' }, research_get: { id: 'run-1', status: 'SUCCEEDED' }, synthesis_list: [], document_list: [] };
+  const context = { document, setInterval() {}, setTimeout, console,
+    fetch: async (url, options) => { const name = url.split('/').pop(); requests.push({ name, args: JSON.parse(options.body) }); return { ok: true, status: 200, json: async () => ({ data: replies[name] ?? {} }) }; } };
+  runInNewContext(['console.js', 'research-console.js', 'model-console.js'].map(name => readFileSync(`apps/${name}`, 'utf8')).join('\n'), context);
+  return { context, element, requests, press: async () => { await element('m4Synthesize').click(); await new Promise(resolve => setTimeout(resolve, 450)); } };
+}
+
+test('cited-answer panel sends the saved answer model as routeId', async () => {
+  const page = consolePage();
+  runInNewContext("connected=true; researchSelected='run-1'; modelFrozenRoute={id:'route-1',modelId:'chosen-model'}", page.context);
+  await page.press();
+  const create = page.requests.find(request => request.name === 'synthesis_create');
+  assert.ok(create, 'synthesis_create was not sent');
+  assert.equal(create.args.routeId, 'route-1');
+  assert.equal(create.args.researchRunId, 'run-1');
+});
+
+test('cited-answer panel without a saved answer model shows the message and sends nothing', async () => {
+  const page = consolePage();
+  runInNewContext("connected=true; researchSelected='run-1'; modelFrozenRoute=null", page.context);
+  await page.press();
+  assert.equal(page.requests.filter(request => request.name === 'synthesis_create').length, 0);
+  const shown = page.element('m4Progress').children.map(child => child.textContent ?? child).join('');
+  assert.match(shown, /^Choose an answer model first\./);
+  assert.match(shown, /Settings, Answer model/);
+});
