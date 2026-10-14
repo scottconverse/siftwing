@@ -99,11 +99,13 @@ async function inspectDocumentWorkflow() {
   let result = null; if (run.status === 'SUCCEEDED') result = await call('document_result', { runId });
   if($('documentJobs').value!==runId)return;
   documentWatching=run.status==='RUNNING';
+  const pdfKey=`process-pdf-${run.evidenceId||run.input?.evidenceId}`;
+  if(progressStates.has(pdfKey)){progressFromRun(pdfKey,run);if(run.status==='SUCCEEDED'&&progressStates.get(pdfKey)?.runId===run.id&&!progressStates.get(pdfKey)?.terminalNotified){progressSet(pdfKey,{result:'PDF processing finished.',next:'Next: press Create cited answer',terminalNotified:true});pointNext($('m4Synthesize'),'m4Synthesize');}}
   $('documentJobReceipt').textContent = JSON.stringify({ run, result }, null, 2);
   $('documentJobStatus').textContent = `${run.status} · outcome ${result?.status ?? run.outcome ?? 'pending'} · progress ${run.progress?.stage ?? 'unknown'}. Inspect the ledger for uncertain, failed or skipped pages; OCR facts remain withheld until explicit review.`;
   const table=document.createElement('table'),header=document.createElement('tr');
   for(const title of ['Page','Method','Outcome','Read']){const th=document.createElement('th');th.textContent=title;header.append(th);}table.append(header);
-  for(const page of result?.ledger?.pages??[]){const row=document.createElement('tr'),methods=[...new Set((result.passages??[]).filter(p=>p.page===page.page).map(p=>p.method==='ocr'?'OCR':'Text layer'))];for(const value of [page.page,methods.join(' + ')||'No text',page.outcome]){const td=document.createElement('td');td.textContent=String(value);row.append(td);}const td=document.createElement('td'),button=document.createElement('button');button.textContent=`Read page ${page.page}`;button.onclick=()=>openDocumentPage(runId,page.page).catch(error=>{$('documentJobStatus').textContent=error.message;});td.append(button);row.append(td);table.append(row);}
+  for(const page of result?.ledger?.pages??[]){const row=document.createElement('tr'),methods=[...new Set((result.passages??[]).filter(p=>p.page===page.page).map(p=>p.method==='ocr'?'OCR':'Text layer'))];for(const value of [page.page,methods.join(' + ')||'No text',page.outcome]){const td=document.createElement('td');td.textContent=String(value);row.append(td);}const td=document.createElement('td'),button=document.createElement('button');button.textContent=`Read page ${page.page}`;td.append(button);bindFeedback(button,()=>openDocumentPage(runId,page.page),`read-page-${runId}-${page.page}`);row.append(td);table.append(row);}
   $('documentPages').replaceChildren(...(result?[table]:[]));
   if (run.status === 'SUCCEEDED') { clearDocumentReview(); $('documentReviewMode').value = 'baseline'; $('documentReviewRun').value = runId; }
   }finally{documentInspectBusy=false;}
@@ -114,10 +116,10 @@ async function openDocumentPage(runId,page){
  $('documentViewText').textContent=record.text||'No retained text on this page.';$('documentViewImage').src='data:image/png;base64,'+image.base64;$('documentViewImage').alt=`Retained PDF page ${page}`;$('documentViewDialog').showModal();
 }
 action('documentViewClose',async()=>$('documentViewDialog').close());
-async function startRetainedPdf(evidenceId,ocr,budgets={}){
+async function startRetainedPdf(evidenceId,ocr,budgets={},scroll=true){
  if(!connected)throw Error('Connect to Siftwing first');
  const run=await call('document_create',{evidenceId,ocr,...budgets});
- await refreshDocumentWorkflow();$('documentJobs').value=run.id;documentWatching=true;await inspectDocumentWorkflow();$('documentJobStatus').scrollIntoView({block:'nearest'});return run;
+ await refreshDocumentWorkflow();$('documentJobs').value=run.id;documentWatching=true;await inspectDocumentWorkflow();if(scroll)$('documentJobStatus').scrollIntoView({block:'nearest'});return run;
 }
 $('documentMaxPages').addEventListener('input',()=>{$('documentMaxPages').dataset.userEntered='true';});
 $('documentJobs').addEventListener('change',()=>{documentWatching=false;$('documentPages').replaceChildren();});
@@ -181,6 +183,8 @@ async function inspectAskWorkflow() {
     if (result?.receiptId) { try { invocationReceipt = await call('model_receipt_get', { receiptId: result.receiptId }); } catch (error) { invocationReceipt = { error: error.message }; } }
     if ($('askJobs').value !== runId) return;
     askWatching = ['READY', 'RUNNING'].includes(run.status);
+    progressFromRun('askStart',run,typeof result?.answer==='string'&&result.answer?result.answer:result?.error?.message||'');
+    if(!askWatching&&progressStates.get('askStart')?.runId===run.id&&!progressStates.get('askStart')?.terminalNotified)progressSet('askStart',{next:run.status==='SUCCEEDED'?'Done':'Check the error and try again.',terminalNotified:true});
     $('askAnswer').textContent = typeof result?.answer === 'string' ? result.answer : 'No confirmed cited answer available. Read the evidence brief and gaps below.';
     $('askReceipt').textContent = JSON.stringify({ run, result, invocationReceipt }, null, 2);
     $('askStatus').textContent = `${run.status} · stage ${run.progress?.stage ?? 'unknown'} · outcome ${result?.status ?? run.outcome ?? 'pending'} · ${result?.gaps?.length ?? run.gaps?.length ?? 0} workflow gaps. Semantic support remains unverified. Citations, omitted ranges and child receipts are retained below.`;
@@ -195,7 +199,9 @@ workflowAction('askStart', 'askStatus', async () => {
   const question = $('askQuestion').value.trim(), routeId = $('askRouteId').value.trim();
   if (!question || question.length > 10000 || !routeId) throw new Error('Enter a question and an explicit frozen route ID');
   const requirements = $('askRequirements').value.split('\n').map(value => value.trim()).filter(Boolean), seedUrls = $('askSeeds').value.split('\n').map(value => value.trim()).filter(Boolean);
+  progressBegin('askStart');
   const run = await call('ask_create', { browser: researchBrowserPlan('ask'), question, routeId, ...(requirements.length ? { requirements } : {}), ...(seedUrls.length ? { seedUrls } : {}), maxSearches: askInteger('askSearches', 1, 20), maxFetches: askInteger('askFetches', 1, 30), maxDownloadBytes: askInteger('askDownloadBytes', 1, 20000000), deadlineMs: askInteger('askDeadline', 1000, 300000, 1000), researchDeadlineMs: askInteger('askResearchDeadline', 1000, 180000, 1000), ocr: $('askOcr').checked, maxDocuments: askInteger('askDocuments', 0, 4), maxPages: askInteger('askPages', 1, 50), documentTimeoutSecs: askInteger('askDocumentDeadline', 1, 150), maxTokens: askInteger('askTokens', 1, 8192), synthesisTimeoutMs: askInteger('askSynthesisDeadline', 1, 45000, 1000) });
+  progressSet('askStart',{runId:run.id,state:'Running',stage:'Finding sources'});
   await refreshAskWorkflow(); $('askJobs').value = run.id; askWatching = true;
   await inspectAskWorkflow();
 });

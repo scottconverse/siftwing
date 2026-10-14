@@ -16,10 +16,10 @@ async function renderSources(container, ids) {
     const title = document.createElement('h3'); title.textContent = source.title || source.finalUrl || source.sourceUrl; article.append(title);
     const link = document.createElement('a'); link.href = source.finalUrl || source.sourceUrl; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = source.sourceUrl; article.append(link);
     message(article, `${id} · retrieved ${source.retrievedAt} · ${source.sourceCompleteness} source extraction`);
-    const button = document.createElement('button'); button.textContent = 'Read retained source'; button.onclick = () => inspectEvidence(id); article.append(button);
+    const button = document.createElement('button'); button.textContent = 'Read retained source'; article.append(button); bindFeedback(button, () => inspectEvidence(id), `read-source-${id}`);
     if (source.contentType?.split(';')[0].trim().toLowerCase() === 'application/pdf') {
       const label=document.createElement('label'),ocr=document.createElement('input');ocr.type='checkbox';ocr.checked=pdfOcrChoices.get(id)??true;ocr.style.width='auto';ocr.onchange=()=>pdfOcrChoices.set(id,ocr.checked);label.append(ocr,document.createTextNode(' Use CPU OCR'));article.append(label);
-      const process=document.createElement('button');process.textContent='Process PDF';process.onclick=async()=>{process.disabled=true;try{await startRetainedPdf(id,ocr.checked);}catch(error){status(error.message,true);}finally{process.disabled=false;}};article.append(process);
+      const process=document.createElement('button');process.textContent='Process PDF';article.append(process);const progressKey=`process-pdf-${id}`;bindFeedback(process,async()=>{progressBegin(progressKey);const job=await startRetainedPdf(id,ocr.checked,{},false);progressSet(progressKey,{runId:job.id,state:'Running',stage:'Reading PDF pages'});},progressKey);if(!progressStates.has(progressKey))progressSet(progressKey,{state:'Waiting',stage:'Ready to start'});
     }
     container.append(article);
   }
@@ -38,6 +38,7 @@ async function inspectResearch() {
   researchSelected = $('researchRuns').value;
   if (!researchSelected) { $('researchProgress').textContent = 'No research run selected.'; return; }
   const run = await call('research_get', { runId: researchSelected });
+  progressFromRun('researchStart',run);
   const ledger = run.research || {};
   $('researchProgress').textContent = `${run.status} · collection outcome ${run.outcome || 'pending'} · searches ${ledger.searchesUsed ?? 0}/${ledger.maxSearches ?? '?'} · fetches ${ledger.fetchesUsed ?? 0}/${ledger.maxFetches ?? '?'}${run.statusMessage ? ` · ${run.statusMessage}` : ''}`;
   for (const [id, allowed] of [['researchPause', run.status === 'RUNNING'], ['researchResume', run.status === 'PAUSED'], ['researchCancel', ['READY', 'RUNNING', 'PAUSED'].includes(run.status)]]) { $(id).dataset.stateDisabled = String(!allowed); $(id).disabled = !allowed; }
@@ -61,6 +62,11 @@ async function inspectResearch() {
   for (const failure of ledger.fetches || []) if (String(failure.evidenceId).startsWith('ERROR:')) message(panel, `Source acquisition failed: ${failure.evidenceId} · ${failure.canonicalUrl}`);
   const details = document.createElement('details'); const summary = document.createElement('summary'); summary.textContent = 'Inspect complete retained packet'; const pre = document.createElement('pre'); pre.textContent = JSON.stringify(researchPacket, null, 2); details.append(summary, pre); panel.append(details);
   $('researchPacket').replaceChildren(panel);
+  if(run.status==='SUCCEEDED'&&progressStates.get('researchStart')?.runId===run.id&&!progressStates.get('researchStart')?.terminalNotified){
+    const pdfId=(researchPacket.evidenceIds||[]).find(id=>sourceRecords.get(id)?.contentType?.split(';')[0].trim().toLowerCase()==='application/pdf');
+    progressSet('researchStart',{result:pdfId?'Research finished with a retained PDF.':'Research finished.',next:pdfId?'Next: press Process PDF':'Review the retained sources.',terminalNotified:true});
+    if(pdfId)pointNext(feedbackStates.get(`process-pdf-${pdfId}`)?.element,`process-pdf-${pdfId}`);
+  }
   await refreshM4Answer(run);
 }
 
@@ -119,10 +125,13 @@ async function refreshM4Answer(researchRun) {
   m4Button('m4Synthesize',researchRun.status!=='SUCCEEDED'||job?.status==='RUNNING');
   m4Button('m4Cancel',job?.status!=='RUNNING');m4Button('m4Export',!job||job.status==='RUNNING');
   if(!job)return;
+  progressFromRun('m4Synthesize',job);
   if(job.status==='RUNNING'){$('m4Progress').textContent='Generating cited answer through the Codex OAuth gateway…';return;}
   if(m4RenderedId===job.id)return;
   const result=await call('synthesis_result',{runId:job.id});
   m4RenderedId=job.id;
+  progressFromRun('m4Synthesize',job,result.answer || result.error?.message || 'No answer was admitted.');
+  if(progressStates.get('m4Synthesize')?.runId===job.id&&!progressStates.get('m4Synthesize')?.terminalNotified){progressSet('m4Synthesize',{next:job.status==='SUCCEEDED'?'Done':'Check the error and try again.',terminalNotified:true});}
   const answer=document.createElement('div');
   for(const claim of result.claims||[]) {
     const p=document.createElement('p'),text=document.createElement('span');displayM4Text(text,claim.text);p.append(text);
@@ -130,7 +139,7 @@ async function refreshM4Answer(researchRun) {
       const method=citation.channel==='ocr'?'OCR':'text layer';
       if(citation.documentRunId)p.append(document.createTextNode(` Page ${citation.page} · ${method} `));
       const button=document.createElement('button');button.className='m4-citation';button.textContent='[Source]';button.title=`${citation.evidenceId}${citation.documentRunId?` · page ${citation.page} · ${method}`:''} · offsets ${citation.start}–${citation.end}`;
-      button.onclick=async()=>{try {
+      p.append(button);bindFeedback(button,async()=>{try {
         if(citation.documentRunId){
           const page=await call('document_page',{runId:citation.documentRunId,page:citation.page}),passage=page.passages.find(p=>p.method===citation.channel&&p.start<=citation.start&&p.end>=citation.end);
           if(!passage||passage.text.slice(citation.start-passage.start,citation.end-passage.start)!==citation.quote)throw Error('Cited document quote no longer resolves');
@@ -141,7 +150,7 @@ async function refreshM4Answer(researchRun) {
         const page=await call('evidence_page',{evidenceId:citation.evidenceId,offset,size:end-offset});
         $('m4PassageMeta').textContent=`${citation.sourceUrl} · ${citation.evidenceId} · offsets ${citation.start}–${citation.end}`;
         displayM4Text($('m4PassageText'),page.text,citation.start-page.start,citation.end-page.start);$('m4PassageDialog').showModal();
-      }catch(error){$('m4Progress').textContent=error.message;}};p.append(button);
+      }catch(error){$('m4Progress').textContent=error.message;throw error;}},`m4-source-${citation.evidenceId}-${citation.start}-${index}`);
     }
     answer.append(p);
   }
@@ -157,13 +166,14 @@ async function refreshM4Answer(researchRun) {
 action('m4Synthesize',async()=>{
   if(!researchSelected)throw Error('Select a finished research run first');
   const selected=researchSelected;
+  progressBegin('m4Synthesize');
   $('m4Progress').textContent='Starting cited answer through the Codex OAuth gateway…';
   const documents=[...m4DocumentChoices].filter(([,checked])=>checked).map(([id])=>id);
   if(documents.length>4)throw Error('Choose at most four completed PDFs');
   const job=await call('synthesis_create',m4SynthesisArgs(selected,documents));
-  if(job.ok===false){$('m4Progress').textContent=`${job.error.code}: ${job.error.message}`;return;}
+  if(job.ok===false){$('m4Progress').textContent=`${job.error.code}: ${job.error.message}`;throw Error(job.error.message);}
   if(researchSelected!==selected)return;
-  m4ResearchId=selected;m4JobId=job.id;m4RenderedId=null;$('m4Answer').replaceChildren();$('m4Withheld').textContent='Waiting for model claims…';
+  m4ResearchId=selected;m4JobId=job.id;m4RenderedId=null;progressSet('m4Synthesize',{runId:job.id,state:'Running',stage:'Writing answer'});$('m4Answer').replaceChildren();$('m4Withheld').textContent='Waiting for model claims…';
   await refreshM4Answer(await call('research_get',{runId:selected}));
 });
 action('m4Cancel',async()=>{if(!m4JobId)throw Error('No synthesis is running');await call('synthesis_cancel',{runId:m4JobId});m4RenderedId=null;await refreshM4Answer(await call('research_get',{runId:researchSelected}));});
@@ -182,7 +192,7 @@ action('sourceSearch', async () => {
     const panel = document.createElement('div');
     const items = result.results || result.items || [];
     if (!items.length) message(panel, 'No source listings returned. Inspect engine outcomes for empty, blocked or failed engines.');
-    for (const item of items) { const article = document.createElement('article'); const title = document.createElement('h3'); title.textContent = item.title || item.url; article.append(title); message(article, item.snippet || 'No snippet supplied.'); message(article, item.url); const button = document.createElement('button'); button.textContent = 'Acquire this source'; button.onclick = () => { $('sourceUrl').value = item.url; $('sourceFetch').click(); }; article.append(button); panel.append(article); }
+    for (const item of items) { const article = document.createElement('article'); const title = document.createElement('h3'); title.textContent = item.title || item.url; article.append(title); message(article, item.snippet || 'No snippet supplied.'); message(article, item.url); const button = document.createElement('button'); button.textContent = 'Acquire this source'; article.append(button); bindFeedback(button, () => { $('sourceUrl').value = item.url; $('sourceFetch').click(); }, `acquire-${item.url}`); panel.append(article); }
     $('sourceResults').replaceChildren(panel); status(`Returned ${items.length} source listings; sources must be acquired separately.`);
   } catch (error) { $('sourceResults').textContent = `Search failed: ${error.message}`; throw error; }
 });
@@ -200,8 +210,9 @@ function researchBrowserPlan(prefix) {
   return { urls, maxRequests: read('Requests', 1, 100), maxTotalBytes: read('Bytes', 1, 20000000), maxResponseBytes: read('ResponseBytes', 1, 2000000), timeoutMs: read('Deadline', 1000, 60000, 1000) };
 }
 action('researchStart', async () => {
+  progressBegin('researchStart');
   const run = await call('research_create', { browser: researchBrowserPlan('research'), question: $('researchQuestion').value, requirements: lines('researchRequirements'), seedUrls: lines('researchSeeds'), maxSearches: Number($('researchSearches').value), maxFetches: Number($('researchFetches').value), maxDownloadBytes: Number($('researchDownloadBytes').value), deadlineMs: Number($('researchDeadline').value) * 1000 });
-  researchSelected = run.id; await refreshResearch(); status(`Started research ${run.id}`);
+  researchSelected = run.id; progressSet('researchStart',{runId:run.id}); await refreshResearch(); status(`Started research ${run.id}`);
 });
 action('researchInspect', inspectResearch);
 for (const [button, operation] of [['researchPause', 'research_pause'], ['researchResume', 'research_resume'], ['researchCancel', 'research_cancel']]) action(button, async () => { if (!researchSelected) throw new Error('Select a research run first'); const run = await call(operation, { runId: researchSelected }); await refreshResearch(); status(`Research ${run.id}: ${run.status}`); });
@@ -211,5 +222,5 @@ async function inspectCollection() { const id = $('collections').value; if (!id)
 action('collectionInspect', inspectCollection);
 action('collectionPin', async () => { const collection = await call('collection_get', { collectionId: $('collections').value }); await call('collection_pin', { collectionId: collection.id, pinned: !collection.pinned }); await inspectCollection(); });
 for (const [button, format] of [['collectionJson', 'json'], ['collectionMarkdown', 'markdown']]) action(button, async () => { const collectionId = $('collections').value; if (!collectionId) throw new Error('Select a collection first'); download(await call('collection_export', { collectionId, format }), `siftwing-collection-${collectionId}.${format === 'json' ? 'json' : 'md'}`, format); });
-for (const [button, all] of [['evidenceSearch', false], ['evidenceSearchAll', true]]) action(button, async () => { const collectionId = $('collections').value; if (!all && !collectionId) throw new Error('Select a collection first'); const matches = await call('evidence_search', { query: $('evidenceQuery').value, limit: 10, ...(!all ? { collectionId } : {}) }); const panel = document.createElement('div'); if (!matches.length) message(panel, 'No retained passage matches found.'); for (const match of matches) { message(panel, match.snippet || match.text || JSON.stringify(match)); message(panel, `${match.sourceUrl} · ${match.evidenceId}${match.documentId?` · page ${match.page} · ${match.method}`:''} · offsets ${match.start}–${match.end} · retrieved ${match.retrievedAt}`); const button = document.createElement('button'); button.textContent = 'Read matched source'; button.onclick = () => match.documentRunId ? openDocumentPage(match.documentRunId,match.page).catch(error=>status(error.message,true)) : inspectEvidence(match.evidenceId || match.id, match.start ?? 0); panel.append(button); } $('collectionResults').replaceChildren(panel); });
+for (const [button, all] of [['evidenceSearch', false], ['evidenceSearchAll', true]]) action(button, async () => { const collectionId = $('collections').value; if (!all && !collectionId) throw new Error('Select a collection first'); const matches = await call('evidence_search', { query: $('evidenceQuery').value, limit: 10, ...(!all ? { collectionId } : {}) }); const panel = document.createElement('div'); if (!matches.length) message(panel, 'No retained passage matches found.'); for (const match of matches) { message(panel, match.snippet || match.text || JSON.stringify(match)); message(panel, `${match.sourceUrl} · ${match.evidenceId}${match.documentId?` · page ${match.page} · ${match.method}`:''} · offsets ${match.start}–${match.end} · retrieved ${match.retrievedAt}`); const button = document.createElement('button'); button.textContent = 'Read matched source'; panel.append(button); bindFeedback(button, () => match.documentRunId ? openDocumentPage(match.documentRunId,match.page) : inspectEvidence(match.evidenceId || match.id, match.start ?? 0), `read-match-${match.evidenceId || match.id}-${match.start ?? 0}`); } $('collectionResults').replaceChildren(panel); });
 setInterval(() => { if (connected && document.visibilityState === 'visible') refreshResearch().catch(error => status(error.message, true)); }, 2000);
