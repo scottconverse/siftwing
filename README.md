@@ -12,8 +12,8 @@ Siftwing answers questions about public records and shows where each answer came
 - **Check** each sentence. Citations open the passage with the line marked. The screen says which check the answer passed, lists sentences that failed the strict check, and lists what Siftwing could not do.
 - **Keep** every source: original bytes, extracted text, full-text search, collections, and offline export to Markdown or JSON.
 - **Read PDFs** page by page from the text layer, or from scanned pages with OCR that a person reviews before it can support answers.
-- **Choose the model**: LM Studio, Ollama, an OpenAI-compatible gateway, a hosted API or a subscription app. Siftwing never picks, loads or swaps a model by itself.
-- **Automate** with the HTTP API, MCP, the CLI and the Python SDK. All 109 operations are the same in every interface. Actors, tasks, schedules and webhooks repeat collection jobs.
+- **Choose the model**: LM Studio, Ollama, an OpenAI-compatible gateway, a hosted API or a subscription app. Ask uses only the model you saved, and Siftwing never loads or swaps a model by itself.
+- **Automate** with the HTTP API, MCP, the CLI and the Python SDK. All 109 operations are in every interface; MCP and the CLI add a few short names. Actors, tasks, schedules and webhooks repeat collection jobs.
 
 ## Quick start
 
@@ -39,13 +39,15 @@ PDF reading needs the Python document environment. Windows users can build an in
 
 ## Project status
 
-Siftwing is early: version 0.1.0 development builds. Ask works end to end on Windows and has been tested on a real public PDF. Automatic tests run on Windows and Linux for every change.
+Siftwing is early: version 0.1.0 development builds. Ask works end to end on Windows and was checked by hand on a real public PDF. Every change runs the main test set on Windows and Linux; slower model and scanned-page tests run by hand.
 
 Known limits:
 
 - The strict word-for-word quote check runs only with one configured gateway route. Other models get a reference check. The Answer screen says which one ran.
 - LM Studio, Ollama and hosted APIs are not yet tested for answers. The Codex and Gemini subscription apps are not yet available.
-- Reading scanned pages on a CPU takes about 15 seconds per page.
+- Reading scanned pages on a CPU is slow: one test page took about 15 seconds.
+- Finding sources is still weak: a search-only test found 7 of 28 known sources.
+- Longmont is the only city whose records system Siftwing searches directly.
 - There is no public, signed install download yet. Install kits are built from source.
 - Siftwing is for one person on one computer. macOS is not supported.
 

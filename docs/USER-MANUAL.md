@@ -62,7 +62,7 @@ You type a question, for example "How many building permits did Longmont issue i
 
 ![The Answer screen with a cited answer](../site/assets/screens/answer.png)
 
-Siftwing never picks, loads or swaps a model by itself. You choose the model in Settings. Every job records which model ran.
+Siftwing never loads or swaps a model by itself. You choose the model in Settings, and Ask uses only that model. Every job records which model ran. (One API call is different: `synthesis_create` with no `routeId` uses the fixed gateway model. See section 24.)
 
 ## Install on Windows
 
@@ -612,7 +612,7 @@ Helpers: `search`, `fetch`, `extract`, `research`, `list_jobs`, `job_status`, `c
 
 Source and prompt budgets for both paths are in `synthesisRequestSchema` in `packages/synthesis/service.ts`. Neither check proves meaning. Every result has `semanticSupportVerified: false`. The Answer screen states which check ran.
 
-The gateway route constants are in `packages/synthesis/m4.ts`. For an installed copy, pass `-GatewayKeyFile <path>` to the installer; the key is read from that file at start and given to the service as `SIFTWING_SECRET_M4_GATEWAY`.
+The gateway route constants are in `packages/synthesis/m4.ts`. If a `synthesis_create` call gives no `routeId`, Siftwing uses this gateway route: it saves the connection and route the first time. `ask_create` and the web screen always send a route. For an installed copy, pass `-GatewayKeyFile <path>` to the installer; the key is read from that file at start and given to the service as `SIFTWING_SECRET_M4_GATEWAY`.
 
 ## 25. How Ask works inside
 

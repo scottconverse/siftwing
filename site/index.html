@@ -81,10 +81,10 @@
       <p class="lede" style="margin-top:16px">Public records live in long PDFs and old web pages. Chat tools give a confident answer, but you cannot see where a number came from. Checking it by hand takes longer than finding it.</p>
     </div>
     <div class="points">
-      <p><strong>Every sentence cites a saved source.</strong> Each sentence points to passages Siftwing saved, and Siftwing checks that those passages exist. With the strict check, a sentence stays only when a word-for-word quote supports it; the rest go to a "Left out of the answer" list. The screen tells you which check ran.</p>
+      <p><strong>Every sentence cites a saved source.</strong> Each sentence points to passages Siftwing saved, and Siftwing checks that those passages exist. With the strict check, a sentence stays only when its word-for-word quote is in the passage and its numbers and names match; the rest go to a "Left out of the answer" list. The screen tells you which check ran.</p>
       <p><strong>The gaps are on the screen.</strong> If a PDF was only partly read, or scanned pages were skipped, the answer says so under "What Siftwing could not do".</p>
       <p><strong>The originals stay with you.</strong> Every page and PDF Siftwing reads is saved on your computer with its text, so you can search it again later, offline.</p>
-      <p><strong>Nothing happens behind your back.</strong> Siftwing never picks, loads or swaps a model by itself. You choose the model, and the screen shows which one wrote the answer.</p>
+      <p><strong>Nothing happens behind your back.</strong> Ask uses only the model you saved. Siftwing never loads or swaps a model by itself; loading is a separate step you start, after a memory check. The screen shows which model wrote the answer.</p>
     </div>
   </div>
 </section>
@@ -93,7 +93,7 @@
   <div class="wrap">
     <p class="eyebrow">How it works</p>
     <h2>One question, four steps you can watch.</h2>
-    <p class="lede" style="margin-top:16px">Pick Quick, Normal or Thorough, press <strong>Find the answer</strong>, and follow the steps live. You can leave the page; the job keeps running.</p>
+    <p class="lede" style="margin-top:16px">Pick Quick, Normal or Thorough, press <strong>Find the answer</strong>, and follow the steps live. You can leave the page; the job keeps running. Research can be paused and resumed from where it stopped.</p>
     <ol class="steps">
       <li><h3>Find sources</h3><p>Searches the web, or starts from links you give it, and saves each page and PDF with its text.</p></li>
       <li><h3>Read PDFs</h3><p>Reads the text in each PDF page by page. Scanned pages can be read too, and are held back until you check them.</p></li>
@@ -130,12 +130,14 @@
     <div class="caps">
       <div class="cap"><h3>Ask with limits you can see</h3><p>Quick, Normal and Thorough set the number of searches, pages and PDFs and a time limit. Advanced limits let you change each one.</p></div>
       <div class="cap"><h3>Cited answers with a paper trail</h3><p>Numbered citations, the passage and page, whether the text came from the PDF's text or from scanned-page reading, and which check the answer passed.</p></div>
-      <div class="cap"><h3>A library of saved sources</h3><p>Original files and their text, full-text search, named collections, and export to Markdown or JSON without network access.</p></div>
-      <div class="cap"><h3>Read hard PDFs</h3><p>Page-by-page reading with page pictures. Scanned text is held back from answers until a person marks it as exact.</p></div>
-      <div class="cap"><h3>Your model, your choice</h3><p>LM Studio, Ollama, an OpenAI-compatible gateway, a hosted API or a subscription app. Siftwing records which model ran each job.<span class="tag">Some not yet tested</span></p></div>
+      <div class="cap"><h3>A library of saved sources</h3><p>Original files and their text, named collections, and export to Markdown or JSON without network access. Search finds words in web pages and inside PDF pages, and says whether the text came from the PDF or from scanned-page reading.</p></div>
+      <div class="cap"><h3>Read hard PDFs</h3><p>Page-by-page reading with page pictures. Scanned text is held back from answers until a person marks it as exact. That approval is tied to that exact text and its page picture. A later "uncertain" or "rejected" takes it back.</p></div>
+      <div class="cap"><h3>Your model, your choice</h3><p>LM Studio, Ollama, an OpenAI-compatible gateway, a hosted API or a subscription app. A memory check runs before you load a local model, and each job records which model ran.<span class="tag">Some not yet tested</span></p></div>
       <div class="cap"><h3>Pages that need a browser</h3><p>Open a page in a real browser when plain download is not enough, with request and size limits.<span class="tag">Optional</span></p></div>
       <div class="cap"><h3>Drafts and claim checks</h3><p>Write a longer cited draft from earlier research, then check each claim against its passages.<span class="tag">Advanced</span></p></div>
-      <div class="cap"><h3>Repeatable jobs</h3><p>Actors, saved tasks, schedules and webhooks run collection jobs again and keep every result.</p></div>
+      <div class="cap"><h3>Repeatable jobs</h3><p>Actors, saved tasks, schedules and webhooks run collection jobs again and keep every result. An Actor is a local script that you trust; Siftwing runs its code on your computer.</p></div>
+      <div class="cap"><h3>City records, searched directly</h3><p>For the City of Longmont, Siftwing searches the city's own records system, downloads the documents you pick and keeps the originals. A question that names Longmont and records, minutes or council proceedings uses it on its own.<span class="tag">Longmont only</span></p></div>
+      <div class="cap"><h3>Checks you can run</h3><p>A health check reports the setup, the hardware settings, the PDF reader settings and how past jobs ended. It does not search or run a model.</p></div>
     </div>
     <table class="compare" aria-label="A typical chat answer compared with a Siftwing answer">
       <thead><tr><th scope="col">Question</th><th scope="col">Typical chat answer</th><th scope="col">Siftwing answer</th></tr></thead>
@@ -166,7 +168,7 @@
         <rect class="b" x="370" y="20" width="150" height="54" rx="8"/><text class="t" x="445" y="45" text-anchor="middle">MCP</text><text class="m" x="445" y="63" text-anchor="middle">stdio or HTTP</text>
         <rect class="b" x="545" y="20" width="155" height="54" rx="8"/><text class="t" x="622" y="52" text-anchor="middle">Python SDK</text>
         <path class="l" d="M95 74V118"/><path class="l" d="M270 74V118"/><path class="l" d="M445 74V118"/><path class="l" d="M622 74V118"/>
-        <rect class="s" x="20" y="120" width="680" height="64" rx="8"/><text class="t" x="360" y="148" text-anchor="middle">Local service · 127.0.0.1:4310 · access key required</text><text class="m" x="360" y="168" text-anchor="middle">109 shared operations · the same names and inputs in every interface</text>
+        <rect class="s" x="20" y="120" width="680" height="64" rx="8"/><text class="t" x="360" y="148" text-anchor="middle">Local service · 127.0.0.1:4310 · access key required</text><text class="m" x="360" y="168" text-anchor="middle">109 shared operations · the same inputs in every interface</text>
         <path class="l" d="M110 184V226"/><path class="l" d="M280 184V226"/><path class="l" d="M450 184V226"/><path class="l" d="M615 184V226"/>
         <rect class="b" x="20" y="228" width="160" height="70" rx="8"/><text class="t" x="100" y="258" text-anchor="middle">Research</text><text class="m" x="100" y="278" text-anchor="middle">search and fetch</text>
         <rect class="b" x="195" y="228" width="160" height="70" rx="8"/><text class="t" x="275" y="258" text-anchor="middle">Documents</text><text class="m" x="275" y="278" text-anchor="middle">PDF reading (Python)</text>
@@ -178,8 +180,8 @@
         <rect class="b" x="300" y="428" width="300" height="56" rx="8" style="stroke-dasharray:5 4"/><text class="t" x="450" y="452" text-anchor="middle">Model you choose</text><text class="m" x="450" y="472" text-anchor="middle">local server, gateway or hosted API</text>
       </svg>
       <dl>
-        <dt>Local by default</dt><dd>The service listens only on 127.0.0.1 and checks an access key on every call. Browser pages from other sites cannot call it.</dd>
-        <dt>One manifest</dt><dd>109 operations with JSON schemas. The web screen, CLI, MCP and SDK use the same list. See the <a href="https://github.com/scottconverse/siftwing/blob/main/docs/reference/OPERATIONS.md">operation reference</a>.</dd>
+        <dt>Local by default</dt><dd>The service listens only on 127.0.0.1. Every API and MCP call needs the access key; only the screen's own files load without it. Requests from other web sites are refused.</dd>
+        <dt>One manifest</dt><dd>109 operations with JSON schemas. The web screen, CLI, MCP and SDK use the same list; MCP and the CLI add a few short names, such as <code>siftwing_ask</code> and <code>ask</code>. See the <a href="https://github.com/scottconverse/siftwing/blob/main/docs/reference/OPERATIONS.md">operation reference</a>.</dd>
         <dt>Saved evidence</dt><dd>Original bytes, extracted text and full-text search live in your data folder. Exports work offline.</dd>
         <dt>Built on reuse</dt><dd>Selected code from Wagalo, Wigolo and Crawlee Cloud, with attribution in <code>third-party/</code>.</dd>
       </dl>
@@ -195,7 +197,7 @@
       <ul class="ifaces">
         <li><strong>HTTP API</strong><span><code>POST /v1/tools/&lt;name&gt;</code> with a JSON body and the access key. <code>GET /v1/tools</code> lists every operation and its schema.</span></li>
         <li><strong>MCP</strong><span>Streamable HTTP at <code>/mcp/stream</code>, single calls at <code>/mcp/stateless</code>, or stdio with <code>npm run mcp</code>. Tools such as <code>siftwing_ask</code> and <code>siftwing_search</code>.</span></li>
-        <li><strong>CLI</strong><span><code>ask</code>, <code>search</code>, <code>research</code>, <code>ocr</code>, <code>jobs</code>, <code>export</code>, <code>doctor</code> and every operation by name.</span></li>
+        <li><strong>CLI</strong><span><code>ask</code>, <code>search</code>, <code>research</code>, <code>extract</code>, <code>ocr</code>, <code>jobs</code>, <code>cancel</code>, <code>export</code>, <code>models</code>, <code>doctor</code> and every operation by name.</span></li>
         <li><strong>Python SDK</strong><span>No dependencies. <code>Client.call()</code> reaches any operation; helpers cover search, research, collections and evidence.</span></li>
       </ul>
       <div class="term">
@@ -260,18 +262,20 @@ npm start</pre></li>
   <div class="wrap">
     <p class="eyebrow">Project status</p>
     <h2>Early, and honest about it.</h2>
-    <p class="lede" style="margin-top:16px">Siftwing is at version 0.1.0 development builds. It is tested on Windows by its maintainer, with automatic tests on Windows and Linux for every change.</p>
+    <p class="lede" style="margin-top:16px">Siftwing is at version 0.1.0 development builds. Its maintainer uses it on Windows. Every change runs the main test set on Windows and Linux; some slower tests, such as model and real scanned-page tests, run only by hand.</p>
     <div class="status-grid">
       <div><h3><span class="pill ok">Works</span></h3><ul>
-        <li>Ask, from question to cited answer, tested end to end on a real public PDF</li>
+        <li>Ask, from question to cited answer, checked by hand on a real public PDF</li>
         <li>Saved sources, search, collections and offline export</li>
         <li>PDF reading from the text layer</li>
         <li>HTTP API, MCP, CLI and Python SDK</li>
-        <li>Windows install, upgrade and rollback</li>
+        <li>Windows install and upgrade on the maintainer's PC; rollback in automatic tests</li>
       </ul></div>
       <div><h3><span class="pill part">Limited</span></h3><ul>
-        <li>The strict word-for-word quote check runs with one configured gateway route; other models get reference checks</li>
-        <li>Reading scanned pages on a CPU is slow, about 15 seconds per page</li>
+        <li>The strict word-for-word quote check runs only with one local gateway model (<code>codex-oauth-gpt-6.1-sol</code> at 127.0.0.1:8317); other models get reference checks</li>
+        <li>Finding sources: a search-only test found 7 of 28 known sources (target: 21)</li>
+        <li>Longmont is the only city whose records system it searches directly</li>
+        <li>Reading scanned pages on a CPU is slow: one test page took about 15 seconds</li>
         <li>LM Studio, Ollama and hosted APIs are not yet tested for answers</li>
         <li>Claude subscription app needs a check first; Codex and Gemini apps are not yet available</li>
         <li>Stronger reading engines run on a separate server you set up</li>
