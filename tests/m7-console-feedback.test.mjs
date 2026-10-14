@@ -54,6 +54,11 @@ test('every visible enabled console button gives immediate busy feedback and a r
    if(await dialog.evaluate(el=>el.open))await dialog.locator('button').first().click();
   }
  }
+ // A long-job button only starts the job; it must not claim the job is done.
+ assert.equal(await page.locator('#researchStart + .click-result').innerText(),'Started. Progress is shown below.');
+ assert.equal(await page.locator('#refresh + .click-result').innerText(),'Done');
+ assert.equal(await page.evaluate(()=>plainStage('import-docling')),'Loading the page reader');
+ assert.equal(await page.evaluate(()=>plainStage('extracted',{page:3,totalPages:13})),'Read page 3 of 13');
 });
 
 test('button click handlers use only the shared feedback helper',()=>{

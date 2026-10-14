@@ -36,9 +36,10 @@ const runningKinds = [
   ['browser_list', 'page render', 'browserStart']
 ];
 let runningJobs = [], runningPollBusy = false;
-function plainStage(value) {
+function plainStage(value, progress = {}) {
   const stage = String(value || 'starting').toLowerCase();
-  const known = { 'import-pdf': 'Opening PDF', 'parse-pdf': 'Parsing PDF', 'convert-docling': 'Reading PDF pages', 'finished': 'Finishing', 'ready': 'Waiting', 'running': 'Running', 'queued': 'Waiting', 'search': 'Finding sources', 'synthesis': 'Writing answer', 'ocr': 'Reading page image' };
+  const of = progress?.page && progress?.totalPages ? ` ${progress.page} of ${progress.totalPages}` : '';
+  const known = { 'import-numpy': 'Starting the PDF reader', 'import-pdf': 'Starting the PDF reader', 'parse-pdf': 'Opening the PDF', 'classified': `Checking page${of}`, 'import-docling': 'Loading the page reader', 'convert-docling': 'Reading the pages', 'extracted': `Read page${of}`, 'memory-pressure': 'Waiting for free memory', 'finished': 'Finishing', 'ready': 'Waiting', 'running': 'Running', 'queued': 'Waiting', 'search': 'Finding sources', 'research': 'Finding sources', 'documents': 'Reading PDFs', 'support': 'Checking quotes', 'synthesis': 'Writing answer', 'browser': 'Rendering the page', 'ocr': `Reading page image${of}`, 'succeeded': 'Finished', 'failed': 'Stopped', 'timed-out': 'Stopped: took too long', 'aborted': 'Stopped', 'cancelled': 'Cancelled', 'interrupted': 'Stopped: Siftwing restarted' };
   return known[stage] || stage.replace(/[-_]/g, ' ').replace(/^./, char => char.toUpperCase());
 }
 function elapsedClock(started) { const seconds = Math.max(0, Math.floor((Date.now() - (Date.parse(started) || Date.now())) / 1000)); return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`; }
@@ -50,7 +51,7 @@ function runningName(run, kind) {
 function renderRunningBar() {
   const target = $('m7Running'); if (!target || typeof document.createElement !== 'function') return;
   if (!runningJobs.length) { target.textContent = 'Nothing running'; return; }
-  const links = runningJobs.map(job => { const link = document.createElement('a'); link.href = `#${job.target}`; link.textContent = `${job.name} · ${plainStage(job.stage)} · ${elapsedClock(job.started)}`; return link; });
+  const links = runningJobs.map(job => { const link = document.createElement('a'); link.href = `#${job.target}`; link.textContent = `${job.name} · ${plainStage(job.stage, job.progress)} · ${elapsedClock(job.started)}`; return link; });
   target.replaceChildren(...links);
 }
 async function pollRunningJobs() {
@@ -59,12 +60,15 @@ async function pollRunningJobs() {
   try {
     const replies = await Promise.allSettled(runningKinds.map(([operation]) => call(operation)));
     const active = [];
+    // A cited answer has no question of its own; name it after its research question.
+    const questions = new Map((replies[0].status === 'fulfilled' && Array.isArray(replies[0].value) ? replies[0].value : []).map(run => [run.id, run.question || run.input?.question]));
     replies.forEach((reply, index) => {
       if (reply.status === 'rejected') { status(reply.reason?.message || 'Could not read running jobs', true); return; }
       const [, kind, target] = runningKinds[index];
       for (const run of Array.isArray(reply.value) ? reply.value : []) {
         if (!['READY', 'RUNNING', 'QUEUED', 'PENDING', 'PAUSED'].includes(run.status)) continue;
-        active.push({ id: run.id, kind, target, name: runningName(run, kind), stage: run.progress?.stage || run.status, started: run.startedAt || run.createdAt });
+        const named = kind === 'answer' && questions.get(run.researchRunId || run.input?.researchRunId) ? { ...run, question: `Answer: ${questions.get(run.researchRunId || run.input?.researchRunId)}` } : run;
+        active.push({ id: run.id, kind, target, name: runningName(named, kind), stage: run.progress?.stage || run.status, progress: run.progress, started: run.startedAt || run.createdAt });
       }
     });
     runningJobs = active; renderRunningBar();
@@ -80,7 +84,8 @@ function progressRender(key) {
   const button = feedbackStates.get(key)?.element || $(key);
   if (!button || typeof button.after !== 'function') return;
   if (!state.panel || state.panel.parentNode !== button.parentNode) {
-    state.panel = document.createElement('div'); state.panel.className = 'm7-progress'; button.after(state.panel);
+    const anchor = feedbackStates.get(key)?.resultElement?.parentNode === button.parentNode ? feedbackStates.get(key).resultElement : button;
+    state.panel = document.createElement('div'); state.panel.className = 'm7-progress'; anchor.after(state.panel);
   }
   const elapsed = state.started ? elapsedClock(state.started) : '0:00';
   const lines = [`${state.state} · ${state.stage} · ${elapsed}`];
@@ -98,7 +103,8 @@ function progressBegin(key) { progressSet(key, { state: 'Waiting', stage: 'Start
 function progressFromRun(key, run, result = '') {
   const status = String(run?.status || 'READY').toUpperCase();
   const state = status === 'SUCCEEDED' ? 'Done' : ['FAILED', 'TIMED-OUT', 'ABORTED'].includes(status) ? 'Failed' : status === 'CANCELLED' ? 'Cancelled' : status === 'RUNNING' ? 'Running' : 'Waiting';
-  return progressSet(key, { state, stage: plainStage(run?.progress?.stage || status), started: run?.startedAt || run?.createdAt || progressStates.get(key)?.started, ...(result ? { result } : {}) });
+  const stage = ['RUNNING', 'READY', 'QUEUED', 'PENDING'].includes(status) ? plainStage(run?.progress?.stage || status, run?.progress) : plainStage(status);
+  return progressSet(key, { state, stage, started: run?.startedAt || run?.createdAt || progressStates.get(key)?.started, ...(result ? { result } : {}) });
 }
 function pointNext(button, key = button?.id) {
   if (!button) return;
@@ -153,7 +159,8 @@ function bindFeedback(button, fn, key = button.id) {
     try {
       await fn();
       state.failed = false;
-      state.result = 'Done';
+      // A long job is only started by the click; its panel says when it is done.
+      state.result = progressStates.has(key) ? 'Started. Progress is shown below.' : 'Done';
     } catch (error) {
       state.failed = true;
       state.result = plainError(error);

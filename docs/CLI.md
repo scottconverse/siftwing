@@ -209,7 +209,9 @@ config, receipts, logs and installer scripts. The separate bootstrap stays insta
 
 The installed Siftwing shortcut passes the local access key to the console, which
 connects automatically. Every button shows `Working…` with a spinner while its
-action runs, then an adjacent `Done` or plain-language error. The sticky header
+action runs, then an adjacent `Done` or plain-language error. The four long-job
+buttons below say `Started. Progress is shown below.` instead, because the job is
+still running; their progress panel says when it is done. The sticky header
 shows the connection state, the latest error, and every active research, PDF,
 cited-answer, Ask and page-render job with its stage and elapsed time. Select a
 running job in that header to jump to its control.
