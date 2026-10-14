@@ -179,7 +179,7 @@ test at tests\python-sdk.test.mjs:21:1
   -   snapshotId: 'fixture-search'
   - }
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/python-sdk.test.mjs:25:52)
+      at TestContext.<anonymous> (../tests/python-sdk.test.mjs:25:52)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -219,7 +219,7 @@ test at tests\python-sdk.test.mjs:27:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/python-sdk.test.mjs:31:75)
+      at TestContext.<anonymous> (../tests/python-sdk.test.mjs:31:75)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -259,7 +259,7 @@ test at tests\python-sdk.test.mjs:40:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/python-sdk.test.mjs:43:77)
+      at TestContext.<anonymous> (../tests/python-sdk.test.mjs:43:77)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -299,7 +299,7 @@ test at tests\python-sdk.test.mjs:52:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/python-sdk.test.mjs:55:75)
+      at TestContext.<anonymous> (../tests/python-sdk.test.mjs:55:75)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -368,7 +368,7 @@ Building wheels for collected packages: siftwing
   Building wheel for siftwing (pyproject.toml): started
   Building wheel for siftwing (pyproject.toml): finished with status 'done'
   Created wheel for siftwing: filename=siftwing-0.1.0.dev2-py3-none-any.whl size=20584 sha256=4a59e939d015edaae70e3bdaaa1d7dd4c93c7f7a89047d3abc216ba8ff0275f5
-  Stored in directory: C:\Users\scott\AppData\Local\Temp\pip-ephem-wheel-cache-pnds7mdy\wheels\d6\b7\9c\8c651a95da2039d2e26524d0f084b85dfbb9ac408ffe4ff731
+  Stored in directory: %USERPROFILE%\AppData\Local\Temp\pip-ephem-wheel-cache-pnds7mdy\wheels\d6\b7\9c\8c651a95da2039d2e26524d0f084b85dfbb9ac408ffe4ff731
 Successfully built siftwing
 
 ```
@@ -383,7 +383,7 @@ Building wheels for collected packages: siftwing
   Building wheel for siftwing (pyproject.toml): started
   Building wheel for siftwing (pyproject.toml): finished with status 'done'
   Created wheel for siftwing: filename=siftwing-0.1.0.dev2-py3-none-any.whl size=20623 sha256=6127c2fa7223d181e89500fb0ff06f1a25de17cc4a0de687b9aa5921119ad634
-  Stored in directory: C:\Users\scott\AppData\Local\Temp\pip-ephem-wheel-cache-e4ikex6c\wheels\d6\b7\9c\8c651a95da2039d2e26524d0f084b85dfbb9ac408ffe4ff731
+  Stored in directory: %USERPROFILE%\AppData\Local\Temp\pip-ephem-wheel-cache-e4ikex6c\wheels\d6\b7\9c\8c651a95da2039d2e26524d0f084b85dfbb9ac408ffe4ff731
 Successfully built siftwing
 
 ```

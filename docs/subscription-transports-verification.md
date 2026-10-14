@@ -43,7 +43,7 @@ test at tests\subscription-transports.test.mjs:23:1
 
   400 !== 200
 
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/subscription-transports.test.mjs:25:170)
+      at TestContext.<anonymous> (../tests/subscription-transports.test.mjs:25:170)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -61,7 +61,7 @@ test at tests\subscription-transports.test.mjs:34:1
 
     assert.ok(registration.inputSchema.properties.family.enum.includes(family))
 
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/subscription-transports.test.mjs:38:41)
+      at TestContext.<anonymous> (../tests/subscription-transports.test.mjs:38:41)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -80,7 +80,7 @@ test at tests\subscription-transports.test.mjs:44:1
 
   1 !== 0
 
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/subscription-transports.test.mjs:47:76)
+      at TestContext.<anonymous> (../tests/subscription-transports.test.mjs:47:76)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

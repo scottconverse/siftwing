@@ -18,7 +18,7 @@ test at tests\synthesis-transports.test.mjs:7:1
   
   404 !== 200
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/synthesis-transports.test.mjs:7:237)
+      at TestContext.<anonymous> (../../tests/synthesis-transports.test.mjs:7:237)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -36,7 +36,7 @@ test at tests\synthesis-transports.test.mjs:8:1
   
     assert.ok((await client.listTools()).tools.some(tool=>tool.name==='siftwing_synthesis_create'))
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/synthesis-transports.test.mjs:8:402)
+      at TestContext.<anonymous> (../../tests/synthesis-transports.test.mjs:8:402)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -54,7 +54,7 @@ test at tests\synthesis-transports.test.mjs:9:1
   
   404 !== 200
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/synthesis-transports.test.mjs:9:299)
+      at TestContext.<anonymous> (../../tests/synthesis-transports.test.mjs:9:299)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

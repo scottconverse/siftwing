@@ -125,7 +125,7 @@ test at tests\hardware-profiles.test.mjs:7:1
   
     assert.ok(low.warnings.some(warning => warning.code === 'GPU_MEMORY_BELOW_PROFILE_MINIMUM'))
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/hardware-profiles.test.mjs:10:10)
+      at TestContext.<anonymous> (../tests/hardware-profiles.test.mjs:10:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -146,7 +146,7 @@ test at tests\hardware-profiles.test.mjs:18:1
   + 'generic'
   - 'strix-halo-128'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/hardware-profiles.test.mjs:20:60)
+      at TestContext.<anonymous> (../tests/hardware-profiles.test.mjs:20:60)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -169,7 +169,7 @@ test at tests\hardware-profiles.test.mjs:26:1
   + undefined
   - 17179869184
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/hardware-profiles.test.mjs:32:89)
+      at TestContext.<anonymous> (../tests/hardware-profiles.test.mjs:32:89)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -190,7 +190,7 @@ test at tests\hardware-profiles.test.mjs:40:1
   
   true !== false
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/hardware-profiles.test.mjs:43:10)
+      at TestContext.<anonymous> (../tests/hardware-profiles.test.mjs:43:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -228,7 +228,7 @@ test at tests\hardware-scheduler.test.mjs:5:1
   
   2 !== 1
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/hardware-scheduler.test.mjs:9:10)
+      at TestContext.<anonymous> (../tests/hardware-scheduler.test.mjs:9:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: true,
@@ -262,7 +262,7 @@ test at tests\hardware-admission.test.mjs:4:1
   
   true !== false
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/hardware-admission.test.mjs:6:10)
+      at TestContext.<anonymous> (../tests/hardware-admission.test.mjs:6:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)

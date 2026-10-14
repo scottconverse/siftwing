@@ -93,7 +93,7 @@ Security checklist: shared whitelist mapping rejects arbitrary endpoint names/pa
 test at tests\mcp-names.test.mjs:21:1
 ✖ real MCP HTTP catalog advertises documented Siftwing names once and shares dispatch with canonical legacy calls (205.6014ms)
   AssertionError [ERR_ASSERTION]: ["actors_list","actor_create","tasks_list","task_create","actor_run","task_run","runs_list","run_get","run_abort","dataset_get","records_get","logs_get","schedules_list","schedule_create","schedule_update","webhooks_list","webhook_create","webhook_deliveries","evidence_import","evidence_get","evidence_page","evidence_cursor","web_search","web_fetch","document_extract","research_create","research_list","research_get","research_pause","research_resume","research_result","research_export","evidence_list","evidence_search","collection_create","collection_get","collection_list","collection_add","collection_pin","collection_export","model_connection_create","model_connections_list","model_inventory","model_route_create","model_route_get","model_generate","model_load_preflight","model_load","model_unload","model_receipt_get","model_receipts_list","hardware_doctor"]
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/mcp-names.test.mjs:23:10)
+      at TestContext.<anonymous> (../tests/mcp-names.test.mjs:23:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -111,7 +111,7 @@ test at tests\mcp-names.test.mjs:29:1
   
   true !== false
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/mcp-names.test.mjs:31:127)
+      at TestContext.<anonymous> (../tests/mcp-names.test.mjs:31:127)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

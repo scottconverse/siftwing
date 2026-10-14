@@ -68,7 +68,7 @@ Exact command: `node --test --test-concurrency=1 --test-name-pattern='PDF acquis
 test at tests\discovery-service.test.mjs:55:1
 ✖ PDF acquisition retains original bytes for document processing without treating binary content as source passages (29.7948ms)
   AssertionError [ERR_ASSERTION]: PDF original must reach retained document evidence
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/discovery-service.test.mjs:60:10)
+      at TestContext.<anonymous> (../tests/discovery-service.test.mjs:60:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: false,

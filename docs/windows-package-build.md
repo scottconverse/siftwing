@@ -57,7 +57,7 @@ One actual document job used extracted Node v24.21.0, the independent extracted 
 Exact native command:
 
 ```powershell
-& 'C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/work/windows-package/launch-20261012-1/node/node-v24.21.0-win-x64/node.exe' work/package-ocr-qualify.mjs
+& '%USERPROFILE%/Documents/Codex/2026-10-11/lo/siftwing/work/windows-package/launch-20261012-1/node/node-v24.21.0-win-x64/node.exe' work/package-ocr-qualify.mjs
 ```
 
 Fresh native memory telemetry showed 25,345,712 KiB physical free; the immediate Node preflight measured 24.1073 GiB available and retained the worker's 16 GiB reserve/4 GiB RSS policy. Restricted CIM access had failed before native telemetry; that was not treated as insufficient hardware memory. The job used one CPU worker/thread and ONNX Runtime CPU. No GPU memory or resident research model was used.

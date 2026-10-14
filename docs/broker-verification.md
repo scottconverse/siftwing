@@ -108,17 +108,17 @@ test at tests\broker-inventory.test.mjs:33:1
   -   code: 'RESIDENT_CHANGED'
     }
   
-      at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-inventory.test.mjs:35:2)
+      at async TestContext.<anonymous> (../tests/broker-inventory.test.mjs:35:2)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
     code: 'ERR_ASSERTION',
     actual: Error: Inference worker failed
-        at error (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/broker/index.ts:9:43)
-        at Object.generate (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/broker/index.ts:76:457)
+        at error (../packages/broker/index.ts:9:43)
+        at Object.generate (../packages/broker/index.ts:76:457)
         at async waitForActual (node:assert:646:5)
         at async strict.rejects (node:assert:769:25)
-        at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-inventory.test.mjs:35:2)
+        at async TestContext.<anonymous> (../tests/broker-inventory.test.mjs:35:2)
         at async Test.run (node:internal/test_runner/test:1409:7)
         at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
     expected: { code: 'RESIDENT_CHANGED' },
@@ -136,17 +136,17 @@ test at tests\broker-inventory.test.mjs:37:1
   -   code: 'MODEL_PROTOCOL_ERROR'
     }
   
-      at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-inventory.test.mjs:39:2)
+      at async TestContext.<anonymous> (../tests/broker-inventory.test.mjs:39:2)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
     code: 'ERR_ASSERTION',
     actual: Error: Inference worker failed
-        at error (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/broker/index.ts:9:43)
-        at Object.generate (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/broker/index.ts:76:457)
+        at error (../packages/broker/index.ts:9:43)
+        at Object.generate (../packages/broker/index.ts:76:457)
         at async waitForActual (node:assert:646:5)
         at async strict.rejects (node:assert:769:25)
-        at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-inventory.test.mjs:39:2)
+        at async TestContext.<anonymous> (../tests/broker-inventory.test.mjs:39:2)
         at async Test.run (node:internal/test_runner/test:1409:7)
         at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
     expected: { code: 'MODEL_PROTOCOL_ERROR' },
@@ -164,17 +164,17 @@ test at tests\broker-inventory.test.mjs:41:1
   -   code: 'MODEL_INCOMPLETE_RESPONSE'
     }
   
-      at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-inventory.test.mjs:43:2)
+      at async TestContext.<anonymous> (../tests/broker-inventory.test.mjs:43:2)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
     code: 'ERR_ASSERTION',
     actual: Error: Inference worker failed
-        at error (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/broker/index.ts:9:43)
-        at Object.generate (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/broker/index.ts:76:457)
+        at error (../packages/broker/index.ts:9:43)
+        at Object.generate (../packages/broker/index.ts:76:457)
         at async waitForActual (node:assert:646:5)
         at async strict.rejects (node:assert:769:25)
-        at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-inventory.test.mjs:43:2)
+        at async TestContext.<anonymous> (../tests/broker-inventory.test.mjs:43:2)
         at async Test.run (node:internal/test_runner/test:1409:7)
         at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
     expected: { code: 'MODEL_INCOMPLETE_RESPONSE' },
@@ -185,7 +185,7 @@ test at tests\broker-inventory.test.mjs:41:1
 test at tests\broker-inventory.test.mjs:56:1
 ✖ broker close cancels its active generation and prevents a late provider answer being successful (2.1979ms)
   AssertionError [ERR_ASSERTION]: Missing expected rejection.
-      at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-inventory.test.mjs:59:294)
+      at async TestContext.<anonymous> (../tests/broker-inventory.test.mjs:59:294)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -237,7 +237,7 @@ test at tests\broker-inventory.test.mjs:60:1
   
   true !== false
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-inventory.test.mjs:63:9)
+      at TestContext.<anonymous> (../tests/broker-inventory.test.mjs:63:9)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: false,
@@ -286,7 +286,7 @@ Exact command: node --test --test-name-pattern='unknown memory' tests/broker-inv
 test at tests\broker-inventory.test.mjs:57:1
 ✖ explicit load with unknown memory allocation estimates is denied before any residency mutation (12.7839ms)
   AssertionError [ERR_ASSERTION]: Missing expected rejection.
-      at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-inventory.test.mjs:58:123)
+      at async TestContext.<anonymous> (../tests/broker-inventory.test.mjs:58:123)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: false,
@@ -320,7 +320,7 @@ Exact command: node --test tests/broker-inventory.test.mjs *> ../outputs/Siftwin
 test at tests\broker-inventory.test.mjs:6:1
 ✖ Ollama inventory separates empty residency from downloaded capacity and preserves unknown effort (1.1131ms)
   AssertionError [ERR_ASSERTION]: explicit connection is durably registered
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-inventory.test.mjs:9:9)
+      at TestContext.<anonymous> (../tests/broker-inventory.test.mjs:9:9)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -339,7 +339,7 @@ test at tests\broker-inventory.test.mjs:13:1
   
     assert.ok(c?.id)
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-inventory.test.mjs:15:103)
+      at TestContext.<anonymous> (../tests/broker-inventory.test.mjs:15:103)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -420,11 +420,11 @@ test at tests\broker-inventory.test.mjs:46:1
       "message": "Unrecognized key(s) in object: 'runtimeOverheadBytes', 'kvCacheBytes'"
     }
   ]
-      at get error (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/node_modules/zod/v3/types.js:39:31)
-      at ZodObject.parse (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/node_modules/zod/v3/types.js:114:22)
-      at residencyAction (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/broker/index.ts:84:53)
-      at Object.load (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/broker/index.ts:96:29)
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-inventory.test.mjs:49:28)
+      at get error (../node_modules/zod/v3/types.js:39:31)
+      at ZodObject.parse (../node_modules/zod/v3/types.js:114:22)
+      at residencyAction (../packages/broker/index.ts:84:53)
+      at Object.load (../packages/broker/index.ts:96:29)
+      at TestContext.<anonymous> (../tests/broker-inventory.test.mjs:49:28)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     issues: [ { code: 'unrecognized_keys', keys: [Array], path: [], message: "Unrecognized key(s) in object: 'runtimeOverheadBytes', 'kvCacheBytes'" } ],
@@ -444,11 +444,11 @@ test at tests\broker-inventory.test.mjs:52:1
       "message": "Unrecognized key(s) in object: 'runtimeOverheadBytes', 'kvCacheBytes'"
     }
   ]
-      at get error (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/node_modules/zod/v3/types.js:39:31)
-      at ZodObject.parse (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/node_modules/zod/v3/types.js:114:22)
-      at residencyAction (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/broker/index.ts:84:53)
-      at Object.load (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/broker/index.ts:96:29)
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-inventory.test.mjs:54:29)
+      at get error (../node_modules/zod/v3/types.js:39:31)
+      at ZodObject.parse (../node_modules/zod/v3/types.js:114:22)
+      at residencyAction (../packages/broker/index.ts:84:53)
+      at Object.load (../packages/broker/index.ts:96:29)
+      at TestContext.<anonymous> (../tests/broker-inventory.test.mjs:54:29)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -468,18 +468,18 @@ test at tests\broker-inventory.test.mjs:57:1
   -   code: 'MODEL_LOAD_ADMISSION_DENIED'
     }
   
-      at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-inventory.test.mjs:58:49)
+      at async TestContext.<anonymous> (../tests/broker-inventory.test.mjs:58:49)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
     code: 'ERR_ASSERTION',
     actual: Error: Inference worker failed
-        at failure (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/hardware/scheduler.ts:5:84)
-        at file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/hardware/scheduler.ts:16:37 {
+        at failure (../packages/hardware/scheduler.ts:5:84)
+        at ../packages/hardware/scheduler.ts:16:37 {
       [cause]: Error: Selected model service did not return a valid bounded JSON response
-          at error (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/broker/index.ts:9:43)
-          at request (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/broker/index.ts:28:221)
-          at async file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/hardware/scheduler.ts:13:24
+          at error (../packages/broker/index.ts:9:43)
+          at request (../packages/broker/index.ts:28:221)
+          at async ../packages/hardware/scheduler.ts:13:24
     },
     expected: { code: 'MODEL_LOAD_ADMISSION_DENIED' },
     operator: 'rejects',
@@ -514,7 +514,7 @@ test at tests\broker-inventory.test.mjs:45:1
   + undefined
   - 'load'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-inventory.test.mjs:48:99)
+      at TestContext.<anonymous> (../tests/broker-inventory.test.mjs:48:99)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -533,7 +533,7 @@ test at tests\broker-inventory.test.mjs:51:1
   + undefined
   - 'load'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-inventory.test.mjs:53:9)
+      at TestContext.<anonymous> (../tests/broker-inventory.test.mjs:53:9)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -583,7 +583,7 @@ Exact command: node --test tests/broker-inventory.test.mjs *> ../outputs/Siftwin
 test at tests\broker-inventory.test.mjs:37:1
 ✖ native adapter refuses malformed text instead of coercing objects into an answer (2.034ms)
   AssertionError [ERR_ASSERTION]: Missing expected rejection.
-      at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-inventory.test.mjs:39:2)
+      at async TestContext.<anonymous> (../tests/broker-inventory.test.mjs:39:2)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -597,7 +597,7 @@ test at tests\broker-inventory.test.mjs:37:1
 test at tests\broker-inventory.test.mjs:41:1
 ✖ Ollama adapter refuses incomplete nonstreamed output and sends exact advertised boolean effort (2.2474ms)
   AssertionError [ERR_ASSERTION]: Missing expected rejection.
-      at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-inventory.test.mjs:43:2)
+      at async TestContext.<anonymous> (../tests/broker-inventory.test.mjs:43:2)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -632,7 +632,7 @@ Exact command: node --test tests/broker-inventory.test.mjs *> ../outputs/Siftwin
 test at tests\broker-inventory.test.mjs:22:1
 ✖ route freezes exact instance/context/effort and strict atomic mode rejects before inference (0.5376ms)
   AssertionError [ERR_ASSERTION]: selected route is durably frozen
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-inventory.test.mjs:24:9)
+      at TestContext.<anonymous> (../tests/broker-inventory.test.mjs:24:9)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -649,7 +649,7 @@ test at tests\broker-inventory.test.mjs:28:1
   
     assert.ok(route?.id)
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-inventory.test.mjs:29:155)
+      at TestContext.<anonymous> (../tests/broker-inventory.test.mjs:29:155)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -666,7 +666,7 @@ test at tests\broker-inventory.test.mjs:33:1
   
     assert.ok(route?.id)
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-inventory.test.mjs:34:149)
+      at TestContext.<anonymous> (../tests/broker-inventory.test.mjs:34:149)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -724,7 +724,7 @@ test at tests\broker-inventory.test.mjs:38:1
   + undefined
   - 'The answer is 42.'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-inventory.test.mjs:40:9)
+      at TestContext.<anonymous> (../tests/broker-inventory.test.mjs:40:9)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: false,
@@ -817,17 +817,17 @@ test at tests\broker-lifecycle.test.mjs:10:1
   -   code: 'BROKER_CLOSED'
     }
   
-      at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-lifecycle.test.mjs:12:185)
+      at async TestContext.<anonymous> (../tests/broker-lifecycle.test.mjs:12:185)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: true,
     code: 'ERR_ASSERTION',
     actual: Error: Hardware observation requires gpus
-        at error (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/broker/index.ts:10:43)
-        at residencyAction (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/broker/index.ts:100:583)
+        at error (../packages/broker/index.ts:10:43)
+        at residencyAction (../packages/broker/index.ts:100:583)
         at async waitForActual (node:assert:646:5)
         at async strict.rejects (node:assert:769:25)
-        at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-lifecycle.test.mjs:12:185)
+        at async TestContext.<anonymous> (../tests/broker-lifecycle.test.mjs:12:185)
         at async Test.run (node:internal/test_runner/test:1409:7)
         at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3),
     expected: { code: 'BROKER_CLOSED' },
@@ -841,7 +841,7 @@ test at tests\broker-lifecycle.test.mjs:16:1
   
   false !== true
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-lifecycle.test.mjs:23:9)
+      at TestContext.<anonymous> (../tests/broker-lifecycle.test.mjs:23:9)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -858,7 +858,7 @@ test at tests\broker-lifecycle.test.mjs:27:1
   
   true !== false
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-lifecycle.test.mjs:30:260)
+      at TestContext.<anonymous> (../tests/broker-lifecycle.test.mjs:30:260)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,

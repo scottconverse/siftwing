@@ -16,7 +16,7 @@ test at tests\synthesis.test.mjs:25:1
   
   true !== false
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/synthesis.test.mjs:25:384)
+      at TestContext.<anonymous> (../../tests/synthesis.test.mjs:25:384)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: true,

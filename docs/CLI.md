@@ -1,11 +1,14 @@
 # Siftwing CLI
 
-Run `npm run cli -- <command> '<JSON arguments>'` from the checkout. The future installed `siftwing` launcher remains an installer requirement. Commands use the existing authenticated application service; `serve` starts that service, and `mcp` starts the existing stdio proxy.
+For the full user and developer guide, see the [user manual](USER-MANUAL.md#22-cli).
+
+Run `npm run cli -- <command> '<JSON arguments>'` from the checkout. An installed copy runs the same commands through `%LOCALAPPDATA%\Siftwing\bin\siftwing.ps1 <command> '<JSON>'`. Commands use the existing authenticated application service; `serve` starts that service, and `mcp` starts the existing stdio proxy.
 
 | Command | Shared operation / behavior |
 |---|---|
 | `search` | `web_search` |
-| `research` | `research_create`; returns a durable job, currently an evidence packet without synthesis |
+| `ask` | `ask_create`; question to sources, PDFs and a cited answer, through an explicit `routeId` |
+| `research` | `research_create`; returns a durable job with an evidence packet; it does not write an answer |
 | `extract` | `document_extract` |
 | `ocr` | `document_create`; requires retained PDF evidence, returns a durable job |
 | `jobs` | `runs_list`, or `run_get` with `runId` |
@@ -16,10 +19,11 @@ Run `npm run cli -- <command> '<JSON arguments>'` from the checkout. The future 
 | `mcp` | Existing authenticated stdio proxy; stdout is reserved for MCP |
 | `doctor` | Combined `doctor`: Node runtime, hardware policy, document configuration, registered connections and historical search receipts; live dependency/engine qualification remains open |
 | `version` | Local package version; no server or token required |
+| `help` | Prints usage; no server or token required |
 
 Every canonical operation remains callable directly with its existing JSON schema. Model registration, freezing, generation and explicit residency operations therefore retain their existing names and contracts.
 
-Subscription CLI registrations use distinct `claude-cli`, `codex-cli` and `gemini-cli` families with an explicit absolute `executablePath` and label, instead of an HTTP endpoint. They reject endpoint, secret-reference and GPU fields. Inventory inspects file presence only and performs no sign-in probe or CLI execution. Claude can freeze a manually selected exact model ID; each generation must qualify an empty native tool roster. Its token request is retained but not provider-enforced. Codex and Gemini generation remain gated until generation-only tool isolation is qualified. The console picker does not yet expose these CLI routes. See [subscription transport evidence](subscription-transports-verification.md) and [broker evidence](subscription-broker-verification.md).
+Subscription CLI registrations use distinct `claude-cli`, `codex-cli` and `gemini-cli` families with an explicit absolute `executablePath` and label, instead of an HTTP endpoint. They reject endpoint, secret-reference and GPU fields. Inventory inspects file presence only and performs no sign-in probe or CLI execution. Claude can freeze a manually selected exact model ID; each generation must qualify an empty native tool roster. Its token request is retained but not provider-enforced. Codex and Gemini generation remain gated until generation-only tool isolation is qualified. The console lists them in **Settings, Answer model**: the Claude subscription app needs a check first; Codex and Gemini apps are shown as not yet available. See [subscription transport evidence](subscription-transports-verification.md) and [broker evidence](subscription-broker-verification.md).
 
 ```powershell
 npm run cli -- search '{"query":"Longmont council"}'
@@ -95,7 +99,7 @@ Failed claims remain WITHHELD with their text and reason (`NO_CITATION`,
 Results retain `answer`, each claim's `text`, `quote` and `passageId`,
 `claims[].citations[]` with `evidenceId`, exact quote offsets `start`/`end` and
 original passage bounds, the withheld list, and the invocation receipt's reported
-model, usage and duration. Each console sentence has a **[Source]** button that
+model, usage and duration. Each console sentence has a numbered citation button that
 opens its retained passage with the quote highlighted. Markdown links display as
 link text (url), and other markdown symbols are removed for display only; stored
 evidence, hashes and offsets are unchanged. These checks do not certify the
@@ -108,13 +112,13 @@ failures. The research result remains independently readable.
 API: POST `/v1/tools/synthesis_create` (and the other canonical operation names).
 MCP: `siftwing_synthesis_create`, `siftwing_synthesis_get`,
 `siftwing_synthesis_result`, `siftwing_synthesis_cancel`, `siftwing_synthesis_export`.
-The console's Research workspace has **Create cited answer**, **Cancel answer**,
+The console's Collected sources screen has **Write answer**, **Cancel answer**,
 clickable source citations, a withholding list and **Export answer JSON**.
 
 ## M5 PDFs and OCR
 
 Research retains original PDF bytes with empty evidence text. On a retained PDF
-source, **Process PDF** starts the shared document service with an OCR toggle.
+source, **Read this PDF** starts the shared document service with an OCR toggle.
 The console shows the conversion stage, then every page's method and outcome;
 each page opens its text and original rendered image. New button requests omit
 page and deadline limits unless explicitly entered. The document service defaults
@@ -166,7 +170,7 @@ research question as well as the quote; the other admission rules and WITHHELD
 reasons are unchanged. PDF citations include the page and method and open the
 page text with the quote highlighted, without an image overlay.
 
-OCR never contributes supported facts automatically. Use **Review retained OCR**
+OCR never contributes supported facts automatically. Use **Tools, Check scanned text**
 to compare an exact span with its original page image and record a
 `verified-exact` review, reviewer identity and kind, and checked critical values.
 Only that current hash-bound span becomes eligible on an explicit new synthesis;
@@ -216,10 +220,10 @@ shows the connection state, the latest error, and every active research, PDF,
 cited-answer, Ask and page-render job with its stage and elapsed time. Select a
 running job in that header to jump to its control.
 
-Start research, Process PDF, Create cited answer and Ask each have a progress
+Start research, Read this PDF, Write answer and Ask each have a progress
 panel with state, stage and elapsed time. The PDF panel also shows an approximate
 per-page duration. When research retains a PDF, the next step points to its
-Process PDF button; when that job completes, it points to Create cited answer.
+Read this PDF button; when that job completes, it points to Write answer.
 The next control is brought into view and highlighted briefly. A completed answer
 appears in the same research workspace with its source buttons and withheld
 claims. Failed jobs show the error and a suggested next action.

@@ -77,7 +77,7 @@ Command: npm test *> ../outputs/Siftwing-M3-current.txt
 test at tests\research-lifecycle.test.mjs:28:1
 ✖ research active deadline budget persists across pause and resume (711.4325ms)
   AssertionError [ERR_ASSERTION]: pause retains a reduced active-time budget
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/research-lifecycle.test.mjs:32:259)
+      at TestContext.<anonymous> (../tests/research-lifecycle.test.mjs:32:259)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -115,7 +115,7 @@ test at tests\collections.test.ts:8:1
   + 'undefined'
   - 'function'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/collections.test.ts:14:12)
+      at TestContext.<anonymous> (../tests/collections.test.ts:14:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -136,7 +136,7 @@ test at tests\collections.test.ts:29:1
   + 'undefined'
   - 'function'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/collections.test.ts:35:12)
+      at TestContext.<anonymous> (../tests/collections.test.ts:35:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -179,9 +179,9 @@ test at tests\research-outcomes.test.mjs:11:1
   -   'https://example.org/requested'
     ]
   
-      at file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/research-outcomes.test.mjs:19:10
-      at async fixture (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/research-outcomes.test.mjs:2:336)
-      at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/research-outcomes.test.mjs:13:2)
+      at ../tests/research-outcomes.test.mjs:19:10
+      at async fixture (../tests/research-outcomes.test.mjs:2:336)
+      at async TestContext.<anonymous> (../tests/research-outcomes.test.mjs:13:2)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -233,7 +233,7 @@ test at tests\console-evidence.test.mjs:6:1
   + undefined
   - 35994
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/console-evidence.test.mjs:25:10)
+      at TestContext.<anonymous> (../tests/console-evidence.test.mjs:25:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: false,

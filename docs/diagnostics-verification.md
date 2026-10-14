@@ -64,7 +64,7 @@ test at tests\diagnostics.test.mjs:5:1
   
   'ok' !== 'degraded'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/diagnostics.test.mjs:5:107)
+      at TestContext.<anonymous> (../tests/diagnostics.test.mjs:5:107)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: true,
@@ -78,35 +78,35 @@ test at tests\diagnostics.test.mjs:5:1
 test at tests\diagnostics.test.mjs:6:1
 ✖ paths and configured stronger engines do not prove executable document dependencies (0.2959ms)
   TypeError: Cannot read properties of undefined (reading 'status')
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/diagnostics.test.mjs:6:442)
+      at TestContext.<anonymous> (../tests/diagnostics.test.mjs:6:442)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at tests\diagnostics.test.mjs:7:1
 ✖ historical engine receipts show latest outcome and age without dispatch (1.8661ms)
   TypeError: Cannot read properties of undefined (reading 'entries')
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/diagnostics.test.mjs:7:567)
+      at TestContext.<anonymous> (../tests/diagnostics.test.mjs:7:567)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at tests\diagnostics.test.mjs:8:1
 ✖ hardware override receipt preserved without claiming verified GPU route or leaking probe error (0.2994ms)
   TypeError: Cannot read properties of undefined (reading 'profile')
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/diagnostics.test.mjs:8:413)
+      at TestContext.<anonymous> (../tests/diagnostics.test.mjs:8:413)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at tests\diagnostics.test.mjs:9:1
 ✖ registered connection roster is configuration only and omits credential values (0.2469ms)
   TypeError: Cannot read properties of undefined (reading 'entries')
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/diagnostics.test.mjs:9:362)
+      at TestContext.<anonymous> (../tests/diagnostics.test.mjs:9:362)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at tests\diagnostics.test.mjs:10:1
 ✖ bounded readonly report marks uncooperative probe still possible and pre-cancel dispatches nothing (0.1832ms)
   TypeError: Cannot read properties of undefined (reading 'status')
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/diagnostics.test.mjs:10:276)
+      at TestContext.<anonymous> (../tests/diagnostics.test.mjs:10:276)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
@@ -138,7 +138,7 @@ test at tests\diagnostics.test.mjs:5:1
   
   'ok' !== 'degraded'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/diagnostics.test.mjs:5:107)
+      at TestContext.<anonymous> (../tests/diagnostics.test.mjs:5:107)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: true,
@@ -155,7 +155,7 @@ test at tests\diagnostics.test.mjs:6:1
   
   'ok' !== 'unverified'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/diagnostics.test.mjs:6:424)
+      at TestContext.<anonymous> (../tests/diagnostics.test.mjs:6:424)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -172,7 +172,7 @@ test at tests\diagnostics.test.mjs:7:1
   
   'ok' !== 'blocked'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/diagnostics.test.mjs:7:551)
+      at TestContext.<anonymous> (../tests/diagnostics.test.mjs:7:551)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -193,7 +193,7 @@ test at tests\diagnostics.test.mjs:8:1
   -   profile: 'strix-halo-128'
   - }
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/diagnostics.test.mjs:8:398)
+      at TestContext.<anonymous> (../tests/diagnostics.test.mjs:8:398)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -212,7 +212,7 @@ test at tests\diagnostics.test.mjs:9:1
   + 'ready'
   - 'not_probed'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/diagnostics.test.mjs:9:342)
+      at TestContext.<anonymous> (../tests/diagnostics.test.mjs:9:342)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -229,7 +229,7 @@ test at tests\diagnostics.test.mjs:10:1
   
   'ok' !== 'timeout'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/diagnostics.test.mjs:10:259)
+      at TestContext.<anonymous> (../tests/diagnostics.test.mjs:10:259)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -337,7 +337,7 @@ test at tests\diagnostics.test.mjs:17:1
   -   'gemini-cli'
     ]
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/diagnostics.test.mjs:17:493)
+      at TestContext.<anonymous> (../tests/diagnostics.test.mjs:17:493)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -356,7 +356,7 @@ test at tests\diagnostics.test.mjs:19:1
   + 'undefined'
   - 'function'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/diagnostics.test.mjs:19:107)
+      at TestContext.<anonymous> (../tests/diagnostics.test.mjs:19:107)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)

@@ -69,8 +69,8 @@ Command: `node --test tests/research-budgets.test.mjs tests/research-lifecycle.t
 test at tests\research-lifecycle.test.mjs:28:1
 ✖ research active deadline budget persists across pause and resume (1056.5448ms)
   Error: RESEARCH_NOT_RUNNING
-      at Object.pause (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/research/index.ts:53:69)
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/research-lifecycle.test.mjs:32:195)
+      at Object.pause (../packages/research/index.ts:53:69)
+      at TestContext.<anonymous> (../tests/research-lifecycle.test.mjs:32:195)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 ```
@@ -95,7 +95,7 @@ Command: node --test tests/research.test.mjs
 test at tests\research.test.mjs:11:1
 ✖ research persists shared runs, captures full evidence and exports exact supported passages without synthesis (51.0684ms)
   AssertionError [ERR_ASSERTION]: research creates a durable shared run
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/research.test.mjs:18:10)
+      at TestContext.<anonymous> (../tests/research.test.mjs:18:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -134,7 +134,7 @@ test at tests\research-passages.test.mjs:4:1
   + '   widget battery capacity 80'
   - 'widget battery capacity 80 Wh'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/research-passages.test.mjs:6:77)
+      at TestContext.<anonymous> (../tests/research-passages.test.mjs:6:77)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -179,7 +179,7 @@ test at tests\research-passages.test.mjs:9:1
   -   'evidence'
     ]
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/research-passages.test.mjs:11:9)
+      at TestContext.<anonymous> (../tests/research-passages.test.mjs:11:9)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -218,8 +218,8 @@ test at tests\research-budgets.test.mjs:11:1
   
   1 !== 0
   
-      at file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/research-budgets.test.mjs:18:10
-      at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/research-budgets.test.mjs:13:6)
+      at ../tests/research-budgets.test.mjs:18:10
+      at async TestContext.<anonymous> (../tests/research-budgets.test.mjs:13:6)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: false,
@@ -256,7 +256,7 @@ test at tests\research-lifecycle.test.mjs:11:1
   + 'not_established'
   - 'candidate_supported'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/research-lifecycle.test.mjs:23:10)
+      at TestContext.<anonymous> (../tests/research-lifecycle.test.mjs:23:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: false,
@@ -290,10 +290,10 @@ Command: node --test tests/research-lifecycle.test.mjs tests/research-budgets.te
 test at tests\research-budgets.test.mjs:21:1
 ✖ research refuses requirement support referencing absent retained evidence (142.2943ms)
   AssertionError [ERR_ASSERTION]: Missing expected exception.
-      at file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/research-budgets.test.mjs:23:156
+      at ../tests/research-budgets.test.mjs:23:156
       at AsyncLocalStorage.run (node:internal/async_local_storage/async_context_frame:65:14)
-      at withResearchStore (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/research/store.ts:3:69)
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/research-budgets.test.mjs:23:6)
+      at withResearchStore (../packages/research/store.ts:3:69)
+      at TestContext.<anonymous> (../tests/research-budgets.test.mjs:23:6)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -311,7 +311,7 @@ test at tests\research-budgets.test.mjs:21:1
 test at tests\research-lifecycle.test.mjs:11:1
 ✖ research resumes after shutdown with prior acquired evidence and physical pause/cancel (201.679ms)
   AssertionError [ERR_ASSERTION]: query attempts must be durably checkpointed
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/research-lifecycle.test.mjs:19:10)
+      at TestContext.<anonymous> (../tests/research-lifecycle.test.mjs:19:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: false,
@@ -347,8 +347,8 @@ test at tests\research-outcomes.test.mjs:4:1
   
   0 !== 1
   
-      at file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/research-outcomes.test.mjs:4:776
-      at async fixture (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/research-outcomes.test.mjs:2:336)
+      at ../tests/research-outcomes.test.mjs:4:776
+      at async fixture (../tests/research-outcomes.test.mjs:2:336)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: false,
@@ -367,8 +367,8 @@ test at tests\research-outcomes.test.mjs:5:1
   + 'COMPLETE'
   - 'PARTIAL'
   
-      at file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/research-outcomes.test.mjs:5:677
-      at async fixture (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/research-outcomes.test.mjs:2:336)
+      at ../tests/research-outcomes.test.mjs:5:677
+      at async fixture (../tests/research-outcomes.test.mjs:2:336)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -401,7 +401,7 @@ Command: node --test tests/research-lifecycle.test.mjs
 test at tests\research-lifecycle.test.mjs:28:1
 ✖ research active deadline budget persists across pause and resume (183.7893ms)
   AssertionError [ERR_ASSERTION]: pause retains a reduced active-time budget
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/research-lifecycle.test.mjs:32:259)
+      at TestContext.<anonymous> (../tests/research-lifecycle.test.mjs:32:259)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -438,7 +438,7 @@ test at tests\research-budgets.test.mjs:22:1
   
   339 !== 0
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/research-budgets.test.mjs:27:52)
+      at TestContext.<anonymous> (../tests/research-budgets.test.mjs:27:52)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -472,9 +472,9 @@ Command: node --test tests/research-outcomes.test.mjs
 test at tests\research-outcomes.test.mjs:6:1
 ✖ repeated failing discovery does not evade the physical search-call budget (1101.678ms)
   AssertionError [ERR_ASSERTION]: physical searches 210 exceeded configured budget
-      at file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/research-outcomes.test.mjs:8:317
-      at async fixture (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/research-outcomes.test.mjs:2:336)
-      at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/research-outcomes.test.mjs:8:2)
+      at ../tests/research-outcomes.test.mjs:8:317
+      at async fixture (../tests/research-outcomes.test.mjs:2:336)
+      at async TestContext.<anonymous> (../tests/research-outcomes.test.mjs:8:2)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -541,7 +541,7 @@ test at tests\research-lifecycle.test.mjs:34:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/research-lifecycle.test.mjs:44:10)
+      at TestContext.<anonymous> (../tests/research-lifecycle.test.mjs:44:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,

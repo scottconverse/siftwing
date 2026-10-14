@@ -67,7 +67,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;p
 .answer-text{font-family:var(--serif);font-size:19px;line-height:1.6}.answer-text p{margin:0 0 12px}
 .m4-citation{min-height:30px;min-width:30px;padding:0 8px;margin:0 2px;font-size:13px;vertical-align:2px;border-radius:999px;background:var(--attn-bg);border-color:var(--cite-line);color:var(--attn)}
 .m4-citation:hover{background:var(--mark);color:var(--mark-ink)}
-.cite-meta{font-family:var(--ui);font-size:13px;color:var(--muted)}
+.cite-meta{font-family:var(--ui);font-size:13px;color:var(--muted);white-space:nowrap}
 mark{background:var(--mark);color:var(--mark-ink);padding:0 1px}
 dialog{background:var(--sheet);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:20px;max-width:min(900px,94vw);width:100%}dialog::backdrop{background:#17212E66}
 dialog pre,#m4PassageText{font-family:var(--serif);font-size:16px;background:var(--field)}
@@ -177,7 +177,7 @@ article{border-top:1px solid var(--rule);padding:12px 0}article h3{margin:0 0 4p
 <div class="panel"><h2 id="askQuestionTitle">Answer</h2>
 <div id="askClaims" class="answer-text"></div>
 <pre id="askAnswer"></pre>
-<p class="hint">Each number opens the exact quote on its page. Siftwing only keeps a sentence when a quote supports it.</p>
+<p class="hint" id="askCheckNote">Each number opens the cited passage on its page.</p>
 <div class="actions"><button id="askMarkdown">Export Markdown</button><button id="askJson">Export JSON</button></div>
 </div>
 <div class="grid">
@@ -197,7 +197,7 @@ article{border-top:1px solid var(--rule);padding:12px 0}article h3{margin:0 0 4p
 </div>
 <p id="researchProgress" role="status" aria-live="polite">No research chosen yet.</p>
 <div class="panel" id="m4SynthesisPanel"><h2>Write an answer from these sources</h2>
-<p class="hint">A plain answer of at most 150 words, written with your saved answer model. Each sentence links to its supporting quote. Sentences that fail the check are listed under "Left out of the answer".</p>
+<p class="hint">A short answer written with your saved answer model. Each sentence links to the passages it cites. With the approved gateway model, each sentence must also match a word-for-word quote; sentences that fail are listed under "Left out of the answer".</p>
 <fieldset><legend>Read PDFs to use (up to four)</legend><div id="m4Documents">No read PDFs for this research yet.</div></fieldset>
 <div class="actions"><button id="m4Synthesize" class="primary" disabled>Write answer</button><button id="m4Cancel" class="danger" disabled>Cancel answer</button><button id="m4Export" disabled>Export answer JSON</button></div>
 <div id="m4Progress" role="status" aria-live="polite">Choose a finished research.</div>

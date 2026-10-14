@@ -18,7 +18,7 @@ test at tests\synthesis-jobs.test.mjs:7:1
   
   true !== false
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/synthesis-jobs.test.mjs:7:1029)
+      at TestContext.<anonymous> (../../tests/synthesis-jobs.test.mjs:7:1029)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,

@@ -37,7 +37,7 @@ Native behavioral RED: tests 3/pass 0/fail 3/cancelled 0/skipped 0/todo 0, durat
 HTTP detached documents use shared run history and retain partial all-page ledger offline (352.2307ms)
 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
 404 !== 200
-    at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/document-transports.test.mjs:17:230)
+    at TestContext.<anonymous> (../tests/document-transports.test.mjs:17:230)
     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
     at async Test.run (node:internal/test_runner/test:1409:7)
     at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
@@ -46,7 +46,7 @@ generatedMessage: true; code: ERR_ASSERTION; actual: 404; expected: 200; operato
 MCP document jobs cancel physical fixture work before terminal status and CLI shares retained ledger (63.9934ms)
 AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
   assert.ok(listed.tools.some(tool=>tool.name==='siftwing_document_create'||tool.name==='document_create'))
-    at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/document-transports.test.mjs:19:464)
+    at TestContext.<anonymous> (../tests/document-transports.test.mjs:19:464)
     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
     at async Test.run (node:internal/test_runner/test:1409:7)
     at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -55,7 +55,7 @@ generatedMessage: true; code: ERR_ASSERTION; actual: false; expected: true; oper
 service close awaits document cancellation and restores injected service ownership (33.7137ms)
 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
 404 !== 200
-    at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/document-transports.test.mjs:21:251)
+    at TestContext.<anonymous> (../tests/document-transports.test.mjs:21:251)
     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
     at async Test.run (node:internal/test_runner/test:1409:7)
     at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -159,7 +159,7 @@ AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
 + actual - expected
 + undefined
 - false
-    at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/documents-config.test.mjs:11:576)
+    at TestContext.<anonymous> (../tests/documents-config.test.mjs:11:576)
     at Test.runInAsyncScope (node:async_hooks:227:14)
     at Test.run (node:internal/test_runner/test:1402:25)
     at Test.start (node:internal/test_runner/test:1262:17)
@@ -167,14 +167,14 @@ AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
 generatedMessage: true; code: ERR_ASSERTION; actual: undefined; expected: false; operator: strictEqual; diff: simple
 
 AssertionError [ERR_ASSERTION]: configured runtime paths must be reported
-    at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/documents-config.test.mjs:13:684)
+    at TestContext.<anonymous> (../tests/documents-config.test.mjs:13:684)
     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
     at async Test.run (node:internal/test_runner/test:1409:7)
     at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 generatedMessage: false; code: ERR_ASSERTION; actual: undefined; expected: true; operator: ==; diff: simple
 
 AssertionError [ERR_ASSERTION]: configured runtime paths must be reported
-    at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/documents-config.test.mjs:15:365)
+    at TestContext.<anonymous> (../tests/documents-config.test.mjs:15:365)
     at Test.runInAsyncScope (node:async_hooks:227:14)
     at Test.run (node:internal/test_runner/test:1402:25)
     at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -186,14 +186,14 @@ generatedMessage: false; code: ERR_ASSERTION; actual: undefined; expected: true;
 
 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
 true !== false
-    at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/documents-config.test.mjs:17:900)
+    at TestContext.<anonymous> (../tests/documents-config.test.mjs:17:900)
     at async Test.run (node:internal/test_runner/test:1409:7)
     at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 generatedMessage: true; code: ERR_ASSERTION; actual: true; expected: false; operator: strictEqual; diff: simple
 
 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
 null !== 'FAILED'
-    at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/documents-config.test.mjs:19:816)
+    at TestContext.<anonymous> (../tests/documents-config.test.mjs:19:816)
     at async Test.run (node:internal/test_runner/test:1409:7)
     at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 generatedMessage: true; code: ERR_ASSERTION; actual: null; expected: 'FAILED'; operator: strictEqual; diff: simple
@@ -266,7 +266,7 @@ test at tests\document-recovery.test.mjs:13:1
   + 'COMPLETE'
   - 'FAILED'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/document-recovery.test.mjs:13:569)
+      at TestContext.<anonymous> (../tests/document-recovery.test.mjs:13:569)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -287,7 +287,7 @@ test at tests\document-recovery.test.mjs:15:1
   + 'COMPLETE'
   - 'FAILED'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/document-recovery.test.mjs:15:474)
+      at TestContext.<anonymous> (../tests/document-recovery.test.mjs:15:474)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -306,7 +306,7 @@ test at tests\document-recovery.test.mjs:17:1
   + undefined
   - 'FAILED'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/document-recovery.test.mjs:17:658)
+      at TestContext.<anonymous> (../tests/document-recovery.test.mjs:17:658)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)

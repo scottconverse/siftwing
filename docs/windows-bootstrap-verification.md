@@ -30,7 +30,7 @@ The reused extractor now explicitly loads `System.IO.Compression` and uses exten
 Final actual command used the existing verified cache, with no download or dependency on an installed Node executable:
 
 ```powershell
-powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File packages/installer/Bootstrap-Siftwing.ps1 -Mode bootstrap -BootstrapRoot C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/work/windows-package/bootstrap-ps51-20261012-1 -CachedArchive C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/work/windows-package/cache/node-windows-x64.asset -Offline
+powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File packages/installer/Bootstrap-Siftwing.ps1 -Mode bootstrap -BootstrapRoot %USERPROFILE%/Documents/Codex/2026-10-11/lo/siftwing/work/windows-package/bootstrap-ps51-20261012-1 -CachedArchive %USERPROFILE%/Documents/Codex/2026-10-11/lo/siftwing/work/windows-package/cache/node-windows-x64.asset -Offline
 ```
 
 It exited 0 in 6.6434805 seconds. Its receipt reports:

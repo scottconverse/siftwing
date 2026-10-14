@@ -34,7 +34,7 @@ Corrected command: `node --test tests/synthesis.test.mjs`. Tests 6/pass 0/fail 6
 Each error was `AssertionError [ERR_ASSERTION]`, generatedMessage true, code ERR_ASSERTION, operator strictEqual, diff simple. The first stack was:
 
 ```text
-at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/synthesis.test.mjs:7:228)
+at TestContext.<anonymous> (../tests/synthesis.test.mjs:7:228)
 at async Test.run (node:internal/test_runner/test:1409:7)
 at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
 ```
@@ -152,7 +152,7 @@ test at tests\synthesis.test.mjs:30:1
   + 'COMPLETE'
   - 'PARTIAL'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/synthesis.test.mjs:30:422)
+      at TestContext.<anonymous> (../tests/synthesis.test.mjs:30:422)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: true,
@@ -257,7 +257,7 @@ test at tests\synthesis.test.mjs:32:1
   + undefined
   - '2020-01-02T03:04:05.000Z'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/synthesis.test.mjs:32:374)
+      at TestContext.<anonymous> (../tests/synthesis.test.mjs:32:374)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: true,
@@ -274,7 +274,7 @@ test at tests\synthesis.test.mjs:33:1
   
   true !== false
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/synthesis.test.mjs:33:574)
+      at TestContext.<anonymous> (../tests/synthesis.test.mjs:33:574)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -308,7 +308,7 @@ test at tests\synthesis.test.mjs:34:1
   
   999 !== null
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/synthesis.test.mjs:34:222)
+      at TestContext.<anonymous> (../tests/synthesis.test.mjs:34:222)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: true,
@@ -461,7 +461,7 @@ test at tests\synthesis-documents.test.mjs:19:1
   
   false !== true
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/synthesis-documents.test.mjs:19:194)
+      at TestContext.<anonymous> (../tests/synthesis-documents.test.mjs:19:194)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: true,
@@ -480,7 +480,7 @@ test at tests\synthesis-documents.test.mjs:20:1
   + 'SYNTHESIS_FAILED'
   - 'DOCUMENT_LINK_MISMATCH'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/synthesis-documents.test.mjs:20:439)
+      at TestContext.<anonymous> (../tests/synthesis-documents.test.mjs:20:439)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -499,7 +499,7 @@ test at tests\synthesis-documents.test.mjs:21:1
   + 'SYNTHESIS_FAILED'
   - 'DOCUMENT_LINK_MISMATCH'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/synthesis-documents.test.mjs:21:450)
+      at TestContext.<anonymous> (../tests/synthesis-documents.test.mjs:21:450)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -518,7 +518,7 @@ test at tests\synthesis-documents.test.mjs:22:1
   + 'SYNTHESIS_FAILED'
   - 'NO_ELIGIBLE_PASSAGES'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/synthesis-documents.test.mjs:22:285)
+      at TestContext.<anonymous> (../tests/synthesis-documents.test.mjs:22:285)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -585,7 +585,7 @@ test at tests\synthesis-documents.test.mjs:23:1
   
   true !== false
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/synthesis-documents.test.mjs:23:317)
+      at TestContext.<anonymous> (../tests/synthesis-documents.test.mjs:23:317)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: true,
@@ -619,7 +619,7 @@ test at tests\synthesis-documents.test.mjs:27:1
   
   true !== false
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/synthesis-documents.test.mjs:27:709)
+      at TestContext.<anonymous> (../tests/synthesis-documents.test.mjs:27:709)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: true,

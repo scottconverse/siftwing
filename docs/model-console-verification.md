@@ -74,7 +74,7 @@ test at tests\model-console.test.mjs:13:1
   
   0 !== 2
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/model-console.test.mjs:15:10)
+      at TestContext.<anonymous> (../tests/model-console.test.mjs:15:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: true,
@@ -126,7 +126,7 @@ test at tests\model-console.test.mjs:42:1
   
   false !== true
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/model-console.test.mjs:46:10)
+      at TestContext.<anonymous> (../tests/model-console.test.mjs:46:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: true,
@@ -164,7 +164,7 @@ test at tests\model-console.test.mjs:30:1
   
   ''
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/model-console.test.mjs:33:10)
+      at TestContext.<anonymous> (../tests/model-console.test.mjs:33:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -181,7 +181,7 @@ test at tests\model-console.test.mjs:42:1
   
   'revision is not defined'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/model-console.test.mjs:46:71)
+      at TestContext.<anonymous> (../tests/model-console.test.mjs:46:71)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -215,7 +215,7 @@ test at tests\model-console.test.mjs:48:1
   
   false !== true
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/model-console.test.mjs:51:10)
+      at TestContext.<anonymous> (../tests/model-console.test.mjs:51:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: true,
@@ -321,7 +321,7 @@ test at tests\model-console.test.mjs:56:1
   
   true !== false
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/model-console.test.mjs:57:259)
+      at TestContext.<anonymous> (../tests/model-console.test.mjs:57:259)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -338,7 +338,7 @@ test at tests\model-console.test.mjs:59:1
   
   'No downloaded models reported. Load/download explicitly in the provider first.'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/model-console.test.mjs:60:369)
+      at TestContext.<anonymous> (../tests/model-console.test.mjs:60:369)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -355,7 +355,7 @@ test at tests\model-console.test.mjs:63:1
   
   false !== true
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/model-console.test.mjs:64:222)
+      at TestContext.<anonymous> (../tests/model-console.test.mjs:64:222)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -372,7 +372,7 @@ test at tests\model-console.test.mjs:66:1
   
   2 !== 0
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/model-console.test.mjs:67:312)
+      at TestContext.<anonymous> (../tests/model-console.test.mjs:67:312)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,

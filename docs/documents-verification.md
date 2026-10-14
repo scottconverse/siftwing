@@ -15,7 +15,7 @@ The worker pool defaults to half logical cores. Manual verification overrides it
 Used installed Python 3.12.10 in ignored `work/documents-venv`. No global Python, TextFlowKit ROCm, GPU driver or model-picker changes occurred.
 
 ```powershell
-uv venv work/documents-venv --python 'C:/Users/scott/AppData/Local/Programs/Python/Python312/python.exe' --no-python-downloads
+uv venv work/documents-venv --python '%USERPROFILE%/AppData/Local/Programs/Python/Python312/python.exe' --no-python-downloads
 uv pip install --python work/documents-venv/Scripts/python.exe 'docling[rapidocr]==2.137.0' 'rapidocr==3.10.0' 'onnxruntime==1.31.0' 'pypdf==6.20.0' 'pillow==12.3.0' 'reportlab==5.0.1'
 $env:HF_HOME = Join-Path (Get-Location) 'work/documents-artifacts/huggingface'
 & work/documents-venv/Scripts/docling-tools.exe models download layout tableformer rapidocr --rapidocr-backend-lang onnxruntime:en -o work/documents-artifacts/models
@@ -158,7 +158,7 @@ Deadline RED command: `node --test --test-name-pattern='deadline terminates' tes
 ```text
 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
 23 !== 'TIMEOUT'
-    at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/documents.test.mjs:45:445)
+    at TestContext.<anonymous> (../tests/documents.test.mjs:45:445)
     at async Test.run (node:internal/test_runner/test:1409:7)
     at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
 generatedMessage: true; code: ERR_ASSERTION; actual: 23; expected: 'TIMEOUT'; operator: strictEqual; diff: simple
@@ -173,7 +173,7 @@ AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
 + actual - expected
 + 'D405bbc2c-793e-48b7-9c72-9db9a464a02a'
 - undefined
-    at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/documents.test.mjs:51:735)
+    at TestContext.<anonymous> (../tests/documents.test.mjs:51:735)
     at async Test.run (node:internal/test_runner/test:1409:7)
     at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 generatedMessage: true; code: ERR_ASSERTION; actual: 'D405bbc2c-793e-48b7-9c72-9db9a464a02a'; expected: undefined; operator: strictEqual; diff: simple

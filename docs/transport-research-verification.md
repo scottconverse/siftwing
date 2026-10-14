@@ -101,7 +101,7 @@ test at tests\research-transports.test.mjs:43:1
   
   404 !== 200
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/research-transports.test.mjs:46:10)
+      at TestContext.<anonymous> (../tests/research-transports.test.mjs:46:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -119,7 +119,7 @@ test at tests\research-transports.test.mjs:54:1
   
   404 !== 200
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/research-transports.test.mjs:57:10)
+      at TestContext.<anonymous> (../tests/research-transports.test.mjs:57:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -137,7 +137,7 @@ test at tests\research-transports.test.mjs:67:1
   
     assert.ok(list.tools.some(tool => tool.name === 'research_create'))
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/research-transports.test.mjs:72:49)
+      at TestContext.<anonymous> (../tests/research-transports.test.mjs:72:49)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -192,7 +192,7 @@ test at tests\research-transports.test.mjs:78:1
   
   404 !== 200
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/research-transports.test.mjs:83:10)
+      at TestContext.<anonymous> (../tests/research-transports.test.mjs:83:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -249,7 +249,7 @@ test at tests\research-transports.test.mjs:91:1
   
   false !== true
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/research-transports.test.mjs:104:10)
+      at TestContext.<anonymous> (../tests/research-transports.test.mjs:104:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,

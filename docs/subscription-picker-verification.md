@@ -85,7 +85,7 @@ test at tests\model-console.test.mjs:76:1
   +   secretRef: 'PRIOR_API_KEY'
     }
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/model-console.test.mjs:77:431)
+      at TestContext.<anonymous> (../tests/model-console.test.mjs:77:431)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -102,7 +102,7 @@ test at tests\model-console.test.mjs:79:1
   
   'Downloaded models: 0 · resident instances: 0 · checked 2026-10-12T00:00:00Z. Residency guarantee: unknown.'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/model-console.test.mjs:80:298)
+      at TestContext.<anonymous> (../tests/model-console.test.mjs:80:298)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -119,7 +119,7 @@ test at tests\model-console.test.mjs:82:1
   
   'No downloaded models reported. Load/download explicitly in the provider first.'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/model-console.test.mjs:83:390)
+      at TestContext.<anonymous> (../tests/model-console.test.mjs:83:390)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -133,7 +133,7 @@ test at tests\model-console.test.mjs:82:1
 test at tests\model-console.test.mjs:86:1
 ✖ late Claude route and fabricated CLI residency cannot reactivate generation (2.174ms)
   AssertionError [ERR_ASSERTION]: Manual exact model starts explicit route freeze
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/model-console.test.mjs:87:605)
+      at TestContext.<anonymous> (../tests/model-console.test.mjs:87:605)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -210,7 +210,7 @@ test at tests\model-console.test.mjs:13:1
   
   false !== true
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/model-console.test.mjs:14:40)
+      at TestContext.<anonymous> (../tests/model-console.test.mjs:14:40)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)

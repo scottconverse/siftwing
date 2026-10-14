@@ -61,7 +61,7 @@ test at tests\cli-hardware-profile.test.mjs:3:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/cli-hardware-profile.test.mjs:6:146)
+      at TestContext.<anonymous> (../tests/cli-hardware-profile.test.mjs:6:146)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {

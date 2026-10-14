@@ -55,7 +55,7 @@ test at tests\discovery.test.ts:4:1
   
   0 !== 2
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/discovery.test.ts:9:10)
+      at TestContext.<anonymous> (../tests/discovery.test.ts:9:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -71,7 +71,7 @@ test at tests\discovery.test.ts:4:1
 test at tests\evidence.test.ts:9:1
 ✖ evidence acquisition persists separate raw and extracted hashes and pages offline after restart (6.2166ms)
   AssertionError [ERR_ASSERTION]: acquisition returns a retained evidence identity
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/evidence.test.ts:15:12)
+      at TestContext.<anonymous> (../tests/evidence.test.ts:15:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -126,7 +126,7 @@ Command for baseline, assertion-red and green: node --test tests/evidence.test.t
 test at tests\evidence.test.ts:34:1
 ✖ evidence get and page detect modified extracted text without matching stored hash (45.5607ms)
   AssertionError [ERR_ASSERTION]: Missing expected exception: get must reject altered extraction
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/evidence.test.ts:42:12)
+      at TestContext.<anonymous> (../tests/evidence.test.ts:42:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)

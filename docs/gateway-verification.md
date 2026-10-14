@@ -70,7 +70,7 @@ Command: node --test tests/broker-gateway.test.mjs
 
 Full log: work/gateway-red.txt
 
-file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-gateway.test.mjs:8
+../tests/broker-gateway.test.mjs:8
 import {dispatch} from '../apps/operations.mjs';
         ^^^^^^^^
 SyntaxError: The requested module '../apps/operations.mjs' does not provide an export named 'dispatch'
@@ -118,7 +118,7 @@ Full log: work/gateway-behavioral-red.txt
 test at tests\broker-gateway.test.mjs:9:1
 ✖ explicit authenticated gateway preserves exact catalog alias and reported identity with unknown upstream capabilities (16.8035ms)
   AssertionError [ERR_ASSERTION]: Explicit OpenAI-compatible gateway registers through shared schema
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-gateway.test.mjs:14:10)
+      at TestContext.<anonymous> (../tests/broker-gateway.test.mjs:14:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: false,
@@ -170,7 +170,7 @@ test at tests\model-console.test.mjs:59:1
   
   true !== false
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/model-console.test.mjs:60:355)
+      at TestContext.<anonymous> (../tests/model-console.test.mjs:60:355)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,

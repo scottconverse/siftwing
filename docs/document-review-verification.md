@@ -54,7 +54,7 @@ test at tests\document-review.test.mjs:12:1
   + 'undefined'
   - 'function'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/document-review.test.mjs:22:10)
+      at TestContext.<anonymous> (../tests/document-review.test.mjs:22:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: false,
@@ -111,7 +111,7 @@ RED command: node --test tests/document-review.test.mjs
 test at tests\document-review.test.mjs:35:1
 ✖ exact reviewed OCR subspan survives whole-page uncertainty but newer overlapping rejection revokes it and unreviewed ranges stay omitted (19.0703ms)
   AssertionError [ERR_ASSERTION]: exact retained contained subspan must be reviewable: REVIEW_SNAPSHOT_MISMATCH
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/document-review.test.mjs:46:10)
+      at TestContext.<anonymous> (../tests/document-review.test.mjs:46:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)

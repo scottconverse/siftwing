@@ -147,7 +147,7 @@ test at tests\document-transports.test.mjs:24:1
   
   404 !== 200
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/document-transports.test.mjs:27:59)
+      at TestContext.<anonymous> (../tests/document-transports.test.mjs:27:59)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -184,7 +184,7 @@ test at tests\document-transports.test.mjs:24:1
   
   400 !== 200
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/document-transports.test.mjs:27:59)
+      at TestContext.<anonymous> (../tests/document-transports.test.mjs:27:59)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

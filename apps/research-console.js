@@ -21,7 +21,7 @@ async function renderSources(container, ids) {
     const button = document.createElement('button'); button.textContent = 'Read'; article.append(button); bindFeedback(button, () => inspectEvidence(id), `read-source-${id}`);
     if (isPdf) {
       const label=document.createElement('label'),ocr=document.createElement('input');label.className='check';ocr.type='checkbox';ocr.checked=pdfOcrChoices.get(id)??true;ocr.onchange=()=>pdfOcrChoices.set(id,ocr.checked);label.append(ocr,document.createTextNode(' Read scanned pages too'));article.append(label);
-      const process=document.createElement('button');process.textContent='Read this PDF';article.append(process);const progressKey=`process-pdf-${id}`;bindFeedback(process,async()=>{progressBegin(progressKey);const job=await startRetainedPdf(id,ocr.checked,{},false);progressSet(progressKey,{runId:job.id,state:'Running',stage:'Reading PDF pages'});},progressKey);if(!progressStates.has(progressKey))progressSet(progressKey,{state:'Waiting',stage:'Ready to start'});
+      const process=document.createElement('button');process.textContent='Read this PDF';article.append(process);const progressKey=`process-pdf-${id}`;bindFeedback(process,async()=>{progressBegin(progressKey);const job=await startRetainedPdf(id,ocr.checked,{},false);progressSet(progressKey,{runId:job.id,state:'Working',stage:'Reading PDF pages'});},progressKey);if(!progressStates.has(progressKey))progressSet(progressKey,{state:'Waiting',stage:'Ready to start'});
     }
     container.append(article);
   }
@@ -179,10 +179,12 @@ function citedClaims(result,onError,keyPrefix='claims'){
   if(!result.claims?.length)message(answer,result.emptyReason||'No answer was kept.');
   return answer;
 }
+// How an answer was checked. Strict = every sentence matched a word-for-word quote (approved gateway route).
+function answerCheck(result){const strict=Array.isArray(result?.withheld)||(result?.claims||[]).some(claim=>claim.support==='exact_quote_fact_and_name_checks');return {strict,note:strict?'Strict check: each number opens the exact quote on its page. Siftwing kept a sentence only when a word-for-word quote supported it.':'Reference check: each number opens the cited passage on its page. Siftwing checked that each cited passage exists. It did not check each sentence against a word-for-word quote; that check runs only with the approved gateway model.'};}
 function leftOutClaims(result){
   const withheld=document.createElement('div');
   for(const claim of result.withheld||[]){const p=document.createElement('p'),sentence=document.createElement('span');displayM4Text(sentence,claim.text);const why=document.createElement('span');why.className='hint';why.textContent=String(claim.reason||'').replace(/[_-]+/g,' ').toLowerCase().replace(/^./,c=>c.toUpperCase());p.append(sentence,why);withheld.append(p);}
-  if(!result.withheld?.length)message(withheld,'Nothing was left out.');
+  if(!result.withheld?.length)message(withheld,answerCheck(result).strict?'Nothing was left out.':'Not available. Sentences are listed here only after the word-for-word check, which this model did not get.');
   return withheld;
 }
 
@@ -198,7 +200,7 @@ action('m4Synthesize',async()=>{
   const job=await call('synthesis_create',m4SynthesisArgs(selected,documents,route.id));
   if(job.ok===false){$('m4Progress').textContent=`${job.error.code}: ${job.error.message}`;throw Error(job.error.message);}
   if(researchSelected!==selected)return;
-  m4ResearchId=selected;m4JobId=job.id;m4RenderedId=null;progressSet('m4Synthesize',{runId:job.id,state:'Running',stage:'Writing answer'});$('m4Answer').replaceChildren();$('m4Withheld').textContent='Waiting for model claims…';
+  m4ResearchId=selected;m4JobId=job.id;m4RenderedId=null;progressSet('m4Synthesize',{runId:job.id,state:'Working',stage:'Writing answer'});$('m4Answer').replaceChildren();$('m4Withheld').textContent='Waiting for model claims…';
   await refreshM4Answer(await call('research_get',{runId:selected}));
 });
 action('m4Cancel',async()=>{if(!m4JobId)throw Error('No synthesis is running');await call('synthesis_cancel',{runId:m4JobId});m4RenderedId=null;await refreshM4Answer(await call('research_get',{runId:researchSelected}));});

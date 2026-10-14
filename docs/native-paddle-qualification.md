@@ -63,24 +63,24 @@ No baseline worker, UI, broker route, document review, default model, shared Pyt
 {"type":"progress","stage":"initialize-full-pipeline"}
 {"type":"progress","stage":"memory-pressure","rssBytes":4362166272,"peakRssBytes":4362166272}
 Error: Document worker exited 91: Memory reserve or RSS budget exceeded
-    at ChildProcess.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/documents/document-worker.ts:17:70)
+    at ChildProcess.<anonymous> (../packages/documents/document-worker.ts:17:70)
     at ChildProcess.wrapper (node:events:639:12)
     at ChildProcess.emit (node:events:514:28)
     at maybeClose (node:internal/child_process:1141:16)
     at ChildProcess._handle.onexit (node:internal/child_process:306:5)
 Creating model: ('PP-DocLayoutV3', None, None)
 Checking connectivity to the model hosters, this may take a while. To bypass this check, set `PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK` to `True`.
-Using official model (PP-DocLayoutV3), the model files will be automatically downloaded and saved in `C:\Users\scott\Documents\Codex\2026-10-11\lo\siftwing\work\optional-paddle\cache\paddlex\official_models\PP-DocLayoutV3`.
+Using official model (PP-DocLayoutV3), the model files will be automatically downloaded and saved in `%USERPROFILE%\Documents\Codex\2026-10-11\lo\siftwing\work\optional-paddle\cache\paddlex\official_models\PP-DocLayoutV3`.
 
 Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]
 Fetching 5 files:  60%|######    | 3/5 [00:00<00:00, 16.04it/s]
 Fetching 5 files: 100%|##########| 5/5 [00:02<00:00,  1.61it/s]
 Fetching 5 files: 100%|##########| 5/5 [00:02<00:00,  1.93it/s]
 INFO: Could not find files for the given pattern(s).
-C:\Users\scott\Documents\Codex\2026-10-11\lo\siftwing\work\optional-paddle\site-packages\paddle\utils\cpp_extension\extension_utils.py:712: UserWarning: No ccache found. Please be aware that recompiling all source files may be required. You can download and install ccache from: https://github.com/ccache/ccache/blob/master/doc/INSTALL.md
+%USERPROFILE%\Documents\Codex\2026-10-11\lo\siftwing\work\optional-paddle\site-packages\paddle\utils\cpp_extension\extension_utils.py:712: UserWarning: No ccache found. Please be aware that recompiling all source files may be required. You can download and install ccache from: https://github.com/ccache/ccache/blob/master/doc/INSTALL.md
   warnings.warn(warning_message)
 Creating model: ('PaddleOCR-VL-1.6-0.9B', None, None)
-Using official model (PaddleOCR-VL-1.6), the model files will be automatically downloaded and saved in `C:\Users\scott\Documents\Codex\2026-10-11\lo\siftwing\work\optional-paddle\cache\paddlex\official_models\PaddleOCR-VL-1.6`.
+Using official model (PaddleOCR-VL-1.6), the model files will be automatically downloaded and saved in `%USERPROFILE%\Documents\Codex\2026-10-11\lo\siftwing\work\optional-paddle\cache\paddlex\official_models\PaddleOCR-VL-1.6`.
 
 Fetching 20 files:   0%|          | 0/20 [00:00<?, ?it/s]
 Fetching 20 files:  15%|#5        | 3/20 [00:00<00:00, 23.30it/s]
@@ -89,8 +89,8 @@ Fetching 20 files:  95%|#########5| 19/20 [00:15<00:00, 68.06it/s]
 Fetching 20 files: 100%|##########| 20/20 [00:16<00:00,  1.11s/it]
 Fetching 20 files: 100%|##########| 20/20 [00:16<00:00,  1.19it/s]
 Bucketed engine_config has no entry for resolved engine 'paddle_dynamic'; using an empty config for that engine.
-Loading configuration file C:\Users\scott\Documents\Codex\2026-10-11\lo\siftwing\work\optional-paddle\cache\paddlex\official_models\PaddleOCR-VL-1.6\config.json
-Loading weights file C:\Users\scott\Documents\Codex\2026-10-11\lo\siftwing\work\optional-paddle\cache\paddlex\official_models\PaddleOCR-VL-1.6\model.safetensors
+Loading configuration file %USERPROFILE%\Documents\Codex\2026-10-11\lo\siftwing\work\optional-paddle\cache\paddlex\official_models\PaddleOCR-VL-1.6\config.json
+Loading weights file %USERPROFILE%\Documents\Codex\2026-10-11\lo\siftwing\work\optional-paddle\cache\paddlex\official_models\PaddleOCR-VL-1.6\model.safetensors
 use GQA - num_heads: 16- num_key_value_heads: 2
 use GQA - num_heads: 16- num_key_value_heads: 2
 use GQA - num_heads: 16- num_key_value_heads: 2

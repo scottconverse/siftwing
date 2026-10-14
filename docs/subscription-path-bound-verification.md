@@ -47,7 +47,7 @@ test at tests\subscription-transports.test.mjs:25:1
   
   200 !== 400
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/subscription-transports.test.mjs:30:222)
+      at TestContext.<anonymous> (../tests/subscription-transports.test.mjs:30:222)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {

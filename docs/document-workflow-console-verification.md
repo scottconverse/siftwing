@@ -62,7 +62,7 @@ Full log: work/document-workflow-red.txt
 test at tests\model-console.test.mjs:102:1
 ✖ document console starts only explicit bounded jobs and synthesis uses selected completed documents and retained route (2.2171ms)
   AssertionError [ERR_ASSERTION]: Explicit document start dispatches the existing API
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/model-console.test.mjs:103:1170)
+      at TestContext.<anonymous> (../tests/model-console.test.mjs:103:1170)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -130,7 +130,7 @@ test at tests\model-console.test.mjs:102:1
   
   '' !== 'OCR'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/model-console.test.mjs:103:2756)
+      at TestContext.<anonymous> (../tests/model-console.test.mjs:103:2756)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,

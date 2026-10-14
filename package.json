@@ -1,6 +1,6 @@
 {
   "name": "siftwing",
-  "version": "0.1.0-dev.14",
+  "version": "0.1.0-dev.15",
   "private": true,
   "type": "module",
   "license": "AGPL-3.0-only",
@@ -12,9 +12,11 @@
     "start": "node apps/server.mjs",
     "cli": "node apps/cli.mjs",
     "mcp": "node apps/mcp.mjs",
-    "test": "node --test tests/installer-assets.test.mjs tests/installer-browser.test.mjs tests/installer-extraction.test.mjs tests/installer-owned-lock.test.mjs tests/installer-hidden-parent.test.mjs tests/installer-path-length.test.mjs tests/installer-secret-files.test.mjs tests/installer-windows.test.mjs tests/check.test.mjs tests/cli-commands.test.mjs tests/collections.test.ts tests/config-loader.test.mjs tests/config-runtime.test.mjs tests/console-evidence.test.mjs tests/discovery-records.test.mjs tests/discovery-service.test.mjs tests/discovery-sitemap.test.mjs tests/discovery.test.ts tests/download-budget.test.mjs tests/evidence.test.ts tests/evidence-search-fairness.test.mjs tests/m61-prompt-budget.test.mjs tests/m61-console-download-defaults.test.mjs tests/m7-console-feedback.test.mjs tests/m7-connect.test.mjs tests/m4-answer-model.test.mjs tests/extraction-landmark.test.mjs tests/extraction-schema.test.mjs tests/integration.test.mjs tests/m3-cancel.test.mjs tests/m3-limits.test.mjs tests/m3-page-kinds.test.mjs tests/mcp-names.test.mjs tests/platform.test.mjs tests/primegov-acquisition.test.mjs tests/research-budgets.test.mjs tests/research-lifecycle.test.mjs tests/research-outcomes.test.mjs tests/research-passages.test.mjs tests/research-records-canonical.test.mjs tests/research-records-intent.test.mjs tests/research-records.test.mjs tests/research-transports.test.mjs tests/research.test.mjs tests/transports.test.mjs tests/m4-synthesis.test.mjs tests/m4-cancel.test.mjs tests/m4-failures.test.mjs tests/documents.test.mjs",
+    "test": "node --test tests/docs-operations.test.mjs tests/installer-assets.test.mjs tests/installer-browser.test.mjs tests/installer-extraction.test.mjs tests/installer-owned-lock.test.mjs tests/installer-hidden-parent.test.mjs tests/installer-path-length.test.mjs tests/installer-secret-files.test.mjs tests/installer-windows.test.mjs tests/check.test.mjs tests/cli-commands.test.mjs tests/collections.test.ts tests/config-loader.test.mjs tests/config-runtime.test.mjs tests/console-evidence.test.mjs tests/discovery-records.test.mjs tests/discovery-service.test.mjs tests/discovery-sitemap.test.mjs tests/discovery.test.ts tests/download-budget.test.mjs tests/evidence.test.ts tests/evidence-search-fairness.test.mjs tests/m61-prompt-budget.test.mjs tests/m61-console-download-defaults.test.mjs tests/m7-console-feedback.test.mjs tests/m7-connect.test.mjs tests/m4-answer-model.test.mjs tests/extraction-landmark.test.mjs tests/extraction-schema.test.mjs tests/integration.test.mjs tests/m3-cancel.test.mjs tests/m3-limits.test.mjs tests/m3-page-kinds.test.mjs tests/mcp-names.test.mjs tests/platform.test.mjs tests/primegov-acquisition.test.mjs tests/research-budgets.test.mjs tests/research-lifecycle.test.mjs tests/research-outcomes.test.mjs tests/research-passages.test.mjs tests/research-records-canonical.test.mjs tests/research-records-intent.test.mjs tests/research-records.test.mjs tests/research-transports.test.mjs tests/research.test.mjs tests/transports.test.mjs tests/m4-synthesis.test.mjs tests/m4-cancel.test.mjs tests/m4-failures.test.mjs tests/documents.test.mjs",
     "check": "node scripts/check.mjs",
-    "quality:retained": "node scripts/quality-retained.mjs"
+    "quality:retained": "node scripts/quality-retained.mjs",
+    "docs:operations": "node scripts/docs-operations.mjs",
+    "site:preview": "node scripts/site-preview.mjs"
   },
   "dependencies": {
     "@iarna/toml": "2.2.5",

@@ -38,16 +38,16 @@ Restricted baseline command: node --test tests/documents-config.test.mjs tests/s
 test at tests\synthesis-jobs.test.mjs:5:1
 ✖ failed cited responses retain invocation receipt and failure output through shared platform reopen (43.3376ms)
   Error: SYNTHESIS_RESULT_NOT_AVAILABLE
-      at Object.result (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/synthesis/jobs.ts:11:140)
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/synthesis-jobs.test.mjs:5:733)
+      at Object.result (../packages/synthesis/jobs.ts:11:140)
+      at TestContext.<anonymous> (../tests/synthesis-jobs.test.mjs:5:733)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
 
 test at tests\synthesis-jobs.test.mjs:6:1
 ✖ repeated synthesis job close awaits actual fixture settlement and blocks new jobs (23.6921ms)
   Error: SYNTHESIS_RESULT_NOT_AVAILABLE
-      at Object.result (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/synthesis/jobs.ts:11:140)
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/synthesis-jobs.test.mjs:6:889)
+      at Object.result (../packages/synthesis/jobs.ts:11:140)
+      at TestContext.<anonymous> (../tests/synthesis-jobs.test.mjs:6:889)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 ~~~
@@ -86,7 +86,7 @@ test at tests\questions.test.mjs:15:1
   + 'SUCCEEDED'
   - 'RUNNING'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/questions.test.mjs:29:39)
+      at TestContext.<anonymous> (../tests/questions.test.mjs:29:39)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -122,7 +122,7 @@ test at tests\questions.test.mjs:15:1
   + 'RUNNING'
   - 'FAILED'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/questions.test.mjs:34:58)
+      at TestContext.<anonymous> (../tests/questions.test.mjs:34:58)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: false,

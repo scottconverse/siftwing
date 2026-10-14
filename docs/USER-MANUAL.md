@@ -1,0 +1,745 @@
+# Siftwing user manual
+
+Siftwing answers questions about public records and shows where each answer came from. It finds sources, reads the PDFs, and writes a short answer. Every sentence in the answer has a number. Press the number to see the passage it came from, with the line marked on the page. Siftwing runs on your own computer and keeps a copy of every source it reads.
+
+This manual is for version 0.1.0 development builds. It has two parts:
+
+- **[Part 1: Using Siftwing](#part-1-using-siftwing)** is for everyone. No technical knowledge is needed.
+- **[Part 2: Technical reference](#part-2-technical-reference)** is for developers and administrators. It covers the architecture, the HTTP API, MCP, the CLI, the Python SDK, configuration and the installer.
+
+The complete list of operations is in the [operation reference](reference/OPERATIONS.md). That file is generated from the code.
+
+---
+
+## Contents
+
+**Part 1: Using Siftwing**
+
+1. [What Siftwing does](#1-what-siftwing-does)
+2. [Install on Windows](#install-on-windows)
+3. [Start, stop and connect](#3-start-stop-and-connect)
+4. [Choose an answer model](#4-choose-an-answer-model)
+5. [Ask a question](#5-ask-a-question)
+6. [Read the answer](#6-read-the-answer)
+7. [Collected sources](#7-collected-sources)
+8. [History](#8-history)
+9. [Library](#9-library)
+10. [Tools](#10-tools)
+11. [Settings](#11-settings)
+12. [Upgrade, roll back and uninstall](#12-upgrade-roll-back-and-uninstall)
+13. [Troubleshooting](#13-troubleshooting)
+14. [Words used in Siftwing](#14-words-used-in-siftwing)
+
+**Part 2: Technical reference**
+
+15. [Architecture](#15-architecture)
+16. [Run from source](#16-run-from-source)
+17. [Configuration](#17-configuration)
+18. [Data folder](#18-data-folder)
+19. [Security model](#19-security-model)
+20. [HTTP API](#20-http-api)
+21. [MCP](#21-mcp)
+22. [CLI](#22-cli)
+23. [Python SDK](#23-python-sdk)
+24. [Answer models and checks](#24-answer-models-and-checks)
+25. [How Ask works inside](#25-how-ask-works-inside)
+26. [PDF reading](#26-pdf-reading)
+27. [Windows installer internals](#27-windows-installer-internals)
+28. [Tests and contributing](#28-tests-and-contributing)
+
+---
+
+# Part 1: Using Siftwing
+
+## 1. What Siftwing does
+
+You type a question, for example "How many building permits did Longmont issue in 2025?". Siftwing then works in four steps:
+
+1. **Find sources.** It searches the web, or starts from links you give it. It saves each page and PDF on your computer.
+2. **Read PDFs.** It reads the text in each PDF, page by page.
+3. **Write the answer.** The model you chose writes a short answer from the saved passages. Each sentence must cite a passage.
+4. **Done.** You see the answer, the numbered citations, what was left out, and what Siftwing could not do.
+
+![The Answer screen with a cited answer](../site/assets/screens/answer.png)
+
+Siftwing never picks, loads or swaps a model by itself. You choose the model in Settings. Every job records which model ran.
+
+## Install on Windows
+
+Siftwing installs for your Windows user only. It does not need administrator rights.
+
+**Before you start.** Install kits are built from the source code today. There is no public download yet. To build a kit, see [Windows installer internals](#27-windows-installer-internals).
+
+**To install:**
+
+1. Open the install kit folder in **File Explorer**.
+2. Double-click **Install-Siftwing.cmd**.
+3. Wait for the window to close.
+
+> Start the installer from File Explorer. If you start it from inside another app, such as the Codex app, Windows may put Siftwing in that app's private copy of AppData. The Start Menu shortcuts will then not find it.
+
+The installer puts Siftwing in `%LOCALAPPDATA%\Siftwing`. It adds three shortcuts to the Start Menu, in a **Siftwing** folder:
+
+| Shortcut | What it does |
+|---|---|
+| **Siftwing** | Starts Siftwing and opens it in your web browser, already connected. |
+| **Stop Siftwing** | Stops Siftwing. |
+| **Uninstall Siftwing** | Removes the program. Your saved sources, settings and logs stay. |
+
+The installer does not start Siftwing, add it to Windows startup, or change your PATH.
+
+## 3. Start, stop and connect
+
+**To start:** open the Start Menu and click **Siftwing**. Your browser opens Siftwing at `http://127.0.0.1:4310`. The top bar shows a green dot and **Connected**.
+
+**To stop:** click **Stop Siftwing** in the Start Menu. Jobs that are running stop too. Siftwing does not restart them by itself.
+
+**The top bar** is always visible. It shows:
+
+- the connection: a green dot means connected, a red dot means not connected;
+- what is running now, with a link to each running job;
+- the latest error, in plain words.
+
+**If Siftwing does not connect by itself:**
+
+1. Go to **Settings**, then **Connection**.
+2. Paste the access key into **Access key**. The key is in the file `api-token` in your Siftwing data folder (`%LOCALAPPDATA%\Siftwing\data\api-token` for an installed copy).
+3. Press **Connect**.
+
+Keep the access key private. Anyone with the key can use your Siftwing.
+
+## 4. Choose an answer model
+
+Siftwing needs a model to write answers. You choose it once. Siftwing remembers it in this browser.
+
+1. Go to **Settings**, then **Answer model**.
+2. **1. Choose a connection.** Pick a connection from the list. If the list is empty, open **Add a connection**, fill in the form, and press **Add connection**.
+3. **2. Choose the model.** Press **Check available models**, then pick a model.
+4. **3. Save it.** Press **Use this model for answers**.
+
+The Ask screen now shows the model name next to **Answer model**.
+
+**Kinds of connection:**
+
+| Provider in the list | Notes |
+|---|---|
+| LM Studio, Ollama | A model server on this computer. The model must already be loaded. Answers are not yet proven with these. |
+| OpenAI-compatible gateway | A gateway on this computer or your network that speaks the OpenAI API. Needs the name of a key (see below). |
+| OpenAI API, Anthropic API, Gemini API | Hosted services. The provider bills you. Not yet tested. |
+| Claude subscription app | Uses the Claude app on this computer. It needs a check first. |
+| Codex subscription app, Gemini subscription app | Not yet available. |
+
+**Keys.** Siftwing never asks for a key itself. In **Name of the key on this computer**, type the name of an environment variable, for example `OPENAI_API_KEY`. The key must be in an environment variable called `SIFTWING_SECRET_` followed by that name, for example `SIFTWING_SECRET_OPENAI_API_KEY`, when Siftwing starts.
+
+**Strict check or reference check.** How strictly Siftwing checks an answer depends on the model route. See [Read the answer](#6-read-the-answer) and [Answer models and checks](#24-answer-models-and-checks).
+
+The other parts of this page:
+
+- **What the provider reported** shows the raw model list.
+- **Test the model** sends one short message. Your provider may charge for it.
+- **Usage records** lists every model call with its tokens.
+- **Look up an earlier saved model by its ID** finds a saved model route.
+
+## 5. Ask a question
+
+![The Ask screen](../site/assets/screens/ask.png)
+
+1. Click **Ask** in the left menu.
+2. Type your question in **What do you want to find out?**
+3. Optional: in **Start from these links**, add web addresses, one per line. Siftwing reads these first.
+4. Optional: in **The answer must cover**, list points the answer must address, one per line.
+5. Choose **How hard to look**: **Quick**, **Normal** or **Thorough**.
+6. Press **Find the answer**.
+
+Siftwing opens the Answer screen and shows the four steps as they happen. You can leave the page. The job keeps running, and the top bar shows it.
+
+**How hard to look** sets these limits. Each number is the most Siftwing will do, not a target.
+
+| Limit | Quick | Normal | Thorough |
+|---|---|---|---|
+| Searches | 2 | 4 | 8 |
+| Pages to open | 4 | 8 | 16 |
+| PDFs to read | 1 | 2 | 4 |
+| Pages per PDF | 2 | 3 | 10 |
+| Answer length, tokens | 600 | 800 | 1200 |
+| Whole job | 2 minutes | 3 minutes | 5 minutes |
+| Finding sources | 40 seconds | 60 seconds | 120 seconds |
+| Reading PDFs | 60 seconds | 90 seconds | 150 seconds |
+| Writing answer | 45 seconds | 45 seconds | 45 seconds |
+| Largest download | 20,000,000 bytes | 20,000,000 bytes | 20,000,000 bytes |
+
+To change one limit, open **Advanced limits**. The note under the choices then says "Custom limits."
+
+**Other choices on the Ask screen:**
+
+- **Read scanned pages too.** Siftwing also reads pages that are pictures of text. This is slow, about 15 seconds per page on a normal computer. Text from scanned pages is kept out of answers until a person checks it in **Tools, Check scanned text**.
+- **Only collect sources. Do not write an answer.** The button changes to **Collect sources**. Siftwing finds and saves sources but does not call a model. You then see the [Collected sources](#7-collected-sources) screen.
+- **Advanced limits** also has **Pages that need a browser to show** (up to 4 addresses that Siftwing opens in a real browser) and **Use a different model for this job**.
+- **Recent questions** lists your last questions. Click one to open its answer.
+
+## 6. Read the answer
+
+The Answer screen shows one question job.
+
+**At the top:**
+
+- **Question** chooses which question to show. **Show** opens it, **Refresh list** reloads the list, **Cancel** stops a running job.
+- A status label with the time asked and how long it took. The labels are **Waiting**, **Working**, **Paused**, **Done**, **Done, with gaps**, **Needs attention**, **Cancelled**, **Failed** and **Failed: took too long**.
+- Four step boxes: **Find sources**, **Read PDFs**, **Write the answer**, **Done**. A running step shows what it is doing and a clock.
+
+**The answer.** Each sentence ends with a number. Next to the number you see the page and how the text was read: **text layer** (text stored in the PDF) or **checked scanned text**.
+
+**Press a number** to open the source. The window shows the file name, the page, and the passage, with the cited line marked in yellow.
+
+![A citation opened on its PDF page](../site/assets/screens/quote.png)
+
+**Which check ran.** The note under the answer tells you how strictly it was checked:
+
+- **Strict check:** "Siftwing kept a sentence only when a word-for-word quote supported it." Every sentence matched an exact quote, and its numbers and names appear in the quote. Sentences that failed are listed under **Left out of the answer**. This check runs only with the approved gateway route. See [Answer models and checks](#24-answer-models-and-checks).
+- **Reference check:** "Siftwing checked that each cited passage exists. It did not check each sentence against a word-for-word quote." The model cited real saved passages, but Siftwing did not compare each sentence with a quote. Read the cited passages before you rely on the answer.
+
+In both cases, Siftwing does not prove that a sentence is true. It shows you the source so you can check it.
+
+**Left out of the answer** lists sentences that failed the strict check, with the reason. With a reference check, this box says "Not available."
+
+**What Siftwing could not do** lists the gaps, in plain words:
+
+| Message | Meaning |
+|---|---|
+| A PDF was only partly read, because of the page limit. | Some pages were skipped, failed or uncertain. Raise **Pages per PDF** to read more. |
+| Scanned pages were not read, because "Read scanned pages too" was off. | The PDF has pages that are pictures. Turn on **Read scanned pages too**. |
+| No quote in the sources could support an answer. | The sources did not contain what the question asked. |
+| The answer model could not write an answer. | The model call failed. Check the latest error in the top bar. |
+
+Other gaps appear in plain lower-case words, for example "research incomplete" or "document budget omitted".
+
+**Sources** lists every saved source with its address, type, when it was saved, and how much text was kept. **Read** opens the saved text. For a PDF, **Read this PDF** reads it again, with or without **Read scanned pages too**.
+
+**Export Markdown** and **Export JSON** save the answer with its citations. Exports use the saved copy and work offline.
+
+**Details for checking the work** shows the full job record, including the model receipt.
+
+## 7. Collected sources
+
+You see this screen when you press **Collect sources**, or when you open a "Sources only" job from History.
+
+- **Research** chooses the job. **Pause**, **Resume** and **Cancel** control a running job.
+- **Write an answer from these sources** writes an answer later, with your saved answer model. Under **Read PDFs to use (up to four)**, tick PDFs that were already read. Press **Write answer**.
+- **Sources** lists what was found. **Export research JSON** and **Export research Markdown** save the list.
+- **Save these sources to the Library as** saves them as a named collection. Press **Save sources**.
+
+## 8. History
+
+![The History screen](../site/assets/screens/history.png)
+
+History lists everything Siftwing has done on this computer, newest first: questions, source collections, PDF readings, cited answers and drafts, browser pages and Actor runs.
+
+- **Search history** filters by words.
+- **Kind** shows only one kind of job.
+- **Show job IDs** shows the ID of each job. You need IDs for the API and some Tools.
+
+Click any row to open its result.
+
+## 9. Library
+
+The Library holds every source Siftwing has saved, with the original file and its text.
+
+- **Collections.** Choose a collection, then **Show**, **Pin or unpin**, **Export Markdown** or **Export JSON**.
+- **Search saved text.** Type words, then **Search this collection** or **Search all saved sources**. This search works offline.
+- **Add sources.**
+  - **Search the web.** Type in **Search for**, choose **Kind of search** (**General web sources** or **Look up an organization or person**), and press **Search**.
+  - **Save a page from its address.** Type the **Web address** and press **Save page**. For pages that need a browser, use **Tools, Open a page in a browser**.
+- **Pull data out of a saved source** (closed by default). Choose **What to pull out**: **Plain text**, **Page details (title, date, author)**, **Tables**, **Structured data in the page** or **Fill in my form**. For **Fill in my form**, paste a JSON schema. You can let the answer model fill missing fields; your provider may charge. Press **Pull data out**.
+- **Open a saved passage by its ID** (closed by default). Type a passage ID, then **Open passage** and **Next passage**.
+
+## 10. Tools
+
+Tools has ten parts. Use the buttons at the top of the Tools page to switch.
+
+| Tool | What it is for |
+|---|---|
+| **Read a PDF** | Read one saved PDF. Choose the PDF by its passage ID, or press **Use the source I opened last**. Set **Most pages** and **Time limit, seconds**, then press **Read PDF**. |
+| **Check scanned text** | Approve text read from scanned pages, so it can be used in answers. Open a page, select the text, compare it with the page picture, choose a **Decision**, and press **Save decision**. Only "Exact; the text matches the page" lets the text into answers. |
+| **Stronger reading** | Read up to 4 hard pages again with a stronger reading engine on another server. Set up engines first in **Settings, Reading engines**. Press **Read pages again**. |
+| **Write a cited draft** | Write a longer cited draft from earlier research, with up to 4 PDFs and 4 stronger readings. Press **Write draft**. |
+| **Check claims** | Check each claim of a draft against its passages. This makes one model call. **Read checked answer** shows the result without a new call. |
+| **Open a page in a browser** | Open a page that needs a real browser to show its content. Press **Check browser setup** first if the browser is not ready. |
+| **Actors** | Add and run Actors: small programs that collect data. An Actor runs local code with your user rights; it is not a sandbox. Only add Actors you trust. |
+| **Tasks and schedules** | Save Actor settings as a task, run it now, or repeat it on a schedule (cron format, with a time zone). |
+| **Webhooks** | Send a message to an address when a run finishes. **See deliveries** shows what was sent. |
+| **Actor runs** | See every Actor run. **Data**, **Records** and **Logs** show its results. **Stop run** stops it. |
+
+Most tools also list earlier jobs, with **Show**, **Refresh list** and **Cancel**.
+
+## 11. Settings
+
+Settings has five parts:
+
+- **Answer model.** See [Choose an answer model](#4-choose-an-answer-model).
+- **Reading engines.** Add a stronger reading engine (Paddle or Chandra) that runs on another server. Adding one does not test it, load a model or accept its license. **Record an attempt** saves the result of an engine test run.
+- **Connection.** The access key, **Connect**, and **Refresh everything**.
+- **Programs and agents.** The addresses that other programs use: Web API (`/v1`), MCP streaming (`/mcp/stream`) and MCP single call (`/mcp/stateless`).
+- **Appearance.** **Same as Windows**, **Light** or **Dark**. Siftwing follows your Windows setting unless you pick Light or Dark. The choice is saved in this browser only.
+
+![The Answer screen in the dark look](../site/assets/screens/answer-dark.png)
+
+## 12. Upgrade, roll back and uninstall
+
+These steps use PowerShell. Open **Windows PowerShell** from the Start Menu.
+
+**Upgrade to a newer kit:**
+
+1. Click **Stop Siftwing** in the Start Menu. An upgrade does not run while Siftwing runs.
+2. In PowerShell, run the upgrade from the new kit folder:
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File "<kit folder>\Manage-Siftwing.ps1" -Mode upgrade -Manifest "<kit folder>\manifest.json" -CachedNodeArchive "<kit folder>\node-windows-x64.zip" -Offline
+   ```
+
+3. Start Siftwing from the Start Menu.
+
+Your data and settings stay, including a gateway key file set at install. To set or change that file, add `-GatewayKeyFile "<path to key file>"` to the command. Siftwing keeps the new version and the one before it.
+
+**Roll back to the version before:** stop Siftwing, then run the same command with `-Mode rollback`.
+
+**Uninstall:** click **Uninstall Siftwing** in the Start Menu. This removes the program files and the shortcuts. It keeps your data folder, `config.json`, logs and receipts, so a later install finds your sources again. To remove everything, delete `%LOCALAPPDATA%\Siftwing` and `%LOCALAPPDATA%\SiftwingBootstrap` after the uninstall.
+
+## 13. Troubleshooting
+
+| You see | What to do |
+|---|---|
+| **Not connected: the access key is missing. Start Siftwing from the Start Menu.** | Start Siftwing from the **Siftwing** shortcut, or paste the key in **Settings, Connection**. |
+| **Not connected: the access key does not match. Close this tab and start Siftwing from the Start Menu again.** | Close the tab and start Siftwing from the Start Menu again. |
+| **Siftwing is not running. Start it from the Start Menu.** | Click **Siftwing** in the Start Menu. |
+| **Choose an answer model first.** | Go to **Settings, Answer model** and save a model. |
+| The **Connection** list in Settings is empty | Press **Refresh list**. If it stays empty, add a connection. |
+| A PDF takes a long time | Scanned-page reading takes about 15 seconds per page. Lower **Pages per PDF**, or turn off **Read scanned pages too**. |
+| **This quote no longer matches its page** | The saved page changed after the answer was written. Read the PDF again and ask again. |
+| Install says `ALREADY_INSTALLED` | Use the upgrade command. |
+| Upgrade says `INSTALL_SERVICE_RUNNING` | Click **Stop Siftwing**, then try again. |
+| Upgrade says `RELEASE_EXISTS` | This version is already installed. Use a kit with a newer version. |
+
+More installer messages are in [Windows installer internals](#27-windows-installer-internals).
+
+## 14. Words used in Siftwing
+
+| Word | Meaning |
+|---|---|
+| **Source** | A web page or PDF that Siftwing saved, with its original file and text. |
+| **Passage** | A part of a source's text. Citations point to passages. |
+| **Citation** | The number after a sentence. It opens the passage that supports the sentence. |
+| **Text layer** | Text stored inside a PDF. Reading it is fast and exact. |
+| **Scanned page** | A page that is a picture of text. Reading it (OCR) is slower and can make mistakes. |
+| **Gap** | Something Siftwing could not do in a job, for example a page it did not read. |
+| **Answer model** | The model that writes answers. You choose it in Settings. |
+| **Route** | A saved answer model: the connection, the exact model and its settings. Its ID is the "model ID" in some forms. |
+| **Collection** | A named group of saved sources in the Library. |
+| **Actor** | A small program that collects data, run by Siftwing. |
+| **Job** | One piece of work: a question, a PDF reading, an Actor run. Every job has an ID. |
+
+---
+
+# Part 2: Technical reference
+
+## 15. Architecture
+
+Siftwing is one Node.js service that listens on `127.0.0.1`. The web screen, the CLI, MCP clients and the Python SDK all call it over HTTP. There is one job store and one evidence store.
+
+```mermaid
+flowchart TB
+  subgraph Clients
+    UI["Web screen<br/>apps/console.html"]
+    CLI["CLI<br/>apps/cli.mjs"]
+    MCPs["MCP stdio proxy<br/>apps/mcp.mjs"]
+    PY["Python SDK<br/>sdks/python"]
+    MCPh["MCP HTTP client"]
+  end
+  subgraph Service["Service: apps/server.mjs (127.0.0.1:4310, access key)"]
+    OPS["Operation registry<br/>apps/operations.mjs<br/>109 operations"]
+    MCPA["MCP adapter<br/>apps/mcp-adapter.mjs"]
+  end
+  UI -->|POST /v1/tools/name| OPS
+  CLI -->|POST /v1/tools/name| OPS
+  PY -->|POST /v1/tools/name| OPS
+  MCPs -->|POST /v1/tools/name| OPS
+  MCPh -->|/mcp/stream, /mcp/stateless| MCPA --> OPS
+  OPS --> Q["questions<br/>Ask orchestrator"]
+  OPS --> R["research<br/>bounded research runs"]
+  OPS --> D["documents<br/>PDF reading"]
+  OPS --> S["synthesis<br/>cited answers, claim checks"]
+  OPS --> B["broker<br/>model routes"]
+  OPS --> BR["browser<br/>managed renderer"]
+  OPS --> P["platform<br/>runs, Actors, schedules, webhooks"]
+  Q --> R & D & S
+  R --> DI["discovery<br/>search, fetch, robots"]
+  DI --> X["extraction<br/>HTML, schema"]
+  DI --> E["evidence<br/>saved originals, FTS5"]
+  D --> PYW["worker.py<br/>pypdf, Docling, RapidOCR"]
+  S --> B
+  B --> M["Model provider<br/>local server, gateway, hosted API, CLI app"]
+  P --> DB[("platform.sqlite")]
+  E --> EDB[("evidence.sqlite + blobs")]
+  DI --> DDB[("discovery.sqlite")]
+```
+
+**Packages** (`packages/`):
+
+| Package | Purpose |
+|---|---|
+| `platform` | Durable store (`platform.sqlite`, one `entities` table of JSON rows), Actor runtime, schedules, webhooks and deliveries. |
+| `questions` | The Ask orchestrator. Runs research, then document jobs, then synthesis, and records gaps. |
+| `research` | Bounded research runs: planning, requirements, passage selection and records routing. |
+| `discovery` | Web search (DuckDuckGo, Mojeek, Wikipedia), guarded fetch, robots and sitemaps, rank fusion, caches. |
+| `extraction` | HTML and Markdown extraction (Readability, JSON-LD, tables) and schema-guided extraction. |
+| `evidence` | Saved sources: immutable original bytes, metadata, FTS5 full-text search, collections, signed cursors. |
+| `documents` | PDF reading through a Python worker, document jobs, reviews, and optional stronger OCR over HTTP. |
+| `synthesis` | Cited answers and drafts, the strict admission rules (named "M4" in the code), and claim-support assessment. |
+| `broker` | Model connections, route freezing, generation and invocation receipts. |
+| `subscriptions` | Claude and Gemini subscription-app adapters. |
+| `browser` | A managed Playwright-core browser in a child process, with guarded network access. |
+| `hardware` | Hardware probe, profiles and the per-resource scheduler. |
+| `config` | Reads the optional `siftwing.toml`. |
+| `diagnostics` | The `doctor` report and status projection. |
+| `installer` | The Windows installer, lifecycle and kit builder. |
+| `integrations` | Registration helper for one external MCP host. |
+
+**Reuse.** Siftwing reuses selected code from Wagalo, Wigolo and Crawlee Cloud, plus small parts of RapidOCR and Docling. Every reused file is listed with its origin and license in [third-party/imports.json](../third-party/imports.json).
+
+## 16. Run from source
+
+Requirements: Node **24.21 or later within Node 24**, npm and Git, on Windows or Linux. PDF reading also needs the Python document environment (see [PDF reading](#26-pdf-reading)).
+
+```bash
+git clone https://github.com/scottconverse/siftwing.git
+cd siftwing
+npm ci
+npm start
+```
+
+Open `http://127.0.0.1:4310`. The service creates `.siftwing/api-token` on first start. Paste its value into **Settings, Connection** and press **Connect**.
+
+| Script | What it does |
+|---|---|
+| `npm start` | Starts the service. |
+| `npm test` | Runs the main test suite. |
+| `npm run check` | Runs repository checks. |
+| `npm run cli -- <command>` | Runs the CLI. |
+| `npm run mcp` | Starts the stdio MCP proxy. The service must be running. |
+| `npm run docs:operations` | Writes [the operation reference](reference/OPERATIONS.md) from the code. |
+| `npm run site:preview` | Serves the landing page in `site/` at `http://127.0.0.1:4321`. |
+| `npm run quality:retained` | Runs the offline retained-quality measurement. |
+
+## 17. Configuration
+
+**Environment variables:**
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `SIFTWING_DATA_DIR` | `.siftwing` in the working folder | Data folder. |
+| `SIFTWING_PORT` | `4310` | Service port. |
+| `SIFTWING_TOKEN` | the `api-token` file | Access key for the service, CLI and MCP. At least 24 characters. |
+| `SIFTWING_URL` | `http://127.0.0.1:4310` | Service address for the CLI and the stdio MCP proxy. Must be HTTP loopback. |
+| `SIFTWING_CONFIG` | `<data>/siftwing.toml` | Policy file path. If you set this, the file must exist. |
+| `SIFTWING_ACTOR_ROOT` | `fixtures/actors` | The only folder that registered Actors may run from. |
+| `SIFTWING_BROWSER_EXECUTABLE` | none | Browser for **Open a page in a browser**. |
+| `SIFTWING_SECRET_<name>` | none | A key for a connection whose key name is `<name>`. Only the name is stored. |
+| `SIFTWING_DOCUMENT_PYTHON` | `work/documents-venv/Scripts/python.exe` | Python for the PDF worker. |
+| `SIFTWING_DOCUMENT_ARTIFACTS` | `work/documents-artifacts/models` | OCR model files. |
+| `SIFTWING_DOCUMENT_THREADS` | `8` | PDF worker threads. |
+| `SIFTWING_DOCUMENT_MIN_FREE_GB` | `6` | Free disk space that PDF work keeps free. |
+
+**Policy file.** The optional `siftwing.toml` (at most 64 KiB) sets `[hardware]` overrides and `[discovery]` options (`disabled_engines`, `engine_order`). Siftwing reads it at start and never writes it. The `config_read` operation shows the result.
+
+## 18. Data folder
+
+| Path | Contents |
+|---|---|
+| `api-token` | The access key: 64 hex characters, created on first start, never overwritten. |
+| `siftwing.toml` | Optional policy file. |
+| `platform.sqlite` | Jobs, Actors, tasks, schedules, webhooks, model connections, routes and receipts. |
+| `runs/<runId>/` | Each job's input and output (`INPUT.json`, `OUTPUT.json`), datasets and records. |
+| `evidence/evidence.sqlite`, `evidence/blobs/` | Saved sources: metadata, full-text index, collections and original bytes. |
+| `discovery/discovery.sqlite` | Search and fetch caches. |
+| `documents/<D-id>/` | Each PDF job: the PDF, page pictures, results and model-call log. |
+
+At start, jobs left **Running** by a stop are marked failed with "Service interrupted; rerun explicitly." Siftwing never replays them by itself.
+
+An installed copy keeps its data in `%LOCALAPPDATA%\Siftwing\data`.
+
+## 19. Security model
+
+- The service listens only on `127.0.0.1` or `::1`. Other addresses are refused.
+- Every API and MCP call needs `Authorization: Bearer <access key>`. The key is compared in constant time. The service never reads it from a URL. The Start Menu shortcut passes it to the web screen in the address fragment (`#token=...`), which the browser does not send to the server; the web screen reads it once and removes it from the address.
+- The `Host` header must be a loopback name, and a browser `Origin` must match it. Web pages from other sites cannot call Siftwing.
+- The console pages send a strict Content Security Policy: scripts only from Siftwing itself, no framing.
+- Request bodies are limited to 1 MiB.
+- Model keys are read from environment variables. Siftwing stores only the variable name.
+- Actors run local code with your user rights. They are not sandboxed. Only files under `SIFTWING_ACTOR_ROOT` can be registered.
+- Web fetches pass through URL guards that block private network addresses.
+
+## 20. HTTP API
+
+Base address: `http://127.0.0.1:4310`. All routes except the console files need the access key. Responses are JSON: `{"data": ...}` on success, `{"error": "...", "code": "..."}` on failure.
+
+| Method and path | What it does |
+|---|---|
+| `GET /health` | Version, protocol and the list of operation names. |
+| `GET /v1/tools` | Every operation with its description and JSON schema. |
+| `POST /v1/tools/<name>` | Runs one operation. The body is its JSON arguments. |
+| `GET /v1/actors`, `POST /v1/actors` | List or add Actors. |
+| `GET /v1/tasks`, `POST /v1/tasks` | List or save tasks. |
+| `POST /v1/actors/<id>/runs`, `POST /v1/tasks/<id>/runs` | Start a run (202). |
+| `GET /v1/runs`, `GET /v1/runs/<id>` | List runs, or read one. |
+| `GET /v1/runs/<id>/dataset`, `/records`, `/logs` | A run's results. |
+| `POST /v1/runs/<id>/abort` | Stop a run. |
+| `GET /v1/schedules`, `POST /v1/schedules`, `PATCH /v1/schedules/<id>` | Schedules. |
+| `GET /v1/webhooks`, `POST /v1/webhooks`, `GET /v1/webhook-deliveries` | Webhooks. |
+| `/mcp/stream`, `/mcp/stateless` | MCP over HTTP. See [MCP](#21-mcp). |
+
+Example:
+
+```bash
+curl -s http://127.0.0.1:4310/v1/tools/web_search \
+  -H "Authorization: Bearer $SIFTWING_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"query":"Longmont council minutes"}'
+```
+
+Errors: unknown routes and operations return 404. Invalid arguments and most operation failures return 400 with a `code`. A missing key returns 401. A wrong `Host` or `Origin` returns 403. The full list of operations and arguments is in [the operation reference](reference/OPERATIONS.md).
+
+## 21. MCP
+
+Siftwing exposes all 109 operations as MCP tools.
+
+**Over HTTP**, inside the service:
+
+- `/mcp/stream`: stateful Streamable HTTP. Start with an `initialize` request. Up to 64 sessions; idle sessions close after 30 minutes.
+- `/mcp/stateless`: one call per request, no session.
+
+Both need the access key.
+
+**Over stdio:** `npm run mcp` (or `node apps/mcp.mjs`) starts a small proxy that forwards each call to the running service. It reads `SIFTWING_URL` and `SIFTWING_TOKEN` or the token file. It creates no second job store.
+
+**Tool names.** Each tool is `siftwing_<operation>`, for example `siftwing_config_read`. Six have shorter names:
+
+| MCP tool | Operation |
+|---|---|
+| `siftwing_ask` | `ask_create` |
+| `siftwing_search` | `web_search` |
+| `siftwing_extract` | `document_extract` |
+| `siftwing_research` | `research_create` |
+| `siftwing_job_status` | `run_get` |
+| `siftwing_cancel` | `run_abort` |
+
+Tools that run code or cost money (for example `actor_create`, `model_generate`, `model_load`) are exposed too. Give an agent access only if you trust it with them.
+
+## 22. CLI
+
+```bash
+npm run cli -- <command> '<JSON arguments>'
+```
+
+An installed copy has the same CLI: `%LOCALAPPDATA%\Siftwing\bin\siftwing.ps1 <command> '<JSON>'`.
+
+| Command | Operation |
+|---|---|
+| `ask` | `ask_create` |
+| `search` | `web_search` |
+| `research` | `research_create` |
+| `extract` | `document_extract` |
+| `ocr` | `document_create` |
+| `jobs` | `run_get` with `runId`, otherwise `runs_list` |
+| `cancel` | `run_abort` |
+| `export` | `research_export` with `runId`, or `collection_export` with `collectionId` |
+| `models` | `model_inventory` with `connectionId`, otherwise `model_connections_list` |
+| `doctor` | `doctor`; add `--profile generic`, `strix-halo-128` or `nvidia-16gb` |
+| `serve` | Starts the service. |
+| `mcp` | Starts the stdio MCP proxy. |
+| `version` | Prints the version. Needs no service. |
+| `help` | Prints usage. |
+
+Any operation name also works as a command, for example `npm run cli -- ask_get '{"runId":"..."}'`. Output is the JSON response. Errors go to standard error with exit code 1. More examples are in [CLI.md](CLI.md).
+
+## 23. Python SDK
+
+The SDK has no dependencies. It calls a running service.
+
+```bash
+python -m pip install ./sdks/python
+```
+
+```python
+from siftwing import Client
+
+with Client() as client:                 # reads SIFTWING_BASE_URL and SIFTWING_TOKEN or SIFTWING_TOKEN_FILE
+    print(client.health())
+    job = client.research(
+        "What action did the council take?",
+        requirements=["Recorded vote and official disposition"],
+        max_searches=2, max_fetches=4, deadline_ms=30000,
+    )
+    print(client.job_status(job["id"]))
+    packet = client.result(job["id"])
+    answer = client.call("ask_get", {"runId": "..."})   # any operation
+```
+
+Helpers: `search`, `fetch`, `extract`, `research`, `list_jobs`, `job_status`, `cancel`, `pause`, `resume`, `result`, `export`, collections (`create_collection`, `get_collection`, `list_collections`, `add_to_collection`, `pin_collection`, `export_collection`), and evidence (`evidence_page`, `evidence_search`). Errors are `SiftwingAPIError`, `SiftwingConnectionError` and their base `SiftwingError`. Full details are in [the SDK README](../sdks/python/README.md).
+
+## 24. Answer models and checks
+
+**Connection families:**
+
+| Family | Kind | Notes |
+|---|---|---|
+| `lmstudio`, `ollama` | Local server | The model must already be resident. The route pins the instance, digest and context length. |
+| `openai-compatible` | Gateway | Needs a key name (`secretRef`). Uses `/v1/models` and `/v1/chat/completions`. |
+| `openai`, `anthropic`, `gemini` | Hosted API | Fixed provider addresses. The provider bills you. |
+| `claude-cli`, `gemini-cli` | Subscription app | Needs the app's full path. |
+| `codex-cli` | Subscription app | Can be registered but not saved as a route yet. |
+
+**Routes.** "Use this model for answers" freezes a route: the connection, the exact model and its settings. Later calls fail with a clear code (`ROUTE_CHANGED`, `RESIDENT_CHANGED`, `MODEL_ROUTE_MISMATCH`) if the model changes under the route. Siftwing never loads, unloads or swaps a model by itself. Calls to one resource run one at a time.
+
+**Two levels of answer check.** The synthesis service chooses the check from the route:
+
+| | Strict check | Reference check |
+|---|---|---|
+| When | The route is the approved gateway route: family `openai-compatible`, endpoint `http://127.0.0.1:8317`, model `codex-oauth-gpt-6.1-sol`, key name `M4_GATEWAY`. | Every other route. |
+| Model output | Claims with a `quote` and a `passageId`. | Claims with `evidenceIds` and `passageIds`. |
+| Checks | The quote is an exact substring of the passage. Numbers, dates, times and money in the sentence appear in the quote or question. Names appear in the quote, title or question. The whole answer is at most 150 words. | The cited evidence and passages exist and belong together. |
+| Failures | Listed as `withheld`, with a reason: `NO_CITATION`, `QUOTE_NOT_FOUND`, `FACTS_NOT_IN_QUOTE`, `NAMES_NOT_IN_CONTEXT`, `ANSWER_WORD_BUDGET`. | Not listed. |
+| Claim `support` value | `exact_quote_fact_and_name_checks` | `references_validated_only` |
+
+Source and prompt budgets for both paths are in `synthesisRequestSchema` in `packages/synthesis/service.ts`. Neither check proves meaning. Every result has `semanticSupportVerified: false`. The Answer screen states which check ran.
+
+The gateway route constants are in `packages/synthesis/m4.ts`. For an installed copy, pass `-GatewayKeyFile <path>` to the installer; the key is read from that file at start and given to the service as `SIFTWING_SECRET_M4_GATEWAY`.
+
+## 25. How Ask works inside
+
+`ask_create` needs an existing route ID. It makes no model choice.
+
+```mermaid
+sequenceDiagram
+  participant C as Caller (ask_create)
+  participant Q as questions
+  participant R as research
+  participant D as document jobs
+  participant S as synthesis
+  participant B as broker
+  participant P as platform.sqlite
+  C->>Q: question, routeId, limits
+  Q->>P: save run (kind question, stage research)
+  Q->>R: start research (researchDeadlineMs)
+  R-->>Q: packet: evidenceIds, passages, accessGaps
+  Q->>P: stage documents
+  loop each PDF, up to maxDocuments
+    Q->>D: read PDF (ocr, maxPages, timeoutSecs)
+    D-->>Q: COMPLETE, PARTIAL or FAILED
+  end
+  Q->>P: stage synthesis
+  Q->>S: write answer (researchRunId, routeId, documentRunIds)
+  S->>B: generate on the frozen route
+  B-->>S: text and receipt
+  S-->>Q: cited answer or failure
+  Q->>P: OUTPUT.json, outcome, stage finished
+```
+
+**Limits** (`ask_create` arguments):
+
+| Argument | Default | Range |
+|---|---|---|
+| `maxSearches` | 4 | 1 to 20 |
+| `maxFetches` | 8 | 1 to 30 |
+| `maxDownloadBytes` | 2,000,000 (the web screen sends 20,000,000) | 1 to 20,000,000 |
+| `deadlineMs` | 180,000 | 1,000 to 300,000 |
+| `researchDeadlineMs` | 60,000 | 1,000 to 180,000 |
+| `maxDocuments` | 2 | 0 to 4 |
+| `maxPages` | 3 | 1 to 50 |
+| `documentTimeoutSecs` | 90 | 1 to 150 |
+| `maxTokens` | 800 | 1 to 8,192 |
+| `synthesisTimeoutMs` | 45,000 | 1 to 45,000 |
+| `ocr` | `false` | |
+
+**Outcomes.** A job with any gap ends `PARTIAL`, even when the answer is complete. If research found sources but no passage could support an answer, the job ends `PARTIAL` with `answer: null`. A deadline gives `TIMED-OUT`; cancel gives `ABORTED`.
+
+**Gap codes:**
+
+| Code | Meaning |
+|---|---|
+| `RESEARCH_INCOMPLETE` | Research did not finish. |
+| `NO_RETAINED_EVIDENCE` | Research saved no sources. |
+| `DOCUMENT_BUDGET_OMITTED` | More PDFs than `maxDocuments`; this one was skipped. |
+| `DOCUMENT_PARTIAL` | Some pages were skipped, failed or uncertain. |
+| `OCR_DISABLED` | `ocr` was off and the PDF has scanned or mixed pages. |
+| `DOCUMENT_FAILED` or a child code | A PDF job failed (for example `TIMEOUT`, `MEMORY_PRESSURE`). |
+| `INSUFFICIENT_DOCUMENT_BUDGET` | Less than one second was left for PDFs. |
+| `SYNTHESIS_FAILED` or a synthesis code | The answer step failed (for example `NO_ELIGIBLE_PASSAGES`, `MALFORMED_MODEL_OUTPUT`). |
+| `CHILD_CANCEL_FAILED` | A child job did not stop on cancel. |
+
+## 26. PDF reading
+
+`packages/documents` runs `worker.py` as a child process, one per PDF job. The Python environment is pinned in `packages/documents/requirements-lock.txt` (pypdf, pypdfium2, Docling, RapidOCR on ONNX Runtime, CPU).
+
+- **Text layer** (`embedded`): text stored in the PDF, read with pypdf. It can support answers directly.
+- **OCR** (`ocr`): text read from page pictures with Docling and RapidOCR. It is kept out of answers until a person chooses **Exact; the text matches the page** in **Check scanned text** (a `documentReview` with `verified-exact` and all critical values checked).
+- Each page is `text`, `scanned` or `mixed`, and ends `extracted`, `uncertain`, `failed` or `skipped`.
+- Limits: 500 pages and 50 MB per PDF; encrypted PDFs are refused. Pages past `maxPages` are skipped with `PAGE_BUDGET`.
+- The direct `document_create` operation reads scanned pages by default. Ask does not, unless `ocr` is true.
+
+**Stronger reading** sends up to 4 pages to a Paddle (PaddleOCR-VL) or Chandra server over HTTP. You set the server up yourself. Its text also needs review before it can support answers.
+
+## 27. Windows installer internals
+
+**Kit contents:** `Install-Siftwing.cmd`, `Manage-Siftwing.ps1`, `Bootstrap-Siftwing.ps1`, the verified ZIP archives (application, CPU documents runtime, Python 3.12, Node 24.21.0), `manifest.json` with SHA-256 pins, and dependency lists.
+
+**Build a kit** from a checkout that has the document environment (`work/documents-venv`, `work/documents-artifacts`, `work/windows-package/cache`):
+
+```powershell
+node packages/installer/make-release-kit.mjs work/m6-kit/<new folder name>
+```
+
+The output folder must be a new child of `work\m6-kit`. Each kit version can be installed once; build a new version for each install.
+
+**`Manage-Siftwing.ps1` options:**
+
+| Option | Default | Meaning |
+|---|---|---|
+| `-Mode` | `plan` | `plan`, `install`, `upgrade`, `rollback` or `uninstall`. `plan` changes nothing. |
+| `-Manifest` | `windows-release.json` | The kit manifest. |
+| `-InstallRoot` | `%LOCALAPPDATA%\Siftwing` | Where to install. |
+| `-CachedNodeArchive` | none | Use this Node ZIP instead of downloading. |
+| `-Offline` | off | Use only local archives. |
+| `-GatewayKeyFile` | none | Install and upgrade only. Stores the path of the gateway key file in `config.json`; the key is read when Siftwing starts. |
+| `-ShortcutFolder` | Start Menu `Siftwing` folder | Where the shortcuts go. |
+
+**Install folder:** `releases\<version>` (the new and previous versions), `current.json`, `config.json` (port 4310), `data\`, `logs\`, `receipts\`, `cache\`, `bin\siftwing.ps1` (`start`, `stop`, `status`, `restart`, or any CLI command).
+
+**Installer messages:**
+
+| Code | Meaning |
+|---|---|
+| `ALREADY_INSTALLED` | Siftwing is already installed. Use upgrade. |
+| `RELEASE_EXISTS` | This version is already installed. Versions are never overwritten. |
+| `INSTALL_SERVICE_RUNNING` | Stop Siftwing first. |
+| `INSTALL_NOT_FOUND` | No Siftwing install in this folder. |
+| `UNOWNED_INSTALL_ROOT` | The folder exists but was not made by Siftwing. |
+| `RELEASE_NOT_READY` | The kit is not a reviewed build. |
+| `ROLLBACK_UNAVAILABLE` | There is no earlier version to roll back to. |
+| `LAUNCHER_MODIFIED` | A launcher file was edited by hand; it is kept for review. |
+| `OFFLINE_ASSET_MISSING`, `OFFLINE_ASSET_INVALID` | A local archive is missing or does not match its pin. |
+| `INSTALL_PATH_TOO_LONG` | A file path would pass the 260-character Windows limit. Install to a shorter folder. |
+| `REPARSE_PATH_DENIED` | The path goes through a link or junction. |
+| `OWNED_LOCK_REFUSED` | Another installer run holds the lock. |
+| `SIFTWING_START_FAILED` | The **Siftwing** shortcut could not start the service. Look in `%LOCALAPPDATA%Siftwinglogs`. |
+| `SIFTWING_TOKEN_INVALID` | The access key file is missing or too short. |
+| `SIFTWING_STOP_FAILED` | Siftwing could not be stopped before uninstall. |
+| `INSTALLER_SCRIPT_MISSING` | A file is missing from the kit. Use a complete kit. |
+| `WINDOWS_POWERSHELL_MISSING` | Windows PowerShell 5.1 was not found. |
+
+## 28. Tests and contributing
+
+- `npm test` runs the main suite, including browser tests of every button on every screen (they need Chrome; set `SIFTWING_TEST_CHROME` if it is not in the default place).
+- GitHub Actions runs `npm test` and `npm run check` on Windows and Linux for every push.
+- `tests/docs-operations.test.mjs` fails if [the operation reference](reference/OPERATIONS.md) is out of date. Run `npm run docs:operations` after you change an operation.
+- Milestone acceptance notes and verification logs are in [docs/](.).
+
+See [CONTRIBUTING.md](../CONTRIBUTING.md). Siftwing is licensed **AGPL-3.0-only**; reused code keeps its own license, listed in `third-party/`.

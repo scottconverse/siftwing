@@ -669,13 +669,13 @@ Observed research Process PDF button with OCR toggle. The console-created real j
 }
 ```
 
-![M5-5-button.jpg](../work/m5-data/M5-5-button.jpg)
+M5-5-button.jpg (local evidence file, not published)
 
-![M5-5-progress.jpg](../work/m5-data/M5-5-progress.jpg)
+M5-5-progress.jpg (local evidence file, not published)
 
-![M5-5-pages.jpg](../work/m5-data/M5-5-pages.jpg)
+M5-5-pages.jpg (local evidence file, not published)
 
-![M5-5-page-view.jpg](../work/m5-data/M5-5-page-view.jpg)
+M5-5-page-view.jpg (local evidence file, not published)
 
 ## M5-6
 
@@ -775,7 +775,7 @@ The approved default gateway now admits baseline document jobs using the unchang
 
 Console citation verified: page 1, text layer, original quote offsets 22–233. The exact complete quote is highlighted in the document text view; no page-image overlay is used.
 
-![PDF citation highlight](../work/m5-data/M5-7-citation.jpg)
+PDF citation highlight (local evidence file, not published)
 
 ## M5-8
 
@@ -981,7 +981,7 @@ Before review, page 7 and 10 OCR were omitted as OCR_FACTS_UNVERIFIED. In Review
 }
 ```
 
-![Agent OCR span review](../work/m5-data/M5-8-review.jpg)
+Agent OCR span review (local evidence file, not published)
 
 ## M5-9
 

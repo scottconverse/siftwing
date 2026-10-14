@@ -266,11 +266,11 @@ Parsed download:
 
 Five screenshots in work/m4-data/screenshots:
 
-1. [Start/progress](../work/m4-data/screenshots/01-progress.jpg)
-2. [Completed answer and source buttons](../work/m4-data/screenshots/02-answer.jpg)
-3. [Opened retained passage](../work/m4-data/screenshots/03-passage.jpg)
-4. [Withholding list and terminal console cancellation](../work/m4-data/screenshots/04-withheld.jpg)
-5. [JSON export confirmation](../work/m4-data/screenshots/05-export.jpg)
+1. Start/progress (local evidence file, not published)
+2. Completed answer and source buttons (local evidence file, not published)
+3. Opened retained passage (local evidence file, not published)
+4. Withholding list and terminal console cancellation (local evidence file, not published)
+5. JSON export confirmation (local evidence file, not published)
 
 Also pressed Create cited answer, then Cancel answer during live generation.
 Observed CANCELLED, disabled cancel control and no retained answer. After reloading
@@ -364,7 +364,7 @@ recording confined to M4 paths:
 $env:TEMP = (Resolve-Path work/m4-data).Path + "\test-temp"
 $env:TMP = $env:TEMP
 $env:SIFTWING_PROCESS_LEDGER = (Get-Location).Path + "\work\m4-processes.txt"
-$env:NODE_OPTIONS = "--import=file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/work/m4-data/process-ledger.mjs"
+$env:NODE_OPTIONS = "--import=../work/m4-data/process-ledger.mjs"
 npm test
 # Parent shell then checks every newly recorded Windows PID with Get-Process.
 ```
@@ -770,8 +770,8 @@ or retained offset was changed. Pasted browser highlight observations:
 ```
 
 Two console screenshots:
-- [Answer 1](../work/m4-data/m4-1/console-a1.jpg)
-- [Answer 2](../work/m4-data/m4-1/console-a2.jpg)
+- Answer 1 (local evidence file, not published)
+- Answer 2 (local evidence file, not published)
 
 Retry ledger: scratch-check module path and browser-check local variable each
 needed one correction before completing their checks. A model/admission checks
@@ -873,7 +873,7 @@ Withheld claims
 WITHHELD (FACTS_NOT_IN_QUOTE): Council meets on Tuesdays at 9pm.
 ```
 
-[Console withholding screenshot](../work/m4-data/m4-1/console-withheld.jpg)
+Console withholding screenshot (local evidence file, not published)
 
 The first UI check found markdown display cleanup removed underscores from the
 reason label. One correction keeps generated reason labels outside markdown
@@ -1083,7 +1083,7 @@ Command (temporary environment applies only to this check):
 $env:TEMP = (Resolve-Path work/m4-data/m4-1).Path + "\test-temp"
 $env:TMP = $env:TEMP
 $env:SIFTWING_PROCESS_LEDGER = (Get-Location).Path + "\work\m4-processes.txt"
-$env:NODE_OPTIONS = "--import=file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/work/m4-data/process-ledger.mjs"
+$env:NODE_OPTIONS = "--import=../work/m4-data/process-ledger.mjs"
 npm test
 # Get-Process checks every newly recorded PID after the suite exits.
 ```

@@ -70,7 +70,7 @@ let runningJobs = [], runningPollBusy = false;
 function plainStage(value, progress = {}) {
   const stage = String(value || 'starting').toLowerCase();
   const of = progress?.page && progress?.totalPages ? ` ${progress.page} of ${progress.totalPages}` : '';
-  const known = { 'import-numpy': 'Starting the PDF reader', 'import-pdf': 'Starting the PDF reader', 'parse-pdf': 'Opening the PDF', 'classified': `Checking page${of}`, 'import-docling': 'Loading the page reader', 'convert-docling': 'Reading the pages', 'extracted': `Read page${of}`, 'memory-pressure': 'Waiting for free memory', 'finished': 'Finishing', 'ready': 'Waiting', 'running': 'Running', 'queued': 'Waiting', 'search': 'Finding sources', 'research': 'Finding sources', 'documents': 'Reading PDFs', 'support': 'Checking quotes', 'synthesis': 'Writing answer', 'browser': 'Rendering the page', 'ocr': `Reading page image${of}`, 'succeeded': 'Finished', 'failed': 'Stopped', 'timed-out': 'Stopped: took too long', 'aborted': 'Stopped', 'cancelled': 'Cancelled', 'interrupted': 'Stopped: Siftwing restarted' };
+  const known = { 'import-numpy': 'Starting the PDF reader', 'import-pdf': 'Starting the PDF reader', 'parse-pdf': 'Opening the PDF', 'classified': `Checking page${of}`, 'import-docling': 'Loading the page reader', 'convert-docling': 'Reading the pages', 'extracted': `Read page${of}`, 'memory-pressure': 'Waiting for free memory', 'finished': 'Finishing', 'ready': 'Waiting', 'running': 'Working', 'queued': 'Waiting', 'search': 'Finding sources', 'research': 'Finding sources', 'documents': 'Reading PDFs', 'support': 'Checking quotes', 'synthesis': 'Writing answer', 'browser': 'Rendering the page', 'ocr': `Reading page image${of}`, 'succeeded': 'Finished', 'failed': 'Stopped', 'timed-out': 'Stopped: took too long', 'aborted': 'Stopped', 'cancelled': 'Cancelled', 'interrupted': 'Stopped: Siftwing restarted' };
   return known[stage] || stage.replace(/[-_]/g, ' ').replace(/^./, char => char.toUpperCase());
 }
 function elapsedClock(started) { const seconds = Math.max(0, Math.floor((Date.now() - (Date.parse(started) || Date.now())) / 1000)); return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`; }
@@ -134,7 +134,7 @@ function progressSet(key, changes) {
 function progressBegin(key) { progressSet(key, { state: 'Waiting', stage: 'Starting', started: new Date().toISOString(), result: '', next: '', terminalNotified: false }); }
 function progressFromRun(key, run, result = '') {
   const status = String(run?.status || 'READY').toUpperCase();
-  const state = status === 'SUCCEEDED' ? 'Done' : ['FAILED', 'TIMED-OUT', 'ABORTED'].includes(status) ? 'Failed' : status === 'CANCELLED' ? 'Cancelled' : status === 'RUNNING' ? 'Running' : 'Waiting';
+  const state = status === 'SUCCEEDED' ? 'Done' : ['FAILED', 'TIMED-OUT', 'ABORTED'].includes(status) ? 'Failed' : status === 'CANCELLED' ? 'Cancelled' : status === 'RUNNING' ? 'Working' : 'Waiting';
   const stage = ['RUNNING', 'READY', 'QUEUED', 'PENDING'].includes(status) ? plainStage(run?.progress?.stage || status, run?.progress) : plainStage(status);
   return progressSet(key, { state, stage, started: run?.startedAt || run?.createdAt || progressStates.get(key)?.started, ...(result ? { result } : {}) });
 }

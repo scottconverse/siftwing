@@ -46,7 +46,7 @@ test at tests\platform.test.mjs:8:1
   + 'undefined'
   - 'function'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/platform.test.mjs:12:11)
+      at TestContext.<anonymous> (../tests/platform.test.mjs:12:11)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: true,
@@ -95,7 +95,7 @@ test at tests\platform.test.mjs:21:1
   
   ''
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/platform.test.mjs:23:79)
+      at TestContext.<anonymous> (../tests/platform.test.mjs:23:79)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: true,
@@ -209,7 +209,7 @@ test at tests\platform.test.mjs:68:1
   + undefined
   - 'skip'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/platform.test.mjs:71:9)
+      at TestContext.<anonymous> (../tests/platform.test.mjs:71:9)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -264,7 +264,7 @@ before narrowing the upstream schema to native supported options:
 test at tests\platform.test.mjs:33:1
 ✖ native Actor registration rejects unsupported runtime settings and secrets (52.4095ms)
   AssertionError [ERR_ASSERTION]: Missing expected exception.
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/platform.test.mjs:36:101)
+      at TestContext.<anonymous> (../tests/platform.test.mjs:36:101)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: false,

@@ -496,15 +496,15 @@ Actual browser at http://127.0.0.1:4318. No implementation change. Clicks: Conne
 
 Screenshots captured at each step:
 
-![01-question](C:/Users/scott/Documents/Codex/2026-10-12/c-users-scott-desktop-siftwing-full/outputs/m3-console/01-question.jpg)
+01-question (local evidence file, not published)
 
-![02-start-progress](C:/Users/scott/Documents/Codex/2026-10-12/c-users-scott-desktop-siftwing-full/outputs/m3-console/02-start-progress.jpg)
+02-start-progress (local evidence file, not published)
 
-![03-results](C:/Users/scott/Documents/Codex/2026-10-12/c-users-scott-desktop-siftwing-full/outputs/m3-console/03-results.jpg)
+03-results (local evidence file, not published)
 
-![04-read-source](C:/Users/scott/Documents/Codex/2026-10-12/c-users-scott-desktop-siftwing-full/outputs/m3-console/04-read-source.jpg)
+04-read-source (local evidence file, not published)
 
-![05-export](C:/Users/scott/Documents/Codex/2026-10-12/c-users-scott-desktop-siftwing-full/outputs/m3-console/05-export.jpg)
+05-export (local evidence file, not published)
 
 ## M3-10 — PASS
 
@@ -513,7 +513,7 @@ No implementation change. The browser export of one run exactly equals research_
 Save the following as work/m3-interfaces.mjs and run `node work/m3-interfaces.mjs` while the M3-2 service is active:
 ```js
 import fs from 'node:fs';import assert from 'node:assert/strict';import {execFileSync} from 'node:child_process';import {setTimeout as delay} from 'node:timers/promises';import {Client} from '@modelcontextprotocol/sdk/client/index.js';import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
-const browser=JSON.parse(fs.readFileSync('C:/Users/scott/Documents/Codex/2026-10-12/c-users-scott-desktop-siftwing-full/outputs/m3-console/research-export.json','utf8'));
+const browser=JSON.parse(fs.readFileSync('%USERPROFILE%/Documents/Codex/2026-10-12/c-users-scott-desktop-siftwing-full/outputs/m3-console/research-export.json','utf8'));
 const env={...process.env,SIFTWING_URL:'http://127.0.0.1:4318',SIFTWING_DATA_DIR:process.cwd()+'/work/m3-data'};const token=fs.readFileSync(env.SIFTWING_DATA_DIR+'/api-token','utf8').trim();
 function curl(name,args){fs.writeFileSync('work/m3-curl-body.json',JSON.stringify(args));return JSON.parse(execFileSync('curl.exe',['--silent','--show-error','--fail-with-body',env.SIFTWING_URL+'/v1/tools/'+name,'-H','Authorization: Bearer '+token,'-H','Content-Type: application/json','--data-binary','@work/m3-curl-body.json'],{encoding:'utf8',windowsHide:true})).data;}
 function cli(name,args){return JSON.parse(execFileSync(process.execPath,['apps/cli.mjs',name,JSON.stringify(args)],{env,encoding:'utf8',windowsHide:true})).data;}
@@ -629,8 +629,8 @@ Command: `node --test tests/m3-limits.test.mjs`. One owned HTTP fixture emits a 
 
 Fresh-folder option from the spec, not a second-machine claim. Local clone of m3 had no node_modules, retained stores, Python environment or document assets. Node v24.21.0. Commands:
 ```powershell
-git clone --no-hardlinks --branch m3 C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing C:/Users/scott/Documents/Codex/2026-10-12/c-users-scott-desktop-siftwing-full/work/m3-clean
-cd C:/Users/scott/Documents/Codex/2026-10-12/c-users-scott-desktop-siftwing-full/work/m3-clean
+git clone --no-hardlinks --branch m3 %USERPROFILE%/Documents/Codex/2026-10-11/lo/siftwing %USERPROFILE%/Documents/Codex/2026-10-12/c-users-scott-desktop-siftwing-full/work/m3-clean
+cd %USERPROFILE%/Documents/Codex/2026-10-12/c-users-scott-desktop-siftwing-full/work/m3-clean
 npm ci
 $env:SIFTWING_PORT="4320"
 $env:SIFTWING_DATA_DIR=Join-Path (Get-Location) ".siftwing"

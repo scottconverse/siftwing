@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### 0.1.0-dev.11 to 0.1.0-dev.15 (October 2026)
+
+- Redesign the console into five places: Ask, History, Library, Tools and Settings, with a sticky top bar, plain status labels, and a phone layout.
+- Ask: one question box, Quick, Normal and Thorough limits, and the saved answer model. The Answer screen shows four live steps, numbered citations that open the cited passage with its line marked, left-out sentences, plain gaps and the sources.
+- The Answer screen states which check ran: the strict word-for-word quote check (approved gateway route) or the reference check (every other route).
+- The cited-answer panel always sends the saved answer model.
+- Add a dark look: Settings, Appearance follows Windows, or picks Light or Dark.
+- Add the user manual, a generated operation reference with a drift test, a landing page in `site/` with a GitHub Pages workflow, and a shorter README.
+
 - Expose explicit LM Studio/Ollama inventories, immutable resident routes, generation receipts and guarded owner load/unload operations through the shared API and MCP catalog.
 - Add read-only hardware detection, policy override receipts, memory admission and GPU coordination without automatic model swaps.
 - Adapt Wigolo's Python transport into a dependency-free SDK for the same durable service.

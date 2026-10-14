@@ -19,7 +19,7 @@ The single final application rebuild after runtime freeze produced `work/windows
 One actual invocation used that reviewed copy:
 
 ```powershell
-& work/windows-package/bootstrap-ps51-20261012-1/node-24.21.0/node-v24.21.0-win-x64/node.exe work/windows-package/verify-owned-local-install.mjs work/windows-package/local-bundle-reviewed-20261012-1.json C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/work/windows-package/owned-local-install-20261012-1
+& work/windows-package/bootstrap-ps51-20261012-1/node-24.21.0/node-v24.21.0-win-x64/node.exe work/windows-package/verify-owned-local-install.mjs work/windows-package/local-bundle-reviewed-20261012-1.json %USERPROFILE%/Documents/Codex/2026-10-11/lo/siftwing/work/windows-package/owned-local-install-20261012-1
 ```
 
 It used the shared installer/cache/extractor entirely offline, retained seeded existing config/evidence, and invoked the actual generated `bin/Start-Siftwing.ps1` through built-in Windows PowerShell5.1 from `unrelated-launch-cwd`. It did not import the server from its application directory. HTTP health, console, document catalog and trusted fixture Actor registration each returned 200. Health advertised 83 operations. Actor registration validated the packaged fixture root; the Actor was not executed.
@@ -51,7 +51,7 @@ test at tests\installer-windows.test.mjs:4:1
 ✖ standalone install and upgrade activate only verified complete releases; uninstall preserves user work (87.8846ms)
   AssertionError [ERR_ASSERTION]: Explicit reviewed local archives must work without dummy URLs
   false !== true
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/installer-windows.test.mjs:9:10)
+      at TestContext.<anonymous> (../tests/installer-windows.test.mjs:9:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)

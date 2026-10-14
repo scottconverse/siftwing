@@ -67,7 +67,7 @@ test at tests\installer-windows.test.mjs:4:1
   
   false !== true
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/installer-windows.test.mjs:9:10)
+      at TestContext.<anonymous> (../tests/installer-windows.test.mjs:9:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)

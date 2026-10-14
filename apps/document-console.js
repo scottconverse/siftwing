@@ -100,7 +100,7 @@ async function inspectDocumentWorkflow() {
   if($('documentJobs').value!==runId)return;
   documentWatching=run.status==='RUNNING';
   const pdfKey=`process-pdf-${run.evidenceId||run.input?.evidenceId}`;
-  if(progressStates.has(pdfKey)){progressFromRun(pdfKey,run);if(run.status==='SUCCEEDED'&&progressStates.get(pdfKey)?.runId===run.id&&!progressStates.get(pdfKey)?.terminalNotified){progressSet(pdfKey,{result:'PDF processing finished.',next:'Next: press Create cited answer',terminalNotified:true});pointNext($('m4Synthesize'),'m4Synthesize');}}
+  if(progressStates.has(pdfKey)){progressFromRun(pdfKey,run);if(run.status==='SUCCEEDED'&&progressStates.get(pdfKey)?.runId===run.id&&!progressStates.get(pdfKey)?.terminalNotified){progressSet(pdfKey,{result:'PDF processing finished.',next:'Next: press Write answer',terminalNotified:true});pointNext($('m4Synthesize'),'m4Synthesize');}}
   $('documentJobReceipt').textContent = JSON.stringify({ run, result }, null, 2);
   $('documentJobStatus').textContent = `${run.status} · outcome ${result?.status ?? run.outcome ?? 'pending'} · progress ${run.progress?.stage ?? 'unknown'}. Inspect the ledger for uncertain, failed or skipped pages; OCR facts remain withheld until explicit review.`;
   const table=document.createElement('table'),header=document.createElement('tr');
@@ -205,6 +205,7 @@ async function renderAskResult(run, result) {
   if (result.claims?.length) { $('askClaims').replaceChildren(citedClaims(result, text => { $('askStatus').textContent = text; }, `ask-${run.id}`)); $('askAnswer').textContent = ''; }
   else { $('askClaims').replaceChildren(); $('askAnswer').textContent = typeof result.answer === 'string' && result.answer ? result.answer : 'No answer could be written from the sources. See "What Siftwing could not do".'; }
   $('askWithheld').replaceChildren(leftOutClaims(result));
+  if ($('askCheckNote')) $('askCheckNote').textContent = answerCheck(result).note;
   const gaps = document.createElement('div');
   for (const gap of [...(result.gaps || []), ...(result.warning ? [{ code: result.warning }] : [])]) { const p = document.createElement('p'); p.textContent = askGapWords[gap.code] || `${gap.stage ? `${gap.stage}: ` : ''}${String(gap.code || gap.message || JSON.stringify(gap)).replace(/[_-]+/g, ' ').toLowerCase()}`; gaps.append(p); }
   if (!gaps.children.length) message(gaps, 'Nothing. Every step finished.');
@@ -212,7 +213,7 @@ async function renderAskResult(run, result) {
   if (askRenderedSources !== run.id) { askRenderedSources = run.id; const panel = document.createElement('div'); const ids = result.packet?.evidenceIds || []; if (ids.length) await renderSources(panel, ids); else message(panel, 'No sources were saved.'); $('askSources').replaceChildren(panel); }
 }
 workflowAction('askUseRoute', 'askStatus', async () => {
-  if (typeof modelFrozenRoute === 'undefined' || !modelFrozenRoute?.id) throw new Error('Freeze or inspect an explicit model route in Models first');
+  if (typeof modelFrozenRoute === 'undefined' || !modelFrozenRoute?.id) throw new Error('Choose an answer model first in Settings, Answer model');
   $('askRouteId').value = modelFrozenRoute.id;
   $('askStatus').textContent = 'Your current frozen route is selected. No research, OCR or generation has started.';
 });
@@ -223,7 +224,7 @@ workflowAction('askStart', 'askStatus', async () => {
   const requirements = $('askRequirements').value.split('\n').map(value => value.trim()).filter(Boolean), seedUrls = $('askSeeds').value.split('\n').map(value => value.trim()).filter(Boolean);
   progressBegin('askStart');
   const run = await call('ask_create', { browser: researchBrowserPlan('ask'), question, routeId, ...(requirements.length ? { requirements } : {}), ...(seedUrls.length ? { seedUrls } : {}), maxSearches: askInteger('askSearches', 1, 20), maxFetches: askInteger('askFetches', 1, 30), maxDownloadBytes: askInteger('askDownloadBytes', 1, 20000000), deadlineMs: askInteger('askDeadline', 1000, 300000, 1000), researchDeadlineMs: askInteger('askResearchDeadline', 1000, 180000, 1000), ocr: $('askOcr').checked, maxDocuments: askInteger('askDocuments', 0, 4), maxPages: askInteger('askPages', 1, 50), documentTimeoutSecs: askInteger('askDocumentDeadline', 1, 150), maxTokens: askInteger('askTokens', 1, 8192), synthesisTimeoutMs: askInteger('askSynthesisDeadline', 1, 45000, 1000) });
-  progressSet('askStart',{runId:run.id,state:'Running',stage:'Finding sources'});
+  progressSet('askStart',{runId:run.id,state:'Working',stage:'Finding sources'});
   if (typeof location !== 'undefined' && document.querySelector?.('.view')) location.hash = '#answer';
   await refreshAskWorkflow(); $('askJobs').value = run.id; askWatching = true;
   await inspectAskWorkflow();

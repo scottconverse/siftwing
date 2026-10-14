@@ -1,6 +1,6 @@
 # Selected local model estimate
 
-The installed CLI at `C:\Users\scott\.lmstudio\bin\lms.exe` advertises `load --estimate-only`. On 2026-10-12 the exact command `lms load halo/qwen3.8-27b-q6-fast --gpu max --context-length 65536 --estimate-only` exited 0 without loading a model. Native inventory `lms ps --json` returned an empty list.
+The installed CLI at `%USERPROFILE%\.lmstudio\bin\lms.exe` advertises `load --estimate-only`. On 2026-10-12 the exact command `lms load halo/qwen3.8-27b-q6-fast --gpu max --context-length 65536 --estimate-only` exited 0 without loading a model. Native inventory `lms ps --json` returned an empty list.
 
 Its estimate was **21.76 GiB GPU memory / 21.76 GiB total memory**, confidence **LOW**, with a message that its own configured resource guardrails may permit loading. This is a provider estimate, not measured allocation or proof of runtime/KV memory. The restricted inventory command stalled while the CLI tried to wake its service; that owned command was ended, and the same read-only inventory completed immediately with native IPC access. LM Studio was running as a service afterward. No model load/swap, server-default, GPU allocation or driver change occurred.
 

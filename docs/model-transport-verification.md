@@ -194,7 +194,7 @@ test at tests\transports.test.mjs:80:1
 test at tests\transports.test.mjs:96:1
 ✖ real MCP SDK stdio proxy and CLI access the same authenticated platform (991.8787ms)
   TypeError: Cannot read properties of undefined (reading 'data')
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/transports.test.mjs:103:115)
+      at TestContext.<anonymous> (../tests/transports.test.mjs:103:115)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -260,7 +260,7 @@ test at tests\model-transports.test.mjs:32:1
   
   404 !== 200
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/model-transports.test.mjs:35:10)
+      at TestContext.<anonymous> (../tests/model-transports.test.mjs:35:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -278,7 +278,7 @@ test at tests\model-transports.test.mjs:53:1
   
   404 !== 400
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/model-transports.test.mjs:57:10)
+      at TestContext.<anonymous> (../tests/model-transports.test.mjs:57:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -296,7 +296,7 @@ test at tests\model-transports.test.mjs:71:1
   
     assert.ok((await client.listTools()).tools.some(tool => tool.name === 'model_inventory'))
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/model-transports.test.mjs:76:10)
+      at TestContext.<anonymous> (../tests/model-transports.test.mjs:76:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -336,7 +336,7 @@ test at tests\model-transports.test.mjs:84:1
   
   404 !== 200
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/model-transports.test.mjs:87:10)
+      at TestContext.<anonymous> (../tests/model-transports.test.mjs:87:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -399,7 +399,7 @@ test at tests\model-transports.test.mjs:100:1
   
   401 !== 200
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/model-transports.test.mjs:103:10)
+      at TestContext.<anonymous> (../tests/model-transports.test.mjs:103:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -561,17 +561,17 @@ test at tests\broker-lifecycle.test.mjs:10:1
   -   code: 'BROKER_CLOSED'
     }
   
-      at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-lifecycle.test.mjs:12:185)
+      at async TestContext.<anonymous> (../tests/broker-lifecycle.test.mjs:12:185)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: true,
     code: 'ERR_ASSERTION',
     actual: Error: Hardware observation requires gpus
-        at error (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/broker/index.ts:10:43)
-        at residencyAction (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/broker/index.ts:100:583)
+        at error (../packages/broker/index.ts:10:43)
+        at residencyAction (../packages/broker/index.ts:100:583)
         at async waitForActual (node:assert:646:5)
         at async strict.rejects (node:assert:769:25)
-        at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-lifecycle.test.mjs:12:185)
+        at async TestContext.<anonymous> (../tests/broker-lifecycle.test.mjs:12:185)
         at async Test.run (node:internal/test_runner/test:1409:7)
         at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3),
     expected: { code: 'BROKER_CLOSED' },
@@ -585,7 +585,7 @@ test at tests\broker-lifecycle.test.mjs:16:1
   
   false !== true
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-lifecycle.test.mjs:23:9)
+      at TestContext.<anonymous> (../tests/broker-lifecycle.test.mjs:23:9)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -602,7 +602,7 @@ test at tests\broker-lifecycle.test.mjs:27:1
   
   true !== false
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-lifecycle.test.mjs:30:260)
+      at TestContext.<anonymous> (../tests/broker-lifecycle.test.mjs:30:260)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,

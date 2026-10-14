@@ -93,7 +93,7 @@ test at tests\broker-hosted-adapters.test.mjs:11:1
   + undefined
   - 'Answer.'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-adapters.test.mjs:12:190)
+      at TestContext.<anonymous> (../tests/broker-hosted-adapters.test.mjs:12:190)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: true,
@@ -112,7 +112,7 @@ test at tests\broker-hosted-adapters.test.mjs:14:1
   + undefined
   - 'First second.'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-adapters.test.mjs:15:191)
+      at TestContext.<anonymous> (../tests/broker-hosted-adapters.test.mjs:15:191)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -131,7 +131,7 @@ test at tests\broker-hosted-adapters.test.mjs:17:1
   + undefined
   - 'First second.'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-adapters.test.mjs:18:183)
+      at TestContext.<anonymous> (../tests/broker-hosted-adapters.test.mjs:18:183)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -182,7 +182,7 @@ Exact command: node --test tests/broker-hosted-adapters.test.mjs *> ../outputs/S
 test at tests\broker-hosted-adapters.test.mjs:21:1
 ✖ unknown effort, unsupported per-model effort and undeclared tool or endpoint fields reject before network dispatch (1.0461ms)
   AssertionError [ERR_ASSERTION]: Missing expected rejection.
-      at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-adapters.test.mjs:23:537)
+      at async TestContext.<anonymous> (../tests/broker-hosted-adapters.test.mjs:23:537)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -196,7 +196,7 @@ test at tests\broker-hosted-adapters.test.mjs:21:1
 test at tests\broker-hosted-adapters.test.mjs:26:1
 ✖ tool envelopes are refused across every provider including a later candidate rather than discarded (0.7242ms)
   AssertionError [ERR_ASSERTION]: Missing expected rejection.
-      at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-adapters.test.mjs:28:74)
+      at async TestContext.<anonymous> (../tests/broker-hosted-adapters.test.mjs:28:74)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -210,7 +210,7 @@ test at tests\broker-hosted-adapters.test.mjs:26:1
 test at tests\broker-hosted-adapters.test.mjs:30:1
 ✖ truncated, refused and malformed text envelopes fail instead of producing a successful answer (0.4335ms)
   AssertionError [ERR_ASSERTION]: Missing expected rejection.
-      at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-adapters.test.mjs:32:74)
+      at async TestContext.<anonymous> (../tests/broker-hosted-adapters.test.mjs:32:74)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -231,7 +231,7 @@ test at tests\broker-hosted-adapters.test.mjs:34:1
   -   code: 'ABORTED'
     }
   
-      at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-adapters.test.mjs:36:2)
+      at async TestContext.<anonymous> (../tests/broker-hosted-adapters.test.mjs:36:2)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -239,7 +239,7 @@ test at tests\broker-hosted-adapters.test.mjs:34:1
     actual: AbortError: This operation was aborted
         at new DOMException (node:internal/per_context/domexception:76:18)
         at AbortController.abort (node:internal/abort_controller:572:18)
-        at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-adapters.test.mjs:35:52)
+        at TestContext.<anonymous> (../tests/broker-hosted-adapters.test.mjs:35:52)
         at Test.runInAsyncScope (node:async_hooks:227:14)
         at Test.run (node:internal/test_runner/test:1402:25)
         at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -260,7 +260,7 @@ test at tests\broker-hosted-adapters.test.mjs:39:1
   - 'MODEL_REDIRECT_REFUSED'
            ^
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-adapters.test.mjs:41:249)
+      at TestContext.<anonymous> (../tests/broker-hosted-adapters.test.mjs:41:249)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -319,7 +319,7 @@ Exact command: node --test tests/broker-hosted-adapters.test.mjs *> ../outputs/S
 test at tests\broker-hosted-adapters.test.mjs:50:1
 ✖ invalid response roles and nonboolean thought flags cannot masquerade as the plain assistant answer (2.9158ms)
   AssertionError [ERR_ASSERTION]: Missing expected rejection.
-      at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-adapters.test.mjs:52:74)
+      at async TestContext.<anonymous> (../tests/broker-hosted-adapters.test.mjs:52:74)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -441,7 +441,7 @@ Exact command: node --test tests/broker*.test.mjs *> ../outputs/Siftwing-hosted-
 test at tests\broker-hosted-adapters.test.mjs:34:1
 ✖ deadline and caller cancellation reject with sanitized codes and never accept noncooperative late results (28.6492ms)
   AssertionError [ERR_ASSERTION]: Missing expected rejection.
-      at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-adapters.test.mjs:37:2)
+      at async TestContext.<anonymous> (../tests/broker-hosted-adapters.test.mjs:37:2)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -470,7 +470,7 @@ Exact command: node --test --test-name-pattern='elapsed deadline' tests/broker-h
 test at tests\broker-hosted-adapters.test.mjs:54:1
 ✖ elapsed deadline rejects late output even before the timeout event can be delivered (21.1051ms)
   AssertionError [ERR_ASSERTION]: Missing expected rejection.
-      at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-adapters.test.mjs:56:2)
+      at async TestContext.<anonymous> (../tests/broker-hosted-adapters.test.mjs:56:2)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: false,
@@ -546,8 +546,8 @@ Exact command: node --test tests/broker-hosted-integration.test.mjs *> ../output
 test at tests\broker-hosted-integration.test.mjs:8:1
 ✖ OpenAI catalog confirms exact IDs while hosted residency, effort and context stay unknown (2.8123ms)
   AssertionError [ERR_ASSERTION]: explicit hosted family registers
-      at setup (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-integration.test.mjs:6:475)
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-integration.test.mjs:9:25)
+      at setup (../tests/broker-hosted-integration.test.mjs:6:475)
+      at TestContext.<anonymous> (../tests/broker-hosted-integration.test.mjs:9:25)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -563,8 +563,8 @@ test at tests\broker-hosted-integration.test.mjs:8:1
 test at tests\broker-hosted-integration.test.mjs:12:1
 ✖ Anthropic native catalog effort booleans enable only exact supported values and paginated IDs (0.6156ms)
   AssertionError [ERR_ASSERTION]: explicit hosted family registers
-      at setup (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-integration.test.mjs:6:475)
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-integration.test.mjs:13:25)
+      at setup (../tests/broker-hosted-integration.test.mjs:6:475)
+      at TestContext.<anonymous> (../tests/broker-hosted-integration.test.mjs:13:25)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -582,8 +582,8 @@ test at tests\broker-hosted-integration.test.mjs:12:1
 test at tests\broker-hosted-integration.test.mjs:15:1
 ✖ Gemini preserves native catalog resource key and declared methods without guessing supported thinking levels (0.5044ms)
   AssertionError [ERR_ASSERTION]: explicit hosted family registers
-      at setup (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-integration.test.mjs:6:475)
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-integration.test.mjs:16:25)
+      at setup (../tests/broker-hosted-integration.test.mjs:6:475)
+      at TestContext.<anonymous> (../tests/broker-hosted-integration.test.mjs:16:25)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -622,10 +622,10 @@ test at tests\broker-hosted-integration.test.mjs:18:1
       "message": "Unrecognized key(s) in object: 'queueResourceId'"
     }
   ]
-      at get error (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/node_modules/zod/v3/types.js:39:31)
-      at ZodObject.parse (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/node_modules/zod/v3/types.js:114:22)
-      at Object.addConnection (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/broker/index.ts:117:48)
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-integration.test.mjs:20:17)
+      at get error (../node_modules/zod/v3/types.js:39:31)
+      at ZodObject.parse (../node_modules/zod/v3/types.js:114:22)
+      at Object.addConnection (../packages/broker/index.ts:117:48)
+      at TestContext.<anonymous> (../tests/broker-hosted-integration.test.mjs:20:17)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -657,8 +657,8 @@ Exact command: node --test tests/broker-hosted-integration.test.mjs *> ../output
 test at tests\broker-hosted-integration.test.mjs:8:1
 ✖ OpenAI catalog confirms exact IDs while hosted residency, effort and context stay unknown (2.7378ms)
   AssertionError [ERR_ASSERTION]: explicit hosted family registers
-      at setup (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-integration.test.mjs:6:475)
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-integration.test.mjs:9:25)
+      at setup (../tests/broker-hosted-integration.test.mjs:6:475)
+      at TestContext.<anonymous> (../tests/broker-hosted-integration.test.mjs:9:25)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -674,8 +674,8 @@ test at tests\broker-hosted-integration.test.mjs:8:1
 test at tests\broker-hosted-integration.test.mjs:12:1
 ✖ Anthropic native catalog effort booleans enable only exact supported values and paginated IDs (0.451ms)
   AssertionError [ERR_ASSERTION]: explicit hosted family registers
-      at setup (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-integration.test.mjs:6:475)
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-integration.test.mjs:13:25)
+      at setup (../tests/broker-hosted-integration.test.mjs:6:475)
+      at TestContext.<anonymous> (../tests/broker-hosted-integration.test.mjs:13:25)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -693,8 +693,8 @@ test at tests\broker-hosted-integration.test.mjs:12:1
 test at tests\broker-hosted-integration.test.mjs:15:1
 ✖ Gemini preserves native catalog resource key and declared methods without guessing supported thinking levels (0.2374ms)
   AssertionError [ERR_ASSERTION]: explicit hosted family registers
-      at setup (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-integration.test.mjs:6:475)
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-integration.test.mjs:16:25)
+      at setup (../tests/broker-hosted-integration.test.mjs:6:475)
+      at TestContext.<anonymous> (../tests/broker-hosted-integration.test.mjs:16:25)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -712,7 +712,7 @@ test at tests\broker-hosted-integration.test.mjs:15:1
 test at tests\broker-hosted-integration.test.mjs:18:1
 ✖ hosted registry enforces official origin, explicit secret reference and separate logical queue identity (0.6366ms)
   AssertionError [ERR_ASSERTION]: hosted connection with explicit remote queue registers
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-integration.test.mjs:20:159)
+      at TestContext.<anonymous> (../tests/broker-hosted-integration.test.mjs:20:159)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -801,9 +801,9 @@ Exact command: node --test tests/broker-hosted-integration.test.mjs *> ../output
 test at tests\broker-hosted-integration.test.mjs:25:1
 ✖ hosted generation uses frozen catalog route and durable invocation with a logical remote queue, never local GPU proof (6.0454ms)
   Error: Selected resident instance changed or disappeared; choose a new route
-      at error (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/broker/index.ts:13:43)
-      at Object.generate (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/broker/index.ts:138:556)
-      at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-integration.test.mjs:27:209)
+      at error (../packages/broker/index.ts:13:43)
+      at Object.generate (../packages/broker/index.ts:138:556)
+      at async TestContext.<anonymous> (../tests/broker-hosted-integration.test.mjs:27:209)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     code: 'RESIDENT_CHANGED',
@@ -820,18 +820,18 @@ test at tests\broker-hosted-integration.test.mjs:33:1
   -   code: 'RESIDENCY_NOT_APPLICABLE'
     }
   
-      at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-integration.test.mjs:34:273)
+      at async TestContext.<anonymous> (../tests/broker-hosted-integration.test.mjs:34:273)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
     code: 'ERR_ASSERTION',
     actual: Error: Model load denied by fresh memory/residency preflight; inspect the admission receipt
-        at error (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/broker/index.ts:13:43)
-        at executeResidencyAction (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/broker/index.ts:148:633)
-        at async tracked (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/broker/index.ts:32:44)
+        at error (../packages/broker/index.ts:13:43)
+        at executeResidencyAction (../packages/broker/index.ts:148:633)
+        at async tracked (../packages/broker/index.ts:32:44)
         at async waitForActual (node:assert:646:5)
         at async strict.rejects (node:assert:769:25)
-        at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-integration.test.mjs:34:273)
+        at async TestContext.<anonymous> (../tests/broker-hosted-integration.test.mjs:34:273)
         at async Test.run (node:internal/test_runner/test:1409:7)
         at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
     expected: { code: 'RESIDENCY_NOT_APPLICABLE' },
@@ -849,17 +849,17 @@ test at tests\broker-hosted-integration.test.mjs:36:1
   -   code: 'MODEL_UNAVAILABLE'
     }
   
-      at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-integration.test.mjs:37:224)
+      at async TestContext.<anonymous> (../tests/broker-hosted-integration.test.mjs:37:224)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
     code: 'ERR_ASSERTION',
     actual: Error: Selected resident instance changed or disappeared; choose a new route
-        at error (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/broker/index.ts:13:43)
-        at Object.generate (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/broker/index.ts:138:556)
+        at error (../packages/broker/index.ts:13:43)
+        at Object.generate (../packages/broker/index.ts:138:556)
         at async waitForActual (node:assert:646:5)
         at async strict.rejects (node:assert:769:25)
-        at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-integration.test.mjs:37:224)
+        at async TestContext.<anonymous> (../tests/broker-hosted-integration.test.mjs:37:224)
         at async Test.run (node:internal/test_runner/test:1409:7)
         at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
     expected: { code: 'MODEL_UNAVAILABLE' },
@@ -880,8 +880,8 @@ test at tests\broker-hosted-integration.test.mjs:39:1
     generatedMessage: true,
     code: 'ERR_ASSERTION',
     actual: Error: Selected resident instance changed or disappeared; choose a new route
-        at error (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/broker/index.ts:13:43)
-        at Object.generate (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/broker/index.ts:138:556)
+        at error (../packages/broker/index.ts:13:43)
+        at Object.generate (../packages/broker/index.ts:138:556)
         at async waitForActual (node:assert:646:5)
         at async strict.rejects (node:assert:769:25),
     expected: { code: 'ABORTED' },
@@ -912,7 +912,7 @@ test at tests\broker-hosted-integration.test.mjs:25:1
   + undefined
   - 'Verified fixture answer.'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-integration.test.mjs:27:354)
+      at TestContext.<anonymous> (../tests/broker-hosted-integration.test.mjs:27:354)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: true,
@@ -984,7 +984,7 @@ test at tests\broker-hosted-integration.test.mjs:39:1
   
   false !== true
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/broker-hosted-integration.test.mjs:41:696)
+      at TestContext.<anonymous> (../tests/broker-hosted-integration.test.mjs:41:696)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,

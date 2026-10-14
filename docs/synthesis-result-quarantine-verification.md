@@ -25,16 +25,16 @@ Restricted execution first failed to retain two fixture outputs:
 test at tests\synthesis-jobs.test.mjs:5:1
 ✖ failed cited responses retain invocation receipt and failure output through shared platform reopen (34.7719ms)
   Error: SYNTHESIS_RESULT_NOT_AVAILABLE
-      at Object.result (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/synthesis/jobs.ts:11:140)
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/synthesis-jobs.test.mjs:5:733)
+      at Object.result (../packages/synthesis/jobs.ts:11:140)
+      at TestContext.<anonymous> (../tests/synthesis-jobs.test.mjs:5:733)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
 
 test at tests\synthesis-jobs.test.mjs:6:1
 ✖ repeated synthesis job close awaits actual fixture settlement and blocks new jobs (26.6388ms)
   Error: SYNTHESIS_RESULT_NOT_AVAILABLE
-      at Object.result (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/packages/synthesis/jobs.ts:11:140)
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/synthesis-jobs.test.mjs:6:889)
+      at Object.result (../packages/synthesis/jobs.ts:11:140)
+      at TestContext.<anonymous> (../tests/synthesis-jobs.test.mjs:6:889)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 ```
@@ -74,7 +74,7 @@ test at tests\synthesis-jobs.test.mjs:11:1
 
   true !== false
 
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/synthesis-jobs.test.mjs:18:47)
+      at TestContext.<anonymous> (../tests/synthesis-jobs.test.mjs:18:47)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)

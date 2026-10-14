@@ -45,7 +45,7 @@ test at tests\synthesis-transports.test.mjs:11:1
   
   400 !== 200
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/synthesis-transports.test.mjs:14:56)
+      at TestContext.<anonymous> (../tests/synthesis-transports.test.mjs:14:56)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

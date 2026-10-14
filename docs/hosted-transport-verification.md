@@ -58,7 +58,7 @@ test at tests\hosted-transports.test.mjs:37:1
   
   400 !== 200
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/hosted-transports.test.mjs:41:12)
+      at TestContext.<anonymous> (../tests/hosted-transports.test.mjs:41:12)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -83,7 +83,7 @@ test at tests\hosted-transports.test.mjs:70:1
   -   'gemini'
     ]
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/hosted-transports.test.mjs:77:10)
+      at TestContext.<anonymous> (../tests/hosted-transports.test.mjs:77:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -101,7 +101,7 @@ test at tests\hosted-transports.test.mjs:88:1
   
   400 !== 200
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/hosted-transports.test.mjs:100:10)
+      at TestContext.<anonymous> (../tests/hosted-transports.test.mjs:100:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -119,7 +119,7 @@ test at tests\hosted-transports.test.mjs:114:1
   
   400 !== 200
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/hosted-transports.test.mjs:117:10)
+      at TestContext.<anonymous> (../tests/hosted-transports.test.mjs:117:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

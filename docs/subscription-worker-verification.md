@@ -80,7 +80,7 @@ test at tests\subscription-worker.test.mjs:31:1
   
   undefined !== ''
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/subscription-worker.test.mjs:33:9)
+      at TestContext.<anonymous> (../tests/subscription-worker.test.mjs:33:9)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -101,7 +101,7 @@ test at tests\subscription-worker.test.mjs:35:1
   + ''
   - 'Fixture answer'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/subscription-worker.test.mjs:37:9)
+      at TestContext.<anonymous> (../tests/subscription-worker.test.mjs:37:9)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -120,7 +120,7 @@ test at tests\subscription-worker.test.mjs:39:1
   + 'UNQUALIFIED'
   - 'EXECUTABLE_NOT_FOUND'
   
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/subscription-worker.test.mjs:40:9)
+      at TestContext.<anonymous> (../tests/subscription-worker.test.mjs:40:9)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -138,7 +138,7 @@ test at tests\subscription-worker.test.mjs:39:1
 test at tests\subscription-worker.test.mjs:42:1
 ✖ native nonempty roster and tool-use events reject and terminate work (2.2204ms)
   AssertionError [ERR_ASSERTION]: Missing expected rejection.
-      at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/subscription-worker.test.mjs:43:70)
+      at async TestContext.<anonymous> (../tests/subscription-worker.test.mjs:43:70)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -151,7 +151,7 @@ test at tests\subscription-worker.test.mjs:42:1
 test at tests\subscription-worker.test.mjs:45:1
 ✖ malformed, partial and provider error responses never qualify as success (2.7748ms)
   AssertionError [ERR_ASSERTION]: Missing expected rejection.
-      at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/subscription-worker.test.mjs:46:85)
+      at async TestContext.<anonymous> (../tests/subscription-worker.test.mjs:46:85)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -164,7 +164,7 @@ test at tests\subscription-worker.test.mjs:45:1
 test at tests\subscription-worker.test.mjs:48:1
 ✖ bounded stdout and stderr errors keep raw diagnostics and source text out of errors (1.9354ms)
   AssertionError [ERR_ASSERTION]: Missing expected rejection.
-      at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/subscription-worker.test.mjs:49:74)
+      at async TestContext.<anonymous> (../tests/subscription-worker.test.mjs:49:74)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -177,7 +177,7 @@ test at tests\subscription-worker.test.mjs:48:1
 test at tests\subscription-worker.test.mjs:52:1
 ✖ deadline settles only after actual parent and descendant process termination (2.0782ms)
   AssertionError [ERR_ASSERTION]: Missing expected rejection.
-      at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/subscription-worker.test.mjs:53:45)
+      at async TestContext.<anonymous> (../tests/subscription-worker.test.mjs:53:45)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -190,7 +190,7 @@ test at tests\subscription-worker.test.mjs:52:1
 test at tests\subscription-worker.test.mjs:56:1
 ✖ caller cancellation waits for physical worker settlement and pre-abort launches nothing (1006.9874ms)
   AssertionError [ERR_ASSERTION]: Worker must launch before cancellation
-      at TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/subscription-worker.test.mjs:58:129)
+      at TestContext.<anonymous> (../tests/subscription-worker.test.mjs:58:129)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -204,7 +204,7 @@ test at tests\subscription-worker.test.mjs:56:1
 test at tests\subscription-worker.test.mjs:62:1
 ✖ worker rejects missing executable and stdin overflow without leaking prompt (0.7623ms)
   AssertionError [ERR_ASSERTION]: Missing expected rejection.
-      at async TestContext.<anonymous> (file:///C:/Users/scott/Documents/Codex/2026-10-11/lo/siftwing/tests/subscription-worker.test.mjs:63:2)
+      at async TestContext.<anonymous> (../tests/subscription-worker.test.mjs:63:2)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,

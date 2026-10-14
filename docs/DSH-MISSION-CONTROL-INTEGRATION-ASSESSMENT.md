@@ -16,21 +16,21 @@ Read-only assessment, 2026-10-12, Windows account scott. Scope: original A1.1, A
 
 | Surface | Current observed installation or config | Evidence and limits |
 |---|---|---|
-| Web runtime candidate | C:/Users/scott/.dsh-stock/profiles/node_modules/@deepseek-ai/dsh/package.json | Installed package 0.2.1-alpha.2. Listener 3080 exists; its process identity/home was not read from command lines. |
-| Web configuration | C:/Users/scott/.dsh-stock/cordis.patch.yml and profiles/web/cordis.patch.yml | Non-empty home/profile patches, MCP siblings, native CLI provider and model registry. Installed Mission Control defaults to this home. |
-| Desktop executable | C:/Users/scott/AppData/Local/Programs/DeepSeek Harness/DeepSeek Harness.exe; resources/app.asar | ASAR package @deepseek-ai/dsh-desktop 0.2.0-rc.2 and bundled desktop runtime 0.2.0-rc.2, host protocol 4, manifest Node 24.18.1, pnpm 11.7.0, win32/x64. Manifest values are not an observed running Node process version. |
-| Desktop application data | C:/Users/scott/AppData/Roaming/@deepseek-ai/dsh-desktop | Electron app-data directories present. Browser/storage/auth contents were not read. |
-| Desktop harness default | C:/Users/scott/.dsh/profiles/desktop | Bundled main.js resolves explicit configured home, then nonblank DSH_HOME, then ~/.dsh; profile directory exists. Actual inherited environment not verified. Separate profile is observed; separate root home is not established. |
-| Other .dsh profiles | C:/Users/scott/.dsh/profiles/web and desktop | Both package.json dependency maps are empty. Web patch parses as an empty list; Desktop patch is a single insert. These cannot be treated as the richer current Web install. Some listed package links are unreadable; an enumerated name alone is not a working dependency. |
-| Installed Mission Control | C:/Users/scott/.dsh-stock/mission-control/mission-control.mjs | Actual 298467-byte source, default DSH_HOME ~/.dsh-stock and configurable HALO_MC_DIR; loopback port 3090. No package.json version; SHA identifies this build. |
-| Historical canonical Mission Control | C:/Users/scott/Desktop/Code/dsh-halo-research/stack/mission-control/mission-control.mjs | Different 239111-byte source. Its legacy home/API contracts differ from installed source. Do not overwrite installed build from this older source. |
+| Web runtime candidate | %USERPROFILE%/.dsh-stock/profiles/node_modules/@deepseek-ai/dsh/package.json | Installed package 0.2.1-alpha.2. Listener 3080 exists; its process identity/home was not read from command lines. |
+| Web configuration | %USERPROFILE%/.dsh-stock/cordis.patch.yml and profiles/web/cordis.patch.yml | Non-empty home/profile patches, MCP siblings, native CLI provider and model registry. Installed Mission Control defaults to this home. |
+| Desktop executable | %USERPROFILE%/AppData/Local/Programs/DeepSeek Harness/DeepSeek Harness.exe; resources/app.asar | ASAR package @deepseek-ai/dsh-desktop 0.2.0-rc.2 and bundled desktop runtime 0.2.0-rc.2, host protocol 4, manifest Node 24.18.1, pnpm 11.7.0, win32/x64. Manifest values are not an observed running Node process version. |
+| Desktop application data | %USERPROFILE%/AppData/Roaming/@deepseek-ai/dsh-desktop | Electron app-data directories present. Browser/storage/auth contents were not read. |
+| Desktop harness default | %USERPROFILE%/.dsh/profiles/desktop | Bundled main.js resolves explicit configured home, then nonblank DSH_HOME, then ~/.dsh; profile directory exists. Actual inherited environment not verified. Separate profile is observed; separate root home is not established. |
+| Other .dsh profiles | %USERPROFILE%/.dsh/profiles/web and desktop | Both package.json dependency maps are empty. Web patch parses as an empty list; Desktop patch is a single insert. These cannot be treated as the richer current Web install. Some listed package links are unreadable; an enumerated name alone is not a working dependency. |
+| Installed Mission Control | %USERPROFILE%/.dsh-stock/mission-control/mission-control.mjs | Actual 298467-byte source, default DSH_HOME ~/.dsh-stock and configurable HALO_MC_DIR; loopback port 3090. No package.json version; SHA identifies this build. |
+| Historical canonical Mission Control | %USERPROFILE%/Desktop/Code/dsh-halo-research/stack/mission-control/mission-control.mjs | Different 239111-byte source. Its legacy home/API contracts differ from installed source. Do not overwrite installed build from this older source. |
 
 Bounded discovery also found dsh-halo-dev, dsh-bench-lab, dsh-phase1-lab, _dsh_headless_smoke and Halo research checkouts under Desktop/Code; their existence does not designate a deployed target. Discovery did not recurse across C:. No machine B inspection occurred.
 
 ## MCP/catalog contract and siblings
 
 The installed Web dependency is actually readable in the pnpm store:
-C:/Users/scott/.dsh-stock/profiles/node_modules/.pnpm/@deepseek-ai+dsh-mcp-client_086d9d508776e8c056d9aa30d115af11/node_modules/@deepseek-ai/dsh-mcp-client/lib/index.js, version 0.2.1-alpha.2. Direct profile-root aliases were not all readable, so the dependency store source was inspected. Desktop bundles the corresponding 0.2.0-rc.2 module in ASAR.
+%USERPROFILE%/.dsh-stock/profiles/node_modules/.pnpm/@deepseek-ai+dsh-mcp-client_086d9d508776e8c056d9aa30d115af11/node_modules/@deepseek-ai/dsh-mcp-client/lib/index.js, version 0.2.1-alpha.2. Direct profile-root aliases were not all readable, so the dependency store source was inspected. Desktop bundles the corresponding 0.2.0-rc.2 module in ASAR.
 
 Both inspected bridges implement stdio and streamable-http. HTTP fields are serverName, url, headers, toolCallTimeoutMs and failOnStartupError; stdio fields add command, args, cwd and env, with credential-shaped parent environment scrubbing before explicit extra env. Public DSH tool names derive from (serverName, rawName) as mcp__<serverName>__<rawName>; names normalize to at most 64 allowed characters, with an identity hash for lossy normalization. Wire names remain the raw MCP names.
 

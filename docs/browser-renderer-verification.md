@@ -26,7 +26,7 @@ Original HTTP response bytes are retained as distinct evidence with empty fact-b
 
 Required pinned product dependencies: `playwright-core` 1.62.1, `koffi` 3.2.1 on Windows. The former matches the observed bundled version; Wagalo's source declared Koffi `^3.2.1`. Parent subsequently installed the exact pins. `readiness` only reports configured dependency/executable presence, never a verified browser launch. No browser is downloaded or autodiscovered by this module, and no user Chrome profile is used.
 
-Previously inspected existing executable: `C:/Users/scott/AppData/Local/ms-playwright/chromium-1243/chrome-win64/chrome.exe`; parent subsequently qualified one actual launch with the pinned Playwright, as recorded below. Playwright's default sandbox-specific Chromium 1234 path was absent. A caller must provide the explicit server-owned executable path; shared rendering clients cannot choose arbitrary files.
+Previously inspected existing executable: `%USERPROFILE%/AppData/Local/ms-playwright/chromium-1243/chrome-win64/chrome.exe`; parent subsequently qualified one actual launch with the pinned Playwright, as recorded below. Playwright's default sandbox-specific Chromium 1234 path was absent. A caller must provide the explicit server-owned executable path; shared rendering clients cannot choose arbitrary files.
 
 ## Focused verification
 

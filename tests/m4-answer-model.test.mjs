@@ -47,3 +47,15 @@ test('a whole-passage citation marks the line that holds the claim number', () =
   assert.equal(text.slice(line[0], line[1]), 'Total Number of Permits Issued 363 5,377 $20,621,120');
   assert.equal(runInNewContext(`wholePassageLine('no numbers here', 0, 15, 'It was 12,345.')`, page.context), null);
 });
+
+test('the answer says which check ran: word-for-word quotes or references only', () => {
+  const page = consolePage();
+  const strict = runInNewContext(`answerCheck({claims:[{support:'exact_quote_fact_and_name_checks'}],withheld:[]})`, page.context);
+  assert.equal(strict.strict, true);
+  assert.match(strict.note, /word-for-word quote supported it/);
+  const light = runInNewContext(`answerCheck({claims:[{support:'references_validated_only'}]})`, page.context);
+  assert.equal(light.strict, false);
+  assert.match(light.note, /did not check each sentence against a word-for-word quote/);
+  const leftOut = runInNewContext(`leftOutClaims({claims:[{support:'references_validated_only'}]})`, page.context);
+  assert.match(leftOut.children.map(child => child.textContent).join(''), /^Not available\./);
+});

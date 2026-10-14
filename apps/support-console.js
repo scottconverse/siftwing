@@ -46,7 +46,7 @@ supportAction('supportDraftInspect', async () => {
   supportState(`Draft ${runId} · ${output.status}. Select only passages you want the judge to review, and up to 12 exact claims. Unselected material remains outside the assessment scope.`); supportValidate();
 });
 supportAction('supportUseRoute', async () => {
-  if (typeof modelFrozenRoute === 'undefined' || !modelFrozenRoute?.id) throw new Error('Inspect or freeze your explicit retained route in the Models panel first');
+  if (typeof modelFrozenRoute === 'undefined' || !modelFrozenRoute?.id) throw new Error('Choose an answer model first in Settings, Answer model');
   $('supportRouteId').value = modelFrozenRoute.id; supportSelectionVersion++; supportValidate();
   supportState(`Explicit retained judge route ${modelFrozenRoute.id} copied. Assessment starts only with its own button.`);
 });
