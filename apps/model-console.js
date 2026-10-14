@@ -21,7 +21,7 @@ function clearModelRoute() { modelSelectionRevision++; modelFrozenRoute = null; 
 // The last frozen route is the saved answer model. Only its id is kept in this
 // browser; the route itself is re-read from the service after each connect.
 const answerModelKey = 'siftwing.answerRouteId';
-function saveAnswerModel(route) { try { localStorage.setItem(answerModelKey, route.id); } catch {} }
+function saveAnswerModel(route) { try { localStorage.setItem(answerModelKey, route.id); } catch {} if (typeof showAnswerModel === 'function') showAnswerModel(route); }
 function answerModelName(route = modelFrozenRoute) { return route ? `${route.label || route.modelId || 'the chosen model'}${route.label && route.modelId && route.label !== route.modelId ? ` (${route.modelId})` : ''}` : 'the chosen model'; }
 async function restoreAnswerModel() {
   if (modelFrozenRoute) return modelFrozenRoute;

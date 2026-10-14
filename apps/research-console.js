@@ -7,7 +7,7 @@ const sourceRecords = new Map();
 const pdfOcrChoices = new Map();
 const lines = id => $(id).value.split('\n').map(value => value.trim()).filter(Boolean);
 function message(container, text) { const p = document.createElement('p'); p.textContent = text; container.append(p); }
-async function inspectEvidence(id, offset = 0) { sourceEvidence = id; $('evidenceId').value = id; try { showEvidence(await call('evidence_page', { evidenceId: id, offset, size: 2000 })); $('evidenceOutput').scrollIntoView({ block: 'nearest' }); } catch (error) { status(error.message, true); } }
+async function inspectEvidence(id, offset = 0) { sourceEvidence = id; $('evidenceId').value = id; try { showEvidence(await call('evidence_page', { evidenceId: id, offset, size: 2000 })); if (typeof showPlace === 'function' && typeof location !== 'undefined' && document.querySelector?.('.view')) { history.replaceState?.(null, '', '#library'); showPlace('library', $('evidenceOutput')); } else $('evidenceOutput').scrollIntoView({ block: 'nearest' }); } catch (error) { status(error.message, true); } }
 async function sourceRecord(id) { if (!sourceRecords.has(id)) sourceRecords.set(id, await call('evidence_get', { evidenceId: id })); return sourceRecords.get(id); }
 async function renderSources(container, ids) {
   for (const id of ids) {
@@ -15,11 +15,13 @@ async function renderSources(container, ids) {
     const article = document.createElement('article');
     const title = document.createElement('h3'); title.textContent = source.title || source.finalUrl || source.sourceUrl; article.append(title);
     const link = document.createElement('a'); link.href = source.finalUrl || source.sourceUrl; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = source.sourceUrl; article.append(link);
-    message(article, `${id} · retrieved ${source.retrievedAt} · ${source.sourceCompleteness} source extraction`);
-    const button = document.createElement('button'); button.textContent = 'Read retained source'; article.append(button); bindFeedback(button, () => inspectEvidence(id), `read-source-${id}`);
-    if (source.contentType?.split(';')[0].trim().toLowerCase() === 'application/pdf') {
-      const label=document.createElement('label'),ocr=document.createElement('input');ocr.type='checkbox';ocr.checked=pdfOcrChoices.get(id)??true;ocr.style.width='auto';ocr.onchange=()=>pdfOcrChoices.set(id,ocr.checked);label.append(ocr,document.createTextNode(' Use CPU OCR'));article.append(label);
-      const process=document.createElement('button');process.textContent='Process PDF';article.append(process);const progressKey=`process-pdf-${id}`;bindFeedback(process,async()=>{progressBegin(progressKey);const job=await startRetainedPdf(id,ocr.checked,{},false);progressSet(progressKey,{runId:job.id,state:'Running',stage:'Reading PDF pages'});},progressKey);if(!progressStates.has(progressKey))progressSet(progressKey,{state:'Waiting',stage:'Ready to start'});
+    const isPdf = source.contentType?.split(';')[0].trim().toLowerCase() === 'application/pdf';
+    message(article, `${isPdf ? 'PDF' : 'Web page'} · saved ${friendlyTime(source.retrievedAt) || source.retrievedAt} · ${source.sourceCompleteness === 'full' ? 'all text kept' : 'some text kept'}`);
+    const idLine = document.createElement('p'); idLine.className = 'hint'; idLine.style.fontFamily = 'ui-monospace,Consolas,monospace'; idLine.style.fontSize = '12px'; idLine.textContent = `ID ${id}`; article.append(idLine);
+    const button = document.createElement('button'); button.textContent = 'Read'; article.append(button); bindFeedback(button, () => inspectEvidence(id), `read-source-${id}`);
+    if (isPdf) {
+      const label=document.createElement('label'),ocr=document.createElement('input');label.className='check';ocr.type='checkbox';ocr.checked=pdfOcrChoices.get(id)??true;ocr.onchange=()=>pdfOcrChoices.set(id,ocr.checked);label.append(ocr,document.createTextNode(' Read scanned pages too'));article.append(label);
+      const process=document.createElement('button');process.textContent='Read this PDF';article.append(process);const progressKey=`process-pdf-${id}`;bindFeedback(process,async()=>{progressBegin(progressKey);const job=await startRetainedPdf(id,ocr.checked,{},false);progressSet(progressKey,{runId:job.id,state:'Running',stage:'Reading PDF pages'});},progressKey);if(!progressStates.has(progressKey))progressSet(progressKey,{state:'Waiting',stage:'Ready to start'});
     }
     container.append(article);
   }
@@ -29,7 +31,7 @@ async function refreshResearch() {
   pollingResearch = true;
   try {
     const [runs, collections] = await Promise.all([call('research_list'), call('collection_list')]);
-    options('researchRuns', runs.map(run => ({ id: run.id, name: `${run.question || 'Research'} · ${run.status}` })));
+    options('researchRuns', runs.map(run => ({ id: run.id, name: `${shortText(run.question || 'Research', 70)} · ${friendlyTime(run.createdAt)} · ${plainStatus(run.status, run.outcome).label}` })));
     options('collections', collections);
     if (researchSelected && runs.some(run => run.id === researchSelected)) { $('researchRuns').value = researchSelected; await inspectResearch(); }
   } finally { pollingResearch = false; }
@@ -40,11 +42,11 @@ async function inspectResearch() {
   const run = await call('research_get', { runId: researchSelected });
   progressFromRun('researchStart',run);
   const ledger = run.research || {};
-  $('researchProgress').textContent = `${run.status} · collection outcome ${run.outcome || 'pending'} · searches ${ledger.searchesUsed ?? 0}/${ledger.maxSearches ?? '?'} · fetches ${ledger.fetchesUsed ?? 0}/${ledger.maxFetches ?? '?'}${run.statusMessage ? ` · ${run.statusMessage}` : ''}`;
+  $('researchProgress').replaceChildren(statusChip(run.status, run.outcome), document.createTextNode(` ${shortText(run.question, 120)} · ${ledger.searchesUsed ?? 0} of ${ledger.maxSearches ?? '?'} searches · ${ledger.fetchesUsed ?? 0} of ${ledger.maxFetches ?? '?'} pages opened${run.statusMessage ? ` · ${run.statusMessage}` : ''}`));
   for (const [id, allowed] of [['researchPause', run.status === 'RUNNING'], ['researchResume', run.status === 'PAUSED'], ['researchCancel', ['READY', 'RUNNING', 'PAUSED'].includes(run.status)]]) { $(id).dataset.stateDisabled = String(!allowed); $(id).disabled = !allowed; }
   researchPacket = await call('research_result', { runId: researchSelected });
   const panel = document.createElement('div');
-  message(panel, `Collection outcome: ${researchPacket.outcome || 'pending'}. Semantic factual support is not verified.`);
+  message(panel, `Result: ${researchPacket.outcome === 'COMPLETE' ? 'all requested sources found' : researchPacket.outcome === 'PARTIAL' ? 'some sources found, with gaps' : researchPacket.outcome || 'not finished yet'}. Siftwing has not checked whether the sources prove the answer.`);
   if (researchPacket.browser) {
     const browser = researchPacket.browser;
     message(panel, `Browser sources: ${browser.attempts.length}/${browser.plan.urls.length} attempted. Charged response-byte allowance: ${browser.chargedResponseBytes}/${browser.plan.maxTotalBytes}. Known actual bytes: ${browser.actualKnownResponseBytes ?? 'unknown after interruption or failure'}.`);
@@ -64,7 +66,7 @@ async function inspectResearch() {
   $('researchPacket').replaceChildren(panel);
   if(run.status==='SUCCEEDED'&&progressStates.get('researchStart')?.runId===run.id&&!progressStates.get('researchStart')?.terminalNotified){
     const pdfId=(researchPacket.evidenceIds||[]).find(id=>sourceRecords.get(id)?.contentType?.split(';')[0].trim().toLowerCase()==='application/pdf');
-    progressSet('researchStart',{result:pdfId?'Research finished with a retained PDF.':'Research finished.',next:pdfId?'Next: press Process PDF':'Review the retained sources.',terminalNotified:true});
+    progressSet('researchStart',{result:pdfId?'Sources collected, including a PDF.':'Sources collected.',next:pdfId?'Next: press Read this PDF':'Next: read the sources below.',terminalNotified:true});
     if(pdfId)pointNext(feedbackStates.get(`process-pdf-${pdfId}`)?.element,`process-pdf-${pdfId}`);
   }
   await refreshM4Answer(run);
@@ -133,41 +135,52 @@ async function refreshM4Answer(researchRun) {
   m4RenderedId=job.id;
   progressFromRun('m4Synthesize',job,result.answer || result.error?.message || 'No answer was admitted.');
   if(progressStates.get('m4Synthesize')?.runId===job.id&&!progressStates.get('m4Synthesize')?.terminalNotified){progressSet('m4Synthesize',{next:job.status==='SUCCEEDED'?'Done':'Check the error and try again.',terminalNotified:true});}
-  const answer=document.createElement('div');
+  $('m4Answer').replaceChildren(citedClaims(result,message=>{$('m4Progress').textContent=message;},`m4-${job.id}`));
+  $('m4Withheld').replaceChildren(leftOutClaims(result));
+  $('m4Progress').replaceChildren(statusChip(job.status,result.status),document.createTextNode(result.error?` ${plainError(result.error)}`:` ${result.wordCount??0} words`));
+}
+// One numbered chip per citation. A chip opens the exact quote on its page.
+function citedClaims(result,onError,keyPrefix='claims'){
+  const answer=document.createElement('div');let number=0;
   for(const claim of result.claims||[]) {
     const p=document.createElement('p'),text=document.createElement('span');displayM4Text(text,claim.text);p.append(text);
     for(const [index,citation] of (claim.citations||[]).entries()) {
-      const method=citation.channel==='ocr'?'OCR':'text layer';
-      if(citation.documentRunId)p.append(document.createTextNode(` Page ${citation.page} · ${method} `));
-      const button=document.createElement('button');button.className='m4-citation';button.textContent='[Source]';button.title=`${citation.evidenceId}${citation.documentRunId?` · page ${citation.page} · ${method}`:''} · offsets ${citation.start}–${citation.end}`;
-      p.append(button);bindFeedback(button,async()=>{try {
+      number++;const method=citation.channel==='ocr'?'checked scanned text':'text layer';
+      const button=document.createElement('button');button.className='m4-citation';button.textContent=String(number);
+      button.title=`Source ${number}${citation.documentRunId?`: ${fileName(citation.sourceUrl)}, page ${citation.page}, ${method}`:`: ${citation.sourceUrl}`}`;button.setAttribute?.('aria-label',button.title);
+      p.append(' ',button);
+      if(citation.documentRunId){const where=document.createElement('span');where.className='cite-meta';where.textContent=` Page ${citation.page} · ${method}`;p.append(where);}
+      bindFeedback(button,async()=>{try {
         if(citation.documentRunId){
           const page=await call('document_page',{runId:citation.documentRunId,page:citation.page}),passage=page.passages.find(p=>p.method===citation.channel&&p.start<=citation.start&&p.end>=citation.end);
-          if(!passage||passage.text.slice(citation.start-passage.start,citation.end-passage.start)!==citation.quote)throw Error('Cited document quote no longer resolves');
-          $('m4PassageMeta').textContent=`${citation.sourceUrl} · ${citation.evidenceId} · page ${citation.page} · ${method} · offsets ${citation.start}–${citation.end}`;
+          if(!passage||passage.text.slice(citation.start-passage.start,citation.end-passage.start)!==citation.quote)throw Error('This quote no longer matches its page');
+          $('m4PassageTitle').textContent=`Source ${number}: ${fileName(citation.sourceUrl)}`;
+          $('m4PassageMeta').textContent=`PDF, page ${citation.page}, ${method} · characters ${citation.start}–${citation.end} · ${citation.evidenceId}`;
           displayM4Text($('m4PassageText'),passage.text,citation.start-passage.start,citation.end-passage.start);$('m4PassageDialog').showModal();return;
         }
         const offset=citation.passageStart??citation.start,end=citation.passageEnd??citation.end;
         const page=await call('evidence_page',{evidenceId:citation.evidenceId,offset,size:end-offset});
-        $('m4PassageMeta').textContent=`${citation.sourceUrl} · ${citation.evidenceId} · offsets ${citation.start}–${citation.end}`;
+        $('m4PassageTitle').textContent=`Source ${number}`;
+        $('m4PassageMeta').textContent=`${citation.sourceUrl} · characters ${citation.start}–${citation.end} · ${citation.evidenceId}`;
         displayM4Text($('m4PassageText'),page.text,citation.start-page.start,citation.end-page.start);$('m4PassageDialog').showModal();
-      }catch(error){$('m4Progress').textContent=error.message;throw error;}},`m4-source-${citation.evidenceId}-${citation.start}-${index}`);
+      }catch(error){onError(error.message);throw error;}},`${keyPrefix}-source-${citation.evidenceId}-${citation.start}-${index}`);
     }
     answer.append(p);
   }
-  if(!result.claims?.length)message(answer,result.emptyReason||'No answer retained.');
-  $('m4Answer').replaceChildren(answer);
+  if(!result.claims?.length)message(answer,result.emptyReason||'No answer was kept.');
+  return answer;
+}
+function leftOutClaims(result){
   const withheld=document.createElement('div');
-  for(const claim of result.withheld||[]){const p=document.createElement('p'),sentence=document.createElement('span');p.append(document.createTextNode(`WITHHELD (${claim.reason}): `));displayM4Text(sentence,claim.text);p.append(sentence);withheld.append(p);}
-  if(!result.withheld?.length)message(withheld,'No claims withheld.');
-  $('m4Withheld').replaceChildren(withheld);
-  $('m4Progress').textContent=result.error?`${job.status} · ${result.error.code}: ${result.error.message}`:`${job.status} · ${result.wordCount??0} words · ${result.status}`;
+  for(const claim of result.withheld||[]){const p=document.createElement('p'),sentence=document.createElement('span');displayM4Text(sentence,claim.text);const why=document.createElement('span');why.className='hint';why.textContent=String(claim.reason||'').replace(/[_-]+/g,' ').toLowerCase().replace(/^./,c=>c.toUpperCase());p.append(sentence,why);withheld.append(p);}
+  if(!result.withheld?.length)message(withheld,'Nothing was left out.');
+  return withheld;
 }
 
 action('m4Synthesize',async()=>{
   if(!researchSelected)throw Error('Select a finished research run first');
   const route=typeof modelFrozenRoute!=='undefined'?modelFrozenRoute:null;
-  if(!route?.id){const link=document.createElement('a');link.href='#modelFamily';link.textContent='Settings, Answer model';$('m4Progress').replaceChildren('Choose an answer model first. Go to ',link,'.');throw Error('Choose an answer model first.');}
+  if(!route?.id){const link=document.createElement('a');link.href='#settings/model';link.textContent='Settings, Answer model';$('m4Progress').replaceChildren('Choose an answer model first. Go to ',link,'.');throw Error('Choose an answer model first.');}
   const selected=researchSelected;
   progressBegin('m4Synthesize');
   $('m4Progress').textContent=`Starting cited answer with ${answerModelName(route)}…`;
@@ -215,7 +228,7 @@ function researchBrowserPlan(prefix) {
 action('researchStart', async () => {
   progressBegin('researchStart');
   const run = await call('research_create', { browser: researchBrowserPlan('research'), question: $('researchQuestion').value, requirements: lines('researchRequirements'), seedUrls: lines('researchSeeds'), maxSearches: Number($('researchSearches').value), maxFetches: Number($('researchFetches').value), maxDownloadBytes: Number($('researchDownloadBytes').value), deadlineMs: Number($('researchDeadline').value) * 1000 });
-  researchSelected = run.id; progressSet('researchStart',{runId:run.id}); await refreshResearch(); status(`Started research ${run.id}`);
+  researchSelected = run.id; progressSet('researchStart',{runId:run.id}); if (typeof location !== 'undefined' && document.querySelector?.('.view')) location.hash = '#sources'; await refreshResearch(); status(`Started collecting sources`);
 });
 action('researchInspect', inspectResearch);
 for (const [button, operation] of [['researchPause', 'research_pause'], ['researchResume', 'research_resume'], ['researchCancel', 'research_cancel']]) action(button, async () => { if (!researchSelected) throw new Error('Select a research run first'); const run = await call(operation, { runId: researchSelected }); await refreshResearch(); status(`Research ${run.id}: ${run.status}`); });

@@ -37,23 +37,37 @@ test('every visible enabled console button gives immediate busy feedback and a r
  await page.goto(`http://127.0.0.1:${server.address().port}/`);
  await page.locator('#token').fill('test-token');
  await page.locator('#connect').click();
- await page.locator('#connect + .click-result').waitFor({state:'visible',timeout:10000});
- const buttons=await page.locator('button:visible:not([disabled])').evaluateAll(elements=>elements.map(el=>({id:el.id,label:el.textContent})).filter(item=>item.id));
- assert.ok(buttons.length>=50,`expected broad console coverage, got ${buttons.length}`);
- for(const {id} of buttons){
-  const button=page.locator(`#${id}`);
-  if(!await button.isVisible()||!await button.isEnabled())continue;
-  await button.click();
-  assert.equal(await button.getAttribute('aria-busy'),'true',`${id} did not show busy immediately`);
-  assert.match(await button.innerText(),/Working…/,`${id} did not change label`);
-  await page.locator(`#${id} + .click-result`).waitFor({state:'visible',timeout:10000});
-  const result=await page.locator(`#${id} + .click-result`).innerText();
-  assert.ok(result.length>0,`${id} result line is empty`);
-  for(const dialogId of ['documentViewDialog','m4PassageDialog']){
-   const dialog=page.locator(`#${dialogId}`);
-   if(await dialog.evaluate(el=>el.open))await dialog.locator('button').first().click();
+ await page.locator('#connect + .click-result').waitFor({state:'attached',timeout:10000});
+ await page.locator('#m7Connection').getByText('Connected').waitFor({timeout:10000});
+ // The console is split into places. Visit each place and press every button it shows.
+ const places=['ask','ask+only','answer','sources','history','library',...['pdf','review','stronger','draft','claims','browser','actors','schedules','webhooks','runs'].map(sub=>`tools/${sub}`),...['model','engines','connection','programs'].map(sub=>`settings/${sub}`)];
+ const go=async place=>{
+  const [hash,only]=place.split('+');
+  await page.evaluate(([hash,only])=>{location.hash=`#${hash}`;const box=document.getElementById('onlySources');if(hash==='ask'&&box.checked!==!!only)box.click();for(const details of document.querySelectorAll('main details'))details.open=true;},[hash,only]);
+  await page.locator(`.view[data-view="${hash.split('/')[0]}"]`).waitFor({state:'visible'});
+ };
+ const pressed=new Set();
+ for(const place of places){
+  await go(place);
+  const ids=await page.locator('button:visible:not([disabled])').evaluateAll(elements=>elements.map(el=>el.id).filter(Boolean));
+  for(const id of ids){
+   if(pressed.has(id))continue;
+   await go(place);
+   const button=page.locator(`#${id}`);
+   if(!await button.isVisible()||!await button.isEnabled())continue;
+   pressed.add(id);
+   await button.click();
+   assert.equal(await button.getAttribute('aria-busy'),'true',`${id} did not show busy immediately`);
+   assert.match(await button.innerText(),/Working…/,`${id} did not change label`);
+   await page.locator(`#${id} + .click-result`).waitFor({state:'attached',timeout:10000});
+   await page.waitForFunction(id=>document.querySelector(`#${id} + .click-result`)?.textContent.length>0,id,{timeout:10000});
+   for(const dialogId of ['documentViewDialog','m4PassageDialog']){
+    const dialog=page.locator(`#${dialogId}`);
+    if(await dialog.evaluate(el=>el.open))await dialog.locator('button').first().click();
+   }
   }
  }
+ assert.ok(pressed.size>=50,`expected broad console coverage, got ${pressed.size}`);
  // A long-job button only starts the job; it must not claim the job is done.
  assert.equal(await page.locator('#researchStart + .click-result').innerText(),'Started. Progress is shown below.');
  assert.equal(await page.locator('#refresh + .click-result').innerText(),'Done');

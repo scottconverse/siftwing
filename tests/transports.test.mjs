@@ -37,7 +37,7 @@ test('HTTP enforces auth/origin, validates arguments and exposes console without
   assert.equal((await request('/v1/tools/actors_list', { arbitrary: 'argument' })).status, 400);
   assert.equal((await request('/v1/tools/no_such_tool', {})).status, 404);
   const html = await (await fetch(service.url)).text();
-  assert.match(html, /Actor input/); assert.match(html, /Schedules/); assert.match(html, /Abort selected run/); assert.ok(!html.includes(token));
+  assert.match(html, /Actor input/); assert.match(html, /schedules/i); assert.match(html, /Stop run/); assert.ok(!html.includes(token));
 });
 
 test('HTTP Actor execution returns persistent dataset and abort controls same run', async t => {

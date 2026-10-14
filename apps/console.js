@@ -27,13 +27,44 @@ function plainError(error) {
   if (message.startsWith('Not connected:') || message.startsWith('Siftwing is not running.') || message.startsWith('Choose an answer model first.')) return message;
   return `Something went wrong: ${message}`;
 }
-function updateConnectionBar(reason = '') { if ($('m7Connection')) $('m7Connection').textContent = connected ? 'Connected' : `Not connected${reason ? `: ${reason}` : ''}`; }
+function updateConnectionBar(reason = '') { if ($('m7Connection')) $('m7Connection').textContent = connected ? 'Connected' : `Not connected${reason ? `: ${reason}` : ''}`; if (typeof document !== 'undefined' && document.body?.dataset) document.body.dataset.connected = connected ? 'yes' : 'no'; }
+// Plain words for job states and times. Raw codes and IDs stay in Details.
+function plainStatus(status, outcome) {
+  const s = String(status || '').toUpperCase(), o = String(outcome || '').toUpperCase();
+  if (s === 'SUCCEEDED') return o === 'PARTIAL' ? { label: 'Done, with gaps', tone: 'attention' } : o === 'FAILED' ? { label: 'Needs attention', tone: 'attention' } : { label: 'Done', tone: 'done' };
+  if (s === 'RUNNING') return { label: 'Working', tone: 'working' };
+  if (['READY', 'QUEUED', 'PENDING'].includes(s)) return { label: 'Waiting', tone: 'waiting' };
+  if (s === 'PAUSED') return { label: 'Paused', tone: 'waiting' };
+  if (s === 'CANCELLED' || s === 'ABORTED') return { label: 'Cancelled', tone: 'waiting' };
+  if (['FAILED', 'TIMED-OUT', 'TIMED_OUT'].includes(s)) return { label: s.startsWith('TIMED') ? 'Failed: took too long' : 'Failed', tone: 'failed' };
+  return { label: s ? s.charAt(0) + s.slice(1).toLowerCase() : 'Unknown', tone: 'waiting' };
+}
+function statusChip(status, outcome) { const chip = document.createElement('span'); const plain = plainStatus(status, outcome); chip.className = `chip ${plain.tone}`; chip.textContent = plain.label; return chip; }
+function friendlyTime(iso) {
+  const when = new Date(iso); if (!iso || Number.isNaN(when.getTime())) return '';
+  const time = when.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }), today = new Date(), yesterday = new Date(today.getTime() - 86400000);
+  if (when.toDateString() === today.toDateString()) return `Today ${time}`;
+  if (when.toDateString() === yesterday.toDateString()) return `Yesterday ${time}`;
+  return `${when.toLocaleDateString([], { month: 'short', day: 'numeric' })}, ${time}`;
+}
+function shortText(text, max = 90) { const value = String(text ?? '').replace(/\s+/g, ' ').trim(); return value.length > max ? `${value.slice(0, max - 1)}…` : value; }
+function fileName(url) { try { return decodeURIComponent(new URL(url).pathname.split('/').filter(Boolean).pop() || url); } catch { return String(url || ''); } }
+function cronPlain(expression) {
+  const parts = String(expression || '').trim().split(/\s+/);
+  if (parts.length !== 5) return 'Custom repeat';
+  const [minute, hour, day, month, weekday] = parts, rest = day === '*' && month === '*' && weekday === '*';
+  if (rest && /^\*\/\d+$/.test(minute) && hour === '*') return `Every ${minute.slice(2)} minutes`;
+  if (rest && minute === '*' && hour === '*') return 'Every minute';
+  if (rest && /^\d+$/.test(minute) && hour === '*') return `Every hour at ${minute.padStart(2, '0')} minutes past`;
+  if (rest && /^\d+$/.test(minute) && /^\d+$/.test(hour)) return `Every day at ${hour.padStart(2, '0')}:${minute.padStart(2, '0')}`;
+  return `Custom repeat (${expression})`;
+}
 const runningKinds = [
-  ['research_list', 'research', 'researchStart'],
-  ['document_list', 'PDF', 'documentStart'],
-  ['synthesis_list', 'answer', 'm4Synthesize'],
-  ['ask_list', 'question', 'askStart'],
-  ['browser_list', 'page render', 'browserStart']
+  ['research_list', 'research', 'sources'],
+  ['document_list', 'PDF', 'pdf'],
+  ['synthesis_list', 'answer', 'draft'],
+  ['ask_list', 'question', 'question'],
+  ['browser_list', 'page render', 'browser']
 ];
 let runningJobs = [], runningPollBusy = false;
 function plainStage(value, progress = {}) {
@@ -51,7 +82,7 @@ function runningName(run, kind) {
 function renderRunningBar() {
   const target = $('m7Running'); if (!target || typeof document.createElement !== 'function') return;
   if (!runningJobs.length) { target.textContent = 'Nothing running'; return; }
-  const links = runningJobs.map(job => { const link = document.createElement('a'); link.href = `#${job.target}`; link.textContent = `${job.name} · ${plainStage(job.stage, job.progress)} · ${elapsedClock(job.started)}`; return link; });
+  const links = runningJobs.map(job => { const link = document.createElement('a'); link.href = `#open/${job.target}/${encodeURIComponent(job.id)}`; link.textContent = `${job.name} · ${plainStage(job.stage, job.progress)} · ${elapsedClock(job.started)}`; return link; });
   target.replaceChildren(...links);
 }
 async function pollRunningJobs() {
@@ -185,11 +216,11 @@ async function refresh() {
   const [actors, tasks, runs, schedules] = await Promise.all(['actors_list', 'tasks_list', 'runs_list', 'schedules_list'].map(name => call(name)));
   options('actors', actors); options('tasks', tasks);
   const table = document.createElement('table');
-  const header = document.createElement('tr'); for (const title of ['Run', 'Status', 'Started', 'Inspect']) { const th = document.createElement('th'); th.textContent = title; header.append(th); } table.append(header);
-  for (const run of runs) { const row = document.createElement('tr'); for (const value of [run.id.slice(0, 8), run.status, run.startedAt ?? run.createdAt ?? '']) { const td = document.createElement('td'); td.textContent = String(value); row.append(td); } const td = document.createElement('td'); const button = document.createElement('button'); button.textContent = 'Inspect'; td.append(button); bindFeedback(button, () => { selectedRun = run.id; $('selected').textContent = run.id; $('output').textContent = JSON.stringify(run, null, 2); }, `run-inspect-${run.id}`); row.append(td); table.append(row); } $('runs').replaceChildren(table);
-  $('schedules').replaceChildren(...schedules.map(schedule => { const div = document.createElement('div'); const text = document.createElement('span'); text.textContent = `${schedule.name}: ${schedule.cronExpression} (${schedule.isEnabled ? 'enabled' : 'disabled'}) `; const button = document.createElement('button'); button.textContent = schedule.isEnabled ? 'Disable' : 'Enable'; div.append(text, button); bindFeedback(button, async () => { await call('schedule_update', { scheduleId: schedule.id, patch: { isEnabled: !schedule.isEnabled } }); await refresh(); }, `schedule-${schedule.id}`); return div; }));
+  const header = document.createElement('tr'); for (const title of ['Run', 'Status', 'Started', '']) { const th = document.createElement('th'); th.textContent = title; header.append(th); } table.append(header);
+  for (const run of runs) { const row = document.createElement('tr'); for (const value of [run.id.slice(0, 8), plainStatus(run.status, run.outcome).label, friendlyTime(run.startedAt ?? run.createdAt)]) { const td = document.createElement('td'); td.textContent = String(value); row.append(td); } const td = document.createElement('td'); const button = document.createElement('button'); button.textContent = 'Choose'; td.append(button); bindFeedback(button, () => { selectedRun = run.id; $('selected').textContent = run.id; $('output').textContent = JSON.stringify(run, null, 2); }, `run-inspect-${run.id}`); row.append(td); table.append(row); } $('runs').replaceChildren(table);
+  $('schedules').replaceChildren(...schedules.map(schedule => { const div = document.createElement('div'); const text = document.createElement('span'); text.textContent = `${schedule.name}: ${cronPlain(schedule.cronExpression)} · ${schedule.timezone || 'UTC'} (${schedule.isEnabled ? 'on' : 'off'}) `; const button = document.createElement('button'); button.textContent = schedule.isEnabled ? 'Turn off' : 'Turn on'; div.append(text, button); bindFeedback(button, async () => { await call('schedule_update', { scheduleId: schedule.id, patch: { isEnabled: !schedule.isEnabled } }); await refresh(); }, `schedule-${schedule.id}`); return div; }));
 }
-action('connect', async () => { if (!$('token').value.trim()) throw Error('Not connected: the access key is missing. Start Siftwing from the Start Menu.'); await refresh(); connected = true; updateConnectionBar(); status('Connected to the local authenticated service.'); if (typeof restoreAnswerModel === 'function') await restoreAnswerModel(); await pollRunningJobs(); });
+action('connect', async () => { if (!$('token').value.trim()) throw Error('Not connected: the access key is missing. Start Siftwing from the Start Menu.'); await refresh(); connected = true; updateConnectionBar(); status('Connected to the local authenticated service.'); if (typeof restoreAnswerModel === 'function') showAnswerModel(await restoreAnswerModel()); await pollRunningJobs(); if ($('historyList')) { loadHistory().catch(() => {}); if (!location.hash && currentView() === 'settings') showPlace('ask'); } });
 action('refresh', refresh);
 action('register', async () => { const actor = await call('actor_create', { name: $('actorName').value, entrypoint: $('entrypoint').value }); await refresh(); $('actors').value = actor.id; status(`Registered ${actor.name}`); });
 action('run', async () => { const run = await call('actor_run', { actorId: $('actors').value, input: input(), timeoutSecs: Number($('timeout').value) }); selectedRun = run.id; $('selected').textContent = run.id; $('output').textContent = JSON.stringify(run, null, 2); await refresh(); status(`Started run ${run.id}`); });
@@ -204,5 +235,127 @@ function showEvidence(page) { $('evidenceOutput').textContent = JSON.stringify(p
 action('evidenceRead', async () => showEvidence(await call('evidence_page', { evidenceId: $('evidenceId').value, size: 2000 })));
 action('evidenceNext', async () => { if (!evidenceCursor) return; const page = await call('evidence_cursor', { cursor: evidenceCursor }); showEvidence(page); });
 setInterval(() => { if (connected && document.visibilityState === 'visible') refresh().catch(error => status(error.message, true)); }, 2000);
+
+// ---- Page layout: five places (Ask, History, Library, Tools, Settings). ----
+// Every control keeps its id; the router only shows one place at a time.
+const effortPresets = {
+  quick: { askSearches: 2, askFetches: 4, askDocuments: 1, askPages: 2, askTokens: 600, askDeadline: 120, askResearchDeadline: 40, askDocumentDeadline: 60, askSynthesisDeadline: 45 },
+  normal: { askSearches: 4, askFetches: 8, askDocuments: 2, askPages: 3, askTokens: 800, askDeadline: 180, askResearchDeadline: 60, askDocumentDeadline: 90, askSynthesisDeadline: 45 },
+  thorough: { askSearches: 8, askFetches: 16, askDocuments: 4, askPages: 10, askTokens: 1200, askDeadline: 300, askResearchDeadline: 120, askDocumentDeadline: 150, askSynthesisDeadline: 45 }
+};
+function effortNoteText(name) {
+  const p = effortPresets[name]; if (!p) return 'Custom limits. See Advanced limits.';
+  return `${name[0].toUpperCase()}${name.slice(1)}: up to ${p.askSearches} searches, ${p.askFetches} pages opened, ${p.askDocuments} PDF${p.askDocuments === 1 ? '' : 's'} of ${p.askPages} pages each, ${Math.round(p.askDeadline / 60)} minutes at most.`;
+}
+function currentEffort() { return document.querySelector('input[name="effort"]:checked')?.value; }
+function applyEffort(name) { const preset = effortPresets[name]; if (!preset) return; for (const [id, value] of Object.entries(preset)) $(id).value = value; $('effortNote').textContent = effortNoteText(name); mirrorResearchFields(); }
+// "Only collect sources" runs the research job; its fields follow the Ask fields.
+function mirrorResearchFields() {
+  for (const [from, to] of [['askQuestion', 'researchQuestion'], ['askRequirements', 'researchRequirements'], ['askSeeds', 'researchSeeds'], ['askBrowserUrls', 'researchBrowserUrls'], ['askBrowserRequests', 'researchBrowserRequests'], ['askBrowserBytes', 'researchBrowserBytes'], ['askBrowserResponseBytes', 'researchBrowserResponseBytes'], ['askBrowserDeadline', 'researchBrowserDeadline'], ['askDownloadBytes', 'researchDownloadBytes'], ['askSearches', 'researchSearches'], ['askFetches', 'researchFetches'], ['askResearchDeadline', 'researchDeadline']]) $(to).value = $(from).value;
+}
+function showAnswerModel(route) {
+  const name = route ? (typeof answerModelName === 'function' ? answerModelName(route) : route.modelId) : 'None chosen yet';
+  for (const id of ['answerModelName', 'answerModelInUse']) if ($(id)) $(id).textContent = name;
+}
+const historyKinds = {
+  question: { list: 'ask_list', label: 'Question', title: run => run.question || run.input?.question || 'Question' },
+  sources: { list: 'research_list', label: 'Sources only', title: run => run.question || run.input?.question || 'Collected sources' },
+  pdf: { list: 'document_list', label: 'Read a PDF', title: run => fileName(run.sourceUrl || run.input?.url) || 'PDF' },
+  draft: { list: 'synthesis_list', label: 'Cited answer', title: run => run.question ? `Answer: ${run.question}` : 'Cited answer' },
+  browser: { list: 'browser_list', label: 'Browser page', title: run => run.sourceUrl || run.input?.url || 'Browser page' },
+  actor: { list: 'runs_list', label: 'Actor run', title: run => run.actorName || `Actor run ${run.id.slice(0, 8)}` }
+};
+let historyRows = [], historyBusy = false;
+async function loadHistory() {
+  if (historyBusy) return; historyBusy = true;
+  try {
+    const kinds = Object.entries(historyKinds), replies = await Promise.allSettled(kinds.map(([, kind]) => call(kind.list)));
+    const questions = new Map(); const research = replies[1].status === 'fulfilled' ? replies[1].value : [];
+    for (const run of research) questions.set(run.id, run.question || run.input?.question);
+    const rows = [];
+    replies.forEach((reply, index) => {
+      if (reply.status !== 'fulfilled' || !Array.isArray(reply.value)) return;
+      const [key, kind] = kinds[index];
+      for (const run of reply.value) {
+        const named = key === 'draft' ? { ...run, question: questions.get(run.researchRunId || run.input?.researchRunId) } : run;
+        rows.push({ key, kind: kind.label, id: run.id, title: kind.title(named), when: run.createdAt || run.startedAt, status: run.status, outcome: run.outcome });
+      }
+    });
+    historyRows = rows.sort((a, b) => String(b.when || '').localeCompare(String(a.when || '')));
+    renderHistory(); renderRecent();
+  } finally { historyBusy = false; }
+}
+function historyRow(row) {
+  const div = document.createElement('div'); div.className = 'list-row';
+  const link = document.createElement('a'); link.className = 'title'; link.href = `#open/${row.key}/${encodeURIComponent(row.id)}`; link.textContent = shortText(row.title, 110);
+  const meta = document.createElement('span'); meta.className = 'meta'; meta.textContent = `${row.kind} · ${friendlyTime(row.when)}`;
+  const ids = document.createElement('span'); ids.className = 'ids'; ids.textContent = row.id;
+  div.append(link, meta, statusChip(row.status, row.outcome), ids); return div;
+}
+function renderHistory() {
+  const target = $('historyList'); if (!target) return;
+  const text = $('historySearch').value.trim().toLowerCase(), kind = $('historyKind').value;
+  const shown = historyRows.filter(row => (!kind || row.key === kind) && (!text || `${row.title} ${row.kind} ${row.id}`.toLowerCase().includes(text)));
+  target.classList.toggle('show-ids', $('historyIds').checked);
+  if (!shown.length) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = historyRows.length ? 'Nothing matches.' : 'Nothing yet. Ask a question to start.'; target.replaceChildren(p); }
+  else target.replaceChildren(...shown.slice(0, 200).map(historyRow));
+  $('historyCount').textContent = `Showing ${Math.min(shown.length, 200)} of ${historyRows.length} items.`;
+}
+function renderRecent() {
+  const target = $('recentList'); if (!target) return;
+  const rows = historyRows.filter(row => row.key === 'question' || row.key === 'sources').slice(0, 4);
+  if (!rows.length) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = 'No questions yet.'; target.replaceChildren(p); return; }
+  target.replaceChildren(...rows.map(historyRow));
+}
+// Open one saved job in its own place.
+async function openJob(kind, id) {
+  if (kind === 'question') { await refreshAskWorkflow(); $('askJobs').value = id; await inspectAskWorkflow(); }
+  else if (kind === 'sources' || kind === 'research') { researchSelected = id; await refreshResearch(); }
+  else if (kind === 'pdf') { await refreshDocumentWorkflow(); $('documentJobs').value = id; await inspectDocumentWorkflow(); }
+  else if (kind === 'draft' || kind === 'answer') { await refreshSynthesisWorkflow(); $('synthesisJobs').value = id; $('synthesisInspect').click(); }
+  else if (kind === 'browser') { await browserList(id); $('browserInspect').click(); }
+  else if (kind === 'actor') { selectedRun = id; $('selected').textContent = id; const run = (await call('runs_list')).find(item => item.id === id); $('output').textContent = JSON.stringify(run ?? { id }, null, 2); }
+}
+const openPlaces = { question: 'answer', sources: 'sources', research: 'sources', pdf: 'tools/pdf', draft: 'tools/draft', answer: 'tools/draft', browser: 'tools/browser', actor: 'tools/runs' };
+function currentView() { return document.querySelector('.view:not([hidden])')?.dataset.view; }
+function showPlace(place, target) {
+  const [view, sub] = place.split('/');
+  for (const section of document.querySelectorAll('.view')) section.hidden = section.dataset.view !== view;
+  const section = document.querySelector(`.view[data-view="${view}"]`), panels = [...(section?.querySelectorAll('[data-tool]') ?? [])];
+  if (panels.length) { const chosen = panels.some(panel => panel.dataset.tool === sub) ? sub : panels[0].dataset.tool; for (const panel of panels) panel.hidden = panel.dataset.tool !== chosen; for (const link of section.querySelectorAll('.subnav a')) { if (link.dataset.sub === chosen) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current'); } }
+  const navView = ['answer', 'sources'].includes(view) ? 'ask' : view;
+  for (const link of document.querySelectorAll('nav.main-nav a')) { if (link.dataset.nav === navView) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current'); }
+  if (!navWide.matches) $('navWrap').open = false;
+  if (target) { for (let box = target.closest?.('details'); box; box = box.parentElement?.closest('details')) box.open = true; target.scrollIntoView({ block: 'center' }); } else { window.scrollTo(0, 0); }
+  if (view === 'history' && connected) loadHistory().catch(error => status(error.message, true));
+}
+function route() {
+  const hash = decodeURIComponent(location.hash.slice(1));
+  if (hash.startsWith('open/')) {
+    const [, kind, ...rest] = hash.split('/'), id = rest.join('/'), place = openPlaces[kind] ?? 'history';
+    history.replaceState(null, '', `#${place}`); showPlace(place);
+    if (id) openJob(kind, id).catch(error => status(plainError(error), true));
+    return;
+  }
+  const view = hash.split('/')[0];
+  if (view && document.querySelector(`.view[data-view="${view}"]`)) { showPlace(hash); return; }
+  // A link to one control (for example #modelFamily) opens the place that holds it.
+  const element = hash && $(hash);
+  if (element?.closest?.('.view')) { const section = element.closest('.view'), panel = element.closest('[data-tool]'); showPlace(`${section.dataset.view}${panel ? `/${panel.dataset.tool}` : ''}`, element); return; }
+  showPlace(connected || tokenFromFragment ? 'ask' : 'settings/connection');
+}
+let navWide = { matches: true };
+if (typeof window !== 'undefined' && typeof document.querySelectorAll === 'function' && $('navWrap')) {
+  navWide = window.matchMedia('(min-width: 761px)');
+  const syncNav = () => { $('navWrap').open = navWide.matches; }; syncNav(); navWide.addEventListener('change', syncNav);
+  window.addEventListener('hashchange', route); route();
+  for (const radio of document.querySelectorAll('input[name="effort"]')) radio.addEventListener('change', () => applyEffort(radio.value));
+  applyEffort(currentEffort() || 'normal');
+  $('h-ask').closest('.view').addEventListener('input', event => { if (event.target.id?.startsWith('ask') && event.target.type === 'number' && effortPresets[currentEffort()]?.[event.target.id] !== undefined && String(effortPresets[currentEffort()][event.target.id]) !== event.target.value) $('effortNote').textContent = 'Custom limits. See Advanced limits.'; mirrorResearchFields(); });
+  $('onlySources').addEventListener('change', () => { const only = $('onlySources').checked; $('askStart').hidden = only; $('researchStart').hidden = !only; });
+  for (const id of ['historySearch', 'historyKind', 'historyIds']) $(id).addEventListener(id === 'historySearch' ? 'input' : 'change', renderHistory);
+  $('cron').addEventListener('input', () => { $('cronPlain').textContent = cronPlain($('cron').value); }); $('cronPlain').textContent = cronPlain($('cron').value);
+  setInterval(() => { if (connected && document.visibilityState === 'visible' && ['history', 'ask'].includes(currentView())) loadHistory().catch(() => {}); }, 5000);
+}
 
 if (tokenFromFragment && typeof window !== 'undefined') window.addEventListener('load', () => $('connect').click(), { once: true });

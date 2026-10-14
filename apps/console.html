@@ -1,36 +1,473 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%23152235%22/%3E%3C/svg%3E"><title>Siftwing Actor workbench</title><style>
-body{font:16px system-ui;margin:0;background:#f5f6f8;color:#152235}header{background:#152235;color:white;padding:20px 32px}main{max-width:1100px;margin:auto;padding:24px;width:100%;box-sizing:border-box}section{background:white;padding:20px;margin-bottom:18px;border-radius:8px;border:1px solid #dde2e8;min-width:0;overflow-wrap:anywhere}h1{margin:0}h2{margin-top:0}label{display:block;margin:10px 0}input,select,textarea,button{font:inherit;padding:8px;max-width:100%;box-sizing:border-box}input,textarea,select{border:1px solid #abb7c7;border-radius:4px;width:100%}textarea{min-height:100px;font:14px monospace}button{cursor:pointer;background:#174e79;color:white;border:0;border-radius:4px;margin:6px 5px 6px 0}button:disabled{opacity:.5}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}pre{white-space:pre-wrap;word-break:break-word;font-size:13px;background:#eef2f6;padding:12px;max-height:400px;overflow:auto;max-width:100%;box-sizing:border-box}.note{color:#526079;font-size:14px}#status{white-space:pre-wrap}.error{color:#a02121}#runs{overflow-x:auto;max-width:100%}table{width:100%;min-width:540px;border-collapse:collapse;font-size:14px;overflow-wrap:normal}td,th{text-align:left;padding:8px;border-bottom:1px solid #e2e7ee}@media(max-width:800px){.grid{display:block}}@media(max-width:480px){main{padding:12px}section{padding:14px}header{padding:18px}} button[aria-busy="true"]::before{content:"";display:inline-block;width:.85em;height:.85em;margin-right:.45em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-.1em;animation:feedback-spin .8s linear infinite}@keyframes feedback-spin{to{transform:rotate(360deg)}}.click-result{display:inline-block;margin:0 12px 0 4px;font-size:.9em;font-weight:600}.click-result.done{color:#126b36}.click-result.error{color:#a02121}header{position:sticky;top:0;z-index:20;box-shadow:0 2px 8px #15223533}.m7-bar{display:grid;grid-template-columns:minmax(150px,1fr) minmax(250px,2fr) minmax(150px,1fr);gap:16px;margin-top:12px;padding-top:12px;border-top:1px solid #ffffff55;font-size:14px}.m7-bar strong{display:block;margin-bottom:3px}.m7-bar a{display:inline-block;color:#d9efff;margin:0 12px 4px 0}.m7-bar .error{color:#ffd2d2}@media(max-width:800px){.m7-bar{grid-template-columns:1fr;gap:8px}}.m7-progress{white-space:pre-line;background:#eef5fb;border-left:4px solid #3278a8;padding:10px 12px;margin:6px 0 14px;border-radius:4px;font-size:14px}.m7-progress[data-state="done"]{border-color:#218447;background:#eaf7ef}.m7-progress[data-state="failed"]{border-color:#b52828;background:#fff0f0}.m7-next{outline:4px solid #e5ab20!important;outline-offset:3px;box-shadow:0 0 0 8px #e5ab2044}</style></head><body><header><h1>Siftwing</h1><div>Personal Actor workbench · trusted native execution</div><div class="m7-bar" id="m7Bar"><div><strong>Connection</strong><span id="m7Connection">Not connected</span></div><div><strong>Running now</strong><span id="m7Running">Nothing running</span></div><div><strong>Latest error</strong><span id="m7Error">No errors</span></div></div></header><main>
-<section><h2>Connect</h2><p class="note">Read the API token from your local data directory’s api-token file. Native Actors execute local code with the service user’s permissions. Only register code you trust.</p><label>Local API token<input id="token" type="password" autocomplete="off"></label><button id="connect">Connect</button><button id="refresh">Refresh</button><div id="status" role="status" aria-live="polite">Disconnected</div></section>
-<section><h2>Ask and research</h2><p class="note">One explicit job discovers sources, retains evidence, optionally processes PDFs and drafts a cited answer through your frozen route. Provider usage may apply. Gaps can yield a partial evidence brief without an answer. This workflow never selects or loads a model, falls back or approves OCR.</p><label>Question<textarea id="askQuestion" maxlength="10000" placeholder="What do the primary sources establish?"></textarea></label><label>Explicit retained frozen route ID<input id="askRouteId"></label><button id="askUseRoute">Use current frozen route</button><div class="grid"><label>Requirements · one per line (optional)<textarea id="askRequirements"></textarea></label><label>Seed URLs · one per line (optional)<textarea id="askSeeds"></textarea></label></div><details><summary>Explicit browser sources and budgets</summary><p class="note">Optional: up to four public URLs requiring JavaScript. These become source seeds. Blank means no browser work. Original responses remain separate from rendered text; results stay partial.</p><label>Public URLs to render, one per line<textarea id="askBrowserUrls" rows="2"></textarea></label><div class="grid"><label>Requests per rendered source<input id="askBrowserRequests" type="number" min="1" max="100" value="40"></label><label>Total browser response bytes for this research<input id="askBrowserBytes" type="number" min="1" max="20000000" value="10000000"></label><label>Bytes per response<input id="askBrowserResponseBytes" type="number" min="1" max="2000000" value="2000000"></label><label>Deadline per rendered source, seconds<input id="askBrowserDeadline" type="number" min="1" max="60" value="20"></label></div></details><div class="grid"><label>Download cap per source · bytes<input id="askDownloadBytes" type="number" min="1" max="20000000" value="20000000"></label><label>Search budget<input id="askSearches" type="number" min="1" max="20" value="4"></label><label>Fetch budget<input id="askFetches" type="number" min="1" max="30" value="8"></label><label>Overall deadline seconds<input id="askDeadline" type="number" min="1" max="300" value="180"></label><label>Research deadline seconds<input id="askResearchDeadline" type="number" min="1" max="180" value="60"></label></div><label><input id="askOcr" type="checkbox" style="width:auto"> Explicitly enable bounded CPU PDF extraction/OCR. Unreviewed OCR stays withheld; no automatic review.</label><p class="note">With OCR off, acquired PDFs remain retained and skipped document work is recorded as an omission.</p><div class="grid"><label>Maximum PDF documents<input id="askDocuments" type="number" min="0" max="4" value="2"></label><label>Pages per PDF<input id="askPages" type="number" min="1" max="50" value="3"></label><label>Document deadline seconds<input id="askDocumentDeadline" type="number" min="1" max="150" value="90"></label><label>Requested maximum answer tokens<input id="askTokens" type="number" min="1" max="8192" value="800"></label><label>Synthesis deadline seconds<input id="askSynthesisDeadline" type="number" min="0.001" max="45" step="0.001" value="45"></label></div><p class="note">Subscription CLI token limits are requested but not provider-enforced; inspect invocation limits. Overall deadline also bounds child work.</p><button id="askStart">Ask and research through explicit route</button><label>Retained integrated question job<select id="askJobs"></select></label><button id="askJobsRefresh">List question jobs</button><button id="askInspect">Inspect stages, answer and gaps</button><button id="askCancel">Cancel integrated work</button><button id="askJson">Export question JSON</button><button id="askMarkdown">Export question Markdown</button><div id="askStatus" role="status" aria-live="polite">No integrated question job inspected.</div><pre id="askAnswer"></pre><details><summary>Evidence brief, child runs, citations, source provenance, omissions and receipts</summary><pre id="askReceipt"></pre></details></section>
-<section><h2>Source discovery</h2><p class="note">Search finds listings. Acquire a source to retain its original bytes and available extracted text. Static HTML/text is extracted here; PDFs retain originals for the document job API. CPU OCR and cited synthesis are explicit separate jobs. Use the separate public-page render controls below for explicitly configured browser jobs.</p><label>Search query<input id="searchQuery"></label><label>Category<select id="searchCategory"><option value="general">General web sources</option><option value="entity">Entity reference lookup</option></select></label><button id="sourceSearch">Search sources</button><label>Source URL<input id="sourceUrl" placeholder="https://example.org/document"></label><label>Download cap per source · bytes<input id="sourceDownloadBytes" type="number" min="1" max="20000000" value="20000000"></label><button id="sourceFetch">Acquire source</button><label>Extraction mode<select id="extractMode"><option value="text">Text</option><option value="metadata">Metadata</option><option value="tables">Tables</option><option value="jsonld">JSON-LD</option><option value="schema">Schema fields with retained text</option></select></label><label id="extractSchemaLabel" hidden>Extraction schema · JSON<textarea id="extractSchema" maxlength="16000" placeholder="JSON Schema with type object and properties"></textarea></label><fieldset id="extractModelOptions" hidden><legend>Optional schema completion through your selected AI</legend><label><input id="extractModelCompletion" type="checkbox" style="width:auto"> Complete missing fields using an explicit frozen route · provider usage may apply</label><label>Completion route ID<input id="extractRouteId"></label><div class="grid"><label>Requested output tokens<input id="extractTokens" type="number" min="1" max="8192" value="800"></label><label>Total completion deadline seconds<input id="extractDeadline" type="number" min="1" max="150" value="60"></label></div><label><input id="extractRepair" type="checkbox" style="width:auto" checked> Allow one format or type repair within that deadline · at most two AI calls</label></fieldset><button id="sourceExtract">Extract selected source</button><div id="sourceResults" aria-live="polite">Connect to discover sources.</div><details><summary>Discovery receipts and engine outcomes</summary><pre id="discoveryReceipt"></pre></details></section>
-<section><h2>Research workspace</h2><p class="note">Collect a bounded evidence packet. Requirement matches are candidates for review, not verified factual conclusions.</p><label>Research question<textarea id="researchQuestion" placeholder="What do the primary sources establish?"></textarea></label><label>Requirements — one per line (optional)<textarea id="researchRequirements" placeholder="Find the primary source&#10;Establish publication date"></textarea></label><label>Seed source URLs — one per line (optional)<textarea id="researchSeeds" placeholder="https://example.org/source"></textarea></label><details><summary>Explicit browser sources and budgets</summary><p class="note">Optional: up to four public URLs requiring JavaScript. These become source seeds. Blank means no browser work. Original responses remain separate from rendered text; results stay partial.</p><label>Public URLs to render, one per line<textarea id="researchBrowserUrls" rows="2"></textarea></label><div class="grid"><label>Requests per rendered source<input id="researchBrowserRequests" type="number" min="1" max="100" value="40"></label><label>Total browser response bytes for this research<input id="researchBrowserBytes" type="number" min="1" max="20000000" value="10000000"></label><label>Bytes per response<input id="researchBrowserResponseBytes" type="number" min="1" max="2000000" value="2000000"></label><label>Deadline per rendered source, seconds<input id="researchBrowserDeadline" type="number" min="1" max="60" value="20"></label></div></details><div class="grid"><label>Download cap per source · bytes<input id="researchDownloadBytes" type="number" min="1" max="20000000" value="20000000"></label><label>Search budget<input id="researchSearches" type="number" min="1" max="20" value="6"></label><label>Fetch budget<input id="researchFetches" type="number" min="1" max="30" value="10"></label></div><label>Deadline seconds<input id="researchDeadline" type="number" min="1" max="180" value="120"></label><button id="researchStart">Start research</button><label>Retained research run<select id="researchRuns"></select></label><button id="researchInspect">Inspect research</button><button id="researchPause">Pause research</button><button id="researchResume">Resume research</button><button id="researchCancel">Cancel research</button><div id="researchProgress" role="status" aria-live="polite">No research run selected.</div><div id="m4SynthesisPanel"><h3>Cited answer</h3><p class="note">Create a plain answer of at most 150 words with your saved answer model. Each sentence links to its supporting quote. Claims that fail admission appear below with their reasons.</p><fieldset><legend>Completed PDFs from this research (choose up to four)</legend><div id="m4Documents">No completed PDF jobs for this research.</div></fieldset><button id="m4Synthesize" disabled>Create cited answer</button><button id="m4Cancel" disabled>Cancel answer</button><button id="m4Export" disabled>Export answer JSON</button><div id="m4Progress" role="status" aria-live="polite">Select a finished research run.</div><div id="m4Answer"></div><h4>Withheld claims</h4><div id="m4Withheld">No answer generated yet.</div></div><dialog id="m4PassageDialog"><h3>Retained passage</h3><p id="m4PassageMeta" class="note"></p><pre id="m4PassageText"></pre><button id="m4PassageClose">Close passage</button></dialog><div id="researchPacket"></div><button id="researchJson">Export research JSON</button><button id="researchMarkdown">Export research Markdown</button><label>Save sources as a named collection<input id="collectionName" placeholder="My research sources"></label><button id="researchSaveCollection">Save research sources</button></section>
-<section><h2>Source collections</h2><label>Retained collection<select id="collections"></select></label><button id="collectionInspect">Inspect collection</button><button id="collectionPin">Pin / unpin collection</button><button id="collectionJson">Export collection JSON</button><button id="collectionMarkdown">Export collection Markdown</button><label>Search retained source text<input id="evidenceQuery" placeholder="Search terms"></label><button id="evidenceSearch">Search this collection</button><button id="evidenceSearchAll">Search all retained sources</button><div id="collectionResults">No collection selected.</div></section>
-<section><h2>Models</h2><p class="note">Choose an explicit local resident instance, a hosted API native catalog model, or an explicit subscription CLI executable. Hosted API billing may apply; CLI sign-in and billing are unverified. Claude uses a manually selected exact model and requires an empty native tool roster on every invocation. Codex/Gemini CLI generation remains gated. This panel never loads, unloads, swaps or changes provider defaults.</p>
-<div class="grid"><label>Provider family<select id="modelFamily"><option value="lmstudio">LM Studio</option><option value="ollama">Ollama</option><option value="openai-compatible">OpenAI-compatible OAuth gateway (upstream unknown)</option><option value="openai">OpenAI API (remote billing)</option><option value="anthropic">Anthropic API (remote billing)</option><option value="gemini">Gemini API (remote billing)</option><option value="claude-cli">Claude subscription CLI (qualification required)</option><option value="codex-cli">Codex subscription CLI (generation gated)</option><option value="gemini-cli">Gemini subscription CLI (generation gated)</option></select></label><label>Connection label<input id="modelLabel" maxlength="200" placeholder="My provider"></label></div>
-<label>Subscription CLI absolute executable path<input id="modelExecutable" maxlength="2000" placeholder="C:\path\to\claude.exe" disabled></label>
-<label>Gemini CLI JavaScript entrypoint<input id="modelCliEntry" maxlength="2000" placeholder="C:\path\to\gemini-cli\dist\index.js" disabled></label>
-<label>Provider server origin or gateway /v1 base URL<input id="modelEndpoint" placeholder="http://127.0.0.1:1234"></label><p class="note" id="modelConnectionNote">Local model server origin; secret reference is optional. Hosted origins: https://api.openai.com, https://api.anthropic.com, https://generativelanguage.googleapis.com. Hosted APIs require a server environment secret reference.</p>
-<label>Server environment secret reference — name only, required for hosted APIs and gateway<input id="modelSecretRef" maxlength="100" autocomplete="off" placeholder="LMSTUDIO_API_KEY or OPENAI_API_KEY"></label><button id="modelRegister">Register connection</button><button id="modelConnectionsRefresh">List registered connections</button>
-<label>Registered connection<select id="modelConnections"><option value="">Choose an explicit connection</option></select></label><button id="modelInventoryRefresh">Refresh native inventory</button><p id="modelInventorySummary">No inventory read yet.</p>
-<label>Model from native inventory<select id="modelChoices"></select></label><label>Manual exact Claude model ID — available after file readiness<input id="modelExactId" maxlength="200" placeholder="Exact model ID; no rolling aliases" disabled></label><label>Local exact loaded instance and actual context — unavailable for APIs and subscription CLI<select id="modelInstances"></select></label><label>Native reasoning effort<select id="modelEffort"></select></label><p class="note" id="modelEffortNote">Unknown until native inventory is read. No effort override selected.</p>
-<button id="modelFreeze" disabled>Freeze current route</button><div id="modelStatus" role="status" aria-live="polite">Connect to Siftwing, register or select a provider, then refresh inventory explicitly.</div><details><summary>Native inventory receipt</summary><pre id="modelInventoryReceipt"></pre></details>
-<label>Retained route ID<input id="modelRouteId"></label><button id="modelRouteRead">Inspect retained route</button><pre id="modelRouteReceipt">No route frozen.</pre>
-<label>Optional small prompt for the frozen route<textarea id="modelPrompt" maxlength="2000" placeholder="Runs only when you press Generate. Hosted API billing may apply."></textarea></label><label>Requested maximum output tokens<input id="modelMaxTokens" type="number" min="1" max="256" value="64"></label><p class="note">Subscription CLI does not enforce this token limit. Separate output byte and deadline limits apply; inspect the invocation receipt.</p><button id="modelGenerate" disabled>Generate using frozen route</button><pre id="modelText"></pre><button id="modelReceiptsRefresh">Inspect retained invocation receipts</button><pre id="modelInvocationReceipt"></pre></section>
-<div class="grid"><section><h2>Register Actor</h2><label>Name<input id="actorName" value="personal-collector"></label><label>Entrypoint beneath Actor root<input id="entrypoint" value="collector.mjs"></label><button id="register">Register</button><label>Actor<select id="actors"></select></label><label>Actor input (JSON)<textarea id="input">{}</textarea></label><label>Timeout seconds<input id="timeout" type="number" min="0.05" value="30" step="0.05"></label><button id="run">Run Actor</button><label>Saved Task name<input id="taskName" value="Collection task"></label><button id="saveTask">Save Task</button></section>
-<section><h2>Schedules</h2><label>Saved Task<select id="tasks"></select></label><button id="runTask">Run Task now</button><label>Schedule name<input id="scheduleName" value="Collection schedule"></label><label>Cron expression<input id="cron" value="*/5 * * * *"></label><label>Timezone<input id="timezone" value="UTC"></label><button id="createSchedule">Create schedule</button><div id="schedules"></div><h2>Webhooks</h2><p class="note">Explicitly configured outbound delivery; inspect each delivery result below.</p><label>Receiver URL<input id="webhookUrl" placeholder="http://127.0.0.1:8080/events"></label><button id="createWebhook">Create webhook for selected Actor</button><button id="deliveries">Inspect deliveries</button><pre id="webhookOutput"></pre></section></div>
-<section><h2>Run history</h2><div id="runs"></div><h3>Selected run</h3><div id="selected"></div><button id="abort">Abort selected run</button><button id="dataset">Dataset</button><button id="records">Records</button><button id="logs">Logs</button><pre id="output">Select a run to inspect its persistent results.</pre></section>
-<section><h2>Retained evidence</h2><p class="note">Evidence-bearing Actors attach evidenceIds to their run. Arbitrary Actor rows remain datasets. Retained passages are source material; storing them does not establish factual support.</p><label>Evidence ID<input id="evidenceId" placeholder="E..."></label><button id="evidenceRead">Read evidence</button><button id="evidenceNext" disabled>Next passage</button><pre id="evidenceOutput"></pre></section>
-<section><h2>Retained PDF jobs</h2><p class="note">Acquire a public PDF as retained evidence first. This explicit action runs bounded CPU extraction/OCR; it does not select or load a research model. Every page remains in the ledger, including gaps. Use the review panel below for uncertain OCR.</p><label>Retained PDF evidence ID<input id="documentEvidenceId"></label><button id="documentUseEvidence">Use selected retained evidence</button><div class="grid"><label>Page budget<input id="documentMaxPages" type="number" min="1" max="500" value="500"></label><label>CPU deadline seconds<input id="documentTimeout" type="number" min="1" max="600" placeholder="600 by default"></label></div><label><input id="documentOcr" type="checkbox" checked style="width:auto"> Use CPU OCR</label><button id="documentStart">Start PDF extraction and OCR</button><label>Retained document job<select id="documentJobs"></select></label><button id="documentJobsRefresh">List document jobs</button><button id="documentInspect">Inspect document progress and ledger</button><button id="documentCancel">Cancel document job</button><div id="documentJobStatus" role="status" aria-live="polite">No document job inspected.</div><div id="documentPages"></div><dialog id="documentViewDialog"><button id="documentViewClose">Close page</button><p id="documentViewMeta"></p><pre id="documentViewText"></pre><img id="documentViewImage" style="max-width:100%;height:auto" alt="Retained PDF page"></dialog><details><summary>Document result, all-page ledger and receipts</summary><pre id="documentJobReceipt"></pre></details></section><section><h2>Stronger OCR variants</h2><p class="note">Explicit optional HTTP routes only. Paddle requires the full layout-parsing pipeline, not a direct VLM chat endpoint. Chandra uses its configured /v1 image endpoint and requires an operator-retained acceptance reference. Registration does not accept terms, probe services or load models. Availability, native identity and physical GPU path remain unverified.</p><details><summary>Register an explicit stronger OCR route</summary><div class="grid"><label>Engine<select id="strongerEngine"><option value="paddle">Paddle full layout pipeline</option><option value="chandra">Chandra image VLM</option></select></label><label>Exact configured model ID<input id="strongerModelId" maxlength="300"></label></div><label>HTTP endpoint base — Chandra includes /v1<input id="strongerEndpoint" maxlength="2000" placeholder="http://127.0.0.1:9001"></label><label>Shared coordinator resource key — actual GPU identity unverified<input id="strongerResource" maxlength="100" placeholder="local-gpu"></label><label>Server secret reference name (optional)<input id="strongerSecretRef" maxlength="100" autocomplete="off"></label><label>Operator-retained license acceptance reference — required to dispatch Chandra<input id="strongerAcceptanceRef" maxlength="500"></label><button id="strongerRegister">Register explicit OCR route</button></details><label>Retained stronger route<select id="strongerRoutes"><option value="">Choose an explicit retained OCR route</option></select></label><details><summary>Retain an existing OCR engine attempt receipt</summary><p class="note">Import a local JSON receipt explicitly. This records historical evidence only; it never runs OCR, installs an engine, selects a route or proves current availability. Unknown machine identity and attempt time remain unknown. Raw logs stay out of health and monitoring output.</p><div class="grid"><label>Engine<select id="ocrQualificationEngine"><option value="paddle">PaddleOCR-VL</option><option value="chandra">Chandra</option></select></label><label>Attempt transport<select id="ocrQualificationTransport"><option value="native">Native</option><option value="http">HTTP</option></select></label><label>Exact declared model ID<input id="ocrQualificationModel" maxlength="300"></label></div><label>Existing JSON receipt<input id="ocrQualificationFile" type="file" accept=".json,application/json"></label><div class="grid"><label>Attempt RSS cap (bytes)<input id="ocrQualificationRss" type="number" min="0"></label><label>Attempt available-memory reserve (bytes)<input id="ocrQualificationReserve" type="number" min="0"></label><label>Attempt timeout (milliseconds)<input id="ocrQualificationTimeout" type="number" min="1" max="3600000"></label></div><button id="ocrQualificationImport">Record historical receipt</button></details><button id="ocrQualificationRefresh">List retained engine attempts</button><div id="ocrQualificationStatus" role="status" aria-live="polite">No engine attempt history inspected.</div><pre id="ocrQualificationHistory"></pre><button id="strongerRoutesRefresh">List stronger OCR routes</button><details><summary>Route readiness and unknown capabilities</summary><pre id="strongerRouteReceipt"></pre></details><label>Completed baseline document — list PDF jobs above<select id="strongerBaseline"><option value="">Choose a completed baseline document</option></select></label><label>Explicit pages — 1–4 distinct numbers separated by commas<input id="strongerPages" placeholder="1, 2"></label><div class="grid"><label>Overall deadline seconds<input id="strongerDeadline" type="number" min="1" max="150" value="90"></label><label>Requested output tokens per page<input id="strongerTokens" type="number" min="1" max="8192" value="2048"></label></div><button id="strongerStart" disabled>Run stronger OCR on selected pages</button><label>Retained stronger job<select id="strongerJobs"><option value="">Choose a retained stronger job</option></select></label><button id="strongerJobsRefresh">List stronger jobs</button><button id="strongerInspect">Inspect stronger output and gaps</button><button id="strongerCancel">Cancel stronger request</button><button id="strongerUseReview">Use selected stronger job for review</button><div id="strongerStatus" role="status" aria-live="polite">No stronger work selected. Baseline text and reviews remain unchanged; unreviewed variants cannot contribute facts.</div><details><summary>Retained native output, page/source hashes and receipts</summary><pre id="strongerReceipt"></pre></details></section><section><h2>Review retained OCR</h2><p class="note">Inspect a completed document job's original page image beside its selected exact OCR range. Verify only after visual comparison of every name, date, money amount, vote and table cell in the selected range. Review records caller attestation, not semantic support, confidence certification or repaired OCR.</p><label>Review source<select id="documentReviewMode"><option value="baseline">Baseline document OCR</option><option value="stronger">Separate stronger OCR variant</option></select></label><div class="grid"><label>Completed baseline or stronger run ID<input id="documentReviewRun"></label><label>Page<input id="documentReviewPage" type="number" min="1" max="500" value="1"></label></div><button id="documentReviewInspect">Inspect retained page</button><div class="grid"><div><img id="documentPageImage" style="max-width:100%;height:auto" alt="Retained page image appears after inspection"></div><div><label>OCR passage context<select id="documentOcrPassages"></select></label><pre id="documentOcrText"></pre><div class="grid"><label>Absolute start offset<input id="documentRangeStart" type="number" min="0" max="4000000"></label><label>Absolute end offset<input id="documentRangeEnd" type="number" min="1" max="4000000"></label></div><p class="note">Select at most 12,000 exact OCR characters. Baseline offsets use canonical document text; stronger offsets start at 0 within the selected variant page. Unreviewed ranges stay withheld; do not repair text.</p><pre id="documentOcrSelection"></pre></div></div><div class="grid"><label>Reviewer name or agent identity<input id="documentReviewer" maxlength="200"></label><label>Reviewer kind — declare accurately<select id="documentReviewerKind"><option value="human">Human reviewer</option><option value="agent">Agent reviewer</option></select></label></div><label>Decision<select id="documentReviewDecision"><option value="uncertain">Uncertain — withhold passage</option><option value="rejected">Rejected — withhold passage</option><option value="verified-exact">Verified exact transcription of selected range</option></select></label><label><input id="documentCriticalChecked" type="checkbox" style="width:auto"> I compared all names, dates, money, votes and table cells in this selected exact range against the retained page image.</label><label>Review notes (optional)<textarea id="documentReviewNotes" maxlength="2000"></textarea></label><button id="documentReviewSubmit" disabled>Record explicit passage review</button><div id="documentReviewStatus" role="status" aria-live="polite">Inspect a retained page before reviewing.</div><details><summary>Retained page and hash linkage</summary><pre id="documentPageReceipt"></pre></details><pre id="documentReviewReceipt"></pre></section><section><h2>Cited evidence draft</h2><p class="note">Uses an existing completed research packet and your explicit retained frozen model route. Attach only completed document jobs whose originals belong to that research packet. Unreviewed OCR stays withheld. Generation may consume provider usage; this panel never chooses a model, loads one or falls back.</p><div class="grid"><label>Completed research run ID<input id="synthesisResearchId"></label><label>Retained frozen route ID<input id="synthesisRouteId"></label></div><button id="synthesisUseSelection">Use current research and frozen route</button><label>Optional completed document jobs — select up to four (Ctrl/Cmd click for multiple)<select id="synthesisDocuments" multiple size="4"></select></label><p class="note">List document jobs above to populate completed selections. Partial documents preserve their gaps.</p><label>Optional stronger variants — select up to four (Ctrl/Cmd click for multiple)<select id="synthesisEnhancements" multiple size="4"></select></label><p class="note">List stronger jobs above to populate completed variants. Only current hash-bound reviewed spans can enter a cited draft; no automatic review. Variants remain PARTIAL and native coordinate accuracy is unverified.</p><div class="grid"><label>Requested maximum tokens<input id="synthesisMaxTokens" type="number" min="1" max="8192" value="1800"></label><label>Provider deadline seconds<input id="synthesisTimeout" type="number" min="1" max="300" value="60"></label></div><button id="synthesisStart">Start cited draft through explicit route</button><label>Retained synthesis job<select id="synthesisJobs"></select></label><button id="synthesisJobsRefresh">List cited drafts</button><button id="synthesisInspect">Inspect cited answer, gaps and receipts</button><button id="synthesisCancel">Cancel synthesis job</button><div id="synthesisStatus" role="status" aria-live="polite">No synthesis job inspected.</div><pre id="synthesisOutput"></pre><details><summary>Citations, page provenance, omissions and invocation receipt</summary><pre id="synthesisReceipt"></pre></details></section><section><h2>Assess cited claims</h2>
-<p class="note">Choose a retained draft, the exact source passages to review, and claims to assess. Assessment makes one explicit AI call through your frozen route and may consume provider usage. A model judgment remains partial and does not certify truth.</p>
-<label>Retained cited draft<select id="supportDrafts"><option value="">Choose a draft</option></select></label><button id="supportDraftsRefresh">List cited drafts for assessment</button><button id="supportDraftInspect">Inspect selected draft</button>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%2317212E%22/%3E%3C/svg%3E"><title>Siftwing</title><style>
+:root{--ink:#17212E;--ground:#EEF1F0;--sheet:#FFFFFF;--rule:#D3D9DC;--muted:#4A5866;--primary:#1D5C8A;--primary-hover:#174C73;--hl:#F2C94C;--mark:#F7DE8A;--done-bg:#E1F0E6;--done:#1E5B37;--work-bg:#E1ECF6;--work:#174C73;--attn-bg:#FBEFC8;--attn:#6B4A00;--fail-bg:#F8E0DE;--fail:#8E1F1B;--wait-bg:#E6E9EC;--wait:#3A4754;--ui:"Public Sans","Segoe UI",system-ui,-apple-system,sans-serif;--serif:"Source Serif 4",Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}html{scroll-padding-top:72px}
+body{margin:0;font:16px/1.5 var(--ui);background:var(--ground);color:var(--ink)}
+a{color:var(--primary)}a:hover{color:var(--primary-hover)}
+.skip{position:absolute;left:8px;top:-60px;z-index:50;background:var(--sheet);padding:10px 14px;border-radius:6px}.skip:focus{top:8px}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+/* Top bar: connection, what is running, latest error. */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:18px;min-height:56px;padding:8px 20px;background:var(--ink);color:#fff;font-size:14px;flex-wrap:wrap}
+.brand{color:#fff;font-weight:700;font-size:19px;text-decoration:none;margin-right:6px}.brand:hover{color:#fff}
+.bar-item{display:flex;align-items:center;gap:7px;min-width:0}
+.dot{width:10px;height:10px;border-radius:50%;background:#C9A227;flex:none}body[data-connected="yes"] .dot{background:#4CC17A}body[data-connected="no"] .dot{background:#E5675F}
+#m7Running{color:#fff}#m7Running a{color:#CFE6FA;margin-right:12px}#m7Running a:hover{color:#fff}
+.bar-error{margin-left:auto;color:#D6DEE6}#m7Error.error{color:#FFD2CF;font-weight:600}
+/* Shell: left menu plus content. */
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:calc(100vh - 56px)}
+.navwrap{background:var(--sheet);border-right:1px solid var(--rule)}
+.navwrap>summary{display:none}
+nav.main-nav{position:sticky;top:56px;display:flex;flex-direction:column;gap:2px;padding:16px 10px}
+nav.main-nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:6px;color:var(--ink);text-decoration:none;font-weight:600}
+nav.main-nav a:hover{background:var(--ground)}nav.main-nav a[aria-current="page"]{background:var(--work-bg);color:var(--work)}
+main{padding:24px 28px 48px;min-width:0;max-width:1120px}
+main:focus{outline:none}
+h1{font-size:26px;margin:0 0 16px}h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:16px 0 8px}
+.panel{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:20px;margin-bottom:18px;min-width:0;overflow-wrap:anywhere}
+.lead{color:var(--muted);margin:-8px 0 16px}
+.hint,.note{display:block;color:var(--muted);font-size:14px;font-weight:400}
+label{display:block;margin:0 0 14px;font-weight:600}label .hint{margin-top:2px}
+input,select,textarea{display:block;width:100%;margin-top:6px;min-height:44px;padding:9px 11px;font:inherit;font-weight:400;color:var(--ink);background:#fff;border:1px solid #9AA6B2;border-radius:6px}
+textarea{min-height:88px;resize:vertical}select[multiple]{min-height:120px}
+input[type=checkbox],input[type=radio]{display:inline-block;width:20px;height:20px;min-height:0;margin:0 8px 0 0;vertical-align:-4px;accent-color:var(--primary)}
+input[type=file]{padding:9px}
+.check{font-weight:400;min-height:44px;padding:10px 0 0 28px;text-indent:-28px}.check>*{text-indent:0}
+.check .hint{display:inline;margin-left:6px}
+.big textarea{font-size:18px;min-height:96px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+fieldset{border:1px solid var(--rule);border-radius:8px;padding:12px 16px;margin:0 0 14px;min-width:0}legend{font-weight:600;padding:0 4px}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;margin:4px 8px 4px 0;border-radius:6px;border:1px solid var(--primary);background:#fff;color:var(--primary);cursor:pointer}
+button:hover{background:#F2F6FA}button.primary{background:var(--primary);color:#fff}button.primary:hover{background:var(--primary-hover)}
+button.danger{color:var(--fail);border-color:#C9A3A0}button.danger:hover{background:#FCF1F0}
+button:disabled{opacity:.45;cursor:not-allowed}
+button[aria-busy="true"]::before{content:"";display:inline-block;width:.85em;height:.85em;margin-right:.45em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-.1em;animation:feedback-spin .8s linear infinite}@keyframes feedback-spin{to{transform:rotate(360deg)}}
+.click-result{display:inline-block;margin:0 12px 0 2px;font-size:14px;font-weight:600}.click-result.done{color:var(--done)}.click-result.error{color:var(--fail)}
+.actions{display:flex;flex-wrap:wrap;align-items:center;margin-top:6px}
+details{margin:0 0 14px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--primary)}
+details.about>summary{font-weight:400;font-size:14px;min-height:32px}details.about p{color:var(--muted);font-size:14px;margin:4px 0 8px}
+details.adv{border-top:1px solid var(--rule);padding-top:4px}
+pre{white-space:pre-wrap;word-break:break-word;font-size:13px;background:#F3F5F7;border:1px solid var(--rule);border-radius:6px;padding:12px;max-height:360px;overflow:auto;margin:8px 0}
+pre:empty{display:none}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--rule);vertical-align:top}th{color:var(--muted);font-weight:600}
+.tablewrap{overflow-x:auto}
+#status{white-space:pre-wrap}.error{color:var(--fail)}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;background:var(--wait-bg);color:var(--wait)}
+.chip.done{background:var(--done-bg);color:var(--done)}.chip.working{background:var(--work-bg);color:var(--work)}.chip.attention{background:var(--attn-bg);color:var(--attn)}.chip.failed{background:var(--fail-bg);color:var(--fail)}
+.effort{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.effort legend{width:100%}
+.seg{display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0 14px;border:1px solid #9AA6B2;border-radius:6px;font-weight:600;cursor:pointer}
+.seg:has(input:checked){border-color:var(--primary);background:var(--work-bg);color:var(--work)}
+.modelline{margin:6px 0 10px}
+.jobbar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 8px}.jobbar label{flex:1 1 280px;margin-bottom:4px}
+.steps{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.steps li{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;font-size:14px}.steps li strong{display:block;font-size:15px}
+.steps li[data-state="done"]{border-color:#9CC9AC}.steps li[data-state="working"]{border-color:var(--primary);box-shadow:0 0 0 2px var(--work-bg)}
+.answer-text{font-family:var(--serif);font-size:19px;line-height:1.6}.answer-text p{margin:0 0 12px}
+.m4-citation{min-height:30px;min-width:30px;padding:0 8px;margin:0 2px;font-size:13px;vertical-align:2px;border-radius:999px;background:var(--attn-bg);border-color:#D8B54A;color:var(--attn)}
+.m4-citation:hover{background:var(--mark)}
+.cite-meta{font-family:var(--ui);font-size:13px;color:var(--muted)}
+mark{background:var(--mark);padding:0 1px}
+dialog{border:1px solid var(--rule);border-radius:8px;padding:20px;max-width:min(900px,94vw);width:100%}dialog::backdrop{background:#17212E66}
+dialog pre,#m4PassageText{font-family:var(--serif);font-size:16px;background:#fff}
+article{border-top:1px solid var(--rule);padding:12px 0}article h3{margin:0 0 4px}article:first-child{border-top:0}
+.list-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:10px 0;border-top:1px solid var(--rule)}.list-row:first-child{border-top:0}
+.list-row .title{flex:1 1 320px;font-weight:600}.list-row .meta{color:var(--muted);font-size:14px}
+.ids{display:none;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--muted)}.show-ids .ids{display:block}
+.subnav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.subnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:6px;background:var(--sheet);text-decoration:none;color:var(--ink);font-weight:600;font-size:15px}
+.subnav a[aria-current="page"]{border-color:var(--primary);background:var(--work-bg);color:var(--work)}
+.m7-progress{white-space:pre-line;background:#F1F6FB;border-left:4px solid var(--primary);padding:10px 12px;margin:8px 0 14px;border-radius:6px;font-size:14px}
+.m7-progress[data-state="done"]{border-color:#2E8B57;background:var(--done-bg)}.m7-progress[data-state="failed"]{border-color:var(--fail);background:var(--fail-bg)}
+.m7-next{outline:4px solid var(--hl)!important;outline-offset:3px;box-shadow:0 0 0 8px #F2C94C44}
+/* A progress box shows only after its job starts, and never under a hidden button. */
+.m7-progress[data-state="waiting"],[hidden]+.m7-progress,[hidden]+.click-result+.m7-progress{display:none}
+.panel>details>summary{display:flex;align-items:center;min-height:44px;cursor:pointer}.panel>details>summary h2{margin:0 0 0 6px}
+.panel>details+details{border-top:1px solid var(--rule);margin-top:12px;padding-top:12px}
+@media(max-width:760px){
+ .topbar{gap:6px 12px;padding:8px 14px}.bar-error{margin-left:0;width:100%}
+ .shell{display:block}.navwrap{border-right:0;border-bottom:1px solid var(--rule)}
+ .navwrap>summary{display:flex;padding:0 16px;min-height:48px;color:var(--ink)}
+ nav.main-nav{position:static;flex-direction:row;flex-wrap:wrap;padding:0 10px 10px}nav.main-nav a{flex:1 1 40%}
+ main{padding:16px 16px 40px}.panel{padding:16px}
+ .grid,.grid3{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}
+ h1{font-size:23px}.answer-text{font-size:18px}
+}
+</style></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar" id="m7Bar">
+<a class="brand" href="#ask">Siftwing</a>
+<div class="bar-item"><span class="dot" aria-hidden="true"></span><span id="m7Connection">Not connected</span></div>
+<div class="bar-item"><span id="m7Running">Nothing running</span></div>
+<div class="bar-item bar-error"><span class="hint" style="color:inherit">Latest error:</span> <span id="m7Error">No errors</span></div>
+</header>
+<div class="shell">
+<details class="navwrap" id="navWrap" open><summary>Menu</summary>
+<nav class="main-nav" aria-label="Main"><a href="#ask" data-nav="ask">Ask</a><a href="#history" data-nav="history">History</a><a href="#library" data-nav="library">Library</a><a href="#tools" data-nav="tools">Tools</a><a href="#settings" data-nav="settings">Settings</a></nav>
+</details>
+<main id="main" tabindex="-1">
+
+<!-- ===================== ASK (home) ===================== -->
+<section class="view" data-view="ask" aria-labelledby="h-ask">
+<h1 id="h-ask">Ask</h1>
+<div class="panel">
+<label class="big">What do you want to find out?<textarea id="askQuestion" maxlength="10000" placeholder="For example: How many building permits did Longmont issue in 2025?"></textarea></label>
+<div class="grid">
+<label>Start from these links<span class="hint">Optional. One web address per line.</span><textarea id="askSeeds" rows="3"></textarea></label>
+<label>The answer must cover<span class="hint">Optional. One point per line.</span><textarea id="askRequirements" rows="3"></textarea></label>
+</div>
+<fieldset class="effort"><legend>How hard to look</legend>
+<label class="seg"><input type="radio" name="effort" value="quick"> Quick</label>
+<label class="seg"><input type="radio" name="effort" value="normal" checked> Normal</label>
+<label class="seg"><input type="radio" name="effort" value="thorough"> Thorough</label>
+<span class="hint" id="effortNote" style="width:100%"></span>
+</fieldset>
+<label class="check"><input id="askOcr" type="checkbox"> Read scanned pages too <span class="hint">(slower; text on scanned pages is held back from answers until you check it)</span></label>
+<label class="check"><input id="onlySources" type="checkbox"> Only collect sources. Do not write an answer.</label>
+<p class="modelline">Answer model: <strong id="answerModelName">None chosen yet</strong> · <a href="#settings/model">Change</a> <span class="hint">Your provider may charge for this.</span></p>
+<details class="adv"><summary>Advanced limits</summary>
+<div class="grid grid3">
+<label>Searches<input id="askSearches" type="number" min="1" max="20" value="4"></label>
+<label>Pages to open<input id="askFetches" type="number" min="1" max="30" value="8"></label>
+<label>Largest download, bytes<input id="askDownloadBytes" type="number" min="1" max="20000000" value="20000000"></label>
+<label>PDFs to read<input id="askDocuments" type="number" min="0" max="4" value="2"></label>
+<label>Pages per PDF<input id="askPages" type="number" min="1" max="50" value="3"></label>
+<label>Answer length, tokens<input id="askTokens" type="number" min="1" max="8192" value="800"></label>
+<label>Whole job, seconds<input id="askDeadline" type="number" min="1" max="300" value="180"></label>
+<label>Finding sources, seconds<input id="askResearchDeadline" type="number" min="1" max="180" value="60"></label>
+<label>Reading PDFs, seconds<input id="askDocumentDeadline" type="number" min="1" max="150" value="90"></label>
+<label>Writing answer, seconds<input id="askSynthesisDeadline" type="number" min="0.001" max="45" step="0.001" value="45"></label>
+</div>
+<h3>Pages that need a browser to show</h3>
+<label>Up to 4 addresses, one per line<span class="hint">Leave empty for none. These pages are opened in a browser and become starting links. The original responses are kept apart from the shown text.</span><textarea id="askBrowserUrls" rows="2"></textarea></label>
+<div class="grid">
+<label>Requests per page<input id="askBrowserRequests" type="number" min="1" max="100" value="40"></label>
+<label>Browser total, bytes<input id="askBrowserBytes" type="number" min="1" max="20000000" value="10000000"></label>
+<label>Per response, bytes<input id="askBrowserResponseBytes" type="number" min="1" max="2000000" value="2000000"></label>
+<label>Per page, seconds<input id="askBrowserDeadline" type="number" min="1" max="60" value="20"></label>
+</div>
+<p class="hint">Some command-line model subscriptions do not enforce the answer length. The whole-job limit also stops the steps inside it.</p>
+<h3>Use a different model for this job</h3>
+<label>Saved model ID for this job only<span class="hint">Leave empty to use your saved answer model.</span><input id="askRouteId"></label>
+<div class="actions"><button id="askUseRoute">Fill in my saved answer model</button></div>
+</details>
+<details class="about"><summary>About this job</summary><p>One job finds sources, saves them, reads PDFs if you allow it, and writes a cited answer with your saved answer model. Your provider may charge for this. If something is missing, you get the sources and a list of what could not be done instead of an answer. Siftwing never picks, loads or swaps a model and never approves scanned text by itself. With "Read scanned pages too" off, PDFs are still saved, and the skipped reading is listed.</p></details>
+<div class="actions"><button id="askStart" class="primary">Find the answer</button><button id="researchStart" class="primary" hidden>Collect sources</button></div>
+</div>
+<!-- The "Only collect sources" job keeps its own fields. They follow the fields above. -->
+<div hidden id="researchMirror">
+<textarea id="researchQuestion"></textarea><textarea id="researchRequirements"></textarea><textarea id="researchSeeds"></textarea>
+<textarea id="researchBrowserUrls"></textarea><input id="researchBrowserRequests" type="number" value="40"><input id="researchBrowserBytes" type="number" value="10000000"><input id="researchBrowserResponseBytes" type="number" value="2000000"><input id="researchBrowserDeadline" type="number" value="20">
+<input id="researchDownloadBytes" type="number" value="20000000"><input id="researchSearches" type="number" value="6"><input id="researchFetches" type="number" value="10"><input id="researchDeadline" type="number" value="120">
+</div>
+<div class="panel"><h2>Recent questions</h2><div id="recentList"><p class="hint">Connect to see your recent questions.</p></div><p><a href="#history">See all history</a></p></div>
+</section>
+
+<!-- ===================== ANSWER (question job) ===================== -->
+<section class="view" data-view="answer" aria-labelledby="h-answer" hidden>
+<h1 id="h-answer">Answer</h1>
+<div class="panel jobbar">
+<label>Question<select id="askJobs"></select></label>
+<button id="askInspect">Show</button><button id="askJobsRefresh">Refresh list</button><button id="askCancel" class="danger">Cancel</button>
+</div>
+<p id="askStatus" role="status" aria-live="polite">No question chosen yet.</p>
+<ol class="steps" id="askSteps" aria-label="Steps"></ol>
+<div class="panel"><h2 id="askQuestionTitle">Answer</h2>
+<div id="askClaims" class="answer-text"></div>
+<pre id="askAnswer"></pre>
+<p class="hint">Each number opens the exact quote on its page. Siftwing only keeps a sentence when a quote supports it.</p>
+<div class="actions"><button id="askMarkdown">Export Markdown</button><button id="askJson">Export JSON</button></div>
+</div>
+<div class="grid">
+<div class="panel"><h2>Left out of the answer</h2><div id="askWithheld"><p class="hint">Nothing yet.</p></div></div>
+<div class="panel"><h2>What Siftwing could not do</h2><div id="askGaps"><p class="hint">Nothing yet.</p></div></div>
+</div>
+<div class="panel"><h2>Sources</h2><p class="hint">Original files are kept on this computer.</p><div id="askSources"><p class="hint">Sources appear when the job is done.</p></div></div>
+<details class="panel"><summary>Details for checking the work</summary><p class="hint">Job and step records, answer model and route, limits used, every citation with its page and character range, source history, omissions and receipts.</p><pre id="askReceipt"></pre></details>
+</section>
+
+<!-- ===================== SOURCES (collect-only research run) ===================== -->
+<section class="view" data-view="sources" aria-labelledby="h-sources" hidden>
+<h1 id="h-sources">Collected sources</h1>
+<div class="panel jobbar">
+<label>Research<select id="researchRuns"></select></label>
+<button id="researchInspect">Show</button><button id="researchPause">Pause</button><button id="researchResume">Resume</button><button id="researchCancel" class="danger">Cancel</button>
+</div>
+<p id="researchProgress" role="status" aria-live="polite">No research chosen yet.</p>
+<div class="panel" id="m4SynthesisPanel"><h2>Write an answer from these sources</h2>
+<p class="hint">A plain answer of at most 150 words, written with your saved answer model. Each sentence links to its supporting quote. Sentences that fail the check are listed under "Left out of the answer".</p>
+<fieldset><legend>Read PDFs to use (up to four)</legend><div id="m4Documents">No read PDFs for this research yet.</div></fieldset>
+<div class="actions"><button id="m4Synthesize" class="primary" disabled>Write answer</button><button id="m4Cancel" class="danger" disabled>Cancel answer</button><button id="m4Export" disabled>Export answer JSON</button></div>
+<div id="m4Progress" role="status" aria-live="polite">Choose a finished research.</div>
+<div id="m4Answer" class="answer-text"></div>
+<h3>Left out of the answer</h3><div id="m4Withheld">No answer written yet.</div>
+</div>
+<div class="panel"><h2>Sources</h2><div id="researchPacket"></div>
+<div class="actions"><button id="researchJson">Export research JSON</button><button id="researchMarkdown">Export research Markdown</button></div>
+<label>Save these sources to the Library as<input id="collectionName" placeholder="My research sources"></label>
+<div class="actions"><button id="researchSaveCollection">Save sources</button></div>
+<details class="about"><summary>About collected sources</summary><p>Siftwing collects a limited set of sources. A match with "The answer must cover" is a candidate to check, not a proven fact.</p></details>
+</div>
+</section>
+
+<!-- ===================== HISTORY ===================== -->
+<section class="view" data-view="history" aria-labelledby="h-history" hidden>
+<h1 id="h-history">History</h1>
+<p class="lead">Everything Siftwing has done on this computer. Open any item to see its result.</p>
+<div class="panel">
+<div class="grid grid3">
+<label>Search history<input id="historySearch" type="search"></label>
+<label>Kind<select id="historyKind"><option value="">Everything</option><option value="question">Questions</option><option value="sources">Sources only</option><option value="pdf">Read a PDF</option><option value="draft">Cited answers and drafts</option><option value="browser">Browser pages</option><option value="actor">Actor runs</option></select></label>
+<label class="check"><input id="historyIds" type="checkbox"> Show job IDs</label>
+</div>
+<div id="historyList" aria-live="polite"><p class="hint">Connect to see history.</p></div>
+<p id="historyCount" class="hint"></p>
+</div>
+</section>
+
+<!-- ===================== LIBRARY ===================== -->
+<section class="view" data-view="library" aria-labelledby="h-library" hidden>
+<h1 id="h-library">Library</h1>
+<p class="lead">Sources Siftwing has saved, with their original files. Group them into collections and search their text.</p>
+<div class="panel"><h2>Collections</h2>
+<label>Collection<select id="collections"></select></label>
+<div class="actions"><button id="collectionInspect">Show</button><button id="collectionPin">Pin or unpin</button><button id="collectionMarkdown">Export Markdown</button><button id="collectionJson">Export JSON</button></div>
+<label>Search saved text<input id="evidenceQuery" placeholder="Words to find"></label>
+<div class="actions"><button id="evidenceSearch">Search this collection</button><button id="evidenceSearchAll">Search all saved sources</button></div>
+<div id="collectionResults">No collection chosen.</div>
+</div>
+<div class="panel"><h2>Add sources</h2><p class="hint">Find sources on the web, or save one page from its address. Siftwing keeps the original file and its text.</p>
+<div class="grid">
+<div><h3>Search the web</h3>
+<label>Search for<input id="searchQuery"></label>
+<label>Kind of search<select id="searchCategory"><option value="general">General web sources</option><option value="entity">Look up an organization or person</option></select></label>
+<div class="actions"><button id="sourceSearch" class="primary">Search</button></div></div>
+<div><h3>Save a page from its address</h3>
+<label>Web address<input id="sourceUrl" placeholder="https://example.org/document"></label>
+<label>Largest download, bytes<input id="sourceDownloadBytes" type="number" min="1" max="20000000" value="20000000"></label>
+<div class="actions"><button id="sourceFetch">Save page</button></div>
+<p class="hint">For pages that need a browser to show, use <a href="#tools/browser">Tools, Open a page in a browser</a>.</p></div>
+</div>
+<div id="sourceResults" aria-live="polite">Connect to find sources.</div>
+<details><summary>Search records and engine results</summary><pre id="discoveryReceipt"></pre></details>
+<details class="about"><summary>About adding sources</summary><p>Search only finds listings. Save a source to keep its original file and its text. Web pages are read here. PDFs are kept for Tools, Read a PDF. Reading scanned pages and writing answers are separate jobs.</p></details>
+</div>
+<div class="panel"><details id="libExtract"><summary><h2 class="inline">Pull data out of a saved source</h2></summary><p class="hint">Uses the source you saved or opened last.</p>
+<label>What to pull out<select id="extractMode"><option value="text">Plain text</option><option value="metadata">Page details (title, date, author)</option><option value="tables">Tables</option><option value="jsonld">Structured data in the page</option><option value="schema">Fill in my form</option></select></label>
+<label id="extractSchemaLabel" hidden>Your form, as a JSON schema<textarea id="extractSchema" maxlength="16000" placeholder="JSON Schema with type object and properties"></textarea></label>
+<fieldset id="extractModelOptions" hidden><legend>Let the answer model fill in missing fields</legend>
+<label class="check"><input id="extractModelCompletion" type="checkbox"> Fill missing fields with the answer model <span class="hint">(your provider may charge)</span></label>
+<label>Model ID<span class="hint">Leave empty to use your saved answer model.</span><input id="extractRouteId"></label>
+<div class="grid"><label>Reply length, tokens<input id="extractTokens" type="number" min="1" max="8192" value="800"></label><label>Time limit, seconds<input id="extractDeadline" type="number" min="1" max="150" value="60"></label></div>
+<label class="check"><input id="extractRepair" type="checkbox" checked> If the reply has the wrong format, ask once more to fix it <span class="hint">(at most two model calls)</span></label>
+</fieldset>
+<div class="actions"><button id="sourceExtract">Pull data out</button></div>
+</details>
+<details id="libPassage"><summary><h2 class="inline">Open a saved passage by its ID</h2></summary><p class="hint">Most people reach passages from the numbered citations instead.</p>
+<label>Passage ID<input id="evidenceId" placeholder="E..."></label>
+<div class="actions"><button id="evidenceRead">Open passage</button><button id="evidenceNext" disabled>Next passage</button></div>
+<pre id="evidenceOutput"></pre>
+<details class="about"><summary>About saved passages</summary><p>Actors that collect evidence attach passage IDs to their run. Other Actor rows stay as data. A saved passage is source material; keeping it does not prove a fact.</p></details>
+</details>
+</div>
+</section>
+
+<!-- ===================== TOOLS ===================== -->
+<section class="view" data-view="tools" aria-labelledby="h-tools" hidden>
+<h1 id="h-tools">Tools</h1>
+<nav class="subnav" aria-label="Tools"><a href="#tools/pdf" data-sub="pdf">Read a PDF</a><a href="#tools/review" data-sub="review">Check scanned text</a><a href="#tools/stronger" data-sub="stronger">Stronger reading</a><a href="#tools/draft" data-sub="draft">Write a cited draft</a><a href="#tools/claims" data-sub="claims">Check claims</a><a href="#tools/browser" data-sub="browser">Open a page in a browser</a><a href="#tools/actors" data-sub="actors">Actors</a><a href="#tools/schedules" data-sub="schedules">Tasks and schedules</a><a href="#tools/webhooks" data-sub="webhooks">Webhooks</a><a href="#tools/runs" data-sub="runs">Actor runs</a></nav>
+
+<div class="panel" data-tool="pdf"><h2>Read a PDF</h2>
+<p class="hint">Reads the text layer of a saved PDF. Scanned pages are read too when you turn that on. Every page is listed, including pages that could not be read.</p>
+<label>Saved PDF (passage ID)<input id="documentEvidenceId"></label>
+<div class="actions"><button id="documentUseEvidence">Use the source I opened last</button></div>
+<label class="check"><input id="documentOcr" type="checkbox" checked> Read scanned pages too</label>
+<details><summary>Limits</summary><div class="grid"><label>Most pages<input id="documentMaxPages" type="number" min="1" max="500" value="500"></label><label>Time limit, seconds<input id="documentTimeout" type="number" min="1" max="600" placeholder="600 by default"></label></div></details>
+<div class="actions"><button id="documentStart" class="primary">Read PDF</button></div>
+<div class="jobbar"><label>Other PDF jobs<select id="documentJobs"></select></label><button id="documentInspect">Show</button><button id="documentJobsRefresh">Refresh list</button><button id="documentCancel" class="danger">Cancel</button></div>
+<div id="documentJobStatus" role="status" aria-live="polite">No PDF job chosen.</div>
+<div id="documentPages" class="tablewrap"></div>
+<details><summary>All-page record and receipts</summary><pre id="documentJobReceipt"></pre></details>
+<details class="about"><summary>About reading PDFs</summary><p>Save a public PDF first. This job reads it on this computer's processor; it does not choose or load a model. Every page stays in the page list, including gaps. Use Check scanned text for pages that need a person to check them.</p></details>
+</div>
+
+<div class="panel" data-tool="review"><h2>Check scanned text</h2>
+<p class="hint">Compare the page picture with the text Siftwing read from it. Text from a scanned page stays out of answers until someone marks it as exact.</p>
+<div class="grid grid3"><label>Text from<select id="documentReviewMode"><option value="baseline">Standard reading</option><option value="stronger">Stronger reading</option></select></label><label>Job ID<input id="documentReviewRun"></label><label>Page<input id="documentReviewPage" type="number" min="1" max="500" value="1"></label></div>
+<div class="actions"><button id="documentReviewInspect">Show page</button></div>
+<div class="grid"><div><img id="documentPageImage" style="max-width:100%;height:auto;border:1px solid var(--rule);border-radius:6px" alt="The page picture appears here"></div><div><label>Text section<select id="documentOcrPassages"></select></label><pre id="documentOcrText"></pre><div class="grid"><label>From character<input id="documentRangeStart" type="number" min="0" max="4000000"></label><label>To character<input id="documentRangeEnd" type="number" min="1" max="4000000"></label></div><p class="hint">Select up to 12,000 characters. Standard reading counts characters across the whole document; stronger reading starts at 0 on each page. Do not fix the text here; mark it as exact or not.</p><pre id="documentOcrSelection"></pre></div></div>
+<div class="grid"><label>Your name<input id="documentReviewer" maxlength="200"></label><label>You are<select id="documentReviewerKind"><option value="human">A person</option><option value="agent">An AI agent</option></select></label></div>
+<label>Decision<select id="documentReviewDecision"><option value="uncertain">Not sure; keep it out of answers</option><option value="rejected">Wrong; keep it out of answers</option><option value="verified-exact">Exact; the text matches the page</option></select></label>
+<label class="check"><input id="documentCriticalChecked" type="checkbox"> I compared every name, date, amount, vote and table cell in the selected text with the page picture.</label>
+<label>Notes (optional)<textarea id="documentReviewNotes" maxlength="2000"></textarea></label>
+<div class="actions"><button id="documentReviewSubmit" class="primary" disabled>Save decision</button></div>
+<div id="documentReviewStatus" role="status" aria-live="polite">Show a page before you check it.</div>
+<details><summary>Page and file fingerprints</summary><pre id="documentPageReceipt"></pre></details><pre id="documentReviewReceipt"></pre>
+<details class="about"><summary>About checking</summary><p>A decision records what you say you compared. It does not prove the meaning of the text, and it does not repair the text.</p></details>
+</div>
+
+<div class="panel" data-tool="stronger"><h2>Stronger reading for hard pages</h2>
+<p class="hint">Run a second reading engine on up to 4 pages that the standard reading got wrong. Its text is kept apart and stays out of answers until checked.</p>
+<label>Engine<select id="strongerRoutes"><option value="">Choose an engine</option></select></label>
+<div class="actions"><button id="strongerRoutesRefresh">Refresh engine list</button><a href="#settings/engines">Set up engines</a></div>
+<details><summary>Engine readiness and unknowns</summary><pre id="strongerRouteReceipt"></pre></details>
+<label>PDF already read<select id="strongerBaseline"><option value="">Choose a PDF job that is done</option></select></label>
+<label>Pages<span class="hint">1 to 4 page numbers, separated by commas.</span><input id="strongerPages" placeholder="1, 2"></label>
+<details><summary>Limits</summary><div class="grid"><label>Time limit, seconds<input id="strongerDeadline" type="number" min="1" max="150" value="90"></label><label>Reply length per page, tokens<input id="strongerTokens" type="number" min="1" max="8192" value="2048"></label></div></details>
+<div class="actions"><button id="strongerStart" class="primary" disabled>Read pages again</button></div>
+<div class="jobbar"><label>Other jobs<select id="strongerJobs"><option value="">Choose a job</option></select></label><button id="strongerInspect">Show</button><button id="strongerJobsRefresh">Refresh list</button><button id="strongerCancel" class="danger">Cancel</button><button id="strongerUseReview">Check this text</button></div>
+<div id="strongerStatus" role="status" aria-live="polite">No stronger reading chosen. Standard text and checks stay as they are; unchecked text cannot be used in answers.</div>
+<details><summary>Engine output, fingerprints and receipts</summary><pre id="strongerReceipt"></pre></details>
+<details class="about"><summary>About stronger reading</summary><p>Only engines you add yourself, over HTTP. Paddle needs its full layout pipeline. Chandra uses its /v1 image address and needs a license acceptance note. Adding an engine does not accept terms, test the server or load a model. Availability, the real model and the GPU used are not checked.</p></details>
+</div>
+
+<div class="panel" data-tool="draft"><h2>Write a cited draft from earlier research</h2>
+<p class="hint">Use sources you already collected. Only checked text from scanned pages can be quoted.</p>
+<div class="grid"><label>Research ID<input id="synthesisResearchId"></label><label>Model ID<input id="synthesisRouteId"></label></div>
+<div class="actions"><button id="synthesisUseSelection">Use the open research and my saved answer model</button></div>
+<label>PDFs to include (up to 4)<span class="hint">Hold Ctrl to choose more than one. The list fills from Read a PDF.</span><select id="synthesisDocuments" multiple size="4"></select></label>
+<label>Stronger readings to include (up to 4)<span class="hint">Only checked text can be quoted.</span><select id="synthesisEnhancements" multiple size="4"></select></label>
+<details><summary>Limits</summary><div class="grid"><label>Draft length, tokens<input id="synthesisMaxTokens" type="number" min="1" max="8192" value="1800"></label><label>Time limit, seconds<input id="synthesisTimeout" type="number" min="1" max="300" value="60"></label></div></details>
+<div class="actions"><button id="synthesisStart" class="primary">Write draft</button><span class="hint">Your provider may charge for this.</span></div>
+<div class="jobbar"><label>Drafts<select id="synthesisJobs"></select></label><button id="synthesisInspect">Show</button><button id="synthesisJobsRefresh">Refresh list</button><button id="synthesisCancel" class="danger">Cancel</button></div>
+<div id="synthesisStatus" role="status" aria-live="polite">No draft chosen.</div>
+<pre id="synthesisOutput"></pre>
+<details><summary>Citations, pages, omissions and usage record</summary><pre id="synthesisReceipt"></pre></details>
+</div>
+
+<div class="panel" data-tool="claims"><h2>Check claims against sources</h2>
+<p class="hint">Ask the model, once, whether chosen passages support chosen claims. The result is a model's opinion, not proof.</p>
+<label>Draft<select id="supportDrafts"><option value="">Choose a draft</option></select></label>
+<div class="actions"><button id="supportDraftsRefresh">Refresh list</button><button id="supportDraftInspect">Show draft</button></div>
 <details><summary>Original draft and citations</summary><pre id="supportDraftReceipt"></pre></details>
-<div class="grid"><label>Reviewed source passages · select explicitly<select id="supportPassages" multiple size="4"></select></label><label>Claims to assess · select explicitly<select id="supportClaims" multiple size="4"></select></label></div>
-<label>Describe the reviewed scope<input id="supportScopeLabel" maxlength="1000"></label><label>Retained frozen route ID<input id="supportRouteId"></label><button id="supportUseRoute">Use current frozen route</button>
-<div class="grid"><label>Requested assessment tokens<input id="supportMaxTokens" type="number" min="1" max="8192" value="4096"></label><label>Assessment deadline seconds<input id="supportTimeout" type="number" min="1" max="150" value="45"></label></div>
-<button id="supportStart" disabled>Assess selected claims · one AI call</button>
-<label>Retained assessments · select explicitly<select id="supportAssessments" multiple size="4"></select></label><button id="supportAssessmentsRefresh">List retained assessments</button><button id="supportInspect">Inspect selected assessment</button><button id="supportCancel">Cancel selected assessment</button>
-<button id="supportAnswer" disabled>Read assessed answer offline · no new AI call</button><div id="supportStatus" role="status" aria-live="polite">No draft or assessment selected.</div><pre id="supportAnswerOutput"></pre>
-<details><summary>Assessment judgments and reviewed scope</summary><pre id="supportAssessmentReceipt"></pre></details><details><summary>Admitted candidates, withheld claims and reasons</summary><pre id="supportAdmissionReceipt"></pre></details></section>
-<section><h2>Render a public page</h2><p class="note">Starts an owned browser through guarded public requests. Original responses and rendered text are retained separately; results remain partial. Configure the browser executable on the server before starting.</p><label>Public page URL<input id="browserUrl" type="url" placeholder="https://..."></label><div class="grid"><label>Deadline seconds<input id="browserTimeout" type="number" min="1" max="60" value="20"></label><label>Maximum intercepted requests<input id="browserRequests" type="number" min="1" max="100" value="40"></label><label>Total response bytes<input id="browserBytes" type="number" min="1" max="20000000" value="10000000"></label></div><button id="browserCatalog">Inspect browser configuration</button><button id="browserStart">Start browser render</button><label>Retained browser jobs<select id="browserJobs"></select></label><button id="browserRefresh">List browser jobs</button><button id="browserInspect">Inspect job and retained evidence</button><button id="browserCancel">Cancel selected browser job</button><pre id="browserOutput"></pre></section>
-<section><h2>Program and agent access</h2><p class="note">HTTP: /v1 · MCP Streamable HTTP: /mcp/stream · MCP stateless: /mcp/stateless. All calls require bearer authentication. The CLI and MCP adapters use the same operations as this console.</p><a href="/v1/tools" id="catalog">View operation catalog</a><pre id="catalogOutput"></pre></section>
-</main><script src="/console.js"></script><script src="/research-console.js"></script><script src="/model-console.js"></script><script src="/document-console.js"></script><script src="/support-console.js"></script><script src="/browser-console.js"></script></body></html>
+<div class="grid"><label>Passages<select id="supportPassages" multiple size="4"></select></label><label>Claims<select id="supportClaims" multiple size="4"></select></label></div>
+<label>What did you check?<input id="supportScopeLabel" maxlength="1000"></label>
+<details><summary>Model and limits</summary><label>Model ID<input id="supportRouteId"></label><div class="actions"><button id="supportUseRoute">Fill in my saved answer model</button></div><div class="grid"><label>Reply length, tokens<input id="supportMaxTokens" type="number" min="1" max="8192" value="4096"></label><label>Time limit, seconds<input id="supportTimeout" type="number" min="1" max="150" value="45"></label></div></details>
+<div class="actions"><button id="supportStart" class="primary" disabled>Check claims</button><span class="hint">One model call.</span></div>
+<div class="jobbar"><label>Earlier checks<select id="supportAssessments" multiple size="3"></select></label><button id="supportInspect">Show</button><button id="supportAssessmentsRefresh">Refresh list</button><button id="supportCancel" class="danger">Cancel</button></div>
+<div class="actions"><button id="supportAnswer" disabled>Read checked answer</button><span class="hint">No new model call.</span></div>
+<div id="supportStatus" role="status" aria-live="polite">No draft or check chosen.</div>
+<pre id="supportAnswerOutput"></pre>
+<details><summary>Judgments and what was checked</summary><pre id="supportAssessmentReceipt"></pre></details><details><summary>Kept and left-out claims, with reasons</summary><pre id="supportAdmissionReceipt"></pre></details>
+</div>
+
+<div class="panel" data-tool="browser"><h2>Open a page in a browser</h2>
+<p class="hint">For public pages that only show their content after scripts run. Siftwing keeps the original responses and the shown text apart.</p>
+<label>Page address<input id="browserUrl" type="url" placeholder="https://..."></label>
+<details><summary>Limits</summary><div class="grid grid3"><label>Time limit, seconds<input id="browserTimeout" type="number" min="1" max="60" value="20"></label><label>Most requests<input id="browserRequests" type="number" min="1" max="100" value="40"></label><label>Total download, bytes<input id="browserBytes" type="number" min="1" max="20000000" value="10000000"></label></div></details>
+<div class="actions"><button id="browserStart" class="primary">Open page</button><button id="browserCatalog">Check browser setup</button></div>
+<div class="jobbar"><label>Earlier pages<select id="browserJobs"></select></label><button id="browserInspect">Show</button><button id="browserRefresh">Refresh list</button><button id="browserCancel" class="danger">Cancel</button></div>
+<pre id="browserOutput"></pre>
+<details class="about"><summary>About the browser</summary><p>Siftwing starts its own browser and only makes guarded public requests. Results stay partial. Set the browser program on the server before you start.</p></details>
+</div>
+
+<div class="panel" data-tool="actors"><h2>Actors</h2>
+<p class="hint">Your own collector programs. They run on this computer with your permissions, so add only code you trust.</p>
+<div class="grid"><label>Name<input id="actorName" value="personal-collector"></label><label>Program file<input id="entrypoint" value="collector.mjs"></label></div>
+<div class="actions"><button id="register">Add Actor</button></div>
+<label>Actor<select id="actors"></select></label>
+<label>Actor input (JSON)<textarea id="input">{}</textarea></label>
+<label>Time limit, seconds<input id="timeout" type="number" min="0.05" value="30" step="0.05"></label>
+<div class="actions"><button id="run" class="primary">Run Actor</button></div>
+<label>Save these settings as a task named<input id="taskName" value="Collection task"></label>
+<div class="actions"><button id="saveTask">Save task</button></div>
+</div>
+
+<div class="panel" data-tool="schedules"><h2>Tasks and schedules</h2>
+<p class="hint">Run a saved task now, or on a repeat.</p>
+<label>Saved task<select id="tasks"></select></label>
+<div class="actions"><button id="runTask">Run now</button></div>
+<div class="grid grid3"><label>Schedule name<input id="scheduleName" value="Collection schedule"></label><label>Repeat (cron)<input id="cron" value="*/5 * * * *"><span class="hint" id="cronPlain"></span></label><label>Time zone<input id="timezone" value="UTC"></label></div>
+<div class="actions"><button id="createSchedule" class="primary">Create schedule</button></div>
+<div id="schedules"></div>
+</div>
+
+<div class="panel" data-tool="webhooks"><h2>Webhooks</h2>
+<p class="hint">Send a message to another program when the Actor chosen in Tools, Actors finishes. Each delivery result is kept.</p>
+<label>Receiver address<input id="webhookUrl" placeholder="http://127.0.0.1:8080/events"></label>
+<div class="actions"><button id="createWebhook" class="primary">Add webhook</button><button id="deliveries">See deliveries</button></div>
+<pre id="webhookOutput"></pre>
+</div>
+
+<div class="panel" data-tool="runs"><h2>Actor runs</h2>
+<p class="hint">Results are kept after each run.</p>
+<div id="runs" class="tablewrap"></div>
+<h3>Chosen run</h3><div id="selected" class="hint">None</div>
+<div class="actions"><button id="dataset">Data</button><button id="records">Records</button><button id="logs">Logs</button><button id="abort" class="danger">Stop run</button></div>
+<pre id="output">Choose a run to see its saved results.</pre>
+</div>
+</section>
+
+<!-- ===================== SETTINGS ===================== -->
+<section class="view" data-view="settings" aria-labelledby="h-settings" hidden>
+<h1 id="h-settings">Settings</h1>
+<nav class="subnav" aria-label="Settings"><a href="#settings/model" data-sub="model">Answer model</a><a href="#settings/engines" data-sub="engines">Reading engines</a><a href="#settings/connection" data-sub="connection">Connection</a><a href="#settings/programs" data-sub="programs">Programs and agents</a></nav>
+
+<div class="panel" data-tool="model"><h2>Answer model</h2>
+<p class="hint">The model Siftwing uses to write answers, drafts and claim checks. Siftwing never picks, loads or swaps a model by itself.</p>
+<p><strong>In use:</strong> <span id="answerModelInUse">None chosen yet</span></p>
+<h3>1. Choose a connection</h3>
+<label>Connection<select id="modelConnections"><option value="">Choose a connection</option></select></label>
+<div class="actions"><button id="modelConnectionsRefresh">Refresh list</button></div>
+<details><summary>Add a connection</summary>
+<div class="grid"><label>Provider<select id="modelFamily"><option value="lmstudio">LM Studio (this computer; answers not yet proven)</option><option value="ollama">Ollama (this computer; answers not yet proven)</option><option value="openai-compatible">OpenAI-compatible gateway</option><option value="openai">OpenAI API (billed by OpenAI; not tested)</option><option value="anthropic">Anthropic API (billed by Anthropic; not tested)</option><option value="gemini">Gemini API (billed by Google; not tested)</option><option value="claude-cli">Claude subscription app (needs a check first)</option><option value="codex-cli">Codex subscription app (not yet available)</option><option value="gemini-cli">Gemini subscription app (not yet available)</option></select></label><label>Name for this connection<input id="modelLabel" maxlength="200" placeholder="My provider"></label></div>
+<label>Server address<span class="hint">For hosted APIs, use the address in the note below. For a gateway, use its /v1 address.</span><input id="modelEndpoint" placeholder="http://127.0.0.1:1234"></label><p class="hint" id="modelConnectionNote">Local model server address; the key name is optional. Hosted addresses: https://api.openai.com, https://api.anthropic.com, https://generativelanguage.googleapis.com. Hosted APIs need a key name.</p>
+<label>Name of the key on this computer<span class="hint">The environment variable name only, never the key itself. Needed for hosted APIs and gateways.</span><input id="modelSecretRef" maxlength="100" autocomplete="off" placeholder="OPENAI_API_KEY"></label>
+<label>Program location<span class="hint">Subscription apps only.</span><input id="modelExecutable" maxlength="2000" placeholder="C:\path\to\claude.exe" disabled></label>
+<label>Gemini app start file<span class="hint">Gemini subscription app only.</span><input id="modelCliEntry" maxlength="2000" placeholder="C:\path\to\gemini-cli\dist\index.js" disabled></label>
+<div class="actions"><button id="modelRegister">Add connection</button></div>
+</details>
+<h3>2. Choose the model</h3>
+<div class="actions"><button id="modelInventoryRefresh">Check available models</button></div>
+<p id="modelInventorySummary" class="hint">Not checked yet.</p>
+<div class="grid"><label>Model<select id="modelChoices"></select></label><label>Loaded copy and context size<span class="hint">Local models only.</span><select id="modelInstances"></select></label><label>Effort<select id="modelEffort"></select></label><label>Exact Claude model name<span class="hint">Claude subscription app only. No short names like "latest".</span><input id="modelExactId" maxlength="200" placeholder="Exact model name" disabled></label></div>
+<p class="hint" id="modelEffortNote">Unknown until the models are checked. No effort change chosen.</p>
+<h3>3. Save it</h3>
+<div class="actions"><button id="modelFreeze" class="primary" disabled>Use this model for answers</button></div>
+<div id="modelStatus" role="status" aria-live="polite">Connect, choose or add a connection, then check available models.</div>
+<details><summary>What the provider reported</summary><pre id="modelInventoryReceipt"></pre></details>
+<details><summary>Test the model</summary><label>A short message<textarea id="modelPrompt" maxlength="2000" placeholder="Runs only when you press Send test. Your provider may charge for this."></textarea></label><label>Reply length, tokens<input id="modelMaxTokens" type="number" min="1" max="256" value="64"></label><p class="hint">Subscription apps do not enforce the reply length; Siftwing still limits size and time.</p><div class="actions"><button id="modelGenerate" disabled>Send test</button></div><pre id="modelText"></pre></details>
+<details><summary>Usage records</summary><div class="actions"><button id="modelReceiptsRefresh">Show usage records</button></div><pre id="modelInvocationReceipt"></pre></details>
+<details><summary>Look up an earlier saved model by its ID</summary><label>Saved model ID<input id="modelRouteId"></label><div class="actions"><button id="modelRouteRead">Look up</button></div><pre id="modelRouteReceipt">No model saved in this window yet.</pre></details>
+<details class="about"><summary>About answer models</summary><p>Choose a local model that is already loaded, a hosted API model from the provider's own list, or a subscription app program. Hosted APIs may charge you. Subscription app sign-in and billing are not checked. Claude uses an exact model name you type and must run with no tools. Codex and Gemini subscription apps cannot write answers yet. This page never loads, unloads or swaps a model and never changes a provider's defaults.</p></details>
+</div>
+
+<div class="panel" data-tool="engines"><h2>Reading engines for hard pages</h2>
+<p class="hint">Optional engines that run on another server. Used by Tools, Stronger reading. Adding one does not test it, load a model or accept its license.</p>
+<details><summary>Add an engine</summary>
+<div class="grid"><label>Engine<select id="strongerEngine"><option value="paddle">Paddle (full layout reading)</option><option value="chandra">Chandra (page picture model)</option></select></label><label>Exact model name<input id="strongerModelId" maxlength="300"></label></div>
+<label>Server address<span class="hint">For Chandra, include /v1.</span><input id="strongerEndpoint" maxlength="2000" placeholder="http://127.0.0.1:9001"></label>
+<label>Shared GPU name<span class="hint">So two jobs do not use one GPU at once. The real GPU is not checked.</span><input id="strongerResource" maxlength="100" placeholder="local-gpu"></label>
+<label>Name of the key on this computer (optional)<input id="strongerSecretRef" maxlength="100" autocomplete="off"></label>
+<label>License acceptance note<span class="hint">Required before Chandra can run.</span><input id="strongerAcceptanceRef" maxlength="500"></label>
+<div class="actions"><button id="strongerRegister" class="primary">Add engine</button></div>
+</details>
+<h3>Past engine attempts</h3>
+<p class="hint">Record the result file from an earlier engine test. This keeps the history only; it does not run or install anything. The computer and time of the attempt stay unknown.</p>
+<details><summary>Record an attempt</summary>
+<div class="grid grid3"><label>Engine<select id="ocrQualificationEngine"><option value="paddle">PaddleOCR-VL</option><option value="chandra">Chandra</option></select></label><label>How it ran<select id="ocrQualificationTransport"><option value="native">On this computer</option><option value="http">Over HTTP</option></select></label><label>Exact model name<input id="ocrQualificationModel" maxlength="300"></label></div>
+<label>Result file (.json)<input id="ocrQualificationFile" type="file" accept=".json,application/json"></label>
+<div class="grid grid3"><label>Memory limit, bytes<input id="ocrQualificationRss" type="number" min="0"></label><label>Memory kept free, bytes<input id="ocrQualificationReserve" type="number" min="0"></label><label>Time limit, ms<input id="ocrQualificationTimeout" type="number" min="1" max="3600000"></label></div>
+<div class="actions"><button id="ocrQualificationImport">Record attempt</button></div>
+</details>
+<div class="actions"><button id="ocrQualificationRefresh">Show past attempts</button></div>
+<div id="ocrQualificationStatus" role="status" aria-live="polite">Past attempts not shown yet.</div>
+<pre id="ocrQualificationHistory"></pre>
+</div>
+
+<div class="panel" data-tool="connection"><h2>Connection</h2>
+<p class="hint">Siftwing connects by itself. Enter the access key only if the connection fails. The key is in the api-token file in your Siftwing data folder.</p>
+<label>Access key<input id="token" type="password" autocomplete="off"></label>
+<div class="actions"><button id="connect" class="primary">Connect</button><button id="refresh">Refresh everything</button></div>
+<div id="status" role="status" aria-live="polite">Not connected</div>
+<details class="about"><summary>About Actors and safety</summary><p>Actors run local code with your own permissions. Add only code you trust.</p></details>
+</div>
+
+<div class="panel" data-tool="programs"><h2>Programs and agents</h2>
+<p class="hint">Other programs can use every feature on these pages. All calls need the access key. The command line and MCP use the same operations as this page.</p>
+<table><tr><th>Web API</th><td>/v1</td></tr><tr><th>MCP, streaming</th><td>/mcp/stream</td></tr><tr><th>MCP, single call</th><td>/mcp/stateless</td></tr></table>
+<p><a href="/v1/tools" id="catalog">See all operations</a></p><pre id="catalogOutput"></pre>
+</div>
+</section>
+</main>
+</div>
+<dialog id="m4PassageDialog" aria-labelledby="m4PassageTitle"><h2 id="m4PassageTitle">Source</h2><p id="m4PassageMeta" class="hint"></p><pre id="m4PassageText"></pre><div class="actions"><button id="m4PassageClose">Close</button></div></dialog>
+<dialog id="documentViewDialog" aria-label="PDF page"><div class="actions"><button id="documentViewClose">Close page</button></div><p id="documentViewMeta" class="hint"></p><pre id="documentViewText"></pre><img id="documentViewImage" style="max-width:100%;height:auto" alt="PDF page"></dialog>
+<script src="/console.js"></script><script src="/research-console.js"></script><script src="/model-console.js"></script><script src="/document-console.js"></script><script src="/support-console.js"></script><script src="/browser-console.js"></script></body></html>

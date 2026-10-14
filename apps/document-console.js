@@ -78,7 +78,7 @@ let documentWatching=false,documentInspectBusy=false;
 function workflowAction(id, statusId, fn) {
   action(id, async () => { if (!connected) throw new Error('Connect to Siftwing first'); try { await fn(); } catch (error) { $(statusId).textContent = `Operation failed: ${error.message}`; throw error; } });
 }
-function workflowOption(run) { const option = document.createElement('option'); option.value = run.id; option.textContent = `${run.id} · ${run.status} · outcome ${run.outcome ?? 'pending'}`; return option; }
+function workflowOption(run) { const option = document.createElement('option'); option.value = run.id; const name = run.question || run.input?.question || (run.sourceUrl || run.input?.url ? fileName(run.sourceUrl || run.input?.url) : `Job ${run.id.slice(0, 8)}`); option.textContent = `${shortText(name, 70)} · ${friendlyTime(run.createdAt || run.startedAt)} · ${plainStatus(run.status, run.outcome).label}`; option.title = run.id; return option; }
 async function refreshDocumentWorkflow() {
   const prior = $('documentJobs').value, selected = new Set([...$('synthesisDocuments').children].filter(option => option.selected).map(option => option.value));
   documentWorkflowJobs = await call('document_list');
@@ -185,10 +185,31 @@ async function inspectAskWorkflow() {
     askWatching = ['READY', 'RUNNING'].includes(run.status);
     progressFromRun('askStart',run,typeof result?.answer==='string'&&result.answer?result.answer:result?.error?.message||'');
     if(!askWatching&&progressStates.get('askStart')?.runId===run.id&&!progressStates.get('askStart')?.terminalNotified)progressSet('askStart',{next:run.status==='SUCCEEDED'?'Done':'Check the error and try again.',terminalNotified:true});
-    $('askAnswer').textContent = typeof result?.answer === 'string' ? result.answer : 'No confirmed cited answer available. Read the evidence brief and gaps below.';
     $('askReceipt').textContent = JSON.stringify({ run, result, invocationReceipt }, null, 2);
-    $('askStatus').textContent = `${run.status} · stage ${run.progress?.stage ?? 'unknown'} · outcome ${result?.status ?? run.outcome ?? 'pending'} · ${result?.gaps?.length ?? run.gaps?.length ?? 0} workflow gaps. Semantic support remains unverified. Citations, omitted ranges and child receipts are retained below.`;
+    await renderAskResult(run, result);
   } finally { askInspectBusy = false; }
+}
+// Plain view of one question job: steps, cited answer, left-out sentences, gaps, sources.
+const askStepList = [['research', 'Find sources'], ['documents', 'Read PDFs'], ['synthesis', 'Write the answer'], ['finished', 'Done']];
+const askGapWords = { DOCUMENT_PARTIAL: 'A PDF was only partly read, because of the page limit.', OCR_DISABLED: 'Scanned pages were not read, because "Read scanned pages too" was off.', NO_ELIGIBLE_PASSAGES: 'No quote in the sources could support an answer.', SYNTHESIS_FAILED: 'The answer model could not write an answer.' };
+let askRenderedSources = null;
+async function renderAskResult(run, result) {
+  const running = ['READY', 'RUNNING'].includes(run.status), stage = run.progress?.stage;
+  const reached = running ? Math.max(0, askStepList.findIndex(([key]) => key === stage)) : askStepList.length;
+  const notes = { research: result?.packet?.evidenceIds ? `${result.packet.evidenceIds.length} sources saved` : '', documents: result?.documents ? `${result.documents.length} PDF${result.documents.length === 1 ? '' : 's'} read` : '', synthesis: result?.claims ? `${result.claims.length} sentence${result.claims.length === 1 ? '' : 's'}, all cited` : '' };
+  $('askSteps').replaceChildren(...askStepList.map(([key, label], index) => { const li = document.createElement('li'), strong = document.createElement('strong'), state = index < reached || !running && run.status === 'SUCCEEDED' ? 'done' : index === reached && running ? 'working' : 'waiting'; li.dataset.state = state; strong.textContent = label; li.append(strong, document.createTextNode(state === 'working' ? `${plainStage(stage, run.progress)} · ${elapsedClock(run.startedAt || run.createdAt)}` : notes[key] || (state === 'done' ? 'Done' : 'Waiting'))); return li; }));
+  $('askQuestionTitle').textContent = shortText(run.question || run.input?.question || 'Answer', 200);
+  const took = !running && run.finishedAt && run.startedAt ? ` · took ${Math.round((Date.parse(run.finishedAt) - Date.parse(run.startedAt)) / 1000)} s` : '';
+  $('askStatus').replaceChildren(statusChip(run.status, result?.status ?? run.outcome), document.createTextNode(` Asked ${friendlyTime(run.createdAt)}${took}${running ? '. You can leave this page; the job keeps running.' : ''}`));
+  if (running || !result) { $('askClaims').replaceChildren(); $('askAnswer').textContent = running ? '' : 'No answer was kept.'; return; }
+  if (result.claims?.length) { $('askClaims').replaceChildren(citedClaims(result, text => { $('askStatus').textContent = text; }, `ask-${run.id}`)); $('askAnswer').textContent = ''; }
+  else { $('askClaims').replaceChildren(); $('askAnswer').textContent = typeof result.answer === 'string' && result.answer ? result.answer : 'No answer could be written from the sources. See "What Siftwing could not do".'; }
+  $('askWithheld').replaceChildren(leftOutClaims(result));
+  const gaps = document.createElement('div');
+  for (const gap of [...(result.gaps || []), ...(result.warning ? [{ code: result.warning }] : [])]) { const p = document.createElement('p'); p.textContent = askGapWords[gap.code] || `${gap.stage ? `${gap.stage}: ` : ''}${String(gap.code || gap.message || JSON.stringify(gap)).replace(/[_-]+/g, ' ').toLowerCase()}`; gaps.append(p); }
+  if (!gaps.children.length) message(gaps, 'Nothing. Every step finished.');
+  $('askGaps').replaceChildren(gaps);
+  if (askRenderedSources !== run.id) { askRenderedSources = run.id; const panel = document.createElement('div'); const ids = result.packet?.evidenceIds || []; if (ids.length) await renderSources(panel, ids); else message(panel, 'No sources were saved.'); $('askSources').replaceChildren(panel); }
 }
 workflowAction('askUseRoute', 'askStatus', async () => {
   if (typeof modelFrozenRoute === 'undefined' || !modelFrozenRoute?.id) throw new Error('Freeze or inspect an explicit model route in Models first');
@@ -196,12 +217,14 @@ workflowAction('askUseRoute', 'askStatus', async () => {
   $('askStatus').textContent = 'Your current frozen route is selected. No research, OCR or generation has started.';
 });
 workflowAction('askStart', 'askStatus', async () => {
-  const question = $('askQuestion').value.trim(), routeId = $('askRouteId').value.trim();
-  if (!question || question.length > 10000 || !routeId) throw new Error('Enter a question and an explicit frozen route ID');
+  const question = $('askQuestion').value.trim(), routeId = $('askRouteId').value.trim() || (typeof modelFrozenRoute !== 'undefined' && modelFrozenRoute?.id) || '';
+  if (!question || question.length > 10000) throw new Error('Type your question first.');
+  if (!routeId) { const link = document.createElement('a'); link.href = '#settings/model'; link.textContent = 'Settings, Answer model'; $('askStatus').replaceChildren('Choose an answer model first. Go to ', link, '.'); throw new Error('Choose an answer model first.'); }
   const requirements = $('askRequirements').value.split('\n').map(value => value.trim()).filter(Boolean), seedUrls = $('askSeeds').value.split('\n').map(value => value.trim()).filter(Boolean);
   progressBegin('askStart');
   const run = await call('ask_create', { browser: researchBrowserPlan('ask'), question, routeId, ...(requirements.length ? { requirements } : {}), ...(seedUrls.length ? { seedUrls } : {}), maxSearches: askInteger('askSearches', 1, 20), maxFetches: askInteger('askFetches', 1, 30), maxDownloadBytes: askInteger('askDownloadBytes', 1, 20000000), deadlineMs: askInteger('askDeadline', 1000, 300000, 1000), researchDeadlineMs: askInteger('askResearchDeadline', 1000, 180000, 1000), ocr: $('askOcr').checked, maxDocuments: askInteger('askDocuments', 0, 4), maxPages: askInteger('askPages', 1, 50), documentTimeoutSecs: askInteger('askDocumentDeadline', 1, 150), maxTokens: askInteger('askTokens', 1, 8192), synthesisTimeoutMs: askInteger('askSynthesisDeadline', 1, 45000, 1000) });
   progressSet('askStart',{runId:run.id,state:'Running',stage:'Finding sources'});
+  if (typeof location !== 'undefined' && document.querySelector?.('.view')) location.hash = '#answer';
   await refreshAskWorkflow(); $('askJobs').value = run.id; askWatching = true;
   await inspectAskWorkflow();
 });
