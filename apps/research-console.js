@@ -139,6 +139,12 @@ async function refreshM4Answer(researchRun) {
   $('m4Withheld').replaceChildren(leftOutClaims(result));
   $('m4Progress').replaceChildren(statusChip(job.status,result.status),document.createTextNode(result.error?` ${plainError(result.error)}`:` ${result.wordCount??0} words`));
 }
+// In a cited span, find the line that holds a number from the claim (for example 5,377). Returns [from,to] or null.
+function wholePassageLine(text,from,to,claimText){
+  const numbers=(String(claimText).match(/\d[\d,.]*\d/g)||[]).filter(n=>n.replace(/\D/g,'').length>=3).sort((a,b)=>/^(19|20)\d\d$/.test(a)-/^(19|20)\d\d$/.test(b));
+  for(const number of numbers){const at=text.indexOf(number,from);if(at<0||at>=to)continue;const start=Math.max(from,text.lastIndexOf('\n',at)+1);let end=text.indexOf('\n',at);if(end<0||end>to)end=to;return [start,end];}
+  return null;
+}
 // One numbered chip per citation. A chip opens the exact quote on its page.
 function citedClaims(result,onError,keyPrefix='claims'){
   const answer=document.createElement('div');let number=0;
@@ -153,10 +159,13 @@ function citedClaims(result,onError,keyPrefix='claims'){
       bindFeedback(button,async()=>{try {
         if(citation.documentRunId){
           const page=await call('document_page',{runId:citation.documentRunId,page:citation.page}),passage=page.passages.find(p=>p.method===citation.channel&&p.start<=citation.start&&p.end>=citation.end);
-          if(!passage||passage.text.slice(citation.start-passage.start,citation.end-passage.start)!==citation.quote)throw Error('This quote no longer matches its page');
+          // M4 citations carry a short quote; generic answer citations carry the whole passage as text.
+          const quote=citation.quote??citation.text;let from=citation.start-passage.start,to=citation.end-passage.start,note='';
+          if(!passage||typeof quote!=='string'||passage.text.slice(from,to)!==quote)throw Error('This quote no longer matches its page');
+          if(citation.quote===undefined){const line=wholePassageLine(passage.text,from,to,claim.text);if(line){[from,to]=line;note=' · the whole passage is cited; the line with the claim\'s number is marked';}}
           $('m4PassageTitle').textContent=`Source ${number}: ${fileName(citation.sourceUrl)}`;
-          $('m4PassageMeta').textContent=`PDF, page ${citation.page}, ${method} · characters ${citation.start}–${citation.end} · ${citation.evidenceId}`;
-          displayM4Text($('m4PassageText'),passage.text,citation.start-passage.start,citation.end-passage.start);$('m4PassageDialog').showModal();return;
+          $('m4PassageMeta').textContent=`PDF, page ${citation.page}, ${method} · characters ${citation.start}–${citation.end}${note} · ${citation.evidenceId}`;
+          displayM4Text($('m4PassageText'),passage.text,from,to);$('m4PassageDialog').showModal();return;
         }
         const offset=citation.passageStart??citation.start,end=citation.passageEnd??citation.end;
         const page=await call('evidence_page',{evidenceId:citation.evidenceId,offset,size:end-offset});

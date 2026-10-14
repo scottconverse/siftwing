@@ -39,3 +39,11 @@ test('cited-answer panel without a saved answer model shows the message and send
   assert.match(shown, /^Choose an answer model first\./);
   assert.match(shown, /Settings, Answer model/);
 });
+
+test('a whole-passage citation marks the line that holds the claim number', () => {
+  const page = consolePage();
+  const text = 'December 2025 Month in Review\nBuilding Services\nTotal Number of Permits Issued 363 5,377 $20,621,120\nOther 6 104';
+  const line = runInNewContext(`wholePassageLine(${JSON.stringify(text)}, 0, ${text.length}, 'According to the December 2025 Month in Review, Longmont issued 5,377 building permits.')`, page.context);
+  assert.equal(text.slice(line[0], line[1]), 'Total Number of Permits Issued 363 5,377 $20,621,120');
+  assert.equal(runInNewContext(`wholePassageLine('no numbers here', 0, 15, 'It was 12,345.')`, page.context), null);
+});
