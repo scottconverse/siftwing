@@ -259,7 +259,7 @@ article{border-top:1px solid var(--rule);padding:12px 0}article h3{margin:0 0 4p
 <label id="extractSchemaLabel" hidden>Your form, as a JSON schema<textarea id="extractSchema" maxlength="16000" placeholder="JSON Schema with type object and properties"></textarea></label>
 <fieldset id="extractModelOptions" hidden><legend>Let the answer model fill in missing fields</legend>
 <label class="check"><input id="extractModelCompletion" type="checkbox"> Fill missing fields with the answer model <span class="hint">(your provider may charge)</span></label>
-<label>Model ID<span class="hint">Leave empty to use your saved answer model.</span><input id="extractRouteId"></label>
+<label>Saved model ID<span class="hint">Leave empty to use your saved answer model.</span><input id="extractRouteId"></label>
 <div class="grid"><label>Reply length, tokens<input id="extractTokens" type="number" min="1" max="8192" value="800"></label><label>Time limit, seconds<input id="extractDeadline" type="number" min="1" max="150" value="60"></label></div>
 <label class="check"><input id="extractRepair" type="checkbox" checked> If the reply has the wrong format, ask once more to fix it <span class="hint">(at most two model calls)</span></label>
 </fieldset>
@@ -325,7 +325,7 @@ article{border-top:1px solid var(--rule);padding:12px 0}article h3{margin:0 0 4p
 
 <div class="panel" data-tool="draft"><h2>Write a cited draft from earlier research</h2>
 <p class="hint">Use sources you already collected. Only checked text from scanned pages can be quoted.</p>
-<div class="grid"><label>Research ID<input id="synthesisResearchId"></label><label>Model ID<input id="synthesisRouteId"></label></div>
+<div class="grid"><label>Research ID<input id="synthesisResearchId"></label><label>Saved model ID<input id="synthesisRouteId"></label></div>
 <div class="actions"><button id="synthesisUseSelection">Use the open research and my saved answer model</button></div>
 <label>PDFs to include (up to 4)<span class="hint">Hold Ctrl to choose more than one. The list fills from Read a PDF.</span><select id="synthesisDocuments" multiple size="4"></select></label>
 <label>Stronger readings to include (up to 4)<span class="hint">Only checked text can be quoted.</span><select id="synthesisEnhancements" multiple size="4"></select></label>
@@ -344,7 +344,7 @@ article{border-top:1px solid var(--rule);padding:12px 0}article h3{margin:0 0 4p
 <details><summary>Original draft and citations</summary><pre id="supportDraftReceipt"></pre></details>
 <div class="grid"><label>Passages<select id="supportPassages" multiple size="4"></select></label><label>Claims<select id="supportClaims" multiple size="4"></select></label></div>
 <label>What did you check?<input id="supportScopeLabel" maxlength="1000"></label>
-<details><summary>Model and limits</summary><label>Model ID<input id="supportRouteId"></label><div class="actions"><button id="supportUseRoute">Fill in my saved answer model</button></div><div class="grid"><label>Reply length, tokens<input id="supportMaxTokens" type="number" min="1" max="8192" value="4096"></label><label>Time limit, seconds<input id="supportTimeout" type="number" min="1" max="150" value="45"></label></div></details>
+<details><summary>Model and limits</summary><label>Saved model ID<input id="supportRouteId"></label><div class="actions"><button id="supportUseRoute">Fill in my saved answer model</button></div><div class="grid"><label>Reply length, tokens<input id="supportMaxTokens" type="number" min="1" max="8192" value="4096"></label><label>Time limit, seconds<input id="supportTimeout" type="number" min="1" max="150" value="45"></label></div></details>
 <div class="actions"><button id="supportStart" class="primary" disabled>Check claims</button><span class="hint">One model call.</span></div>
 <div class="jobbar"><label>Earlier checks<select id="supportAssessments" multiple size="3"></select></label><button id="supportInspect">Show</button><button id="supportAssessmentsRefresh">Refresh list</button><button id="supportCancel" class="danger">Cancel</button></div>
 <div class="actions"><button id="supportAnswer" disabled>Read checked answer</button><span class="hint">No new model call.</span></div>

@@ -272,13 +272,18 @@ async function loadHistory() {
     const kinds = Object.entries(historyKinds), replies = await Promise.allSettled(kinds.map(([, kind]) => call(kind.list)));
     const questions = new Map(); const research = replies[1].status === 'fulfilled' ? replies[1].value : [];
     for (const run of research) questions.set(run.id, run.question || run.input?.question);
-    const rows = [];
+    const rows = [], seen = new Set(), parts = new Set();
+    // A question's own steps (sources, PDF reads, answer) open from the question, so History lists them only when that kind is picked.
+    const asked = replies[0].status === 'fulfilled' && Array.isArray(replies[0].value) ? replies[0].value : [];
+    for (const run of asked) for (const id of [run.researchRunId, run.synthesisRunId, ...(run.documentRunIds || [])]) if (id) parts.add(id);
     replies.forEach((reply, index) => {
       if (reply.status !== 'fulfilled' || !Array.isArray(reply.value)) return;
       const [key, kind] = kinds[index];
       for (const run of reply.value) {
+        // The run list repeats every job; an Actor run row is shown only for a job no other list has.
+        if (seen.has(run.id)) continue; seen.add(run.id);
         const named = key === 'draft' ? { ...run, question: questions.get(run.researchRunId || run.input?.researchRunId) } : run;
-        rows.push({ key, kind: kind.label, id: run.id, title: kind.title(named), when: run.createdAt || run.startedAt, status: run.status, outcome: run.outcome });
+        rows.push({ key, kind: kind.label, id: run.id, title: kind.title(named), when: run.createdAt || run.startedAt, status: run.status, outcome: run.outcome, part: parts.has(run.id) });
       }
     });
     historyRows = rows.sort((a, b) => String(b.when || '').localeCompare(String(a.when || '')));
@@ -295,15 +300,16 @@ function historyRow(row) {
 function renderHistory() {
   const target = $('historyList'); if (!target) return;
   const text = $('historySearch').value.trim().toLowerCase(), kind = $('historyKind').value;
-  const shown = historyRows.filter(row => (!kind || row.key === kind) && (!text || `${row.title} ${row.kind} ${row.id}`.toLowerCase().includes(text)));
+  const shown = historyRows.filter(row => (kind ? row.key === kind : !row.part) && (!text || `${row.title} ${row.kind} ${row.id}`.toLowerCase().includes(text)));
   target.classList.toggle('show-ids', $('historyIds').checked);
   if (!shown.length) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = historyRows.length ? 'Nothing matches.' : 'Nothing yet. Ask a question to start.'; target.replaceChildren(p); }
   else target.replaceChildren(...shown.slice(0, 200).map(historyRow));
-  $('historyCount').textContent = `Showing ${Math.min(shown.length, 200)} of ${historyRows.length} items.`;
+  const listed = kind ? historyRows.length : historyRows.filter(row => !row.part).length;
+  $('historyCount').textContent = `Showing ${Math.min(shown.length, 200)} of ${listed} items.`;
 }
 function renderRecent() {
   const target = $('recentList'); if (!target) return;
-  const rows = historyRows.filter(row => row.key === 'question' || row.key === 'sources').slice(0, 4);
+  const rows = historyRows.filter(row => !row.part && (row.key === 'question' || row.key === 'sources')).slice(0, 4);
   if (!rows.length) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = 'No questions yet.'; target.replaceChildren(p); return; }
   target.replaceChildren(...rows.map(historyRow));
 }

@@ -332,7 +332,8 @@ More installer messages are in [Windows installer internals](#27-windows-install
 | **Scanned page** | A page that is a picture of text. Reading it (OCR) is slower and can make mistakes. |
 | **Gap** | Something Siftwing could not do in a job, for example a page it did not read. |
 | **Answer model** | The model that writes answers. You choose it in Settings. |
-| **Route** | A saved answer model: the connection, the exact model and its settings. Its ID is the "model ID" in some forms. |
+| **Route** | A saved answer model: the connection, the exact model and its settings. Forms call its ID the **Saved model ID**. |
+| **Model name** | The name the provider uses for a model, for example `gpt-6.1-sol`. Forms that need it say **Exact model name**. |
 | **Collection** | A named group of saved sources in the Library. |
 | **Actor** | A small program that collects data, run by Siftwing. |
 | **Job** | One piece of work: a question, a PDF reading, an Actor run. Every job has an ID. |
@@ -615,9 +616,14 @@ The gateway route constants are in `packages/synthesis/m4.ts`. For an installed 
 
 ## 25. How Ask works inside
 
-`ask_create` needs an existing route ID. It makes no model choice.
+`ask_create` needs an existing route ID (the **Saved model ID**). It makes no model choice.
 
 ```mermaid
+---
+config:
+  sequence:
+    mirrorActors: false
+---
 sequenceDiagram
   participant C as Caller (ask_create)
   participant Q as questions
@@ -628,19 +634,24 @@ sequenceDiagram
   participant P as platform.sqlite
   C->>Q: question, routeId, limits
   Q->>P: save run (kind question, stage research)
+  Q-->>C: run ID (the work goes on in the background)
   Q->>R: start research (researchDeadlineMs)
   R-->>Q: packet: evidenceIds, passages, accessGaps
+  opt no saved sources
+    Q->>P: OUTPUT.json (gaps only), stage finished
+  end
   Q->>P: stage documents
   loop each PDF, up to maxDocuments
     Q->>D: read PDF (ocr, maxPages, timeoutSecs)
     D-->>Q: COMPLETE, PARTIAL or FAILED
   end
   Q->>P: stage synthesis
-  Q->>S: write answer (researchRunId, routeId, documentRunIds)
+  Q->>S: write answer (researchRunId, routeId, PDFs read)
   S->>B: generate on the frozen route
   B-->>S: text and receipt
   S-->>Q: cited answer or failure
   Q->>P: OUTPUT.json, outcome, stage finished
+  C->>Q: ask_get (stage, gaps), then ask_result (answer)
 ```
 
 **Limits** (`ask_create` arguments):
