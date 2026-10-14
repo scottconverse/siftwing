@@ -46,7 +46,7 @@ Known limits:
 - The strict word-for-word quote check runs only with one configured gateway route. Other models get a reference check. The Answer screen says which one ran.
 - LM Studio, Ollama and hosted APIs are not yet tested for answers. The Codex and Gemini subscription apps are not yet available.
 - Reading scanned pages on a CPU is slow: one test page took about 15 seconds.
-- Finding sources is still weak: a search-only test found 7 of 28 known sources.
+- Finding sources is still weak: a 26-question research test found 18 of 28 known sources and downloaded 13.
 - Longmont is the only city whose records system Siftwing searches directly.
 - There is no public, signed install download yet. Install kits are built from source.
 - Siftwing is for one person on one computer. macOS is not supported.
