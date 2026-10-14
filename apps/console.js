@@ -344,8 +344,20 @@ function route() {
   if (element?.closest?.('.view')) { const section = element.closest('.view'), panel = element.closest('[data-tool]'); showPlace(`${section.dataset.view}${panel ? `/${panel.dataset.tool}` : ''}`, element); return; }
   showPlace(connected || tokenFromFragment ? 'ask' : 'settings/connection');
 }
+// Light or dark look. 'auto' follows Windows; the choice is kept in this browser only.
+const themeKey = 'siftwing.theme', themeNotes = { auto: 'Siftwing follows your Windows setting.', light: 'Siftwing always uses the light look.', dark: 'Siftwing always uses the dark look.' };
+function savedTheme() { try { const value = localStorage.getItem(themeKey); return themeNotes[value] ? value : 'auto'; } catch { return 'auto'; } }
+function applyTheme(value) {
+  if (!themeNotes[value]) value = 'auto';
+  if (value === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', value);
+  try { if (value === 'auto') localStorage.removeItem(themeKey); else localStorage.setItem(themeKey, value); } catch {}
+  for (const radio of document.querySelectorAll('input[name="theme"]')) radio.checked = radio.value === value;
+  if ($('themeNote')) $('themeNote').textContent = themeNotes[value];
+}
 let navWide = { matches: true };
 if (typeof window !== 'undefined' && typeof document.querySelectorAll === 'function' && $('navWrap')) {
+  applyTheme(savedTheme());
+  for (const radio of document.querySelectorAll('input[name="theme"]')) radio.addEventListener('change', () => applyTheme(radio.value));
   navWide = window.matchMedia('(min-width: 761px)');
   const syncNav = () => { $('navWrap').open = navWide.matches; }; syncNav(); navWide.addEventListener('change', syncNav);
   window.addEventListener('hashchange', route); route();

@@ -40,7 +40,7 @@ test('every visible enabled console button gives immediate busy feedback and a r
  await page.locator('#connect + .click-result').waitFor({state:'attached',timeout:10000});
  await page.locator('#m7Connection').getByText('Connected').waitFor({timeout:10000});
  // The console is split into places. Visit each place and press every button it shows.
- const places=['ask','ask+only','answer','sources','history','library',...['pdf','review','stronger','draft','claims','browser','actors','schedules','webhooks','runs'].map(sub=>`tools/${sub}`),...['model','engines','connection','programs'].map(sub=>`settings/${sub}`)];
+ const places=['ask','ask+only','answer','sources','history','library',...['pdf','review','stronger','draft','claims','browser','actors','schedules','webhooks','runs'].map(sub=>`tools/${sub}`),...['model','engines','connection','programs','look'].map(sub=>`settings/${sub}`)];
  const go=async place=>{
   const [hash,only]=place.split('+');
   await page.evaluate(([hash,only])=>{location.hash=`#${hash}`;const box=document.getElementById('onlySources');if(hash==='ask'&&box.checked!==!!only)box.click();for(const details of document.querySelectorAll('main details'))details.open=true;},[hash,only]);
@@ -83,4 +83,25 @@ test('button click handlers use only the shared feedback helper',()=>{
   assert.equal(matches.length,name==='console.js'?1:0,`${name} has an unwrapped click listener`);
   if(name==='console.js')assert.ok(text.indexOf('function bindFeedback')<matches[0].index);
  }
+});
+
+test('appearance: Same as Windows follows the system, Light and Dark stick after reload',async t=>{
+ if(!existsSync(chrome)){t.skip('Chrome not found');return;}
+ const server=localConsole();await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ t.after(()=>new Promise(resolve=>server.close(resolve)));
+ const browser=await chromium.launch({executablePath:chrome,headless:true});t.after(()=>browser.close());
+ const context=await browser.newContext({colorScheme:'dark'});const page=await context.newPage();
+ const ground=()=>page.evaluate(()=>getComputedStyle(document.body).backgroundColor);
+ await page.goto(`http://127.0.0.1:${server.address().port}/#settings/look`);
+ assert.equal(await page.evaluate(()=>document.documentElement.getAttribute('data-theme')),null);
+ assert.equal(await ground(),'rgb(16, 22, 29)','Same as Windows should follow a dark system');
+ await page.locator('input[name="theme"][value="light"]').check();
+ assert.equal(await ground(),'rgb(238, 241, 240)');
+ await page.locator('input[name="theme"][value="dark"]').check();
+ await page.emulateMedia({colorScheme:'light'});await page.reload();
+ assert.equal(await page.evaluate(()=>document.documentElement.getAttribute('data-theme')),'dark');
+ assert.equal(await ground(),'rgb(16, 22, 29)','Dark should stay after reload on a light system');
+ assert.ok(await page.locator('input[name="theme"][value="dark"]').isChecked());
+ await page.locator('input[name="theme"][value="auto"]').check();
+ assert.equal(await ground(),'rgb(238, 241, 240)','Same as Windows should follow a light system');
 });
