@@ -104,4 +104,6 @@ test('appearance: Same as Windows follows the system, Light and Dark stick after
  assert.ok(await page.locator('input[name="theme"][value="dark"]').isChecked());
  await page.locator('input[name="theme"][value="auto"]').check();
  assert.equal(await ground(),'rgb(238, 241, 240)','Same as Windows should follow a light system');
+ await page.emulateMedia({colorScheme:'dark'});await page.evaluate(()=>{document.body.insertAdjacentHTML('beforeend','<mark id="markProbe">5,377</mark>');});
+ assert.deepEqual(await page.evaluate(()=>{const s=getComputedStyle(document.getElementById('markProbe'));return [s.backgroundColor,s.color];}),['rgb(242, 201, 76)','rgb(16, 22, 29)'],'dark marks must be bright yellow with dark text');
 });
