@@ -1,6 +1,6 @@
 # Siftwing
 
-**Current milestone: M6 — a usable Windows install.** The local release kit installs without a system Node or a terminal. Start and stop Siftwing from the Start Menu; its console opens with the local token already entered. Research can process retained PDFs and use completed PDF passages in a cited answer through the approved gateway. Answers remain at most 150 words, each sentence backed by a verbatim quote and citation, with unsupported claims listed as WITHHELD. Upgrade, rollback and uninstall preserve research data. See [M6 acceptance](docs/M6-ACCEPTANCE.md) and [CLI instructions](docs/CLI.md).
+**Current milestone: M7 — a console a person can use.** The local Windows kit opens the console with its access key and connects automatically. Every button shows immediate busy feedback and a result or plain error; a sticky header shows connection, active jobs and the latest error. Research, PDF processing, cited answers and Ask show live progress, elapsed time and the next step. Research can process retained PDFs and cite completed PDF passages through the approved gateway. Answers remain at most 150 words, each sentence backed by a verbatim quote and citation, with unsupported claims listed as WITHHELD. See [M7 acceptance](docs/M7-ACCEPTANCE.md) and [CLI instructions](docs/CLI.md).
 
 Siftwing is a personal research and Actor platform built by reusing code from **Wagalo, Wigolo, and Crawlee Cloud**. It connects retained evidence with reusable collection jobs and exposes those jobs through a local console, HTTP API, CLI, and MCP.
 
