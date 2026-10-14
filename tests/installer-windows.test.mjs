@@ -17,7 +17,7 @@ test('standalone install and upgrade activate only verified complete releases; u
   const removed=await manageWindowsInstall({mode:'uninstall',installRoot:root});assert.equal(removed.status,'DEACTIVATED');assert.equal(removed.processesStopped,false);assert.equal(removed.binaryFilesRetained,false);assert.equal(removed.cachePreserved,false);assert.equal(existsSync(join(root,'current.json')),false);assert.equal(existsSync(join(root,'bin')),false);assert.equal(existsSync(join(root,'cache')),false);assert.equal(existsSync(join(root,'releases')),false);assert.equal(readFileSync(join(root,'data','evidence.txt'),'utf8'),'retained evidence');assert.equal(readFileSync(join(root,'config.json'),'utf8'),'custom config preserved');assert.equal(existsSync(join(root,'receipts')),true);
  }finally{rmSync(temp,{recursive:true});}
 });
-test('PowerShell manager creates three shortcuts in explicit test folder and removes them on uninstall',()=>{
+test('PowerShell manager creates three shortcuts in explicit test folder and removes them on uninstall',{skip:process.platform!=='win32'},()=>{
  const scratch=resolve('work/m6-data');mkdirSync(scratch,{recursive:true});const temp=mkdtempSync(join(scratch,'shortcuts-')),root=join(temp,'install'),shortcuts=join(temp,'Start Menu'),zip=join(temp,'tiny.zip'),manifestPath=join(temp,'manifest.json');
  try{
   const artifact='fixture',ledger=JSON.stringify({files:[{path:'model.dat',bytes:artifact.length,sha256:sha(artifact)}]});

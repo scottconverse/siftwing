@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { createDocuments } from '../packages/documents/service.ts';
 import { createEvidenceStore } from '../packages/evidence/index.ts';
 import { preflightDocumentMemory } from '../packages/documents/resource-policy.ts';
@@ -31,7 +32,7 @@ test('completed document search retains late-page offsets, collection scope and 
  }finally{await documents.close();await rm(dir,{recursive:true,force:true});}
 });
 
-test('source fixture ledger retains all page outcomes and exact UTF-16 offsets without fabricating OCR',()=>{
+test('source fixture ledger retains all page outcomes and exact UTF-16 offsets without fabricating OCR',{skip:(!existsSync('work/windows-package/launch-20261012-1/python/python.exe')||!existsSync('work/documents-venv/Scripts/python.exe'))&&'needs work/windows-package/launch-20261012-1/python/python.exe and work/documents-venv/Scripts/python.exe (local only)'},()=>{
  const orderCode=`import sys,json,copy;sys.path.insert(0,"packages/documents");from worker import qualify_ocr_order
 from ocr_order import filtered_metadata,directional_order,DirectionalOcrAdapter,cell_identity
 from rapidocr.ch_ppocr_det.main import TextDetector
@@ -99,28 +100,28 @@ test('document service requires retained original evidence and declares CPU base
  try{assert.equal(typeof documents.process,'function');const capabilities=documents.catalog();assert.equal(capabilities.baseline.device,'cpu');assert.equal(capabilities.baseline.backend,'onnxruntime');assert.equal(capabilities.strongerEngines.chandra.optInRequired,true);await assert.rejects(()=>documents.process({evidenceId:'missing'}),/EVIDENCE_NOT_FOUND/);}finally{await documents.close?.();evidence.close();await rm(dir,{recursive:true,force:true});}
 });
 
-test('real generated mixed PDF retains every page, OCR provenance, images and exact page passages',async()=>{
+test('real generated mixed PDF retains every page, OCR provenance, images and exact page passages',{skip:!existsSync('work/documents-venv/Scripts/python.exe')&&'needs work/documents-venv/Scripts/python.exe (local only)'},async()=>{
  const dir=await mkdtemp(join(tmpdir(),'siftwing-document-corpus-')),evidence=createEvidenceStore(dir),documents=createDocuments({dataDir:dir,evidenceStore:evidence});
  try{execFileSync('work/documents-venv/Scripts/python.exe',['packages/documents/generate_corpus.py',dir]);const original=evidence.acquire({sourceUrl:'https://fixture.example/mixed.pdf',contentType:'application/pdf',bytes:await readFile(join(dir,'mixed.pdf')),text:''});const result=await documents.process({evidenceId:original.id,timeoutSecs:150}).catch(error=>({status:"FAILED",error:error.message}));assert.equal(result.status,"PARTIAL");assert.equal(result.ledger.totalPages,4);assert.equal(result.ledger.pages.length,4);assert.equal(result.ledger.pages[0].kind,'text');assert.equal(result.ledger.pages[1].kind,'scanned');assert.equal(result.ledger.pages[2].kind,'mixed');assert.equal(result.ledger.pages[3].outcome,'failed');assert.equal(result.status,'PARTIAL');assert.match(result.ledger.pages[1].ocrText,/Scanned ordinance approved/i);assert.match(result.ledger.pages[2].embeddedText,/MIXED-23/);assert.match(result.ledger.pages[2].ocrText,/SCAN-42/);assert.ok(!result.ledger.pages[2].ocrText.includes('MIXED-23'));assert.equal(result.ledger.pages[2].interpretation,null);assert.ok(result.ledger.pages.every(p=>p.image.sha256));for(const p of result.passages)assert.equal(documents.get(result.documentId).text.slice(p.start,p.end),p.text);assert.ok(result.passages.some(p=>p.page===3&&p.method==='ocr'));}finally{await documents.close();evidence.close();await rm(dir,{recursive:true,force:true});}
 });
 
-test('one scanned PDF page runs the actual Docling RapidOCR ONNX CPU baseline within memory limits',async()=>{
+test('one scanned PDF page runs the actual Docling RapidOCR ONNX CPU baseline within memory limits',{skip:!existsSync('work/documents-venv/Scripts/python.exe')&&'needs work/documents-venv/Scripts/python.exe (local only)'},async()=>{
  const dir=await mkdtemp(join(tmpdir(),'siftwing-one-page-')),evidence=createEvidenceStore(dir),documents=createDocuments({dataDir:dir,evidenceStore:evidence,cpuWorkers:1,onProgress:event=>console.log('OCR progress',event.stage)});
  try{execFileSync('work/documents-venv/Scripts/python.exe',['packages/documents/generate_corpus.py',dir]);const original=evidence.acquire({sourceUrl:'https://fixture.example/scan.pdf',contentType:'application/pdf',bytes:await readFile(join(dir,'scan.pdf')),text:''});const result=await documents.process({evidenceId:original.id,timeoutSecs:150});assert.equal(result.ledger.totalPages,1);assert.match(result.ledger.pages[0].ocrText,/Scanned ordinance approved/i);assert.equal(result.ledger.pages[0].embeddedText,'');assert.equal(result.receipt.backend,'onnxruntime');assert.equal(result.receipt.device,'cpu');assert.equal(result.receipt.cpuWorkers,1);assert.ok(result.ledger.pages[0].ocrCells.every(cell=>cell.box&&typeof cell.confidence==='number'));}finally{await documents.close();evidence.close();await rm(dir,{recursive:true,force:true});}
 });
 
-test('abort terminates the actual native Python child and persists failed document identity',async()=>{
+test('abort terminates the actual native Python child and persists failed document identity',{skip:!existsSync('work/documents-venv/Scripts/python.exe')&&'needs work/documents-venv/Scripts/python.exe (local only)'},async()=>{
  const dir=await mkdtemp(join(tmpdir(),'siftwing-document-abort-')),evidence=createEvidenceStore(dir),controller=new AbortController();let pid;
  const documents=createDocuments({dataDir:dir,evidenceStore:evidence,cpuWorkers:1,onProgress:event=>{if(event.stage==='import-numpy'){pid=event.pid;controller.abort(new Error('operator cancelled document'));}}});
  try{execFileSync('work/documents-venv/Scripts/python.exe',['packages/documents/generate_corpus.py',dir]);const original=evidence.acquire({sourceUrl:'https://fixture.example/scan.pdf',contentType:'application/pdf',bytes:await readFile(join(dir,'scan.pdf')),text:''});let error;try{await documents.process({evidenceId:original.id},{signal:controller.signal});}catch(e){error=e;}assert.match(error.message,/operator cancelled/);assert.ok(pid);assert.throws(()=>process.kill(pid,0));assert.equal(documents.get(error.documentId).status,'FAILED');assert.equal(documents.get(error.documentId).error.code,'CANCELLED');}finally{await documents.close();evidence.close();await rm(dir,{recursive:true,force:true});}
 });
 
-test('deadline terminates startup work before models can bypass its budget',async()=>{
+test('deadline terminates startup work before models can bypass its budget',{skip:!existsSync('work/documents-venv/Scripts/python.exe')&&'needs work/documents-venv/Scripts/python.exe (local only)'},async()=>{
  const dir=await mkdtemp(join(tmpdir(),'siftwing-document-timeout-')),evidence=createEvidenceStore(dir),documents=createDocuments({dataDir:dir,evidenceStore:evidence,cpuWorkers:1});
  try{execFileSync('work/documents-venv/Scripts/python.exe',['packages/documents/generate_corpus.py',dir]);const original=evidence.acquire({sourceUrl:'https://fixture.example/scan.pdf',contentType:'application/pdf',bytes:await readFile(join(dir,'scan.pdf')),text:''});const started=Date.now();let error;try{await documents.process({evidenceId:original.id,timeoutSecs:1});}catch(e){error=e;}assert.match(error.message,/timeout|deadline/i);assert.equal(documents.get(error.documentId).error.code,'TIMEOUT');assert.ok(Date.now()-started<10000);}finally{await documents.close();evidence.close();await rm(dir,{recursive:true,force:true});}
 });
 
-test('service close rejects queued work and settles after active native worker termination',async()=>{
+test('service close rejects queued work and settles after active native worker termination',{skip:!existsSync('work/documents-venv/Scripts/python.exe')&&'needs work/documents-venv/Scripts/python.exe (local only)'},async()=>{
  const dir=await mkdtemp(join(tmpdir(),'siftwing-document-close-')),evidence=createEvidenceStore(dir);let pid,closePending;
  const documents=createDocuments({dataDir:dir,evidenceStore:evidence,cpuWorkers:1,onProgress:event=>{if(event.stage==='import-numpy'){pid=event.pid;closePending=documents.close();}}});
  try{execFileSync('work/documents-venv/Scripts/python.exe',['packages/documents/generate_corpus.py',dir]);const original=evidence.acquire({sourceUrl:'https://fixture.example/scan.pdf',contentType:'application/pdf',bytes:await readFile(join(dir,'scan.pdf')),text:''});const pending=[documents.process({evidenceId:original.id}),documents.process({evidenceId:original.id})];const result=await Promise.allSettled(pending);await closePending;assert.ok(pid);assert.throws(()=>process.kill(pid,0));assert.ok(result.every(entry=>entry.status==='rejected'));assert.match(result[0].reason.message,/closed/i);assert.match(result[1].reason.message,/closed/i);assert.equal(documents.get(result[0].reason.documentId).error.code,'CANCELLED');assert.equal(result[1].reason.documentId,undefined);}finally{await documents.close();evidence.close();await rm(dir,{recursive:true,force:true});}
