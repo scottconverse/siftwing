@@ -4,17 +4,17 @@ import {randomUUID} from 'node:crypto';
 import {mkdirSync,writeFileSync,readFileSync,existsSync,renameSync} from 'node:fs';
 import {join} from 'node:path';
 import {synthesisRequestSchema} from './service.ts';
-export function createSynthesisJobs({platform,synthesis,research,broker}:any){
+export function createSynthesisJobs({platform,synthesis,research,localSearch,broker}:any){
  const active=new Map<string,any>();let closed=false,closing:Promise<any>|undefined;
  for(const run of platform.listRuns())if(run.kind==='synthesis'&&run.status==='FAILED'&&run.statusMessage==='Service interrupted; rerun explicitly'&&!run.error)platform.save('run',{...run,outcome:'FAILED',error:{code:'INTERRUPTED',message:run.statusMessage},progress:{stage:'interrupted'}});
  const get=(id:string)=>{const run=platform.getRun(id);if(run.kind!=='synthesis')throw Error('SYNTHESIS_RUN_NOT_FOUND');return run;};
  const result=(id:string)=>{const run=get(id),file=join(run.storage,'key_value_stores','default','OUTPUT.json');if(!existsSync(file))throw Error('SYNTHESIS_RESULT_NOT_AVAILABLE');const output=JSON.parse(readFileSync(file,'utf8'));const unconfirmed=run.error?.code==='INTERRUPTED'||run.status!=='SUCCEEDED'&&output.ok===true;return {...output,...(unconfirmed?{ok:false,status:'FAILED',answer:null,claims:[],semanticSupportVerified:false,error:run.error??{code:'UNCONFIRMED_OUTPUT',message:'Stored draft has no confirmed successful job status'},unconfirmedDraft:output}:{}),executionStatus:run.status,jobId:id};};
  const saveOutput=(run:any,output:any)=>{const file=join(run.storage,'key_value_stores','default','OUTPUT.json');writeFileSync(file+'.tmp',JSON.stringify(output));renameSync(file+'.tmp',file);};
  function create(raw:any){
-  if(closed)throw Error('SYNTHESIS_JOBS_CLOSED');const input=synthesisRequestSchema.parse(raw),source=research.get(input.researchRunId),route=broker.getRoute(input.routeId);
-  if(source.kind!=='research'||source.status!=='SUCCEEDED')throw Error('RESEARCH_NOT_COMPLETE');if(!route||route.id!==input.routeId)throw Error('ROUTE_NOT_FOUND');
+  if(closed)throw Error('SYNTHESIS_JOBS_CLOSED');const input=synthesisRequestSchema.parse(raw),source=(input.evidencePacketId?localSearch:research).get(input.evidencePacketId??input.researchRunId),route=broker.getRoute(input.routeId);
+  if(source.kind!==(input.evidencePacketId?'retrieval':'research')||source.status!=='SUCCEEDED')throw Error('RESEARCH_NOT_COMPLETE');if(!route||route.id!==input.routeId)throw Error('ROUTE_NOT_FOUND');
   const id=randomUUID(),storage=join(platform.dataDir,'runs',id),records=join(storage,'key_value_stores','default');mkdirSync(records,{recursive:true});writeFileSync(join(records,'INPUT.json'),JSON.stringify(input));
-  platform.save('run',{id,kind:'synthesis',input,researchRunId:input.researchRunId,routeId:input.routeId,status:'RUNNING',outcome:null,createdAt:new Date().toISOString(),startedAt:new Date().toISOString(),storage,progress:{stage:'synthesis'},semanticSupportVerified:false});
+  platform.save('run',{id,kind:'synthesis',input,researchRunId:input.researchRunId??null,evidencePacketId:input.evidencePacketId??null,routeId:input.routeId,status:'RUNNING',outcome:null,createdAt:new Date().toISOString(),startedAt:new Date().toISOString(),storage,progress:{stage:'synthesis'},semanticSupportVerified:false});
   const controller=new AbortController(),state:any={controller,reason:null};active.set(id,state);
   const timer=setTimeout(()=>{state.reason??='TIMED-OUT';controller.abort(Error('Synthesis job deadline exceeded'));},input.timeoutMs);
   state.done=Promise.resolve().then(async()=>{

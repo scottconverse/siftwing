@@ -1,6 +1,6 @@
 # Operation reference
 
-Generated from `apps/operations.mjs` for Siftwing 0.1.0-dev.16. Do not edit by hand; run `npm run docs:operations`.
+Generated from `apps/operations.mjs` for Siftwing 0.1.0-dev.20. Do not edit by hand; run `npm run docs:operations`.
 
 Every operation is the same in every interface:
 
@@ -29,7 +29,7 @@ Every operation is the same in every interface:
 
 ### `ask_create`
 
-Start a bounded question-to-evidence-and-cited-answer workflow through an explicit frozen route. OCR is off by default; source gaps and unreviewed OCR remain visible. No automatic model selection, loading, fallback or review.
+Start a bounded question-to-evidence-and-cited-answer workflow through an explicit frozen route. With collectionId, search retained text and eligible PDF page passages locally using bundled XERJ and the approved gateway, without web acquisition. OCR is off by default; source gaps and unreviewed OCR remain visible. No automatic model selection, loading, fallback or review.
 
 | Argument | Type | Required | Limits |
 |---|---|---|---|
@@ -37,6 +37,7 @@ Start a bounded question-to-evidence-and-cited-answer workflow through an explic
 | `maxDownloadBytes` | integer | no | default 2000000, min 1, max 20000000 |
 | `question` | string | yes | max length 10000 |
 | `routeId` | string | yes | pattern `^[A-Za-z0-9_-]+$` |
+| `collectionId` | string | no | pattern `^[A-Za-z0-9_-]+$` |
 | `requirements` | array of string | no | max items 20 |
 | `seedUrls` | array of string | no | max items 30 |
 | `maxSearches` | integer | no | min 1, max 20 |

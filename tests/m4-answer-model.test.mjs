@@ -52,10 +52,37 @@ test('the answer says which check ran: word-for-word quotes or references only',
   const page = consolePage();
   const strict = runInNewContext(`answerCheck({claims:[{support:'exact_quote_fact_and_name_checks'}],withheld:[]})`, page.context);
   assert.equal(strict.strict, true);
-  assert.match(strict.note, /word-for-word quote supported it/);
+  assert.match(strict.note, /exact quotes, numbers and names checked/);
+  assert.match(strict.note, /not independent fact-checking/);
   const light = runInNewContext(`answerCheck({claims:[{support:'references_validated_only'}]})`, page.context);
   assert.equal(light.strict, false);
   assert.match(light.note, /did not check each sentence against a word-for-word quote/);
   const leftOut = runInNewContext(`leftOutClaims({claims:[{support:'references_validated_only'}]})`, page.context);
   assert.match(leftOut.children.map(child => child.textContent).join(''), /^Not available\./);
+});
+
+test('reconnect restores the saved route after asynchronous connection refresh', async () => {
+  const model = readFileSync('apps/model-console.js', 'utf8');
+  const main = readFileSync('apps/console.js', 'utf8');
+  const elements = new Map();
+  const element = id => { if (!elements.has(id)) elements.set(id, {value: id === 'token' ? 'test-token' : '', dataset: {}, replaceChildren() {}}); return elements.get(id); };
+  let connect, shown;
+  const route = {id:'retained-route',modelId:'saved-model'};
+  const context = {
+    $:element, document:{createElement:()=>({})}, localStorage:{getItem:()=>route.id},
+    call:async name=>{await new Promise(resolve=>setTimeout(resolve,5));return name==='model_connections_list'?[]:route;},
+    action:(id,fn)=>{connect=fn;},refresh:async()=>{},updateConnectionBar(){},status(){},
+    showAnswerModel:r=>{shown=r;},pollRunningJobs:async()=>{},loadHistory:async()=>{},
+    location:{hash:'#answer'},currentView:()=> 'ask',showPlace(){}
+  };
+  const helpers=model.slice(0,model.indexOf('function selectedModel()'));
+  const refresh=model.slice(model.indexOf('async function refreshModelConnections()'),model.indexOf("modelAction('modelRegister'"));
+  const handler=main.split('\n').find(line=>line.startsWith("action('connect',"));
+  runInNewContext('let connected=false;\n'+helpers+'\n'+refresh+'\n'+handler,context);
+  await connect();
+  assert.equal(runInNewContext('modelFrozenRoute.id',context),route.id);
+  assert.equal(shown.id,route.id);
+  await connect();
+  assert.equal(runInNewContext('modelFrozenRoute.id',context),route.id);
+  assert.equal(element('modelGenerate').disabled,false);
 });

@@ -908,6 +908,25 @@
       "sourceSha256": "213dc3b1f74856bbc3860cfe8be1cb2159802f3ecb05f2e7695ffdd355f907cb",
       "targetSha256": "861848396e5c0debace2d33c8d0f0c01611cfb0b4db9b9cb1235f03063036270",
       "adaptation": "Full source preserved except annotated export of original tokenizer. Reuse English ASCII surface-token/stopword matching for Wagalo candidate overlap only; primary-authority, RRF, stable order, legal/noise branches and seed acquisition priority remain owned by existing code. No stemming, multilingual or semantic relevance claim."
+    },
+    {
+      "project": "xerj",
+      "repository": "https://github.com/xerj-org/xerj",
+      "ref": "v1.0.0-rc.96",
+      "source": "official Windows x64 release executable",
+      "destination": "packages/search/vendor/xerj.exe",
+      "sourceSha256": "69b3fd6b50da7c6dc6b05139c368a966cd866c8264777139fbc37af92d61abd6",
+      "license": "Apache-2.0",
+      "adaptation": "Unmodified bundled executable; local loopback process, lexical retrieval, external reranking disabled. Archive provenance in packages/search/xerj-release.json."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "da59eee72ee5e6c6a79a290e9c0f6d3720588711",
+      "source": "src/search/highlights.ts splitIntoPassages",
+      "destination": "packages/search/index.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Calls existing imported packages/research/paragraphs.ts; adds exact-offset oversized-gap coverage and packing for XERJ records. No new ranking engine."
     }
   ],
   "schemaVersion": 1

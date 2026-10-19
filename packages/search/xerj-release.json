@@ -1,0 +1,11 @@
+{
+  "archiveSha256": "fc028193463d5014249295edfb4745b5b25ed6692b177352b4725255eecdba73",
+  "license": "Apache-2.0",
+  "version": "1.0.0-rc.96",
+  "executable": "vendor/xerj.exe",
+  "archiveUrl": "https://github.com/xerj-org/xerj/releases/download/v1.0.0-rc.96/xerj-1.0.0-rc.96-x86_64-pc-windows-msvc.zip",
+  "platform": "win32",
+  "sha256": "69b3fd6b50da7c6dc6b05139c368a966cd866c8264777139fbc37af92d61abd6",
+  "arch": "x64",
+  "officialChecksumVerified": true
+}

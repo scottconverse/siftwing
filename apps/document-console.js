@@ -165,6 +165,19 @@ function askInteger(id, min, max, multiplier = 1) {
   if (!Number.isInteger(value) || value < min || value > max) throw new Error(`Invalid budget: ${id}`);
   return value;
 }
+async function refreshAskCollections() {
+ const prior=$('askCollection').value,collections=await call('collection_list');
+ $('askCollection').replaceChildren(...collections.map(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name+' ('+c.evidenceIds.length+' sources)';return o;}));
+ if(collections.some(c=>c.id===prior))$('askCollection').value=prior;
+}
+$('askSourceMode').addEventListener('change',()=>{
+ const local=$('askSourceMode').value==='collection';$('askLocalOptions').hidden=!local;
+ syncAskDocumentDeadline();
+ $('onlySources').disabled=local;if(local){$('onlySources').checked=false;refreshAskCollections().catch(error=>status(error.message,true));}
+ for(const id of ['askSeeds','askRequirements']){$(id).disabled=local;$(id).closest('label').hidden=local;}
+ document.querySelector('fieldset.effort').hidden=false;$('onlySources').closest('label').hidden=local;
+});
+workflowAction('askCollectionsRefresh','askStatus',refreshAskCollections);
 async function refreshAskWorkflow() {
   const prior = $('askJobs').value, runs = await call('ask_list');
   $('askJobs').replaceChildren(...runs.map(workflowOption));
@@ -191,26 +204,27 @@ async function inspectAskWorkflow() {
 }
 // Plain view of one question job: steps, cited answer, left-out sentences, gaps, sources.
 const askStepList = [['research', 'Find sources'], ['documents', 'Read PDFs'], ['synthesis', 'Write the answer'], ['finished', 'Done']];
-const askGapWords = { DOCUMENT_PARTIAL: 'A PDF was only partly read, because of the page limit.', OCR_DISABLED: 'Scanned pages were not read, because "Read scanned pages too" was off.', NO_ELIGIBLE_PASSAGES: 'No quote in the sources could support an answer.', SYNTHESIS_FAILED: 'The answer model could not write an answer.' };
+const askGapWords = { DOCUMENT_PAGE_SKIPPED: 'Pages beyond the reading limit were not searched.', OCR_FACTS_UNVERIFIED: 'Scanned text is retained but needs visual review before it can support an answer.', OCR_UNREVIEWED_RANGE: 'Only visually reviewed parts of scanned pages can support an answer.', DOCUMENT_PARTIAL: 'A PDF was only partly read, because of the page limit.', OCR_DISABLED: 'Scanned pages were not read, because "Read scanned pages too" was off.', SOURCE_CHAR_BUDGET: 'Some lower-ranked passages were left out to keep the answer within its evidence limit.', NO_ELIGIBLE_PASSAGES: 'No quote in the sources could support an answer.', SYNTHESIS_FAILED: 'The answer model could not write an answer.' };
 let askRenderedSources = null;
 async function renderAskResult(run, result) {
   const running = ['READY', 'RUNNING'].includes(run.status), stage = run.progress?.stage;
-  const reached = running ? Math.max(0, askStepList.findIndex(([key]) => key === stage)) : askStepList.length;
+  const steps=run.input?.collectionId?[['documents','Read PDF pages'],['retrieval','Search saved sources'],['synthesis','Write the answer'],['finished','Done']]:askStepList;
+  const reached = running ? Math.max(0, steps.findIndex(([key]) => key === stage)) : steps.length;
   const notes = { research: result?.packet?.evidenceIds ? `${result.packet.evidenceIds.length} sources saved` : '', documents: result?.documents ? `${result.documents.length} PDF${result.documents.length === 1 ? '' : 's'} read` : '', synthesis: result?.claims ? `${result.claims.length} sentence${result.claims.length === 1 ? '' : 's'}, all cited` : '' };
-  $('askSteps').replaceChildren(...askStepList.map(([key, label], index) => { const li = document.createElement('li'), strong = document.createElement('strong'), state = index < reached || !running && run.status === 'SUCCEEDED' ? 'done' : index === reached && running ? 'working' : 'waiting'; li.dataset.state = state; strong.textContent = label; li.append(strong, document.createTextNode(state === 'working' ? `${plainStage(stage, run.progress)} · ${elapsedClock(run.startedAt || run.createdAt)}` : notes[key] || (state === 'done' ? 'Done' : 'Waiting'))); return li; }));
+  $('askSteps').replaceChildren(...steps.map(([key, label], index) => { const li = document.createElement('li'), strong = document.createElement('strong'), state = index < reached || !running && run.status === 'SUCCEEDED' ? 'done' : index === reached && running ? 'working' : 'waiting'; li.dataset.state = state; strong.textContent = label; li.append(strong, document.createTextNode(state === 'working' ? `${plainStage(stage, run.progress)} · ${elapsedClock(run.startedAt || run.createdAt)}` : notes[key] || (state === 'done' ? 'Done' : 'Waiting'))); return li; }));
   $('askQuestionTitle').textContent = shortText(run.question || run.input?.question || 'Answer', 200);
   const took = !running && run.finishedAt && run.startedAt ? ` · took ${Math.round((Date.parse(run.finishedAt) - Date.parse(run.startedAt)) / 1000)} s` : '';
   $('askStatus').replaceChildren(statusChip(run.status, result?.status ?? run.outcome), document.createTextNode(` Asked ${friendlyTime(run.createdAt)}${took}${running ? '. You can leave this page; the job keeps running.' : ''}`));
   if (running || !result) { $('askClaims').replaceChildren(); $('askAnswer').textContent = running ? '' : 'No answer was kept.'; return; }
   if (result.claims?.length) { $('askClaims').replaceChildren(citedClaims(result, text => { $('askStatus').textContent = text; }, `ask-${run.id}`)); $('askAnswer').textContent = ''; }
-  else { $('askClaims').replaceChildren(); $('askAnswer').textContent = typeof result.answer === 'string' && result.answer ? result.answer : 'No answer could be written from the sources. See "What Siftwing could not do".'; }
+  else { $('askClaims').replaceChildren(); $('askAnswer').textContent = result.emptyReason || (typeof result.answer === 'string' && result.answer ? result.answer : 'No answer could be written from the sources. See "What Siftwing could not do".'); }
   $('askWithheld').replaceChildren(leftOutClaims(result));
   if ($('askCheckNote')) $('askCheckNote').textContent = answerCheck(result).note;
-  const gaps = document.createElement('div');
-  for (const gap of [...(result.gaps || []), ...(result.warning ? [{ code: result.warning }] : [])]) { const p = document.createElement('p'); p.textContent = askGapWords[gap.code] || `${gap.stage ? `${gap.stage}: ` : ''}${String(gap.code || gap.message || JSON.stringify(gap)).replace(/[_-]+/g, ' ').toLowerCase()}`; gaps.append(p); }
+  const gaps = document.createElement('div'),shownGaps=new Set();
+  for (const gap of [...(result.gaps || []), ...[...new Set((result.omissions || []).map(item=>item.reason))].map(code=>({code})), ...(result.warning ? [{ code: result.warning }] : [])]) { if(shownGaps.has(gap.code))continue;shownGaps.add(gap.code);const p = document.createElement('p'); p.textContent = askGapWords[gap.code] || `${gap.stage ? `${gap.stage}: ` : ''}${String(gap.code || gap.message || JSON.stringify(gap)).replace(/[_-]+/g, ' ').toLowerCase()}`; gaps.append(p); }
   if (!gaps.children.length) message(gaps, 'Nothing. Every step finished.');
   $('askGaps').replaceChildren(gaps);
-  if (askRenderedSources !== run.id) { askRenderedSources = run.id; const panel = document.createElement('div'); const ids = result.packet?.evidenceIds || []; if (ids.length) await renderSources(panel, ids); else message(panel, 'No sources were saved.'); $('askSources').replaceChildren(panel); }
+  if (askRenderedSources !== run.id) { askRenderedSources = run.id; const panel = document.createElement('div'); const ids = [...new Set([...(result.packet?.evidenceIds || []),...(result.documents || []).map(d=>d.evidenceId)])]; if (ids.length) await renderSources(panel, ids); else message(panel, 'No sources were saved.'); $('askSources').replaceChildren(panel); }
 }
 workflowAction('askUseRoute', 'askStatus', async () => {
   if (typeof modelFrozenRoute === 'undefined' || !modelFrozenRoute?.id) throw new Error('Choose an answer model first in Settings, Answer model');
@@ -223,8 +237,10 @@ workflowAction('askStart', 'askStatus', async () => {
   if (!routeId) { const link = document.createElement('a'); link.href = '#settings/model'; link.textContent = 'Settings, Answer model'; $('askStatus').replaceChildren('Choose an answer model first. Go to ', link, '.'); throw new Error('Choose an answer model first.'); }
   const requirements = $('askRequirements').value.split('\n').map(value => value.trim()).filter(Boolean), seedUrls = $('askSeeds').value.split('\n').map(value => value.trim()).filter(Boolean);
   progressBegin('askStart');
-  const run = await call('ask_create', { browser: researchBrowserPlan('ask'), question, routeId, ...(requirements.length ? { requirements } : {}), ...(seedUrls.length ? { seedUrls } : {}), maxSearches: askInteger('askSearches', 1, 20), maxFetches: askInteger('askFetches', 1, 30), maxDownloadBytes: askInteger('askDownloadBytes', 1, 20000000), deadlineMs: askInteger('askDeadline', 1000, 300000, 1000), researchDeadlineMs: askInteger('askResearchDeadline', 1000, 180000, 1000), ocr: $('askOcr').checked, maxDocuments: askInteger('askDocuments', 0, 4), maxPages: askInteger('askPages', 1, 50), documentTimeoutSecs: askInteger('askDocumentDeadline', 1, 150), maxTokens: askInteger('askTokens', 1, 8192), synthesisTimeoutMs: askInteger('askSynthesisDeadline', 1, 45000, 1000) });
-  progressSet('askStart',{runId:run.id,state:'Working',stage:'Finding sources'});
+  const local=$('askSourceMode').value==='collection',collectionId=$('askCollection').value;
+  if(local&&!collectionId)throw new Error('Choose a saved collection. Save research sources to the Library first.');
+  const run = await call('ask_create', { ...(local?{collectionId}:{}), browser: researchBrowserPlan('ask'), question, routeId, ...(requirements.length ? { requirements } : {}), ...(seedUrls.length ? { seedUrls } : {}), maxSearches: askInteger('askSearches', 1, 20), maxFetches: askInteger('askFetches', 1, 30), maxDownloadBytes: askInteger('askDownloadBytes', 1, 20000000), deadlineMs: askInteger('askDeadline', 1000, 300000, 1000), researchDeadlineMs: askInteger('askResearchDeadline', 1000, 180000, 1000), ocr: $('askOcr').checked, maxDocuments: askInteger('askDocuments', 0, 4), maxPages: askInteger('askPages', 1, 50), documentTimeoutSecs: askInteger('askDocumentDeadline', 1, 150), maxTokens: askInteger('askTokens', 1, 8192), synthesisTimeoutMs: askInteger('askSynthesisDeadline', 1, 45000, 1000) });
+  progressSet('askStart',{runId:run.id,state:'Working',stage:local?'Searching saved sources':'Finding sources'});
   if (typeof location !== 'undefined' && document.querySelector?.('.view')) location.hash = '#answer';
   await refreshAskWorkflow(); $('askJobs').value = run.id; askWatching = true;
   await inspectAskWorkflow();

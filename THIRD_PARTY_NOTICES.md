@@ -47,3 +47,7 @@ The configuration loader reuses Wigolo's attributed TOML parsing block, pinned a
 ## Directional OCR adaptation
 
 The CPU document worker adapts Docling2.137.0's MIT-licensed OCR conversion loop and reuses RapidOCR3.10.0's Apache-2.0 crop, classifier, filtering and native sorting contracts. Source attribution, actual installed-file hashes and canonical target hashes are recorded in packages/documents/source-origins.json and third-party/imports.json. These pins identify installed distribution bytes; repository-commit equivalence is not claimed. Complete notices are retained in third-party/licenses/Docling-MIT.txt and third-party/licenses/RapidOCR-Apache-2.0.txt. The adapter retains direction metadata from the existing inference and preserves original text/geometry; it does not introduce another OCR engine or inference pass.
+
+## Bundled XERJ local search
+
+XERJ v1.0.0-rc.96 is redistributed as an unmodified Windows x64 executable under Apache-2.0. Source: https://github.com/xerj-org/xerj/tree/v1.0.0-rc.96. License: `packages/search/vendor/LICENSE-XERJ`. The executable and official archive hashes are pinned in `packages/search/xerj-release.json`. The application packager verifies the binary before including it.

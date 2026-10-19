@@ -113,6 +113,8 @@ article{border-top:1px solid var(--rule);padding:12px 0}article h3{margin:0 0 4p
 <section class="view" data-view="ask" aria-labelledby="h-ask">
 <h1 id="h-ask">Ask</h1>
 <div class="panel">
+<label>Use sources from<select id="askSourceMode"><option value="web">Find sources online</option><option value="collection">My saved collection — local search</option></select></label>
+<div id="askLocalOptions" hidden><label>Saved collection<select id="askCollection"></select></label><button id="askCollectionsRefresh" type="button">Refresh collections</button><p class="hint">Searches saved source text on this computer. No new web sources are fetched. PDF pages use the existing reader; scanned passages require an exact visual review before they can support an answer. The connected answer model receives only selected passages.</p></div>
 <label class="big">What do you want to find out?<textarea id="askQuestion" maxlength="10000" placeholder="For example: How many building permits did Longmont issue in 2025?"></textarea></label>
 <div class="grid">
 <label>Start from these links<span class="hint">Optional. One web address per line.</span><textarea id="askSeeds" rows="3"></textarea></label>

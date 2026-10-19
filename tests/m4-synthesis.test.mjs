@@ -64,9 +64,9 @@ test('M4.1 preserves numeric signs and checks a capitalized name after a numeric
  assert.deepEqual([signedResult.withheld[0]?.reason,namedResult.withheld[0]?.reason],['FACTS_NOT_IN_QUOTE','NAMES_NOT_IN_CONTEXT']);
 });
 
-test('M5 admits question fact context while withholding unrelated fact tokens',async t=>{
+test('question numbers cannot supply facts missing from the quoted evidence',async t=>{
  const quote='Permits issued: 5,377.',f=fixture([{text:'The city issued 5,377 permits in 2025.',quote,passageId:'P1'},{text:'The city issued 5,377 permits in 2024.',quote,passageId:'P1'}],{text:quote,question:'How many permits in 2025?'});t.after(()=>f.service.close());
- const result=await f.service.synthesize(f.input);assert.equal(result.claims.length,1);assert.equal(result.claims[0].text,'The city issued 5,377 permits in 2025.');assert.equal(result.withheld[0].reason,'FACTS_NOT_IN_QUOTE');assert.deepEqual(result.withheld[0].missingFacts,['2024']);
+ const result=await f.service.synthesize(f.input);assert.equal(result.claims.length,0);assert.deepEqual(result.withheld.map(c=>c.reason),['FACTS_NOT_IN_QUOTE','FACTS_NOT_IN_QUOTE']);assert.deepEqual(result.withheld.map(c=>c.missingFacts),[['2025'],['2024']]);
 });
 
 test('M5 gateway document calls use cited-sentence admission; other routes and enhancements retain the main path',()=>{

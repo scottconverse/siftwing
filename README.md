@@ -17,6 +17,8 @@ Siftwing answers questions about public records and shows where each answer came
 
 ## Quick start
 
+For the local Windows build, run `Siftwing-Setup-0.1.0-dev.20.exe` from Windows Explorer, then open **Siftwing** from the Start Menu. The installer bundles XERJ and the existing Node, Python, PDF and OCR runtimes. The answer gateway remains a separate dependency. Upgrades preserve settings and retained research. The following commands are for a source checkout.
+
 You need Node 24.21 or later (within Node 24), npm and Git, on Windows or Linux.
 
 ```bash
@@ -28,7 +30,7 @@ npm start
 
 Open `http://127.0.0.1:4310`. Paste the access key from `.siftwing/api-token` into **Settings, Connection** and press **Connect**. Then choose a model in **Settings, Answer model**, and ask a question in **Ask**.
 
-PDF reading needs the Python document environment. Windows users can build an install kit with Start Menu shortcuts. Both are explained in the [user manual](docs/USER-MANUAL.md).
+Source installs need the Python document environment for PDF reading. The local Windows installer includes it and creates Start Menu shortcuts. See [CLI notes](docs/CLI.md) for the current installer and lifecycle details.
 
 ## Documentation
 
@@ -37,9 +39,15 @@ PDF reading needs the Python document environment. Windows users can build an in
 - [CLI notes](docs/CLI.md) and [Python SDK](sdks/python/README.md).
 - [Requirements status](docs/REQUIREMENTS-STATUS.md), the [PRD](docs/PRD.md), and milestone acceptance notes in `docs/`.
 
+## Local collection answers — stage 1
+
+On Windows x64, Ask now offers **My saved collection — local search**. Choose an existing Library collection and the approved Codex OAuth gateway answer model, then ask a question. The bundled, checksum-pinned XERJ engine searches retained source text and eligible PDF page passages on loopback; no external reranker or new web acquisition is used. Selected passages go through the existing answer service, and citation buttons open the retained quotes. Search starts on demand and stops with Siftwing. Its index can be rebuilt without changing saved evidence.
+
+Version `0.1.0-dev.20` is a local Windows development build with XERJ bundled. PDF text and reviewed OCR are indexed with their original page offsets. The real Start Menu launch, a PDF answer with a page citation, and saved-model restoration after closing and reopening have been verified. Other model routes and the existing online research path retain their existing behavior. A fact present only in the question does not satisfy the strict quote check.
+
 ## Project status
 
-Siftwing is early: version 0.1.0 development builds. Ask works end to end on Windows and was checked by hand on a real public PDF. Every change runs the main test set on Windows and Linux; slower model and scanned-page tests run by hand.
+Siftwing is early: version 0.1.0 development builds. Ask works end to end on Windows and was checked by hand on a real public PDF. The latest Windows compatibility check exercised all 109 operation catalogs through API, CLI and both MCP transports, plus representative installed calls and a bounded online research job. The existing regression suite passed 141 tests, failed the stale generated-document check, and skipped one test needing older local PDF/OCR fixture environments. The generated reference is now refreshed; its focused check is run separately. This is not live qualification of every model provider or OCR engine.
 
 Known limits:
 
@@ -48,7 +56,7 @@ Known limits:
 - Reading scanned pages on a CPU is slow: one test page took about 15 seconds.
 - Finding sources is still weak: a 26-question research test found 18 of 28 known sources and downloaded 13.
 - Longmont is the only city whose records system Siftwing searches directly.
-- There is no public, signed install download yet. Install kits are built from source.
+- The single-file local Windows installer is unsigned. There is no public, signed install download yet.
 - Siftwing is for one person on one computer. macOS is not supported.
 
 ## Contributing

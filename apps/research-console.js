@@ -151,9 +151,9 @@ function citedClaims(result,onError,keyPrefix='claims'){
   for(const claim of result.claims||[]) {
     const p=document.createElement('p'),text=document.createElement('span');displayM4Text(text,claim.text);p.append(text);
     for(const [index,citation] of (claim.citations||[]).entries()) {
-      number++;const method=citation.channel==='ocr'?'checked scanned text':'text layer';
+      number++;const sourceNumber=number;const method=citation.channel==='ocr'?'checked scanned text':'text layer';
       const button=document.createElement('button');button.className='m4-citation';button.textContent=String(number);
-      button.title=`Source ${number}${citation.documentRunId?`: ${fileName(citation.sourceUrl)}, page ${citation.page}, ${method}`:`: ${citation.sourceUrl}`}`;button.setAttribute?.('aria-label',button.title);
+      button.title=`Source ${sourceNumber}${citation.documentRunId?`: ${fileName(citation.sourceUrl)}, page ${citation.page}, ${method}`:`: ${citation.sourceUrl}`}`;button.setAttribute?.('aria-label',button.title);
       p.append(' ',button);
       if(citation.documentRunId){const where=document.createElement('span');where.className='cite-meta';where.textContent=` Page ${citation.page} · ${method}`;p.append(where);}
       bindFeedback(button,async()=>{try {
@@ -163,15 +163,15 @@ function citedClaims(result,onError,keyPrefix='claims'){
           const quote=citation.quote??citation.text;let from=citation.start-passage.start,to=citation.end-passage.start,note='';
           if(!passage||typeof quote!=='string'||passage.text.slice(from,to)!==quote)throw Error('This quote no longer matches its page');
           if(citation.quote===undefined){const line=wholePassageLine(passage.text,from,to,claim.text);if(line){[from,to]=line;note=' · the whole passage is cited; the line with the claim\'s number is marked';}}
-          $('m4PassageTitle').textContent=`Source ${number}: ${fileName(citation.sourceUrl)}`;
+          $('m4PassageTitle').textContent=`Source ${sourceNumber}: ${fileName(citation.sourceUrl)}`;
           $('m4PassageMeta').textContent=`PDF, page ${citation.page}, ${method} · characters ${citation.start}–${citation.end}${note} · ${citation.evidenceId}`;
-          displayM4Text($('m4PassageText'),passage.text,from,to);$('m4PassageDialog').showModal();return;
+          displayM4Text($('m4PassageText'),passage.text,from,to);$('m4PassageDialog').showModal();$('m4PassageText').querySelector?.('mark')?.scrollIntoView({block:'center'});return;
         }
         const offset=citation.passageStart??citation.start,end=citation.passageEnd??citation.end;
         const page=await call('evidence_page',{evidenceId:citation.evidenceId,offset,size:end-offset});
-        $('m4PassageTitle').textContent=`Source ${number}`;
+        $('m4PassageTitle').textContent=`Source ${sourceNumber}`;
         $('m4PassageMeta').textContent=`${citation.sourceUrl} · characters ${citation.start}–${citation.end} · ${citation.evidenceId}`;
-        displayM4Text($('m4PassageText'),page.text,citation.start-page.start,citation.end-page.start);$('m4PassageDialog').showModal();
+        displayM4Text($('m4PassageText'),page.text,citation.start-page.start,citation.end-page.start);$('m4PassageDialog').showModal();$('m4PassageText').querySelector?.('mark')?.scrollIntoView({block:'center'});
       }catch(error){onError(error.message);throw error;}},`${keyPrefix}-source-${citation.evidenceId}-${citation.start}-${index}`);
     }
     answer.append(p);
@@ -180,7 +180,7 @@ function citedClaims(result,onError,keyPrefix='claims'){
   return answer;
 }
 // How an answer was checked. Strict = every sentence matched a word-for-word quote (approved gateway route).
-function answerCheck(result){const strict=Array.isArray(result?.withheld)||(result?.claims||[]).some(claim=>claim.support==='exact_quote_fact_and_name_checks');return {strict,note:strict?'Strict check: each number opens the exact quote on its page. Siftwing kept a sentence only when a word-for-word quote supported it.':'Reference check: each number opens the cited passage on its page. Siftwing checked that each cited passage exists. It did not check each sentence against a word-for-word quote; that check runs only with the approved gateway model.'};}
+function answerCheck(result){const strict=Array.isArray(result?.withheld)||(result?.claims||[]).some(claim=>claim.support==='exact_quote_fact_and_name_checks');return {strict,note:strict?'Strict check: exact quotes, numbers and names checked. Each source button opens its quote. This is not independent fact-checking.':'Reference check: each number opens the cited passage on its page. Siftwing checked that each cited passage exists. It did not check each sentence against a word-for-word quote; that check runs only with the approved gateway model.'};}
 function leftOutClaims(result){
   const withheld=document.createElement('div');
   for(const claim of result.withheld||[]){const p=document.createElement('p'),sentence=document.createElement('span');displayM4Text(sentence,claim.text);const why=document.createElement('span');why.className='hint';why.textContent=String(claim.reason||'').replace(/[_-]+/g,' ').toLowerCase().replace(/^./,c=>c.toUpperCase());p.append(sentence,why);withheld.append(p);}
