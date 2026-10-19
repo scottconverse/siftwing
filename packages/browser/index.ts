@@ -2,6 +2,7 @@
 // bridge as the only admitted network path. No user browser/profile attachment.
 import {fork} from 'node:child_process';
 import {existsSync} from 'node:fs';
+import {join} from 'node:path';
 import {createRequire} from 'node:module';
 import {z} from 'zod';
 import {guardUrl} from '../discovery/vendor/wigolo/watch/ssrf.ts';
@@ -10,6 +11,13 @@ export const browserRenderSchema=z.object({url:z.string().min(1).max(8000),timeo
 const fault=(code:string,message:string)=>Object.assign(Error(message),{code});
 function checkedUrl(raw:string){const url=new URL(raw),check=guardUrl(raw,'browser source');if(url.username||url.password||!check.ok)throw fault('BROWSER_URL_DENIED','Expected a credential-free public HTTP(S) browser source');return url;}
 export function createBrowserRenderer(options:any){
+ // Reuse a standard installed Windows browser in an isolated headless process.
+ // Never attach to the user's running browser or profile; explicit/bundled paths win.
+ if(!options.executablePath&&process.platform==='win32'){
+  const candidates=[join(process.env['ProgramFiles(x86)']??'C:/Program Files (x86)','Microsoft/Edge/Application/msedge.exe'),join(process.env.ProgramFiles??'C:/Program Files','Google/Chrome/Application/chrome.exe')];
+  options={...options,executablePath:candidates.find(path=>existsSync(path))};
+ }
+
  const active=new Set<any>();let closed=false,closing:Promise<any>|undefined;
  function readiness(){const require=createRequire(import.meta.url);let playwright=false,koffi=process.platform!=='win32';try{require.resolve('playwright-core');playwright=true;}catch{}try{require.resolve('koffi');koffi=true;}catch{}return {status:playwright&&koffi&&!!options.executablePath&&existsSync(options.executablePath)?'CONFIGURED_UNQUALIFIED':'UNCONFIGURED',playwrightCore:playwright,windowsContainmentDependency:koffi,executableConfigured:!!options.executablePath,executableExists:!!options.executablePath&&existsSync(options.executablePath),launchVerified:false,osNetworkIsolationVerified:false};}
  async function render(raw:any,{signal:caller,runId}:any={}){

@@ -27,3 +27,21 @@ export async function renderResearchSource({platform,evidenceStore,get,runId,url
   finish({status:'SUCCEEDED',chargedBytes:bytes,chargeScope:'actual retained original response bytes',interceptedRequests:requests,response});return response;
  }catch(error:any){finish({status:signal.aborted?'UNCERTAIN':'FAILED',error:{code:error.code??'BROWSER_RENDER_FAILED',message:'Browser capture failed or was interrupted'},originalResponses:error.originalResponses??[],physicalSettlement:error.physicalSettlement??null,chargeScope:'conservative reserved maximum; complete failed/interrupted response-byte count unknown'});throw error;}
 }
+
+// Automatic fallback is limited to an acquired JavaScript shell, never a
+// challenge, denied source, or an override of an explicit caller browser plan.
+export async function renderShellFallback({platform,evidenceStore,get,runId,url,signal,response}:any){
+ if(response.acquisition?.failureKind!=='JAVASCRIPT_SHELL')return response;
+ const run=get(runId);
+ if(run.browser&&!run.browserAutomatic)return response;
+ if((run.browserAttempts??[]).length>=2)return response;
+ if(platform.browserRenderer?.readiness().status!=='CONFIGURED_UNQUALIFIED'){
+  run.browserOmissions=[...(run.browserOmissions??[]),{url,code:'BROWSER_NOT_CONFIGURED'}];platform.save('run',run);return response;
+ }
+ run.browserAutomatic=true;
+ run.browser=run.browser??{urls:[],timeoutMs:10000,maxRequests:20,maxTotalBytes:3000000,maxResponseBytes:1000000};
+ if(!browserRequested(run.browser,url))run.browser.urls.push(url);
+ platform.save('run',run);
+ try{return await renderResearchSource({platform,evidenceStore,get,runId,url,signal});}
+ catch(error:any){signal.throwIfAborted();const current=get(runId);current.browserOmissions=[...(current.browserOmissions??[]),{url,code:error.code??'BROWSER_FAILED'}];platform.save('run',current);return response;}
+}

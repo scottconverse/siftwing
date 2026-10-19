@@ -6,8 +6,8 @@ Authorized: finish the existing Windows app, reuse actual upstream code, no new 
 |---|---:|---|
 | 1 Supported product and acceptance | 1 | Complete: checklist and fixed baseline; about 2 minutes |
 | 2 Source discovery | 4 | Implemented/checkpointed: broader live coverage, 12 focused checks plus physical cancellation pass; about 8 minutes. Ranking limitations retained below. |
-| 3 Acquisition and difficult pages | 3 | Pending |
-| 4 Research completeness | 3 | Pending |
+| 3 Acquisition and difficult pages | 3 | Implemented: automatic bounded shell fallback; real isolated Edge rendered JS text; focused contracts pass. About 4 minutes. |
+| 4 Research completeness | 3 | Narrow context/year/decision checks implemented; focused tests pass after one tokenizer correction. Candidate support remains explicitly nonsemantic. About 3 minutes. |
 | 5 Evidence-faithful answers | 3 | Pending |
 | 6 PDF/OCR workflow | 2 | Pending |
 | 7 Model route qualification | 2 | Pending |
@@ -37,3 +37,6 @@ Working ordinary/JavaScript/PDF acquisition or named omissions; sufficient retai
 
 ## Stage 2 evidence and limits
 Baseline six queries: one contributing engine each, Mojeek challenge. Imported 38 actual Wigolo modules plus type contracts, retained Siftwing guarded transport/storage, bounded automatic dispatch to 16 engine requests/15 seconds and physically aborted pending requests. Explicit legacy engine selection remains compatible. First quality comparison exposed irrelevant vertical results; correction 1 reused general fallback and lexical alignment. No second tuning pass. New top results include official Longmont news, Colorado online-renewal service, Node primary documentation and the original paper within the first four; paper-title false match remains above original. Acquisition comparison retained under work/m4-data/finish-app: Colorado DMV robots requests return 403 and are not bypassed; arXiv fetch timed out. More engines is not a claim of universally better answers. Source discovery cannot be declared fully reliable from this sample.
+
+Stage 3: real https://quotes.toscrape.com/js/ static acquisition identified JAVASCRIPT_SHELL; existing isolated renderer retained 1,499 characters of dynamically rendered quote text and seven original responses (316,917 bytes); owned worker exited. No personal profile attached. Explicit browser contracts preserved; older test updated ABORTED to the current documented CANCELLED status. Installed Windows Edge/Chrome can be used when no explicit/bundled browser path exists; clean Windows qualification remains stage 8.
+Stage 4: fixed generic Colorado questions incorrectly requiring repair-law context. Candidate checks now require requested years and decision language where requested, within a local passage rather than scattered full-page keywords; link-only listings do not satisfy requirements. Added focused regression with wrong-year, proposed-budget listing, actual vote, nonlegal Colorado and unanswerable-future cases. This is an improvement in candidate selection, not proof of semantic completeness.

@@ -80,3 +80,15 @@ test('explicit seed source is acquired before ranked alternatives consume the fe
   assert.equal(packet.sources[0].sourceUrl,'https://example.org/requested');
  });
 });
+
+
+test('candidate support requires local context, requested year and an actual decision rather than a link listing',async()=>{
+ const {assessRequirements}=await import('../packages/research/requirements.ts');
+ const evidence=text=>[{evidenceId:'Eretained',url:'https://example.gov/records',text}];
+ const question='What did the City Council decide about the 2027 budget?';
+ assert.equal(assessRequirements([question],evidence('City Council 2027 budget documents. [Proposed budget](https://example.gov/proposal) [Budget agenda](https://example.gov/agenda)'))[0].status,'unresolved');
+ assert.equal(assessRequirements([question],evidence('City Council adopted the 2026 budget after a public hearing.'))[0].status,'unresolved');
+ assert.equal(assessRequirements([question],evidence('The City Council voted to adopt the 2027 budget after a public hearing.'))[0].status,'satisfied');
+ assert.equal(assessRequirements(['Colorado online driver license renewal requirements'],evidence('Colorado online driver license renewal requires eligibility verification and a valid current license.'))[0].status,'satisfied');
+ assert.equal(assessRequirements(['What exact amount will the city spend repairing roads in 2099?'],evidence('The city will spend an exact amount of $42 million repairing roads in 2027.'))[0].status,'unresolved');
+});
