@@ -8,9 +8,9 @@ Authorized: finish the existing Windows app, reuse actual upstream code, no new 
 | 2 Source discovery | 4 | Implemented/checkpointed: broader live coverage, 12 focused checks plus physical cancellation pass; about 8 minutes. Ranking limitations retained below. |
 | 3 Acquisition and difficult pages | 3 | Implemented: automatic bounded shell fallback; real isolated Edge rendered JS text; focused contracts pass. About 4 minutes. |
 | 4 Research completeness | 3 | Narrow context/year/decision checks implemented; focused tests pass after one tokenizer correction. Candidate support remains explicitly nonsemantic. About 3 minutes. |
-| 5 Evidence-faithful answers | 3 | Pending |
-| 6 PDF/OCR workflow | 2 | Pending |
-| 7 Model route qualification | 2 | Pending |
+| 5 Evidence-faithful answers | 3 | Context admission guard implemented; nine focused checks pass. Real answers remain final acceptance. |
+| 6 PDF/OCR workflow | 2 | Passed retained text PDF with normal defaults; reviewed synthetic scan answered correctly through XERJ. |
+| 7 Model route qualification | 2 | Approved gateway actual gpt-6.1-sol generated both document answers; other routes unqualified. |
 | 8 Install and first use | 4 | Pending |
 | 9 Final acceptance/checkpoint | 2 | Pending |
 
@@ -40,3 +40,7 @@ Baseline six queries: one contributing engine each, Mojeek challenge. Imported 3
 
 Stage 3: real https://quotes.toscrape.com/js/ static acquisition identified JAVASCRIPT_SHELL; existing isolated renderer retained 1,499 characters of dynamically rendered quote text and seven original responses (316,917 bytes); owned worker exited. No personal profile attached. Explicit browser contracts preserved; older test updated ABORTED to the current documented CANCELLED status. Installed Windows Edge/Chrome can be used when no explicit/bundled browser path exists; clean Windows qualification remains stage 8.
 Stage 4: fixed generic Colorado questions incorrectly requiring repair-law context. Candidate checks now require requested years and decision language where requested, within a local passage rather than scattered full-page keywords; link-only listings do not satisfy requirements. Added focused regression with wrong-year, proposed-budget listing, actual vote, nonlegal Colorado and unanswerable-future cases. This is an improvement in candidate selection, not proof of semantic completeness.
+
+Stage 5: preserved exact quote/fact/name checks, added conservative withholding for lost negation, proposal/estimate/uncertainty/bounds/conditions and opposite decision words. Generic prompt preserves scope and disagreements. Nine existing-file focused tests pass. Mechanical guards do not establish semantic truth. Scan fixture selected before execution: owned-hard-pages-v1 page 2, SCAN-42, date 2026-09-30, requested amount $1,250.50, pending/no approval.
+
+Stages 6–7: normal defaults produced page-2 financial figures 53,127,892 and 25,708,068, no PROMPT_BUDGET. Real console citation dialog highlighted exact characters 125–571. Gateway reported gpt-6.1-sol; 7,494 input / 297 output tokens, 7,572 ms. Scan page 2 OCR was initially ineligible; visual comparison recorded reviewerKind=agent, never impersonating a human. Reviewed answer: 2026-09-30, requested $1,250.50, pending/no approval, page-2 citation. Other OCR and skipped pages remain omissions. Existing CPU reader/OCR/review/XERJ code reused without replacement. Windows Sandbox optional feature InstallState=1; clean install qualification attempted in stage 8.

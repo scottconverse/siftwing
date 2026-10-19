@@ -58,9 +58,9 @@ export function m4FactTokens(text:string) {
 // Conservative context checks supplement, and never replace, exact quote proof.
 function contextMismatch(text:string,quote:string) {
  const qualifiers=[
-  /\b(?:not|never|cannot|no longer)\b|n['’]t\b/i,
+  /\b(?:not|never|cannot|no longer)\b|n['â€™]t\b/i,
   /\b(?:proposed|proposal|draft|planned|planning|pending)\b/i,
-  /\b(?:estimated|estimate|approximately|about|roughly)\b/i,
+  /\b(?:estimated|estimate|approximately|roughly)\b|\babout\s+[$\d]/i,
   /\b(?:may|might|could|possibly|potentially)\b/i,
   /\bup to\b|\bat most\b/i,
   /\bat least\b|\bminimum\b/i,
