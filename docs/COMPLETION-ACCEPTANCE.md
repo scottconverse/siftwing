@@ -4,8 +4,8 @@ Authorized: finish the existing Windows app, reuse actual upstream code, no new 
 
 | Stage | Hours max | Status |
 |---|---:|---|
-| 1 Supported product and acceptance | 1 | Defined; baseline collection next |
-| 2 Source discovery | 4 | Pending |
+| 1 Supported product and acceptance | 1 | Complete: checklist and fixed baseline; about 2 minutes |
+| 2 Source discovery | 4 | Implemented/checkpointed: broader live coverage, 12 focused checks plus physical cancellation pass; about 8 minutes. Ranking limitations retained below. |
 | 3 Acquisition and difficult pages | 3 | Pending |
 | 4 Research completeness | 3 | Pending |
 | 5 Evidence-faithful answers | 3 | Pending |
@@ -34,3 +34,6 @@ Wigolo local source src/search/core/orchestrator.ts (blob matches local HEAD e82
 
 ## Completion gate
 Working ordinary/JavaScript/PDF acquisition or named omissions; sufficient retained passages or explicit unanswered requirements; supported in-context claims with resolving citations; reviewed scan path; saved gateway route and failure/cancel behavior; real installation and first-use evidence; one final suite plus focused acceptance. At any time limit record incomplete criteria and stop that work. No blanket finished claim while a required gate is blocked.
+
+## Stage 2 evidence and limits
+Baseline six queries: one contributing engine each, Mojeek challenge. Imported 38 actual Wigolo modules plus type contracts, retained Siftwing guarded transport/storage, bounded automatic dispatch to 16 engine requests/15 seconds and physically aborted pending requests. Explicit legacy engine selection remains compatible. First quality comparison exposed irrelevant vertical results; correction 1 reused general fallback and lexical alignment. No second tuning pass. New top results include official Longmont news, Colorado online-renewal service, Node primary documentation and the original paper within the first four; paper-title false match remains above original. Acquisition comparison retained under work/m4-data/finish-app: Colorado DMV robots requests return 403 and are not bypassed; arXiv fetch timed out. More engines is not a claim of universally better answers. Source discovery cannot be declared fully reliable from this sample.

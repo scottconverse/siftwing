@@ -927,6 +927,396 @@
       "destination": "packages/search/index.ts",
       "license": "AGPL-3.0-only",
       "adaptation": "Calls existing imported packages/research/paragraphs.ts; adds exact-offset oversized-gap coverage and packing for XERJ records. No new ranking engine."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/core/query-expansion.ts",
+      "sourceSha256": "9faf7feb45031ded526c73ba8090bfea50847f0f6c8265d76fce64aafee0519f",
+      "destination": "packages/discovery/vendor/wigolo-core/search/core/query-expansion.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/core/orchestrator.ts",
+      "sourceSha256": "e45bf68315239dc4cb1cc07f30ba9bcf4d0b683af0631c2db44b91afc2f73465",
+      "destination": "packages/discovery/vendor/wigolo-core/search/core/orchestrator.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner. Respect existing Siftwing disabled-engine configuration in primary and fallback pools."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/core/verticals/images.ts",
+      "sourceSha256": "ff11fac3801b0c6db7264086c986f4e674995ec75a3f685c9b8ec342a3e6a2ee",
+      "destination": "packages/discovery/vendor/wigolo-core/search/core/verticals/images.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/core/engine-base.ts",
+      "sourceSha256": "e4b232620b690a5a06cb23e3f8f5c789c405c388936ad8ce10a199a0aba01c8e",
+      "destination": "packages/discovery/vendor/wigolo-core/search/core/engine-base.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/engines/brave-image.ts",
+      "sourceSha256": "c92a22fc1ea98c5e09ee79c39457bc1f2ee33464ec145bee2274fd3e97242387",
+      "destination": "packages/discovery/vendor/wigolo-core/search/engines/brave-image.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/engines/ddg-image.ts",
+      "sourceSha256": "18f5b57d8231d39982ff7573c917ae3c5d8cfd3aceb25f7751026335ea7e589e",
+      "destination": "packages/discovery/vendor/wigolo-core/search/engines/ddg-image.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/core/verticals/papers.ts",
+      "sourceSha256": "2d0bbdef66ef2516b1a2b44a207a34d49c3a75df24579e13457edf2b422207ec",
+      "destination": "packages/discovery/vendor/wigolo-core/search/core/verticals/papers.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/engines/semantic-scholar.ts",
+      "sourceSha256": "22c98bb845b50152a5f559eb57f4fdb8e6168ec52e89205572626410503d8366",
+      "destination": "packages/discovery/vendor/wigolo-core/search/engines/semantic-scholar.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/engines/arxiv.ts",
+      "sourceSha256": "212276358bfd764122e7aa9854d38efd8a56df0cb98d4e33fe0ff094fa6904e1",
+      "destination": "packages/discovery/vendor/wigolo-core/search/engines/arxiv.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/core/verticals/docs.ts",
+      "sourceSha256": "47eb16c9b8608da149a2f26e65eff2a4c6c06c46d87aa9a80a6c16ffbd306283",
+      "destination": "packages/discovery/vendor/wigolo-core/search/core/verticals/docs.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/engines/duckduckgo.ts",
+      "sourceSha256": "c5c02355bc2d421d94edc087cf7bb16e1575ad6410f9ba184cb9a613f75c6cd1",
+      "destination": "packages/discovery/vendor/wigolo-core/search/engines/duckduckgo.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/engines/user-agents.ts",
+      "sourceSha256": "4492f94ac74543b156223fdd8833e09d8f5a1204884c49d7c6eb66e48e9edd66",
+      "destination": "packages/discovery/vendor/wigolo-core/search/engines/user-agents.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/url-unwrap.ts",
+      "sourceSha256": "a360c403fc5f2eb6954ff881f01a011e7640c57fd5d4abaa02865e05f51a6764",
+      "destination": "packages/discovery/vendor/wigolo-core/search/url-unwrap.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/engines/bing.ts",
+      "sourceSha256": "17f68a9864572ed973798791d7e743a6185570ea1e3aa1b4029d969618e11150",
+      "destination": "packages/discovery/vendor/wigolo-core/search/engines/bing.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/engines/devdocs.ts",
+      "sourceSha256": "5135b95dec0c2dcca1f7579dd545e0734897992705657dafb32bd0d8d3ea6a63",
+      "destination": "packages/discovery/vendor/wigolo-core/search/engines/devdocs.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/engines/mdn.ts",
+      "sourceSha256": "2e79ac8fb1cb54c3e85c7140a4d891b171496b1d2f92f2e34366bb84fd06495b",
+      "destination": "packages/discovery/vendor/wigolo-core/search/engines/mdn.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/core/verticals/code.ts",
+      "sourceSha256": "f6220ca78081749f015aee35e96e1f40693dc9f3868d8fa3634cdaac3bda1f33",
+      "destination": "packages/discovery/vendor/wigolo-core/search/core/verticals/code.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/engines/crates-io.ts",
+      "sourceSha256": "e3b6b14562c4e4b08a4e796be443858d44d57b079adfca5bcefc04fd02ded19c",
+      "destination": "packages/discovery/vendor/wigolo-core/search/engines/crates-io.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/engines/brave.ts",
+      "sourceSha256": "57843b37ca663f6c6b397cd1d706a412b13a5804a57bb59a41b2fa4a0a824265",
+      "destination": "packages/discovery/vendor/wigolo-core/search/engines/brave.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/engines/stackoverflow.ts",
+      "sourceSha256": "1afc7c55d30c3b1d44f43a36323687bfe1a45ddb790832806c9c5ffaf06acfdf",
+      "destination": "packages/discovery/vendor/wigolo-core/search/engines/stackoverflow.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/engines/github-code.ts",
+      "sourceSha256": "b28a2440314f57e441a4d88df4668472afd8da42ea72e49816f622c6660b00f9",
+      "destination": "packages/discovery/vendor/wigolo-core/search/engines/github-code.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/core/verticals/news.ts",
+      "sourceSha256": "c2905e86068561ae348bc895ee1752395c5abb82b85e8852e9fb1a6559515975",
+      "destination": "packages/discovery/vendor/wigolo-core/search/core/verticals/news.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/engines/mojeek.ts",
+      "sourceSha256": "5e41e553bcd6999b0375c7c4b74c5ae5ffdf9b0d71c402ff477ea227ce18659b",
+      "destination": "packages/discovery/vendor/wigolo-core/search/engines/mojeek.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/engines/bing-news.ts",
+      "sourceSha256": "302652ba4882dbf44d4a93e54d5ac9e2b523edcbbc6ef2e591e1bc9aec279faa",
+      "destination": "packages/discovery/vendor/wigolo-core/search/engines/bing-news.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/engines/lobsters.ts",
+      "sourceSha256": "6860ee6d4972af84c714e79c5113ec186e8262c598dd590770d3051a1ebd7222",
+      "destination": "packages/discovery/vendor/wigolo-core/search/engines/lobsters.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/engines/hn-algolia.ts",
+      "sourceSha256": "d347760406213d2eecd1cac4f00030bb273e5ace0411c68497fdc27c5996125a",
+      "destination": "packages/discovery/vendor/wigolo-core/search/engines/hn-algolia.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/core/verticals/general.ts",
+      "sourceSha256": "d41d29666443dfe49e981ea43a201ace24312182ca3ce38b54cf54f587f79141",
+      "destination": "packages/discovery/vendor/wigolo-core/search/core/verticals/general.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/engines/marginalia.ts",
+      "sourceSha256": "b48d417abfda0b8e2ae32fd90a196f95003e488e68a9fee127cdb536d6a34e57",
+      "destination": "packages/discovery/vendor/wigolo-core/search/engines/marginalia.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/engines/wikipedia.ts",
+      "sourceSha256": "7ca8b1015b43d37245df010cd8e016ffcd86fcf9967dabb4793166789a33c574",
+      "destination": "packages/discovery/vendor/wigolo-core/search/engines/wikipedia.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/core/canonical-url.ts",
+      "sourceSha256": "bdafc442efc29d87b0c4f96fac22cc830e49ceab7e3ef4659277733ac128671f",
+      "destination": "packages/discovery/vendor/wigolo-core/search/core/canonical-url.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/core/engine-quality.ts",
+      "sourceSha256": "0dbd6b6cb26bdaa5dd5ecd0e40c8aec5220ae77c0b094fd91e2ff70eba69b373",
+      "destination": "packages/discovery/vendor/wigolo-core/search/core/engine-quality.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/core/time-range.ts",
+      "sourceSha256": "1014039c522e661266a7b77dcb7ec75ee8b2be2de39832a54dd441a43237a34a",
+      "destination": "packages/discovery/vendor/wigolo-core/search/core/time-range.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/core/intent-router.ts",
+      "sourceSha256": "c12d0675df843405f6a97732c071664e733f6fa25c367eb571217b06767fb789",
+      "destination": "packages/discovery/vendor/wigolo-core/search/core/intent-router.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/core/rare-terms.ts",
+      "sourceSha256": "71d09ceee28a03f9ebb6b4a784ad3685eb71626a98812de1cbf1a3b91309b0be",
+      "destination": "packages/discovery/vendor/wigolo-core/search/core/rare-terms.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/core/lexical-alignment.ts",
+      "sourceSha256": "213dc3b1f74856bbc3860cfe8be1cb2159802f3ecb05f2e7695ffdd355f907cb",
+      "destination": "packages/discovery/vendor/wigolo-core/search/core/lexical-alignment.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/core/domain-quality.ts",
+      "sourceSha256": "44514ac499cab092605c231a9d19a7f3a1a7cff26485a52a9aecb21de2749654",
+      "destination": "packages/discovery/vendor/wigolo-core/search/core/domain-quality.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/reranker/authority-boost.ts",
+      "sourceSha256": "1f0fba35f2df1ce0574b728d2ec6027188faef780cfefda661cee293820d362f",
+      "destination": "packages/discovery/vendor/wigolo-core/search/reranker/authority-boost.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/core/recency-boost.ts",
+      "sourceSha256": "c0f2e06b58f80acd63fe48cb2118b21022d29da54c5f447df7dc02845d16f3e7",
+      "destination": "packages/discovery/vendor/wigolo-core/search/core/recency-boost.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/types.ts",
+      "sourceSha256": "3d13b957dec5358c54d58485256c15d5bbc775181ccf01e8fcb2cae6e6a92e61",
+      "destination": "packages/discovery/vendor/wigolo-core/types.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Type contracts retained; no upstream config/store owner imported."
     }
   ],
   "schemaVersion": 1

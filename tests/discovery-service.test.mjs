@@ -20,9 +20,9 @@ test('named engine adapters search sequentially and signed pages survive offline
  finally{d.close?.();evidence.close();await rm(dir,{recursive:true,force:true});}
 });
 
-test('explicit engine order is preserved and Wikipedia is an opt-in entity signal',async()=>{
+test('explicit engine order is preserved and the default searches the broader Wigolo pool',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'siftwing-order-')),evidence=createEvidenceStore(dir),calls=[];const d=createDiscovery({dataDir:dir,evidenceStore:evidence,minIntervalMs:0,testResolveHost:async()=>['8.8.8.8'],testTransport:async(url)=>{calls.push(url.hostname);return new Response(url.hostname.includes('mojeek')?mojeek:ddg);}});
- try{await d.search({query:'budget',engines:['mojeek','duckduckgo']});assert.ok(calls[0].includes('mojeek'));calls.length=0;const result=await d.search({query:'different'});assert.equal(result.engineOutcomes.length,2);assert.ok(!calls.some(h=>h.includes('wikipedia')));}
+ try{await d.search({query:'budget',engines:['mojeek','duckduckgo']});assert.ok(calls[0].includes('mojeek'));calls.length=0;const result=await d.search({query:'different'});assert.ok(result.engineOutcomes.some(o=>o.engine==='bing'));assert.ok(result.engineOutcomes.some(o=>o.engine==='duckduckgo'));assert.ok(calls.some(h=>h.includes('wikipedia')));}
  finally{d.close();evidence.close();await rm(dir,{recursive:true,force:true});}
 });
 
@@ -109,4 +109,10 @@ test('caller schema extraction shares strict operation validation and retained e
   await assert.rejects(()=>executeOperation({discovery},'document_extract',{evidenceId:retained.id,mode:'text',schema}));
   assert.equal(network,0,'Invalid schemas reject before any acquisition; retained extraction is offline');
  }finally{discovery.close();evidence.close();await rm(dir,{recursive:true,force:true});}
+});
+
+test('default search cancellation aborts real engine requests and does not save late results',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'siftwing-search-cancel-')),evidence=createEvidenceStore(dir);let active=0,aborted=0;
+ const d=createDiscovery({dataDir:dir,evidenceStore:evidence,minIntervalMs:0,testResolveHost:async()=>['8.8.8.8'],testTransport:async(_url,opts)=>new Promise((resolve,reject)=>{active++;const stop=()=>{active--;aborted++;reject(opts.signal.reason);};if(opts.signal.aborted)stop();else opts.signal.addEventListener('abort',stop,{once:true});})});
+ try{const controller=new AbortController(),pending=d.search({query:'search cancellation contract'},{signal:controller.signal});const rejection=assert.rejects(pending);for(let n=0;n<100&&!active;n++)await new Promise(r=>setTimeout(r,5));assert.ok(active>0);controller.abort(new Error('cancelled by caller'));await rejection;assert.equal(active,0);assert.ok(aborted>0);}finally{d.close();evidence.close();await rm(dir,{recursive:true,force:true});}
 });
