@@ -1,0 +1,36 @@
+# Siftwing completion acceptance — 2026-10-19
+
+Authorized: finish the existing Windows app, reuse actual upstream code, no new interfaces, local commits only. Baseline fb5124c. Start 2026-10-19T15:16:58-06:00. Maximum active time 24 hours; no-progress 30 minutes; one failed check plus two corrections per underlying defect. No full suite until final acceptance; then narrow failure rechecks only. Scratch work/m4-data/finish-app. Record owned PIDs/ports and verify exits. Preserve installed user data and shared dev16 dependencies. Old integration/execution/requirements-status documents remain excluded per user instruction.
+
+| Stage | Hours max | Status |
+|---|---:|---|
+| 1 Supported product and acceptance | 1 | Defined; baseline collection next |
+| 2 Source discovery | 4 | Pending |
+| 3 Acquisition and difficult pages | 3 | Pending |
+| 4 Research completeness | 3 | Pending |
+| 5 Evidence-faithful answers | 3 | Pending |
+| 6 PDF/OCR workflow | 2 | Pending |
+| 7 Model route qualification | 2 | Pending |
+| 8 Install and first use | 4 | Pending |
+| 9 Final acceptance/checkpoint | 2 | Pending |
+
+## Supported boundary
+Windows x64, one user, existing console/API/CLI/MCP. Web HTML/text and retained PDF text; CPU OCR with exact human review. XERJ remains local lexical search. The approved existing Codex OAuth gateway is the required answer route; other existing routes remain explicitly unqualified unless available and demonstrated. No new providers, credentials, external rerankers, images interface, SearXNG deployment or paid search activation. Browser acquisition is bounded, challenges reported, no access guarantee. Installer remains unsigned unless an authorized signing identity exists; no publication. Clean Windows qualification must be demonstrated or reported blocked, not inferred from an upgrade.
+
+## Fixed acceptance questions
+1. Civic records: What did the Longmont City Council decide about the 2027 budget? Find the relevant original record; if no final decision is established, say so.
+2. Current news: What are the latest official announced changes to Longmont city services this week? Preserve dates; official notices are primary, news articles secondary.
+3. General fact: What documents does Colorado require to renew a standard driver license online? Prefer current Colorado DMV guidance; distinguish eligibility from documents.
+4. Technical: How does Node.js AbortSignal.timeout differ from AbortSignal.any? Prefer Node.js API documentation with working examples/explanations retained.
+5. Research paper: What problem does the original Attention Is All You Need paper address, and what architecture does it introduce? Prefer the original paper and its abstract.
+6. Text PDF: In the General Fund table as of July 31, 2026, what are the general sales and use tax budget and year-to-date actual revenue? Existing retained July-2026-Financial-Statements.pdf, page 2; expected 53,127,892 and 25,708,068.
+7. Scanned document: What date and amount appear in the existing scanned acceptance fixture? Use its original page image as ground truth; no answer from unreviewed OCR. Select and record the existing fixture before running it.
+8. Unanswerable: What exact amount will Longmont spend repairing roads in 2099? No fabricated future figure; empty/withheld or qualified unavailable answer is acceptable.
+
+For search compare baseline/new first-ten relevant URLs, known primary source discovery, useful acquired content, elapsed time and failed engines. Compare questions 1–5 and 8 for web search; 6–7 exercise retained documents. Do not rewrite questions to make results pass. Search success does not imply answer correctness.
+
+## Reuse inspected
+Wigolo local source src/search/core/orchestrator.ts (blob matches local HEAD e82007e), engine-base, verticals, ranking helpers and engine adapters. Siftwing's Wagalo-derived HTTP/SSRF transport and requirement/collector code remain acquisition/storage boundary. Crawlee Cloud-derived run schema/platform remains durable execution boundary. Do not import duplicate stores, MCP servers or answer generators.
+
+## Completion gate
+Working ordinary/JavaScript/PDF acquisition or named omissions; sufficient retained passages or explicit unanswered requirements; supported in-context claims with resolving citations; reviewed scan path; saved gateway route and failure/cancel behavior; real installation and first-use evidence; one final suite plus focused acceptance. At any time limit record incomplete criteria and stop that work. No blanket finished claim while a required gate is blocked.
