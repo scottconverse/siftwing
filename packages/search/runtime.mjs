@@ -2,7 +2,7 @@
 import {spawn} from 'node:child_process';
 import {createServer} from 'node:net';
 import {readFile,writeFile,mkdir,appendFile,open} from 'node:fs/promises';
-import {createHash} from 'node:crypto';
+import {createHash,randomInt} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
@@ -13,7 +13,9 @@ async function freePorts(){
  for(let attempt=0;attempt<12;attempt++){
   const sockets=[];
   try{
-   const first=createServer();sockets.push(first);await new Promise((ok,no)=>first.once('error',no).listen(0,'127.0.0.1',ok));
+   // Keep the three server ports outside the usual Windows ephemeral range.
+   // Otherwise the readiness HTTP client can consume the adjacent gRPC port.
+   const first=createServer();sockets.push(first);await new Promise((ok,no)=>first.once('error',no).listen(randomInt(20000,40000),'127.0.0.1',ok));
    const port=first.address().port;if(port>65533)continue;
    for(const p of [port+1,port+2]){const s=createServer();sockets.push(s);await new Promise((ok,no)=>s.once('error',no).listen(p,'127.0.0.1',ok));}
    return port;

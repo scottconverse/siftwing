@@ -1,6 +1,7 @@
 // Adapted from Wagalo 3e69fe8; Copyright (C) 2026; AGPL-3.0-or-later.
 import { loadSnapshot } from "./store.ts";
 import { splitIntoPassages } from "./paragraphs.ts";
+import { tokenize } from "./vendor/wigolo/lexical-alignment.ts";
 
 export type PageReference = {
   page: number;
@@ -19,12 +20,7 @@ export type EvidencePassage = {
   text: string;
 };
 
-const STOP = new Set(["about", "after", "also", "and", "date", "find", "for", "from", "into", "its", "the", "their", "this", "what", "when", "where", "with"]);
-
-function terms(value: string) {
-  return [...new Set(value.toLowerCase().normalize("NFKC").match(/[a-z0-9][a-z0-9.:-]{2,}/g) ?? [])]
-    .filter((term) => !STOP.has(term));
-}
+function terms(value: string) { return [...new Set(tokenize(value))]; }
 
 function pageAt(start: number, end: number, refs: PageReference[]) {
   const containing = refs.find((ref) =>
@@ -65,7 +61,9 @@ export function selectPassages(
     const text = raw.trim();
     const passageStart = chunkStart + raw.length - raw.trimStart().length;
     if (!text) continue;
-    const lower = text.toLowerCase();
+    // Score visible wording rather than repeated URLs and fragment identifiers.
+    // Retained text, offsets and exact-quote proof stay unchanged.
+    const lower = text.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").toLowerCase();
     const matchedTerms = queryTerms.filter((term) => lower.includes(term));
     const phraseBonus = [
       /\b(?:case|docket)\s*(?:no\.?|number|#)?\s*[:#]?\s*[a-z0-9:-]+/i,
