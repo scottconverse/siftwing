@@ -17,7 +17,7 @@ Siftwing answers questions about public records and shows where each answer came
 
 ## Quick start
 
-For the local Windows build, run `Siftwing-Setup-0.1.0-dev.20.exe` from Windows Explorer, then open **Siftwing** from the Start Menu. The installer bundles XERJ and the existing Node, Python, PDF and OCR runtimes. The answer gateway remains a separate dependency. Upgrades preserve settings and retained research. The following commands are for a source checkout.
+For the local Windows build, run `Siftwing-Setup-0.1.0-dev.21.exe` from Windows Explorer, then open **Siftwing** from the Start Menu. The installer bundles XERJ and the existing Node, Python, PDF and OCR runtimes. The answer gateway remains a separate dependency. Upgrades preserve settings and retained research. The following commands are for a source checkout.
 
 You need Node 24.21 or later (within Node 24), npm and Git, on Windows or Linux.
 
@@ -43,7 +43,7 @@ Source installs need the Python document environment for PDF reading. The local 
 
 On Windows x64, Ask now offers **My saved collection — local search**. Choose an existing Library collection and the approved Codex OAuth gateway answer model, then ask a question. The bundled, checksum-pinned XERJ engine searches retained source text and eligible PDF page passages on loopback; no external reranker or new web acquisition is used. Selected passages go through the existing answer service, and citation buttons open the retained quotes. Search starts on demand and stops with Siftwing. Its index can be rebuilt without changing saved evidence.
 
-Version `0.1.0-dev.20` is a local Windows development build with XERJ bundled. PDF text and reviewed OCR are indexed with their original page offsets. The real Start Menu launch, a PDF answer with a page citation, and saved-model restoration after closing and reopening have been verified. Other model routes and the existing online research path retain their existing behavior. A fact present only in the question does not satisfy the strict quote check.
+Version `0.1.0-dev.21` is a local Windows development build with XERJ bundled. PDF text and reviewed OCR are indexed with their original page offsets. The real Start Menu launch, a PDF answer with a page citation, and saved-model restoration after closing and reopening have been verified. Automatic web discovery now uses the imported Wigolo coordinator and engine adapters with bounded requests. JavaScript shells can use an isolated installed Edge or Chrome renderer. Candidate checks require local context, requested years and decision wording; answer admission also preserves qualifications and decision polarity. Other model routes remain unqualified. A fact present only in the question does not satisfy the strict quote check.
 
 ## Project status
 
