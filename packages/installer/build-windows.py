@@ -56,6 +56,9 @@ def build(repo,out,python_embed=None,roles=None,browser_dir=None):
         result['browser']=archive(out/'siftwing-browser-local-candidate.zip',entries,{'role':'browser','qualification':'explicit existing local distribution; official upstream archive equivalence and redistribution review pending','aboutSha256':digest(browser_dir/'ABOUT')})
         result['browser']['executable']={'path':'browser/chrome-win64/chrome.exe','bytes':(browser_dir/'chrome.exe').stat().st_size,'sha256':digest(browser_dir/'chrome.exe')}
     if 'application' in roles:
+        search_pin=json.loads((repo/'packages/search/xerj-release.json').read_text(encoding='utf-8-sig'))
+        if digest(repo/'packages/search'/search_pin['executable']) != search_pin['sha256']:
+            raise RuntimeError('Bundled XERJ executable differs from pinned release')
         lock=json.loads((repo/'package-lock.json').read_text('utf8'))
         checked=[];excluded=[]
         def allows(values,current):

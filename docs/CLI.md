@@ -165,9 +165,9 @@ M5 allows baseline `documentRunIds` on the default gateway route, superseding
 their M4 exclusion above. Other routes and enhancement jobs keep their existing
 main path. The approved gateway and its environment-only secret remain unchanged.
 The answer still contains at most 150 words in plain sentences, each backed by an
-exact verbatim quote and citation. A normalized fact token may now occur in the
-research question as well as the quote; the other admission rules and WITHHELD
-reasons are unchanged. PDF citations include the page and method and open the
+exact verbatim quote and citation. Every normalized fact token must occur in the supporting quote; a token found
+only in the research question is insufficient. The other admission rules and
+WITHHELD reasons are unchanged. PDF citations include the page and method and open the
 page text with the quote highlighted, without an image overlay.
 
 OCR never contributes supported facts automatically. Use **Tools, Check scanned text**
@@ -181,9 +181,17 @@ certify a source's truth or the model's interpretation.
 API uses POST `/v1/tools/<operation>` with the same JSON. MCP prefixes the same
 operation names with `siftwing_`; it calls the same service as the console and CLI.
 
-## M6 Install
+## Windows install — current local build
 
-The local Windows kit contains `Install-Siftwing.cmd`, the four pinned ZIP archives,
+Run `Siftwing-Setup-0.1.0-dev.20.exe` from Windows Explorer. This single-file, unsigned
+local installer bundles XERJ and the existing application, Node, Python and CPU
+document runtime archives. It installs into the real `%LOCALAPPDATA%\Siftwing`
+folder and refuses to install from a packaged-app context such as Codex. The
+existing gateway is separate; an upgrade preserves its configuration and retained
+data. Start Siftwing from its Start Menu shortcut. The saved answer model is
+restored after the startup connection refresh, including after closing and reopening.
+
+The older developer Windows kit contains `Install-Siftwing.cmd`, the four pinned ZIP archives,
 `manifest.json` and the PowerShell installer scripts. Double-click the CMD file to
 install into `%LOCALAPPDATA%\Siftwing`. It bootstraps a private Node runtime under
 `%LOCALAPPDATA%\SiftwingBootstrap`; no system Node installation is needed.
@@ -227,3 +235,7 @@ Read this PDF button; when that job completes, it points to Write answer.
 The next control is brought into view and highlighted briefly. A completed answer
 appears in the same research workspace with its source buttons and withheld
 claims. Failed jobs show the error and a suggested next action.
+
+## Local collection answers (stage 2)
+
+Pass `collectionId`, `question`, and the approved gateway `routeId` to `ask_create` using the existing CLI/API/MCP operation. Read progress with `ask_get` and the answer with `ask_result`; `ask_cancel` uses the same cancellation lifecycle. This mode searches retained text and eligible PDF page passages through bundled local XERJ and does not acquire web sources. Local packets are stored separately from research runs. Existing document jobs read PDFs within maxDocuments/maxPages limits; ocr remains opt-in. Only visually reviewed OCR spans support answers. Successful jobs with matching page/OCR limits are reused, so an explicit review becomes available to the next question. Page citations retain the document run, physical page, channel and exact offsets. The existing `evidence_search` operation remains unchanged.

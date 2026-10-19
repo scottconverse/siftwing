@@ -12,6 +12,22 @@ import {createSynthesisJobs} from '../packages/synthesis/jobs.ts';
 import {createQuestionJobs,quarantineInterruptedQuestionChildren} from '../packages/questions/jobs.ts';
 import {fixture} from './helpers/synthesis-documents.mjs';
 const terminal=async(jobs,id)=>{const deadline=Date.now()+5000;while(jobs.get(id).status==='RUNNING'){if(Date.now()>deadline)throw Error('fixture did not settle');await new Promise(r=>setTimeout(r,10));}return jobs.result(id);};
+test('local PDF jobs allow cold reader startup within the unchanged total deadline and respect explicit limits',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'siftwing-local-budget-')),platform=new Platform({dataDir:dir});
+ const requests=[];
+ const documentJobs={list:()=>[],create:args=>{requests.push(args);return {id:'doc'};},get:()=>({status:'FAILED',error:{code:'FIXTURE'}})};
+ const evidenceStore={getCollection:()=>({evidenceIds:['pdf']}),get:()=>({contentType:'application/pdf'})};
+ const broker={getRoute:id=>({id,family:'openai-compatible',endpoint:'http://127.0.0.1:8317',modelId:'codex-oauth-gpt-6.1-sol'})};
+ const localSearch={retrieve:async()=>({id:'packet',passages:[],evidenceIds:[],accessGaps:[]})};
+ const jobs=createQuestionJobs({platform,evidenceStore,broker,documentJobs,localSearch});
+ try {
+  const input={question:'Read this PDF',routeId:'gateway',collectionId:'collection'};
+  const normal=jobs.create(input);await terminal(jobs,normal.id);
+  assert.equal(normal.input.deadlineMs,180000);assert.equal(requests[0].maxPages,3);assert.equal(requests[0].timeoutSecs,120);
+  await terminal(jobs,jobs.create({...input,documentTimeoutSecs:12}).id);assert.equal(requests[1].timeoutSecs,12);
+  await terminal(jobs,jobs.create({...input,deadlineMs:5000}).id);assert.ok(requests[2].timeoutSecs<=5,'child cannot outlive the total question budget');
+ } finally {await jobs.close();await platform.close();rmSync(dir,{recursive:true});}
+});
 test('one question links retained PDF extraction and cited synthesis, withholds unreviewed OCR, and cancellation awaits its actual child settlement',async()=>{
  const dir=mkdtempSync(join(tmpdir(),'siftwing-question-')),platform=new Platform({dataDir:dir}),evidenceStore=createEvidenceStore(dir);
  let source,canonical,block=false,channel='embedded',started,release,calls=0;
