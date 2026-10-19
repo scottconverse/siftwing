@@ -1,3 +1,4 @@
+import { searchWeb } from './web-search.ts';
 import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -77,7 +78,7 @@ export function createDiscovery(options:any){
   signal?.throwIfAborted();const record=options.evidenceStore.acquire({sourceUrl:args.url,finalUrl:result.finalUrl,title:extracted.title,contentType,bytes:result.bytes,text:extracted.text,runId,completeness:warnings.length?'partial':'full'});
   const meta={evidenceId:record.id,failureKind,method:extracted.method,meetingListing:listing?.meetingListing,warnings,status:result.status,etag:result.headers.etag,lastModified:result.headers['last-modified']};db.prepare('INSERT OR REPLACE INTO acquisitions VALUES(?,?)').run(args.url,JSON.stringify(meta));return fetchEnvelope(meta,size,false,args.maxDownloadBytes);
  }
- function page(snapshot:any,offset:number,size:number,cached:boolean){const items=snapshot.items.slice(offset,offset+size);return {ok:snapshot.items.length>0,query:snapshot.query,snapshotId:snapshot.id,items,results:items,engineOutcomes:snapshot.engineOutcomes,coverage:snapshot.coverage,warnings:snapshot.warnings,createdAt:snapshot.createdAt,cached,cacheAgeMs:Date.now()-Date.parse(snapshot.createdAt),totalResults:snapshot.items.length,cursor:offset+size<snapshot.items.length?signCursor(snapshot.id,offset+size,`search:${size}`,secret):undefined};}
+ function page(snapshot:any,offset:number,size:number,cached:boolean){const items=snapshot.items.slice(offset,offset+size);return {ok:snapshot.items.length>0,query:snapshot.query,snapshotId:snapshot.id,items,results:items,engineOutcomes:snapshot.engineOutcomes,coverage:snapshot.coverage,warnings:snapshot.warnings,createdAt:snapshot.createdAt,cached,cacheAgeMs:Date.now()-Date.parse(snapshot.createdAt),totalResults:snapshot.items.length,...(snapshot.searchMeta?{searchMeta:snapshot.searchMeta}:{}),cursor:offset+size<snapshot.items.length?signCursor(snapshot.id,offset+size,`search:${size}`,secret):undefined};}
  return {
   guardedBrowserRequest(raw:string,opts:any={}){return requestBytes(raw,{signal:combined(opts.signal),requireRobots:true,maxBytes:opts.maxBytes,timeoutMs:opts.timeoutMs});},
   ...createLongmontRecords({requestBytes,acquire,evidenceStore:options.evidenceStore,save,load,combine:combined}),
@@ -87,10 +88,22 @@ export function createDiscovery(options:any){
    const args=searchSchema.parse(raw);signal?.throwIfAborted();
    if(args.cursor){if(args.query||args.engines||args.category||args.forceRefresh)throw fault('CURSOR_CONFLICT','Cursor paging cannot start a new search');const token=verifyCursor(args.cursor,secret);if('ok'in token)throw fault(token.code,token.message);if(!/^search:\d+$/.test(token.tool))throw fault('CURSOR_WRONG_TOOL','Expected a search cursor');return page(load(token.id),token.offset,Number(token.tool.split(':')[1]),true);}
    if(!args.query)throw fault('QUERY_REQUIRED','query or cursor is required');
-   const engines=[...new Set(args.engines??(args.category==='entity'?['wikipedia']:engineOrder))];const size=args.maxResults??10;const key=createHash('sha256').update(JSON.stringify([args.query,args.category??'general',engines,disabledEngines])).digest('hex');
+   const engines=[...new Set(args.engines??(args.category==='entity'?['wikipedia']:engineOrder))];const size=args.maxResults??10;const key=createHash('sha256').update(JSON.stringify(['wigolo-core-v1',args.query,args.category??'general',engines,disabledEngines])).digest('hex');
    const cached=db.prepare('SELECT body FROM snapshots WHERE cachekey=? ORDER BY rowid DESC LIMIT 1').get(key);if(cached&&!args.forceRefresh){const stored=JSON.parse(cached.body as string);if(Date.now()-Date.parse(stored.createdAt)<300000)return page(stored,0,size,true);}
    const groups:any[]=[],outcomes:any[]=[],warnings:string[]=[];
-   for(const name of engines){signal?.throwIfAborted();const started=Date.now();
+   const useCore=!args.engines&&args.category!=='entity'&&options.engineOrder===undefined;
+   let ranked:any[]|undefined,searchMeta:any;
+   if(useCore){
+    const request=async(input:any,init:any={})=>{const result=await requestBytes(String(input),{signal:init.signal,headers:init.headers});const body=result.bytes.toString('utf8');if(hasInterstitialSignal(body.slice(0,32768),body.slice(0,32768).toLowerCase()))throw fault('ENGINE_CHALLENGE','Search engine returned a challenge interstitial');return new Response(result.bytes,{status:result.status,headers:{'content-type':result.contentType}});};
+    const found=await searchWeb(args.query,request,signal,disabledEngines);signal?.throwIfAborted();
+    searchMeta={backend:"wigolo-core",vertical:found.vertical,engineRequests:found.requestCount,requestLimit:16};
+    ranked=found.results.filter(row=>{try{return !!publicUrl(row.url);}catch{return false;}}).map(row=>({...row,relevanceScore:row.relevance_score,backend:'wigolo-core',engines:row.engines??[row.engine]}));
+    groups.push({engine:'wigolo-core',results:ranked});
+    for(const o of found.outcomes){const status=o.ok?(o.results.length?'ok':'empty'):o.timedOut?'timeout':/403|429|challenge|blocked/i.test(o.error??'')?'blocked':'error';outcomes.push({engine:o.engine,backend:'wigolo-core',provider:'unknown',status,ok:o.ok,count:o.results.length,elapsedMs:o.latencyMs,...(o.error?{message:o.error}:{})});if(!o.ok)warnings.push(`${o.engine}:${status}`);}
+    if(found.degraded)warnings.push('SEARCH_COVERAGE_DEGRADED');
+   }
+
+   for(const name of (useCore?[]:engines)){signal?.throwIfAborted();const started=Date.now();
     if(disabledEngines.includes(name)){outcomes.push({engine:name,status:'unavailable',ok:false,count:0,code:'ENGINE_DISABLED',message:'Disabled by discovery configuration'});warnings.push(`${name}:unavailable`);continue;}
     const request=async(input:any,init:any={})=>{const combined=init.signal&&signal?AbortSignal.any([init.signal,signal]):signal??init.signal;const result=await requestBytes(String(input),{signal:combined,headers:init.headers});const body=result.bytes.toString('utf8');if(hasInterstitialSignal(body.slice(0,32768),body.slice(0,32768).toLowerCase()))throw fault('ENGINE_CHALLENGE','Search engine returned a challenge interstitial');return new Response(result.bytes,{status:result.status,headers:{'content-type':result.contentType}});};
     const engine=name==='duckduckgo'?new DuckDuckGoEngine(request):name==='mojeek'?new MojeekEngine(request):new WikipediaEngine(request);
@@ -102,7 +115,7 @@ export function createDiscovery(options:any){
     groups.push({engine:'longmont-public-sitemap',results:native.items});warnings.push(...native.warnings);
     outcomes.push({engine:'longmont-public-sitemap',backend:'native-sitemap',provider:'longmont-public-site',status:native.ok?(native.items.length?'ok':'empty'):'error',ok:native.ok,count:native.items.length,elapsedMs:native.elapsedMs,provenance:native.provenance,coverage:native.coverage,...(native.error?{code:native.error.code,message:native.error.message}:{}),partial:true});
    }
-   signal?.throwIfAborted();const id=randomUUID();const items=fuseSearchResults(groups).map((row:any,index:number)=>({...row,citationId:`S${id}:${index+1}`,snippet:row.snippet??'',rrf:row.relevanceScore,rank:index+1}));const snapshot={id,query:args.query,createdAt:new Date().toISOString(),items,engineOutcomes:outcomes,coverage:{requested:outcomes.length,succeeded:outcomes.filter(o=>o.ok).length,contributing:outcomes.filter(o=>o.count>0).length,empty:outcomes.filter(o=>o.status==='empty').length,failed:outcomes.filter(o=>!o.ok).length},warnings};save(snapshot,key);return page(snapshot,0,size,false);
+   signal?.throwIfAborted();const id=randomUUID();const items=(ranked?.length?ranked:fuseSearchResults(groups)).map((row:any,index:number)=>({...row,citationId:`S${id}:${index+1}`,snippet:row.snippet??'',rrf:row.relevanceScore,rank:index+1}));const snapshot={id,query:args.query,createdAt:new Date().toISOString(),items,...(searchMeta?{searchMeta}:{}),engineOutcomes:outcomes,coverage:{requested:outcomes.length,succeeded:outcomes.filter(o=>o.ok).length,contributing:outcomes.filter(o=>o.count>0).length,empty:outcomes.filter(o=>o.status==='empty').length,failed:outcomes.filter(o=>!o.ok).length},warnings};save(snapshot,key);return page(snapshot,0,size,false);
   },
   limits(){return {requestTimeoutMs:7000,maxRedirects:5};},
   clearCache(){const searches=db.prepare('DELETE FROM snapshots').run().changes;const acquisitions=db.prepare('DELETE FROM acquisitions').run().changes;return {searchSnapshotsRemoved:Number(searches),acquisitionCacheEntriesRemoved:Number(acquisitions),retainedEvidenceDeleted:0};},
