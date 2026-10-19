@@ -74,3 +74,18 @@ test('M5 gateway document calls use cited-sentence admission; other routes and e
  assert.equal(isM4Request({documentRunIds:['document']},broker),true);assert.equal(isM4Request({routeId:'gateway',documentRunIds:['document']},broker),true);
  assert.equal(isM4Request({routeId:'other',documentRunIds:['document']},broker),false);assert.equal(isM4Request({enhancementRunIds:['enhancement']},broker),false);
 });
+
+
+test('exact quotes cannot admit reversed decisions or silently stripped qualifications',async()=>{
+ const {admitM4Claims}=await import('../packages/synthesis/m4.ts');
+ for(const [quote,bad,good] of [
+ ['The council did not approve the budget.','The council approved the budget.','The council did not approve the budget.'],
+ ['The proposed budget is $42 million.','The budget is $42 million.','The proposed budget is $42 million.'],
+ ['The council rejected the amendment.','The council approved the amendment.','The council rejected the amendment.'],
+ ['Repairs may cost up to $42 million.','Repairs cost $42 million.','Repairs may cost up to $42 million.']
+ ]){
+  const passage={passageId:'P1',evidenceId:'E1',text:quote,start:0,end:quote.length,title:'Council record'};
+  const result=admitM4Claims([{text:bad,quote,passageId:'P1'},{text:good,quote,passageId:'P1'}],[passage]);
+  assert.equal(result.withheld.length,1);assert.equal(result.withheld[0].reason,'CONTEXT_QUALIFIER_MISMATCH');assert.equal(result.cited.length,1);assert.equal(result.cited[0].text,good);
+ }
+});
