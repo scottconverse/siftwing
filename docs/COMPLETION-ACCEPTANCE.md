@@ -5,14 +5,14 @@ Authorized: finish the existing Windows app, reuse actual upstream code, no new 
 | Stage | Hours max | Status |
 |---|---:|---|
 | 1 Supported product and acceptance | 1 | Complete: checklist and fixed baseline; about 2 minutes |
-| 2 Source discovery | 4 | Implemented/checkpointed: broader live coverage, 12 focused checks plus physical cancellation pass; about 8 minutes. Ranking limitations retained below. |
-| 3 Acquisition and difficult pages | 3 | Implemented: automatic bounded shell fallback; real isolated Edge rendered JS text; focused contracts pass. About 4 minutes. |
-| 4 Research completeness | 3 | Narrow context/year/decision checks implemented; focused tests pass after one tokenizer correction. Candidate support remains explicitly nonsemantic. About 3 minutes. |
-| 5 Evidence-faithful answers | 3 | Context admission guard implemented; nine focused checks pass. Real answers remain final acceptance. |
+| 2 Source discovery | 4 | PARTIAL: actual Wigolo coordinator/engines integrated; primary-source coverage still misses cases. |
+| 3 Acquisition and difficult pages | 3 | PARTIAL: real isolated Edge rendered JS content; blocked DMV robots remain named omissions. |
+| 4 Research completeness | 3 | PARTIAL: context/year/decision/coverage gates tightened; semantic adequacy is not established. |
+| 5 Evidence-faithful answers | 3 | PARTIAL: context guards and real technical/PDF answers pass; secondary-paper overgeneralization remains a quality failure. |
 | 6 PDF/OCR workflow | 2 | Passed retained text PDF with normal defaults; reviewed synthetic scan answered correctly through XERJ. |
 | 7 Model route qualification | 2 | Approved gateway actual gpt-6.1-sol generated both document answers; other routes unqualified. |
-| 8 Install and first use | 4 | Pending |
-| 9 Final acceptance/checkpoint | 2 | Pending |
+| 8 Install and first use | 4 | Real-user dev.21 installation and Start Menu PASS; clean Windows BLOCKED by host VM failure 0x80370106. |
+| 9 Final acceptance/checkpoint | 2 | Complete checkpoint with explicit failed product gates; one full suite and narrow rechecks only. No push. |
 
 ## Supported boundary
 Windows x64, one user, existing console/API/CLI/MCP. Web HTML/text and retained PDF text; CPU OCR with exact human review. XERJ remains local lexical search. The approved existing Codex OAuth gateway is the required answer route; other existing routes remain explicitly unqualified unless available and demonstrated. No new providers, credentials, external rerankers, images interface, SearXNG deployment or paid search activation. Browser acquisition is bounded, challenges reported, no access guarantee. Installer remains unsigned unless an authorized signing identity exists; no publication. Clean Windows qualification must be demonstrated or reported blocked, not inferred from an upgrade.
@@ -48,3 +48,10 @@ Stages 6–7: normal defaults produced page-2 financial figures 53,127,892 and 2
 Final suite, one run: 146 tests, 141 pass, 4 fail, 1 old environment-specific skip. Correction 1 regenerated the versioned operation reference, explicitly isolated the two legacy static-fetch fixtures from new automatic engines/browser, and moved XERJ server port selection below the usual Windows ephemeral range after a real adjacent gRPC collision. Only affected checks rerun: 20 pass, 0 fail. Generic answer correction preserves literal technical names and scores passage wording without URL inflation; no admission rule loosened. Technical comparison now answers both timeout and any from the same retained sources with zero withheld claims.
 
 Coverage correction 2: removed the six-keyword ceiling for long questions and require 80 percent of meaningful terms in local context before marking candidate support. Existing collector checks: 13 pass. Final paper recheck covers machine translation and Transformer but cites secondary discussion and includes an overgeneralized same-source Q/K/V claim: NOT a full quality pass. The original paper remains unestablished. DMV remains EMPTY with three ROBOTS_UNAVAILABLE omissions, now correctly not_established. No further tuning for these criteria under the correction limit. Council original decision remains unestablished. News provides dated official notices, technical comparison passes after correction 1, future-2099 answer remains empty. PDF and reviewed scan passed. These limits block calling the entire product finished.
+
+Clean Windows qualification: Windows Sandbox feature enabled, but GUI launch yielded no running environment; official CLI returned an ID that could not be executed. Final launch from a normal-user scheduled task outside Codex returned "The virtual machine or container exited unexpectedly. (0x80370106)". No VM pass claimed and no host virtualization changes attempted. Recorded sandbox client PID 40256 stopped and Get-Process confirmed absent. Host installer runs through the real-user scheduled task, not Codex private storage.
+
+## Final installed proof
+Real normal-user install at C:\Users\scott\AppData\Local\Siftwing, version 0.1.0-dev.21. Installer exit 0; 866 pre-install data files and config preserved by hash; private Codex install absent. Actual Start Menu shortcut launched bundled Node, PID 27580, port 4310. Saved codex-oauth-gpt-6.1-sol already selected without reselection. Fresh Normal PDF question 83050347-527b-4f11-bcf6-a695928bc248 completed in 10 seconds with 53,127,892 / 25,708,068, page 2 highlighted at offsets 125–571. All 109 catalogs agree across API/CLI/MCP HTTP/MCP stdio; all four return the same fresh answer and evidence ID.
+
+Real Stop Siftwing shortcut completed. Final physical PID proof: no owned processes alive; three previously recorded PIDs now belong to later unrelated postgres/conhost processes and were left untouched. Final apps/server.mjs, runtime-host and scratch-server list: []. Both temporary scheduled verification tasks removed. Final installer is in outputs/Siftwing-Completion-2026-10-19. Obsolete packaging intermediates from this task removed; existing outputs and M3 data preserved. Execution began 15:16:58 Mountain and final verification finished approximately 16:00 Mountain; no time ceiling approached. Quality tuning stopped at the bounded correction limit. This is an improved installed development checkpoint, not a completed product claim.
