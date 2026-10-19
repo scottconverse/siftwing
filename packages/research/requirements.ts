@@ -442,10 +442,10 @@ export function assessRequirements(requirements: string[], evidence: Requirement
         return true;
       });
       const found = Math.max(0,...usable.map(window=>material.filter(term=>window.toLowerCase().includes(term)).length));
-      const needed = Math.min(
-        6,
-        Math.min(material.length, Math.max(2, Math.ceil(material.length * 0.55))),
-      );
+      // A broad six-keyword cap prematurely closed long multi-part questions.
+      // Keep collecting within the existing budgets unless most subject terms
+      // occur together; this remains candidate support, never semantic proof.
+      const needed = Math.min(material.length, Math.max(2, Math.ceil(material.length * 0.8)));
       const needsPrimary =
         /\b(?:statute|enforcement outcome|final (?:order|judgment)|consent order)\b/i.test(label);
       if (legalEnforcement) {
