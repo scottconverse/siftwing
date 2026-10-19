@@ -388,7 +388,7 @@ export function relevantExcerpt(text: string, query: string, maxChars = 1800): s
 
 export function assessRequirements(requirements: string[], evidence: RequirementEvidence[]) {
   return requirements.map((label) => {
-    const material = words(label);
+    const material = [...new Set(tokenize(label))];
     const jurisdiction = STATE_NAMES.find((state) =>
       new RegExp(`\\b${state.replace(/ /g, "\\s+")}\\b`, "i").test(label),
     );
@@ -416,7 +416,7 @@ export function assessRequirements(requirements: string[], evidence: Requirement
     }
     matches = evidence.filter((item) => {
       const haystack = item.text.toLowerCase();
-      if (jurisdiction) {
+      if (jurisdiction && /\b(?:law|statute|enforcement|repair)\b/i.test(label)) {
         const statePattern = new RegExp(`\\b${jurisdiction.replace(/ /g, "\\s+")}\\b`, "gi");
         const contextual = [...item.text.matchAll(statePattern)].some((match) => {
           const start = Math.max(0, (match.index ?? 0) - 350);
@@ -429,7 +429,19 @@ export function assessRequirements(requirements: string[], evidence: Requirement
         });
         if (!contextual) return false;
       }
-      const found = material.filter((term) => haystack.includes(term)).length;
+      const requiredYears = label.match(/\b(?:19|20)\d{2}\b/g) ?? [];
+      const needsDecision = /\b(?:decide|decided|decision|adopted|approved|vote|voted)\b/i.test(label);
+      const windows = item.text.split(/\n\s*\n/).flatMap(paragraph => {
+        const parts:string[]=[];for(let start=0;start<paragraph.length;start+=500)parts.push(paragraph.slice(start,start+800));return parts;
+      });
+      const usable = windows.filter(window => {
+        if(requiredYears.some(year=>!window.includes(year)))return false;
+        if(needsDecision&&!/\b(?:approved|adopted|voted|rejected|passed|decided|motion carried|motion failed)\b/i.test(window))return false;
+        const withoutLinks=window.replace(/\[[^\]]*\]\([^)]*\)/g,'').trim();
+        if((window.match(/\[[^\]]*\]\([^)]*\)/g)??[]).length>=2&&withoutLinks.split(/\s+/).length<12)return false;
+        return true;
+      });
+      const found = Math.max(0,...usable.map(window=>material.filter(term=>window.toLowerCase().includes(term)).length));
       const needed = Math.min(
         6,
         Math.min(material.length, Math.max(2, Math.ceil(material.length * 0.55))),
