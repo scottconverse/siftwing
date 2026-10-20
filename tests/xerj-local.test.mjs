@@ -48,6 +48,24 @@ import {fixture as documentFixture} from './helpers/synthesis-documents.mjs';
 import {createDocuments} from '../packages/documents/service.ts';
 import {writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
+import {createLocalSimilarity} from '../packages/search/similarity.ts';
+import {relatedSources} from '../packages/research/related-sources.ts';
+
+test('bundled local neural similarity recalls synonyms, confines collections and preserves exact retained identities',{skip:process.platform!=='win32'||process.arch!=='x64'},async()=>{
+ const dataDir=await mkdtemp(resolve('work/m4-data/xerj-neural-')),store=createEvidenceStore(dataDir),similarity=createLocalSimilarity({dataDir});
+ const add=(url,text)=>store.acquire({sourceUrl:url,title:'Retained record',contentType:'text/plain',bytes:Buffer.from(text),text,completeness:'full'});
+ const doctor=add('https://source.example/clinical','A physician treats patients at the hospital.'),mechanic=add('https://source.example/motors','A mechanic repairs automobiles in a garage.'),garden=add('https://source.example/flowers','Orchids bloom in the garden.');
+ const collection=store.createCollection({name:'Medical and gardening',evidenceIds:[doctor.id,garden.id]});
+ const signal=new AbortController().signal,discovery={search(){throw Error('Local-only request must not search the web');},fetch(){throw Error('Local-only request must not fetch');}};
+ try{
+  const ranked=await similarity.rank('A doctor provides medical care.',[doctor,mechanic,garden],{signal});assert.equal(ranked[0].evidenceId,doctor.id);assert.ok(ranked[0].score>ranked[1].score);assert.equal(ranked[0].textHash,doctor.textHash);
+  const result=await relatedSources({concept:'Doctor medical care',includeWeb:false,collectionId:collection.id},{evidenceStore:store,discovery,similarity});
+  assert.equal(result.embeddingAvailable,true);assert.equal(result.semanticSupportVerified,false);assert.equal(result.rows[0].evidenceId,doctor.id);assert.ok(!result.rows.some(row=>row.evidenceId===mechanic.id));assert.ok(result.rows.every(row=>row.semanticSimilarityVerified));
+  assert.equal(store.page(doctor.id,{offset:0,size:100}).text,doctor.text);
+  const abort=new AbortController();abort.abort(Error('operator cancelled'));await assert.rejects(similarity.rank('medical',[doctor],{signal:abort.signal}),/operator cancelled/);
+ }finally{await similarity.close();store.close();}
+ const journal=(await readFile(join(dataDir,'local-search-neural/processes.jsonl'),'utf8')).trim().split('\n').map(JSON.parse);assert.equal(journal[0].mode,'neural');assert.equal(journal.at(-1).verifiedAbsent,true);assert.throws(()=>process.kill(journal[0].pid,0),{code:'ESRCH'});
+});
 test('local PDF retrieval preserves page identity and excludes stale revoked OCR spans',{skip:process.platform!=='win32'||process.arch!=='x64'},async()=>{
  const dataDir=await mkdtemp(resolve('work/m4-data/xerj-regression-')),platform=new Platform({dataDir}),f=documentFixture({channel:'ocr'});
  const docId='D00000000-0000-0000-0000-000000000020';f.canonical.documentId=docId;f.job.documentId=docId;f.output.documentId=docId;f.source.contentType='application/pdf';platform.save('run',f.job);

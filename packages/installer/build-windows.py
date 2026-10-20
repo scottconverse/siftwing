@@ -65,6 +65,13 @@ def build(repo,out,python_embed=None,roles=None,browser_dir=None):
         search_pin=json.loads((repo/'packages/search/xerj-release.json').read_text(encoding='utf-8-sig'))
         if digest(repo/'packages/search'/search_pin['executable']) != search_pin['sha256']:
             raise RuntimeError('Bundled XERJ executable differs from pinned release')
+        model_pin=json.loads((repo/'packages/search/minilm-release.json').read_text(encoding='utf-8-sig'))
+        for pin in model_pin['files']:
+            if pin['name'] not in ('config.json','tokenizer.json','model.safetensors','README.md'):
+                raise RuntimeError('Unexpected local embedding asset')
+            source=repo/'packages/search/vendor/minilm'/pin['name']
+            if source.stat().st_size!=pin['size'] or digest(source)!=pin['sha256']:
+                raise RuntimeError('Local embedding asset differs from pinned release')
         lock=json.loads((repo/'package-lock.json').read_text('utf8'))
         checked=[];excluded=[]
         def allows(values,current):
