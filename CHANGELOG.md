@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### 0.1.0-dev.28 (October 20, 2026)
+
+- Preserve completed embedded PDF passages after a physically settled enrichment timeout, with original-hash and page-offset validation; keep missing OCR/layout explicit.
+- Allow settled partial research to reach the existing answer assessment while preserving its deadline gap.
+- Repair main-route research-page draft admission and word counts without changing M4 quote rules.
+- Respect explicit console generation limits and use the exact DeepSeek1017 automatic token allowance; show the answer assessment stage.
+- This development candidate does not close the remaining first-user authentication, model-route or Wigolo parity requirements.
+
 ### 0.1.0-dev.11 to 0.1.0-dev.16 (October 2026)
 
 - Redesign the console into five places: Ask, History, Library, Tools and Settings, with a sticky top bar, plain status labels, and a phone layout.

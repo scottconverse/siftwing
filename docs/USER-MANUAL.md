@@ -67,7 +67,7 @@ Siftwing never loads or swaps a model by itself. You choose the model in Setting
 
 ## Install on Windows
 
-Current source builds on **0.1.0-dev.27**, the installed development candidate. Newer source corrections preserve completed PDF text after enrichment timeouts, assess retained evidence after a settled research deadline, and repair the research-page answer flow for non-M4 models. Exact DeepSeek1017 uses LOW reasoning and an automatic generation limit unless you set one. Real source and installed answers cite the original paper; native PDF and OCR checks pass. These corrections still need a matching installer and installed acceptance. Independent first-time gateway authentication, remaining model-route qualification and declared Wigolo parity gaps remain incomplete. Siftwing is not finished.
+Current source candidate: **0.1.0-dev.28**, awaiting installed acceptance. It preserves completed PDF text after enrichment timeouts, assesses retained evidence after a settled research deadline, and repairs the research-page answer flow for non-M4 models. Exact DeepSeek1017 uses LOW reasoning and an automatic generation limit unless you set one. Ordinary source answers cite the original paper; local XERJ answers have exact PDF page citations, and native PDF/OCR checks pass. Dev27 remains the installed development candidate until this successor is verified. Independent first-time gateway authentication, remaining model-route qualification and declared Wigolo parity gaps remain incomplete. Siftwing is not finished.
 
 Siftwing installs for your Windows user only. It does not need administrator rights.
 

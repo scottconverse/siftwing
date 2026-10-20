@@ -2,7 +2,7 @@
 
 **Whole-app completion is IN PROGRESS. No final delivery claim.** The ten approved slices in attachment aac62e70-3b7b-4845-9b72-77a816023a49 govern. Human OCR review is optional. A blocker remains incomplete; previous wording substituting a reported blocker for required clean-Windows qualification is retracted.
 
-Source: redesign, base commit fb0069dce96a7ed174dfa4186274153d77db4bf8 plus the current timeout/admission corrections. Installed development candidate: 0.1.0-dev.27, built from that base commit. The newer source corrections are not yet in its installer. Previous verified local delivery: dev25; none establishes whole-app completion.
+Source: redesign, recovery commit 077da24 plus candidate 0.1.0-dev.28 metadata. Installed development candidate: 0.1.0-dev.27, built from fb0069dce96a7ed174dfa4186274153d77db4bf8. The newer source corrections are not yet in its installer. Previous verified local delivery: dev25; none establishes whole-app completion.
 
 | Priority | Required slice | Current evidence and remaining work |
 |---|---|---|
@@ -18,6 +18,8 @@ Source: redesign, base commit fb0069dce96a7ed174dfa4186274153d77db4bf8 plus the 
 | 10 | Final local delivery | Not complete. Final source/artifact provenance, current installer, meaningful installed acceptance, recovery and owned-process exit proof remain required. |
 
 ## Current checks and evidence
+
+Normal source Ask 84983a26-250a-4774-b656-eb140ab1eec2 completed successfully through exact DeepSeek1017 LOW with ordinary unseeded defaults, seven admitted original-abstract claims and explicit research deadline/PDF partial/enrichment-timeout/OCR-disabled gaps. Its document job 28fd2ece-806a-430d-906b-2e72f8071535 succeeded as PARTIAL by preserving the completed embedded pages before timeout. Local PDF-only collection Ask 3e420db3-6fd2-4ef9-b85d-8f9a3791a036 returned three assessed gateway sentences with exact page2/3 citations through XERJ. That collection flow reused earlier completed document d10d81b7, so it is not represented as citing the new recovery document. Both proofs are under deepseek-console/.
 
 One required suite on the timeout/admission source changes: **173 tests, 171 PASS, 1 FAIL, 1 existing local fixture SKIP**, 74.84 seconds. Native generated mixed-PDF extraction and scanned Docling/RapidOCR CPU paths both passed. The failure exposed an overstrict successful-research compatibility guard in cancellation's existing service fixture. The successful-run contract was restored; stricter settled-timeout identity checks remain. Only the 20 affected cancellation/synthesis/question checks were rerun: **20 PASS**, including API/CLI/MCP cancellation in 6/279/21 ms and unchanged late results. This is not represented as a green repeated full suite. The final candidate still needs required successful checks.
 
