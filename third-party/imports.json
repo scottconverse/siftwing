@@ -1377,6 +1377,16 @@
       "destination": "packages/research/vendor/wigolo/search/related-queries.ts",
       "license": "AGPL-3.0-only",
       "adaptation": "Extract unchanged generateSearchQueries and constants only; reuse existing guarded search/evidence and ranking instead of upstream cache/embedding owner."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/find-similar/crawl-rank.ts",
+      "sourceSha256": "4b17598426b35c6794728ddddd2b3eec4011a8ede3dd9dab26813c4f88aad044",
+      "destination": "packages/research/vendor/wigolo/search/crawl-links.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Extract unchanged filterLinks, domainMatches, normalize and degradedResults; add exports and redirect type import. Existing guarded acquisition retains bounded same-origin leads. No embedding ranking is claimed."
     }
   ],
   "schemaVersion": 1
