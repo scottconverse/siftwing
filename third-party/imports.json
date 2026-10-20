@@ -1417,6 +1417,16 @@
       "destination": "packages/research/vendor/wigolo/search/sampling.ts",
       "license": "AGPL-3.0-only",
       "adaptation": "Reuse upstream implementation unchanged except native TypeScript import paths and existing no-global-log shim; planner sampling is adapted to the explicit Siftwing broker route, never an automatic provider."
+    },
+    {
+      "project": "XERJ-local-MiniLM",
+      "repository": "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2",
+      "commit": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "source": "config.json, tokenizer.json, model.safetensors, README.md",
+      "sourceSha256": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db",
+      "destination": "packages/search/vendor/minilm",
+      "license": "Apache-2.0",
+      "adaptation": "Unmodified pinned model assets used by the already bundled XERJ v1.0.0-rc.96 in-process Candle neural backend. Per-file hashes in minilm-release.json; no download, proxy or external reranker at runtime. Glue adapts Wigolo retained-candidate semantic ranking to existing Siftwing Actor/evidence ownership."
     }
   ],
   "schemaVersion": 1

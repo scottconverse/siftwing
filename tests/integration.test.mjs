@@ -77,6 +77,8 @@ test('related source crawl follows retained same-origin links without search or 
   assert.ok(result.rows.slice(1).every(row=>row.status==='candidate-only'&&!row.evidenceId));assert.ok(!requested.some(url=>url.includes('127.0.0.1')||url.includes('elsewhere.example')||url.endsWith('/last')));
   assert.equal(result.embeddingAvailable,false);assert.equal(result.status,'PARTIAL');assert.ok(result.rows.every(row=>!row.semanticSimilarityVerified&&row.matchMethod==='source-link-order-no-embedding'));
   assert.ok(result.omissions.some(row=>row.code==='EMBEDDING_UNAVAILABLE'));assert.ok(result.omissions.some(row=>row.code==='UNRETAINED_CANDIDATES'&&row.count===2));
+  const degraded=await relatedSources({mode:'crawl-rank',evidenceId:seed.evidenceId,maxFetches:1,maxResults:2},{...deps,similarity:{rank:async()=>{throw Object.assign(Error('Missing pinned local model'),{code:'LOCAL_SEARCH_UNAVAILABLE'});}}});
+  assert.equal(degraded.embeddingAvailable,false);assert.ok(degraded.rows.some(row=>row.evidenceId));assert.ok(degraded.omissions.some(row=>row.code==='LOCAL_SEARCH_UNAVAILABLE'));assert.ok(degraded.rows.every(row=>!row.semanticSimilarityVerified));
   requested.length=0;await assert.rejects(relatedSources({mode:'crawl-rank',evidenceId:seed.evidenceId,includeWeb:false},deps),{code:'INVALID_CRAWL_INPUT'});assert.equal(requested.length,0);
   await assert.rejects(relatedSources({mode:'crawl-rank',concept:'research'},deps),{code:'INVALID_CRAWL_INPUT'});
   const controller=new AbortController();controller.abort(Error('caller cancelled'));
