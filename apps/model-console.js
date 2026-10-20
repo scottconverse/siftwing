@@ -65,6 +65,12 @@ function validateModelSelection() {
     else modelState(gatewayModelCatalog() ? `Selected gateway alias ${model.id}. Upstream locality, billing, context and reasoning are unknown. Catalog availability does not prove generation or exact upstream model identity. Freeze explicitly to retain this alias.` : `Selected ${model.id} · remote hosted API · API billing may apply. Text generation capability ${model.generation === true ? 'advertised' : 'unknown until invocation'}. Residency is not applicable; actual inference context is unknown. Freeze explicitly to retain this route.`);
     return ready;
   }
+  if(model?.execution==='remote'){
+    const ready=model.generation===true&&!!model.remoteModel&&!!model.remoteHost;
+    modelDisabled('modelFreeze',!ready);
+    modelState(ready?`Selected ${model.id}, served by ${model.remoteHost} as ${model.remoteModel}. It runs remotely through Ollama; local model loading is not needed. Advertised context ${model.maxContextLength??'unknown'}; actual inference context is unknown.`:'Cloud model identity or generation capability is missing.',!ready);
+    return ready;
+  }
   const ready = model?.generation === true && model.loaded !== false && !!instance && Number.isFinite(instance.contextLength) && instance.contextLength > 0;
   modelDisabled('modelFreeze', !ready);
   if (!model) modelState('Refresh inventory and choose a generation model.');
@@ -85,6 +91,7 @@ function selectModel() {
   const values = sourceVerified && Array.isArray(advertised) && advertised.every(value => typeof value === 'string' || typeof value === 'boolean') ? advertised : [];
   $('modelEffort').replaceChildren(modelOption(providerDefaultEffort, 'Provider default — no effort override'), ...values.map(value => modelOption(JSON.stringify(value), `${JSON.stringify(value)} · native ${model.effort.parameter}`)));
   $('modelEffort').disabled = !values.length;
+  if(model?.id==='deepseek-v4.1-flash:1017-cloud'&&values.includes('low'))$('modelEffort').value=JSON.stringify('low');
   $('modelEffortNote').textContent = values.length ? `Native parameter ${model.effort.parameter}; advertised default ${model.effort.default == null ? 'unknown' : JSON.stringify(model.effort.default)}. Only exact advertised values are selectable.` : 'Reasoning effort capability is unknown or not advertised. No effort override will be sent.';
   validateModelSelection();
 }
@@ -105,7 +112,7 @@ async function refreshModelInventory() {
     if (!Array.isArray(catalog.models)) throw new Error('Native inventory is missing its model list');
     modelCatalog = catalog;
     modelDisabled('modelExactId', !cliManualReady()); modelDisabled('modelChoices', cliModelCatalog());
-    $('modelChoices').replaceChildren(...catalog.models.map(model => modelOption(model.id, `${model.label || model.id} · ${model.id} · ${hostedModelCatalog() ? 'hosted catalog' : model.instances?.length ? 'resident' : 'downloaded only'} · text generation ${model.generation === true ? 'supported' : model.generation === false ? 'unsupported' : 'unknown'}`)));
+    $('modelChoices').replaceChildren(...catalog.models.map(model => modelOption(model.id, `${model.label || model.id} · ${model.id} · ${hostedModelCatalog() ? 'hosted catalog' : model.execution==='remote'?'remote through Ollama':model.instances?.length ? 'resident' : 'downloaded only'} · text generation ${model.generation === true ? 'supported' : model.generation === false ? 'unsupported' : 'unknown'}`)));
     const residentCount = catalog.models.reduce((count, model) => count + (model.instances?.length ?? 0), 0);
     $('modelInventorySummary').textContent = hostedModelCatalog() ? `Hosted models: ${catalog.models.length} · remote API · API billing may apply · catalog ${catalog.coverage || 'unknown'} · readiness ${catalog.readiness?.status || 'unknown'} · checked ${catalog.checkedAt || 'unknown'}. Residency is not applicable; actual inference context is unknown.` : `Downloaded models: ${catalog.models.length} · resident instances: ${residentCount} · checked ${catalog.checkedAt || 'unknown'}. Residency guarantee: ${catalog.residencyGuarantee || 'unknown'}.`;
     $('modelInventoryReceipt').textContent = JSON.stringify(catalog, null, 2);
@@ -170,7 +177,7 @@ modelAction('modelFreeze', async () => {
   const model = isCli ? { id: cliExactModel() } : selectedModel(), instance = selectedModelInstance();
   const isHosted = hostedModelCatalog();
   const revision = modelSelectionRevision;
-  const args = { connectionId: $('modelConnections').value, modelId: model.id, ...(isHosted || isCli ? {} : { instanceId: instance.id, requireResidency: 'preflight-only' }) };
+  const args = { connectionId: $('modelConnections').value, modelId: model.id, ...(isHosted || isCli || model.execution==='remote' ? {} : { instanceId: instance.id, requireResidency: 'preflight-only' }) };
   if ($('modelEffort').value !== providerDefaultEffort) {
     const effort = JSON.parse($('modelEffort').value);
     if (isCli) throw new Error('Exact subscription model effort is not qualified by this inventory');

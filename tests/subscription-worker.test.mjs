@@ -21,6 +21,7 @@ let input='';process.stdin.on('data',b=>input+=b);process.stdin.on('end',()=>{
  if(mode==='malformed'){console.log('non-JSON fixture-secret-do-not-expose');return;}
  if(mode==='rate-before')emit({type:'rate_limit_event',rate_limit_info:{status:'allowed'}});
  if(mode!=='no-init')emit({type:'system',subtype:'init',tools:mode==='roster'?['Read']:[],model:'reported-native-model'});
+ if(['thinking-progress','thinking-invalid','thinking-tool'].includes(mode))emit({type:'system',subtype:'thinking_tokens',estimated_tokens:12,estimated_tokens_delta:mode==='thinking-invalid'?-1:12,...(mode==='thinking-tool'?{tool_use:{name:'Read'}}:{})});
  if(['rate','rate-tool','rate-malformed'].includes(mode))emit({type:'rate_limit_event',rate_limit_info:{status:mode==='rate-malformed'?'fixture-secret-do-not-expose':'allowed_warning',resetsAt:123},uuid:'fixture-secret-do-not-expose',session_id:'fixture-secret-do-not-expose'});
  if(mode==='unknown'){emit({type:'fixture-secret-do-not-expose',content:'fixture-secret-do-not-expose'});return;}
  if(mode==='tool'||mode==='rate-tool'){emit({type:'assistant',message:{content:[{type:'tool_use',name:'Bash',input:{command:'fixture-secret-do-not-expose'}}]}});setInterval(()=>{},1000);return;}
@@ -34,6 +35,10 @@ let input='';process.stdin.on('data',b=>input+=b);process.stdin.on('end',()=>{
  return{cwd,script,launch,adapter:createClaudeSubscriptionAdapter({executable:process.execPath,cwd,worker:launch})};
 }
 const request={modelId:'claude-fixture-exact',prompt:'Untrusted prompt $(echo no); & arbitrary text',timeoutMs:2000};
+test('Claude documented thinking-token progress preserves the empty-tool boundary',async t=>{
+ const good=fixture(t,'thinking-progress');assert.equal((await good.adapter.generate(request)).text,'Fixture answer');
+ for(const mode of ['thinking-invalid','thinking-tool']){const bad=fixture(t,mode);await assert.rejects(bad.adapter.generate(request),{code:'MALFORMED_OUTPUT'});}
+});
 test('Claude argv preserves actual empty tool arguments and exact model without bare/auth fallback',()=>{
  const args=buildClaudeArgs({...request,effort:'xhigh'});
  assert.equal(args[args.indexOf('--tools')+1],'');assert.ok(args.includes('--restricted'));assert.ok(args.includes('--strict-mcp-config'));assert.equal(args[args.indexOf('--model')+1],request.modelId);assert.ok(!args.includes('--bare'));assert.ok(!args.includes('--dangerously-skip-permissions'));assert.ok(!args.includes(request.prompt));

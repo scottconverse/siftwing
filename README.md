@@ -47,12 +47,14 @@ Version `0.1.0-dev.25` adds optional human OCR review and explicit model qualifi
 
 ## Project status
 
+The current source candidate adds per-question coverage, corrected local passage ranking, and bounded website collection/watch/diffs through the existing Actor workflow. Real assessed answers have also been demonstrated through exact Ollama `deepseek-v4.1-flash:1017-cloud` with LOW reasoning and native Claude `claude-sonnet-5-5`. This is development evidence, not final route qualification or a new installed delivery. See the [Wigolo capability map](docs/WIGOLO-COVERAGE.md) and current acceptance record for remaining requirements; the dev25 installer below predates these changes.
+
 Siftwing is a version 0.1.0 development build. Dev.25 is installed in the real Windows user folder and passed actual Start Menu launch, saved-model and automatically admitted scanned-page answer checks, including a highlighted page citation. A fresh Windows guest passed dev.25 install, Start Menu launch, native OCR through XERJ and the real gateway, then Start Menu uninstall with configuration and all 419 data files preserved. Earlier guest upgrade and authenticated model-reopen evidence remains valid. The unsigned installer required an explicitly approved Smart App Control change only in the disposable guest; stock Smart App Control trust is not established. API, CLI and both MCP transports retain the same 109 operations. The final suite recorded 153 passes, one existing skip and one Actor timeout; the exact timeout recheck passed. The subsequent OCR/assessment correction passed 15 affected checks. See the acceptance record for raw evidence. This is a verified local development build, not a signed public release.
 
 Known limits:
 
 - The strict word-for-word quote check runs only with one configured gateway route. Other models get a reference check. The Answer screen says which one ran.
-- LM Studio, Ollama and hosted APIs are not yet tested for answers. The Codex and Gemini subscription apps are not yet available.
+- Dev25 qualified only the gateway. In the current source candidate, exact DeepSeek1017 through Ollama and native Claude have produced assessed cited answers; their remaining route checks and installed delivery are pending. LM Studio and other hosted routes lack current live qualification. Native Codex and Gemini remain capability/access blockers.
 - CPU OCR includes loading the document libraries and remains subject to the job time limits. Uncertain or conflicting text is withheld.
 - Discovery now uses more actual Wigolo engines, but coverage remains incomplete. The fixed completion sample still could not establish a council budget decision or acquire the needed Colorado DMV guidance. The original-paper acceptance now cites the original arXiv abstract; some PDF reads still time out and are reported as omissions. Keyword coverage and exact citations are not semantic verification. Ordinary Ask adds bounded model assessment, but a model judgement is not certified truth and does not establish that discovery found every relevant source.
 - Longmont is the only city whose records system Siftwing searches directly.
