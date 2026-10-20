@@ -206,6 +206,11 @@ async function inspectAskWorkflow() {
 const askStepList = [['research', 'Find sources'], ['documents', 'Read PDFs'], ['synthesis', 'Write the answer'], ['support', 'Check the answer'], ['finished', 'Done']];
 const askGapWords = { DOCUMENT_PAGE_SKIPPED: 'Pages beyond the reading limit were not searched.', OCR_FACTS_UNVERIFIED: 'Scanned text failed automatic admission or has an uncertain or rejected review; it remains withheld.', OCR_UNREVIEWED_RANGE: 'These scanned ranges have neither automatic admission nor an accepted exact review. Review is optional.', DOCUMENT_PARTIAL: 'A PDF was only partly read. Check its page and conversion omissions.', DOCUMENT_ENRICHMENT_TIMEOUT: 'Layout, table reading and any requested OCR did not finish in time. Completed text-layer passages were retained; unfinished OCR cannot support this answer.', OCR_DISABLED: 'Scanned pages were not read, because "Read scanned pages too" was off.', SOURCE_CHAR_BUDGET: 'Some lower-ranked passages were left out to keep the answer within its evidence limit.', NO_ELIGIBLE_PASSAGES: 'No quote in the sources could support an answer.', SYNTHESIS_FAILED: 'The answer model could not write an answer.' };
 let askRenderedSources = null;
+function clearAskEvidence() {
+  for (const id of ['askClaims', 'askAnswer', 'askWithheld', 'askGaps', 'askSources', 'askCheckNote']) $(id)?.replaceChildren();
+  askRenderedSources = null;
+  for (const id of ['askJson', 'askMarkdown']) $(id).disabled = true;
+}
 async function renderAskResult(run, result) {
   const running = ['READY', 'RUNNING'].includes(run.status), stage = run.progress?.stage;
   const steps=run.input?.collectionId?[['documents','Read PDF pages'],['retrieval','Search saved sources'],['synthesis','Write the answer'],['support','Check the answer'],['finished','Done']]:askStepList;
@@ -215,7 +220,8 @@ async function renderAskResult(run, result) {
   $('askQuestionTitle').textContent = shortText(run.question || run.input?.question || 'Answer', 200);
   const took = !running && run.finishedAt && run.startedAt ? ` · took ${Math.round((Date.parse(run.finishedAt) - Date.parse(run.startedAt)) / 1000)} s` : '';
   $('askStatus').replaceChildren(statusChip(run.status, result?.status ?? run.outcome), document.createTextNode(` Asked ${friendlyTime(run.createdAt)}${took}${running ? '. You can leave this page; the job keeps running.' : ''}`));
-  if (running || !result) { $('askClaims').replaceChildren(); $('askAnswer').textContent = running ? '' : 'No answer was kept.'; return; }
+  if (running || !result) { clearAskEvidence(); $('askAnswer').textContent = running ? 'This job is still running. Its answer and assessment are not available yet.' : 'No answer was kept.'; return; }
+  for (const id of ['askJson', 'askMarkdown']) $(id).disabled = false;
   if (result.claims?.length) { $('askClaims').replaceChildren(citedClaims(result, text => { $('askStatus').textContent = text; }, `ask-${run.id}`)); $('askAnswer').textContent = ''; }
   else { $('askClaims').replaceChildren(); $('askAnswer').textContent = result.emptyReason || (typeof result.answer === 'string' && result.answer ? result.answer : 'No answer could be written from the sources. See "What Siftwing could not do".'); }
   $('askWithheld').replaceChildren(leftOutClaims(result));
@@ -226,7 +232,7 @@ async function renderAskResult(run, result) {
   for(const part of questionCoverage?.parts||[])if(part.status!=='answered')message(gaps,`${part.part}: ${part.status.replaceAll('-',' ')}. ${part.reason}`);
   if (!gaps.children.length) message(gaps, 'No collection or reading failures were reported. Question coverage is shown with the answer assessment.');
   $('askGaps').replaceChildren(gaps);
-  if (askRenderedSources !== run.id) { askRenderedSources = run.id; const panel = document.createElement('div'); const ids = [...new Set([...(result.packet?.evidenceIds || []),...(result.documents || []).map(d=>d.evidenceId)])]; if (ids.length) await renderSources(panel, ids); else message(panel, 'No sources were saved.'); $('askSources').replaceChildren(panel); }
+  if (askRenderedSources !== run.id) { askRenderedSources = run.id; const panel = document.createElement('div'); const ids = [...new Set([...(result.packet?.evidenceIds || []),...(result.documents || []).map(d=>d.evidenceId)])]; if (ids.length) await renderSources(panel, ids); else message(panel, 'No sources were saved.'); if ($('askJobs').value === run.id) $('askSources').replaceChildren(panel); }
 }
 workflowAction('askUseRoute', 'askStatus', async () => {
   if (typeof modelFrozenRoute === 'undefined' || !modelFrozenRoute?.id) throw new Error('Choose an answer model first in Settings, Answer model');
@@ -239,6 +245,7 @@ workflowAction('askStart', 'askStatus', async () => {
   if (!routeId) { const link = document.createElement('a'); link.href = '#settings/model'; link.textContent = 'Settings, Answer model'; $('askStatus').replaceChildren('Choose an answer model first. Go to ', link, '.'); throw new Error('Choose an answer model first.'); }
   const requirements = $('askRequirements').value.split('\n').map(value => value.trim()).filter(Boolean), seedUrls = $('askSeeds').value.split('\n').map(value => value.trim()).filter(Boolean);
   progressBegin('askStart');
+  clearAskEvidence();
   const local=$('askSourceMode').value==='collection',collectionId=$('askCollection').value;
   if(local&&!collectionId)throw new Error('Choose a saved collection. Save research sources to the Library first.');
   const run = await call('ask_create', { ...(local?{collectionId}:{}), browser: researchBrowserPlan('ask'), question, routeId, ...(requirements.length ? { requirements } : {}), ...(seedUrls.length ? { seedUrls } : {}), maxSearches: askInteger('askSearches', 1, 20), maxFetches: askInteger('askFetches', 1, 30), maxDownloadBytes: askInteger('askDownloadBytes', 1, 20000000), deadlineMs: askInteger('askDeadline', 1000, 300000, 1000), researchDeadlineMs: askInteger('askResearchDeadline', 1000, 180000, 1000), ocr: $('askOcr').checked, maxDocuments: askInteger('askDocuments', 0, 4), maxPages: askInteger('askPages', 1, 50), documentTimeoutSecs: askInteger('askDocumentDeadline', 1, 150), ...($('askTokens').value.trim() ? {maxTokens: askInteger('askTokens', 1, 32768)} : {}), synthesisTimeoutMs: askInteger('askSynthesisDeadline', 1, 45000, 1000) });
@@ -249,7 +256,7 @@ workflowAction('askStart', 'askStatus', async () => {
 });
 workflowAction('askJobsRefresh', 'askStatus', refreshAskWorkflow);
 workflowAction('askInspect', 'askStatus', inspectAskWorkflow);
-$('askJobs').addEventListener('change', () => { askWatching = false; $('askAnswer').textContent = ''; $('askReceipt').textContent = ''; $('askStatus').textContent = 'Selection changed. Inspect this retained job.'; });
+$('askJobs').addEventListener('change', () => { askWatching = false; clearAskEvidence(); $('askSteps').replaceChildren(); $('askQuestionTitle').textContent = 'Answer'; $('askReceipt').textContent = ''; $('askStatus').textContent = 'Selection changed. Inspect this retained job.'; });
 workflowAction('askCancel', 'askStatus', async () => {
   const runId = $('askJobs').value; if (!runId) throw new Error('Select a question job');
   const run = await call('ask_cancel', { runId }); askWatching = false;
