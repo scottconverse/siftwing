@@ -17,8 +17,8 @@
       "source": "bin/document-worker.mjs",
       "target": "packages/documents/worker.py",
       "sourceSha256": "d2e31eec4dff2e1aba1a807f50bfb8797e765d69cdde51831779aeffb58808ba",
-      "targetSha256": "0c712d25b470b497619e37c98e4cc8b1d3d6276ee59628533174db5ef206041f",
-      "adaptation": "Bounded render scale formula and document/text limits retained; different required Docling/RapidOCR Python backend adds page ledger, source channels and CPU provenance. Preserve raw OCR cells and original coordinates; qualify horizontal ordering against native body traversal only with unique nonoverlapping matches; warn and retain uncertain output when orientation or alignment is unqualified. Integrate single-inference directional metadata adapter while preserving raw cells, original geometry and explicit uncertainty. Supported Docling 2.137.0 CPU baseline scheduling glue sets OCR/layout/table batches and inter-stage queues to one; all page/OCR/layout/table processing remains enabled and effective fields are recorded. Bounds per-stage buffering, not global serialization; memory reserve/RSS/deadline unchanged."
+      "targetSha256": "1b155fbcbdb65e5757a40f2b7832f96b941447b4949900abfcbd8dddabdeb550",
+      "adaptation": "Bounded render scale formula and document/text limits retained; different required Docling/RapidOCR Python backend adds page ledger, source channels and CPU provenance. Preserve raw OCR cells and original coordinates; qualify horizontal ordering against native body traversal only with unique nonoverlapping matches; warn and retain uncertain output when orientation or alignment is unqualified. Integrate single-inference directional metadata adapter while preserving raw cells, original geometry and explicit uncertainty. Supported Docling 2.137.0 CPU baseline scheduling glue sets OCR/layout/table batches and inter-stage queues to one; all page/OCR/layout/table processing remains enabled and effective fields are recorded. Bounds per-stage buffering, not global serialization; memory reserve/RSS/deadline unchanged. Retain an atomic embedded-text checkpoint after classification; completed embedded passages may survive a later enrichment timeout, without admitting unfinished OCR or layout."
     },
     {
       "project": "rapidocr",
@@ -98,8 +98,8 @@
   "glue": [
     {
       "file": "packages/documents/service.ts",
-      "sha256": "9e99c3beb40dcccd8edbae74ebc3b723142d72f724b6e23530c8fad2c172cdc8",
-      "reason": "Existing document lifecycle/evidence glue now consumes attributed shared hardware resolver/probe; lazy validated fixed CPU pool, fresh queued dispatch observation, and success/failure hardware receipts. No new upstream blocks copied."
+      "sha256": "5cfda5335c1811943393d8513e1ba45cadf0ecc6e23e2649e138b79169a34688",
+      "reason": "Existing document lifecycle/evidence glue now consumes attributed shared hardware resolver/probe; lazy validated fixed CPU pool, fresh queued dispatch observation, and success/failure hardware receipts. No new upstream blocks copied. After physical worker settlement, a deadline-only fallback validates the original hash and exact embedded page ledger; cancellation and invalid checkpoints remain failures."
     }
   ]
 }

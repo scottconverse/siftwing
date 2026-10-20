@@ -8,7 +8,7 @@ Siftwing answers questions about public records and shows where each answer came
 
 ## What it does
 
-- **Ask** a question in plain words. Choose Quick, Normal or Thorough, and watch four steps: find sources, read PDFs, write the answer, done.
+- **Ask** a question in plain words. Choose Quick, Normal or Thorough, and watch five steps: find sources, read PDFs, write the answer, check the answer, done.
 - **Check** each sentence. Citations open the passage with the line marked. The screen says which check the answer passed, lists sentences that failed the strict check, and lists what Siftwing could not do.
 - **Keep** every source: original bytes, extracted text, full-text search, collections, and offline export to Markdown or JSON.
 - **Read PDFs** page by page from the text layer, or from scanned pages with OCR. Human review is optional: high-confidence text with qualified reading order and retained provenance may support answers automatically, labelled machine-read, not human-reviewed. Uncertain or conflicting text is withheld.
@@ -47,7 +47,7 @@ Version `0.1.0-dev.25` adds optional human OCR review and explicit model qualifi
 
 ## Project status
 
-Current source candidate: **0.1.0-dev.27**, not delivered. It adds evidence-backed question coverage, corrected local passage ranking, related-source discovery and website collection/watch/diffs through existing Actors/Tasks, exact DeepSeek1017 LOW and native Claude answer corrections. It also preserves explicitly retained development releases and reserves time for generation and assessment within the existing question deadline. Dev26 exposed a release-retention defect and a Normal question timeout; it is not accepted. The required source suite previously passed167 checks with0 failures and1 existing environment skip; affected installer, cloud-picker and question checks passed after these corrections. Corrected installed acceptance and independent first-time gateway authentication remain incomplete. Dev25 is the previous verified local delivery.
+Current source builds on **0.1.0-dev.27**, the installed development candidate. Newer source corrections preserve completed PDF text after enrichment timeouts, assess retained evidence after a settled research deadline, and repair the research-page answer flow for non-M4 models. Exact DeepSeek1017 uses LOW reasoning and an automatic generation limit unless you set one. Real source and installed answers cite the original paper; native PDF and OCR checks pass. These corrections still need a matching installer and installed acceptance. Independent first-time gateway authentication, remaining model-route qualification and declared Wigolo parity gaps remain incomplete. Siftwing is not finished.
 
 The current source candidate adds per-question coverage, corrected local passage ranking, and bounded website collection/watch/diffs through the existing Actor workflow. Real assessed answers have also been demonstrated through exact Ollama `deepseek-v4.1-flash:1017-cloud` with LOW reasoning and native Claude `claude-sonnet-5-5`. This is development evidence, not final route qualification or a new installed delivery. See the [Wigolo capability map](docs/WIGOLO-COVERAGE.md) and current acceptance record for remaining requirements; the dev25 installer below predates these changes.
 

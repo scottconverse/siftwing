@@ -92,12 +92,13 @@
 <section class="flow" id="how">
   <div class="wrap">
     <p class="eyebrow">How it works</p>
-    <h2>One question, four steps you can watch.</h2>
+    <h2>One question, five steps you can watch.</h2>
     <p class="lede" style="margin-top:16px">Pick Quick, Normal or Thorough, press <strong>Find the answer</strong>, and follow the steps live. You can leave the page; the job keeps running. Research can be paused and resumed from where it stopped.</p>
     <ol class="steps">
       <li><h3>Find sources</h3><p>Searches the web, or starts from links you give it, and saves each page and PDF with its text.</p></li>
       <li><h3>Read PDFs</h3><p>Reads the text in each PDF page by page. Scanned pages can be read too. Human review is optional; uncertain scanned text is held back.</p></li>
-      <li><h3>Write the answer</h3><p>The saved model writes a cited draft and checks its claims against retained passages. Unsupported claims are withheld with reasons.</p></li>
+      <li><h3>Write the answer</h3><p>The saved model writes a cited draft from retained passages.</p></li>
+      <li><h3>Check the answer</h3><p>The same model checks the draft claims against their cited passages. Unsupported claims are withheld with reasons. This is model judgement, not certified truth.</p></li>
       <li><h3>Done</h3><p>Press a number to open the passage on its page, with the line marked. Export the answer as Markdown or JSON.</p></li>
     </ol>
   </div>
@@ -262,7 +263,7 @@ npm start</pre></li>
   <div class="wrap">
     <p class="eyebrow">Project status</p>
     <h2>Early, and honest about it.</h2>
-    <p class="lede" style="margin-top:16px">Siftwing is a version 0.1.0 development build. The current source candidate is dev27, with assessed question coverage, related-source discovery, bounded website collection/watch/diffs, explicit development-release retention and time reserved for checking answers. Dev26 exposed upgrade-retention and Normal question-timeout defects and is not accepted. The earlier required source suite passed167 checks with no failures and one existing environment skip; affected correction checks passed. Corrected installed acceptance and independent gateway authentication remain incomplete. Dev.25 is the previous verified delivery and passed real Windows Start Menu launch and a scanned-page answer with a highlighted citation. A fresh Windows guest also passed install, native OCR through local XERJ and the real gateway, and uninstall with retained data. The unsigned installer required an approved guest-only Smart App Control change; stock trust is not established. This is a verified local build, not a signed public release.</p>
+    <p class="lede" style="margin-top:16px">Current source builds on 0.1.0-dev.27, the installed development candidate. Newer source corrections preserve completed PDF text after enrichment timeouts, assess retained evidence after a settled research deadline, and repair the research-page answer flow for non-M4 models. Exact DeepSeek1017 uses LOW reasoning and an automatic generation limit unless you set one. Real source and installed answers cite the original paper; native PDF and OCR checks pass. These corrections still need a matching installer and installed acceptance. Independent first-time gateway authentication, remaining model-route qualification and declared Wigolo parity gaps remain incomplete. Siftwing is not finished. The unsigned installer required an approved Smart App Control exception inside a disposable test guest; stock trust and a signed public release are not established.</p>
     <div class="status-grid">
       <div><h3><span class="pill ok">Works</span></h3><ul>
         <li>Ask, from question to cited answer, checked by hand on a real public PDF</li>

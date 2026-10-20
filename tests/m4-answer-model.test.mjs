@@ -40,6 +40,36 @@ test('cited-answer panel without a saved answer model shows the message and send
   assert.match(shown, /Settings, Answer model/);
 });
 
+test('main-route draft without an M4 withheld field reaches assessment and admits only its projection', async () => {
+  const page = consolePage();
+  const citations = [{ evidenceId:'evidence-1', passageId:'passage-1', start:0, end:24 }];
+  const text = 'The application remains pending.';
+  page.replies.synthesis_result = { ok:true, status:'PARTIAL', claims:[{text,citations}], sources:[{evidenceId:'evidence-1'}], answer:text };
+  page.replies.support_create = { id:'assessment-1', status:'SUCCEEDED' };
+  page.replies.support_get = { id:'assessment-1', status:'SUCCEEDED' };
+  page.replies.support_result = { ok:true, modelJudgement:true };
+  page.replies.support_answer = { ok:true, status:'PARTIAL', modelJudgement:true, semanticSupportVerified:false, certifiedTruth:false, qualityGatePassed:false, assessmentRunIds:['assessment-1'], claims:[{index:0,text,citations}], withheld:[] };
+  runInNewContext("connected=true; researchSelected='run-1'; modelFrozenRoute={id:'route-1',modelId:'chosen-model'}", page.context);
+  await page.press();
+  assert.ok(page.requests.some(request => request.name === 'support_create'));
+  assert.ok(page.requests.some(request => request.name === 'support_answer'));
+  const admitted = runInNewContext("m4Assessed.get('job-1')", page.context);
+  assert.equal(admitted.answer, text);
+  assert.equal(admitted.wordCount, 4);
+  assert.equal(admitted.claims[0].support, 'model_assessed_supported');
+  assert.equal(admitted.semanticSupportVerified, false);
+});
+
+test('M4 draft without its required withheld list remains unavailable', async () => {
+  const page = consolePage();
+  delete page.replies.synthesis_result.withheld;
+  runInNewContext("connected=true; researchSelected='run-1'; modelFrozenRoute={id:'route-1',modelId:'chosen-model'}", page.context);
+  await page.press();
+  assert.equal(page.requests.some(request => request.name === 'support_create'), false);
+  assert.equal(runInNewContext("m4Assessed.has('job-1')", page.context), false);
+  assert.equal(page.element('m4Progress').textContent, 'The retained draft is unavailable');
+});
+
 test('a whole-passage citation marks the line that holds the claim number', () => {
   const page = consolePage();
   const text = 'December 2025 Month in Review\nBuilding Services\nTotal Number of Permits Issued 363 5,377 $20,621,120\nOther 6 104';
