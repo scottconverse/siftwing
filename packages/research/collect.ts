@@ -1,5 +1,5 @@
 // Selected bounded collector from Wagalo specialty.ts; AGPL-3.0-or-later.
-import { assessRequirements, deriveRequirements, findPotentialContradictions, isLikelyPrimarySource, rankResearchCandidates, relevantExcerpt, researchEvidenceLinks, type RequirementEvidence } from './requirements.ts';
+import { assessRequirements, asksForGovernmentPolicyAuthority, isGovernmentPolicySource, deriveRequirements, findPotentialContradictions, isLikelyPrimarySource, rankResearchCandidates, relevantExcerpt, researchEvidenceLinks, type RequirementEvidence } from './requirements.ts';
 import { closeUnresolvedRequirements, createResearchRun, getResearchRun, inspectResearchFetch, inspectResearchSearch, markRequirement, recordResearchFetch, recordResearchSearch, researchPacket, nextResearchTrack, persist, researchTrackFetchAllowance, type ResearchRun } from './research-state.ts';
 import { anchorQueries, classifySourceAuthority, clusterResearchMatters, extractLegalAnchors, extractDocumentRelations, fallbackQuery } from './research-planner.ts';
 import { loadSnapshot } from './store.ts';
@@ -159,8 +159,13 @@ export async function deepResearch(
     // guess. Preserve its priority while still recording general discovery.
     const seeds = search.items.filter(item => item.engines?.includes('seed-input'));
     const ranked = rankResearchCandidates(query, unresolved.label, search.items.filter(item => !item.engines?.includes('seed-input')));
-    const candidates = [...new Map([...seeds, ...ranked].map(item => [item.url, item])).values()];
-    const skipped = search.items.length - candidates.length;
+    // Policy summaries remain in the retained search receipt as leads. They
+    // cannot satisfy policy admission, so do not drain the fetch budget on them
+    // while an unresolved official-source search is still executable.
+    const eligible = asksForGovernmentPolicyAuthority(`${question} ${unresolved.label}`) ? ranked.filter(item => isGovernmentPolicySource(item.url)) : ranked;
+    if (eligible.length < ranked.length) warnings.add(`SECONDARY_POLICY_SOURCES_NOT_ACQUIRED:${ranked.length-eligible.length}`);
+    const candidates = [...new Map([...seeds, ...eligible].map(item => [item.url, item])).values()];
+    const skipped = search.items.length - new Set([...seeds,...ranked].map(item=>item.url)).size;
     if (skipped > 0) warnings.add(`IRRELEVANT_RESULTS_SKIPPED:${skipped}`);
     for (const item of candidates) searchItems.set(item.url, item);
     remainingCandidateGroups.push({ query, trackId: track.id, items: candidates });

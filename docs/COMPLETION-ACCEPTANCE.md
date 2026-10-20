@@ -1,6 +1,18 @@
 # Siftwing completion acceptance — October 20, 2026
 
-## Final approved-plan acceptance — October 20, 2026, 16:25 MDT
+## Active source and answer-quality correction — October 20, 16:42 MDT
+
+Whole-plan completion remains unproven. The earlier blanket PASS decision below is retracted. Dev37 is a changed source candidate, not yet delivered. Dev36 remains installed.
+
+Actual regressions were reproduced before fixing: matching secondary summaries suppressed official search; policy requirement matching admitted secondary-only material; queued secondary guides exhausted acquisitions before further official searches; omitted explicit question parts could still yield answered. Existing Wigolo search/ranking, Wagalo collection/requirements and retained assessment services are reused. Exact quote/fact/name/context admission is unchanged. The generic model instruction now preserves literal qualification words to avoid discarding otherwise supported paraphrases.
+
+Passed evidence: source-answer-red.txt and source-budget-red.txt reproduce failures; source-answer-affected-workspace.txt has35PASS; source-budget-affected.txt has26PASS; source-answer-admission.txt has16PASS plus a loopback EACCES environment failure, resolved by the single native cancellation check in source-answer-cancel-native.txt (API6ms,CLI259ms,MCP18ms; no late change). Generated operation reference passes. Earlier immutable evidence is reused for unchanged behavior.
+
+Live source run source-answer-live.json used normal Ask defaults, no seeds, and the existing authorized gateway. Official Oregon DMV evidence resolves; the answer is partly answered, with the second question explicitly not established and literal-qualifier withholdings exposed. A corrected fresh run is in progress, including the fetch-budget and literal-prompt changes; its result is not presumed. Owned process/task records are under work/m4-data/finish-app/approved-finish and work/m4-processes.txt. No sign-in or Sandbox is requested. Townlight was asked before any possible real Start Menu launch; no desktop controls have been taken.
+
+Next: inspect the corrected real answer and exact citations; package one committed candidate; verify installation and real Start Menu only when Townlight confirms availability. Extended execution allowance ends17:06MDT. Source checks are not installed acceptance. A successful partial answer does not close unresolved source or answer-quality requirements.
+
+## Retracted final approved-plan acceptance — October 20, 2026, 16:25 MDT
 
 **Decision: the ten approved local completion slices are satisfied using direct installed evidence plus explicitly authorized reuse of unchanged passing evidence.** This decision follows the original ten-slice scope, not complete upstream flag parity or universal answer correctness. It supersedes the historical pending/retracted status entries below. The owner authorized up to45 additional minutes after the original16:21MDT cutoff; the extension ceiling is17:06MDT. No further sign-in, computer control, Sandbox, model generation or full-suite rerun was used during closeout.
 

@@ -7,7 +7,7 @@ import { Platform } from '../packages/platform/index.mjs';
 import { createEvidenceStore } from '../packages/evidence/index.ts';
 import { createResearchService } from '../packages/research/index.ts';
 import { buildResearchPlan } from '../packages/research/research-planner.ts';
-import { asksForGovernmentPolicyAuthority, deriveRequirements, rankResearchCandidates } from '../packages/research/requirements.ts';
+import { asksForGovernmentPolicyAuthority, assessRequirements, deriveRequirements, rankResearchCandidates } from '../packages/research/requirements.ts';
 const delay = ms => new Promise(r => setTimeout(r, ms));
 test('authority and engine rank cannot admit an unrelated discovered page', () => {
  const candidates=[
@@ -81,4 +81,20 @@ test('research persists shared runs, captures full evidence and exports exact su
   assert.equal(platform.getRun(run.id).kind,'research');assert.equal(packet.semanticSupportVerified,false);assert.ok(['COMPLETE','PARTIAL'].includes(packet.outcome));
   await service.close();service=createResearchService({platform,discovery,evidenceStore:evidence});assert.deepEqual(service.result(run.id).evidenceIds,packet.evidenceIds);assert.ok(service.export(run.id,'markdown').includes('80 Wh'));assert.ok(fetches<=2);
  } finally {await service.close();await platform.close();evidence.close();rmSync(dir,{recursive:true});}
+});
+
+
+test('policy collection cannot finish on secondary evidence that answer admission must reject',()=>{
+ const label='Driver license renewal documents';
+ const text='Driver license renewal documents are required for a driver license renewal application.';
+ assert.equal(assessRequirements([label],[{evidenceId:'secondary',url:'https://guide.example/renew',text}])[0].status,'unresolved');
+ assert.equal(assessRequirements([label],[{evidenceId:'official',url:'https://agency.example.gov/renew',text}])[0].status,'satisfied');
+});
+
+test('policy collection reserves acquisition for official evidence instead of draining secondary guides',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'siftwing-policy-budget-')),evidence=createEvidenceStore(dir),platform=new Platform({dataDir:dir,actorRoot:resolve('fixtures/actors')}),fetched=[];let searches=0;
+ const question='What documents are required for driver license renewal?';
+ const item=url=>({url,title:'Driver license renewal documents',snippet:'Required documents for driver license renewal',rrf:1,engines:['fixture']});
+ const service=createResearchService({platform,evidenceStore:evidence,discovery:{async search(){return{ok:true,items:++searches===1?Array.from({length:8},(_,i)=>item(`https://guide.example/renew/${i}`)):[item('https://agency.example.gov/renew')]};},async fetch({url},{runId}){fetched.push(url);const text='Required documents for driver license renewal include proof of identity.';const row=evidence.acquire({sourceUrl:url,bytes:Buffer.from(text),text,runId});return{ok:true,evidenceId:row.id};}}});
+ try{const run=service.create({question,maxSearches:2,maxFetches:2});await settle(service,run.id);const packet=service.result(run.id);assert.equal(searches,2);assert.deepEqual(fetched,['https://agency.example.gov/renew']);assert.ok(packet.warnings.includes('SECONDARY_POLICY_SOURCES_NOT_ACQUIRED:8'));}finally{await service.close();await platform.close();evidence.close();rmSync(dir,{recursive:true});}
 });
