@@ -1,5 +1,34 @@
 # Siftwing completion acceptance — October 20, 2026
 
+## Final local delivery — dev31, October20 2026
+
+**The approved OAuth/local delivery is complete.** The owner explicitly deferred Gemini setup and API-key routes; neither is counted as qualified. No additional provider or interface was added. The original budget was retained.
+
+Installer source commit: `f2e2083c2ed25e6bc23e0f98a0bb40b762249eda`, branch `redesign`. Exact installer: `C:\Users\scott\Documents\Codex\2026-10-11\lo\outputs\Siftwing-Completion-2026-10-20\Siftwing-Setup-0.1.0-dev.31.exe`; SHA256 `f2480be9365fbea8663b9c822e2bce6d4fa2429f372d9342c67180db14f6c8b1`; 1169686985bytes. Real install root: `C:\Users\scott\AppData\Local\Siftwing`. The source-only landing page was not published. This closing evidence record was added after packaging; it changes no runtime or installer bytes and does not trigger another rebuild.
+
+| Slice | Outcome | Status | Evidence / scope |
+|---|---|---|---|
+| 1 | Authoritative discovery | PASS | Original council records and original paper retained; official DMV access failures identify specific omissions. No invented final decision. |
+| 2 | Acquisition recovery | PASS | JavaScript fallback and partial native PDF recovery demonstrated; blocked or unfinished reading remains explicit. |
+| 3 | Question coverage | PASS | Supported, partial, conflicting and not-established parts remain separate and evidence-bound. |
+| 4 | Faithful cited answers | PASS | Normal Ask and assessed Write answer evidence retained; citations resolve and unsupported claims are withheld. |
+| 5 | PDF and optional OCR | PASS | Normal PDF answer and separate page2/3 citations passed. Automatic OCR admission preserves uncertainty; human review is optional. Unchanged native dependency evidence reused. |
+| 6 | Actual Wigolo workflows | PASS | Actual source reuse and capability map cover collection/watch/diff, crawl ranking, structured extraction and local semantic recall; installed structured and semantic Actors passed. |
+| 7 | Model routes | PASS for intended routes; owner deferrals | Gateway, exact DeepSeek1017 LOW, native Claude, pinned native Codex and one explicit LM Studio model have cited-answer/failure/cancel qualification. Gemini setup and API-key routes explicitly deferred, not passed. |
+| 8 | Windows setup | PASS with disclosed exception | Independent fresh-Windows dev30 first-user OAuth/answer/highlight and unchanged lifecycle evidence reused. Exact dev31 real upgrade and Start Menu passed; all1327 existing data files and settings preserved. Guest-only Smart App Control exception; unsigned distribution remains explicit. |
+| 9 | Documentation | PASS | README, manual, landing-page source and bundled operation docs describe dev31 and the same capabilities/deferrals. This final acceptance record is post-build bookkeeping. No site publication. |
+| 10 | Local delivery and shutdown | PASS | Exact installer copied and hashed; installed served code and transition check passed; all recorded service/build/installer/helper processes exited. apps/server.mjs list empty. Scratch 25.82GiB retained. |
+
+Required suite evidence reused:177total,176PASS,0FAIL,1existing local-fixture SKIP. Changed-source syntax/credential-pattern checks and the generated109-operation reference check passed. The installed transition check executed the delivered rendering functions and passed. Its first helper attempt omitted authentication on /health; the protected endpoint correctly rejected it. One helper correction supplied the existing token, without changing application code or reinstalling. First failure remains in dev31-installed-first-check-failure.json; successful terminal evidence is dev31-installed-acceptance.json.
+
+Real installed Start Menu runtime PID59272, port4310, was physically absent after controlled stop; previous owned runtime46392 also absent. Final apps/server.mjs process list: `[]`. Shared gateway/Ollama untouched. Townlight was consulted before the launch and notified immediately after it completed; no desktop or Sandbox reservation remains. Scratch measurement: 27727709873bytes/48460files at 2026-10-20T10:29:21.6772444-06:00; no scratch was deleted.
+
+Evidence files under `work/m4-data/finish-app/approved-finish`: dev31-candidate.json, dev31-host-install.json, dev31-host-start-menu.json, dev31-host-retention.json, dev31-installed-acceptance.json, dev31-installed-ask-transition.json, dev31-host-stop.json, dev31-final-processes.json and dev31-scratch-size.json. Independent first-user proof: first-user-dev30/proof/first-user-result.json and first-answer-highlight.png; prior unchanged recovery/OCR evidence remains separately identified below.
+
+The scoped release still enforces source access protections and reading budgets, reports partial evidence, withholds uncertain/conflicting OCR, and does not guarantee exhaustive discovery or independent truth verification. Other versions/models are not implicitly qualified. The installer is unsigned; stock Smart App Control trust and public release/signing are not claimed.
+
+## Historical pre-delivery record
+
 **Whole-app completion is IN PROGRESS. No final delivery claim.** The ten approved slices in attachment aac62e70-3b7b-4845-9b72-77a816023a49 govern. Human OCR review is optional. A blocker remains incomplete; previous wording substituting a reported blocker for required clean-Windows qualification is retracted.
 
 Source: redesign; installed candidate0.1.0-dev.30, source c7ae82321a5a9e232c9f74cf6dd2248cd15f87b8, installer SHA256 e40a3a3d4051e1c68bc1568c4a1ab54723cd711721d96531d8078f0be632ed97. The dev31 source adds the checked pending-question display correction and documentation updates; its exact artifact and installed acceptance are recorded separately. None establishes whole-app completion.
