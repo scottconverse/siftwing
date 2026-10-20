@@ -302,6 +302,8 @@ Settings has five parts:
 
 Your data and settings stay, including a gateway key file set at install. Siftwing keeps the new version and the one before it. Developer kit upgrades and initial gateway-key configuration use the existing `Manage-Siftwing.ps1` options described in section 27; the single-file installer does not sign you into a gateway or create its credentials.
 
+For a development checkout that depends on an older installed release, explicitly retain that version before upgrading. In the real installation root, `retained-releases.json` accepts `{"owner":"siftwing","schemaVersion":1,"versions":["0.1.0-dev.16"]}`. Listed versions survive upgrade cleanup and uninstall so existing development junctions keep working. Ordinary installations need no retention file. Invalid declarations stop the operation before activation or deactivation; retained versions do not become the active application or change rollback selection.
+
 **Roll back to the version before:** stop Siftwing, open Windows PowerShell and run the installed lifecycle helper:
 
 ```powershell
@@ -311,6 +313,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\Siftwing\
 Then reopen Siftwing from the Start Menu. A rollback changes application code; it preserves retained research and settings.
 
 **Uninstall:** click **Uninstall Siftwing** in the Start Menu. This removes the program files and the shortcuts. It keeps your data folder, `config.json`, logs and receipts, so a later install finds your sources again. To remove everything, delete `%LOCALAPPDATA%\Siftwing` and `%LOCALAPPDATA%\SiftwingBootstrap` after the uninstall.
+
+Explicitly retained development releases are an exception to program-file removal. Keep them while a source checkout still uses them; deleting the installation root would also delete those dependencies.
 
 ## 13. Troubleshooting
 

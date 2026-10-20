@@ -23,10 +23,10 @@ test('model picker renders downloaded versus exact resident instances/context an
 });
 test('native Ollama cloud selection needs no instance and sends LOW for exact DeepSeek 1017',async()=>{
  const model={id:'deepseek-v4.1-flash:1017-cloud',execution:'remote',remoteModel:'deepseek-v4.1-flash:1017',remoteHost:'https://ollama.com',generation:true,loaded:false,instances:[],maxContextLength:1048576,effort:{parameter:'think',values:[false,'low','high'],default:'high'}};
- const f=setup({...catalog(),models:[model]});await f.run('refreshModelInventory()');
+ const f=setup({...catalog(),models:[model]},{model_route_create:args=>({id:'cloud-route',kind:'ollama-cloud',...args,instanceId:null,contextLength:null,residencyGuarantee:'not-applicable',remoteModel:model.remoteModel,remoteHost:model.remoteHost,digest:model.digest,advertisedContextLength:model.maxContextLength})});await f.run('refreshModelInventory()');
  assert.equal(f.element('modelFreeze').disabled,false);assert.equal(f.element('modelInstances').disabled,true);assert.equal(f.element('modelEffort').value,'"low"');assert.match(f.element('modelStatus').textContent,/runs remotely through Ollama/);
  await f.element('modelFreeze').click();const args=f.requests.find(r=>r.name==='model_route_create').args;
- assert.deepEqual(args,{connectionId:'connection_1',modelId:model.id,effort:'low'});assert.equal(f.requests.some(r=>r.name==='model_load'),false);
+ assert.deepEqual(args,{connectionId:'connection_1',modelId:model.id,effort:'low'});assert.equal(f.requests.some(r=>r.name==='model_load'),false);assert.equal(f.element('modelGenerate').disabled,false);assert.equal(f.run('modelFrozenRoute.id'),'cloud-route');assert.match(f.element('modelStatus').textContent,/remote through Ollama/);
 });
 
 test('unloaded, non-generation and unknown loaded context cannot freeze; boolean effort stays native boolean',async()=>{

@@ -19,6 +19,14 @@ const present=async p=>{try{return await lstat(p);}catch(e){if(e.code==='ENOENT'
 function safeRelative(p){if(typeof p!=='string'||!p||p.length>300||isAbsolute(p)||p.includes('\\')||p.split('/').some(s=>!s||s==='.'||s==='..'||/[:<>"|?*\x00-\x1f]/.test(s)))throw fail('INVALID_RELEASE_PATH','Release paths must be bounded relative slash paths');return p;}
 async function noReparse(p){for(let at=resolve(p);;at=dirname(at)){const item=await present(at);if(item?.isSymbolicLink())throw fail('REPARSE_PATH_DENIED','Installer paths cannot traverse symbolic links');if(dirname(at)===at)break;}}
 async function atomic(p,value){const tmp=p+'.'+randomUUID()+'.tmp';await writeFile(tmp,JSON.stringify(value,null,2)+'\n',{flag:'wx'});await rename(tmp,p);}
+// Explicit development dependencies outlive the active/rollback release pair.
+async function retainedReleases(root){
+ const file=join(root,'retained-releases.json');await noReparse(file);const item=await present(file);if(!item)return [];
+ if(!item.isFile()||item.size>16384)throw fail('INVALID_RETAINED_RELEASES','Invalid retained release declaration');
+ let value;try{value=JSON.parse(await readFile(file,'utf8'));}catch{throw fail('INVALID_RETAINED_RELEASES','Invalid retained release declaration');}
+ if(value?.owner!=='siftwing'||value.schemaVersion!==1||Object.keys(value).some(key=>!['owner','schemaVersion','versions'].includes(key))||!Array.isArray(value.versions)||value.versions.length>32||value.versions.some(version=>typeof version!=='string'||!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$/.test(version)))throw fail('INVALID_RETAINED_RELEASES','Retained releases require bounded version names');
+ return [...new Set(value.versions)];
+}
 export function releaseReadiness(manifest){
  const gaps=[];if(manifest?.schemaVersion!==1||manifest?.platform!=='win32'||manifest?.architecture!=='x64')gaps.push('Windows x64 schemaVersion 1 manifest required');
  if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$/.test(manifest?.version??''))gaps.push('Bounded release version required');
@@ -62,6 +70,7 @@ export async function manageWindowsInstall({mode='plan',manifest,installRoot,sig
  if(!priorItem){await mkdir(root,{recursive:true});await atomic(marker,{owner:'siftwing',schemaVersion:1});}
  const lock=await acquireOwnedLock(join(root,'installer.lock'),'siftwing-installer');let stage;
  try{
+  const retained=await retainedReleases(root);
   const currentFile=join(root,'current.json');let previous=null;try{previous=JSON.parse(await readFile(currentFile,'utf8'));}catch(e){if(e.code!=='ENOENT')throw e;}
   if(mode==='install'&&previous)throw fail('ALREADY_INSTALLED','Use upgrade to replace an active release');
   if(['upgrade','rollback','uninstall'].includes(mode)&&(await manageInstalledLifecycle({mode:'status',root})).state==='RUNNING')throw fail('INSTALL_SERVICE_RUNNING','Stop the owned installed service with bin/siftwing.ps1 stop before changing releases');
@@ -76,9 +85,9 @@ export async function manageWindowsInstall({mode='plan',manifest,installRoot,sig
   }
   if(mode==='uninstall'){
    await removeInstalledLifecycle(root);const file=join(root,'bin','Start-Siftwing.ps1');if(await present(file)){if(!recognizedLauncher(await readFile(file)))throw fail('LAUNCHER_MODIFIED','Modified launcher requires manual review');await unlink(file);}
-   if(previous){await mkdir(join(root,'receipts'),{recursive:true});await atomic(join(root,'receipts','deactivated-'+randomUUID()+'.json'),{owner:'siftwing',operation:'uninstall',previous,createdAt:new Date().toISOString(),dataPreserved:true,binaryFilesRetained:false});await unlink(currentFile);}
-   for(const name of ['bin','cache','releases']){const target=join(root,name);await noReparse(target);if(await present(target))await rm(target,{recursive:true});}
-   return {status:'DEACTIVATED',dataPreserved:true,configPreserved:true,cachePreserved:false,binaryFilesRetained:false,processesStopped:false,automaticStart:false};
+   if(previous){await mkdir(join(root,'receipts'),{recursive:true});await atomic(join(root,'receipts','deactivated-'+randomUUID()+'.json'),{owner:'siftwing',operation:'uninstall',previous,createdAt:new Date().toISOString(),dataPreserved:true,binaryFilesRetained:retained.length>0,retainedReleases:retained});await unlink(currentFile);}
+   for(const name of ['bin','cache','releases']){const target=join(root,name);await noReparse(target);if(!await present(target))continue;if(name==='releases'&&retained.length){for(const entry of await readdir(target,{withFileTypes:true})){if(retained.includes(entry.name))continue;const child=join(target,entry.name);await noReparse(child);await rm(child,{recursive:true});}}else await rm(target,{recursive:true});}
+   return {status:'DEACTIVATED',dataPreserved:true,configPreserved:true,cachePreserved:false,binaryFilesRetained:retained.length>0,retainedReleases:retained,processesStopped:false,automaticStart:false};
   }
   await mkdir(join(root,'cache'),{recursive:true});await mkdir(join(root,'releases'),{recursive:true});stage=join(root,'releases','.staging-'+randomUUID());await mkdir(stage);
   for(const role of selectedRoles(manifest)){signal?.throwIfAborted();const pin=manifest.assets[role],cache=join(root,'cache',pin.id+'.asset');if(offline&&pin.source?.type!=='local-archive'&&!await present(cache))throw fail('OFFLINE_ASSET_MISSING','Verified cached '+role+' archive required');const asset=await ensureAsset(pin,{cacheDir:join(root,'cache'),signal,timeoutMs,fetchImpl:offline?async()=>{throw fail('OFFLINE_ASSET_INVALID','Offline cache failed verification');}:fetchImpl});await checkZipInstallPaths(asset.path,root,manifest.version,role);await extractImpl(asset.path,pin.sha256,join(stage,role),{maxEntries:pin.maxEntries??5000});}
@@ -90,7 +99,7 @@ export async function manageWindowsInstall({mode='plan',manifest,installRoot,sig
   const activated={version:manifest.version,layout:manifest.layout,browser:manifest.browser?.enabled===true?manifest.browser:{enabled:false},manifestSha256:hash(JSON.stringify(manifest)),activatedAt:new Date().toISOString(),runtimeExecuted:false,ocrExecuted:false};
   const receiptId='install-'+randomUUID(),receipt={owner:'siftwing',operation:mode,previous,current:activated,dataPreserved:true,automaticStart:false,shippingReady:readiness.shippingReady,reviewScope:readiness.scope,releaseQualification:manifest.qualification,qualification:'verified-archives-and-files-not-runtime-execution',state:'prepared-until-current-pointer-confirms'};await atomic(join(root,'receipts',receiptId+'.json'),receipt);await atomic(currentFile,{...activated,receiptId});
   if(mode==='upgrade'){
-   const releases=join(root,'releases'),keep=new Set([manifest.version,previous?.version]);
+   const releases=join(root,'releases'),keep=new Set([manifest.version,previous?.version,...retained]);
    for(const entry of await readdir(releases,{withFileTypes:true}))if(entry.isDirectory()&&!entry.isSymbolicLink()&&!keep.has(entry.name)&&/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$/.test(entry.name)){const target=join(releases,entry.name);if(relative(releases,target).startsWith('..'))throw fail('UNSAFE_RELEASE_PRUNE','Release cleanup escaped its owned root');await noReparse(target);await rm(target,{recursive:true});}
   }
   return {status:'INSTALLED_NOT_STARTED',...receipt,state:'activated'};
