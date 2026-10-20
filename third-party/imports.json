@@ -1426,7 +1426,7 @@
       "sourceSha256": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db",
       "destination": "packages/search/vendor/minilm",
       "license": "Apache-2.0",
-      "adaptation": "Unmodified pinned model assets used by the already bundled XERJ v1.0.0-rc.96 in-process Candle neural backend. Per-file hashes in minilm-release.json; no download, proxy or external reranker at runtime. Glue adapts Wigolo retained-candidate semantic ranking to existing Siftwing Actor/evidence ownership."
+      "adaptation": "Unmodified pinned model assets used by the already bundled XERJ v1.0.0-rc.96 in-process Candle neural backend. Per-file hashes in minilm-release.json; no download, proxy or external reranker at runtime. Glue adapts Wigolo retained-candidate semantic ranking to existing Siftwing Actor/evidence ownership. The same XERJ semantic API now ranks overlapping full-text chunks and validated PDF page spans for saved-collection Ask, fused with the existing lexical results using Wigolo reciprocal-rank convention. Exact offsets, collection confinement and OCR eligibility remain owned by existing shared evidence/document validation."
     }
   ],
   "schemaVersion": 1

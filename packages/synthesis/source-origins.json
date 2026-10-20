@@ -40,7 +40,7 @@
     },
     {
       "source": "src/research/synthesis-local.ts",
-      "adaptation": "Source-count and per-source character budgets retained; whole exact passages omitted with explicit coverage ledger instead of silent slicing.",
+      "adaptation": "Source-count and per-source character budgets retained. Validated embedded PDF pages exceeding the source allowance reuse the existing Wagalo passage selector and Wigolo paragraph boundaries; exact subspan offsets/page identities are preserved and context-selection omissions are explicit. OCR admission spans remain unchanged. First embedded-page headings supplement filename-only scholarly identity using the existing publisher/title gate.",
       "target": "packages/synthesis/service.ts",
       "project": "wigolo"
     },
