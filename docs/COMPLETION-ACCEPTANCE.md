@@ -1,5 +1,13 @@
 # Siftwing completion acceptance — October 20, 2026
 
+## Final packaging reconciliation — October20 14:35MDT
+
+The owner declined repeating successful OAuth setup. Reuse is required by the approved contract, not a waiver of authentication: independent fresh-guest dev30 OAuth/console configuration/cited answer/highlight passed, with no host relay. Inspected c7ae823..9aba54b diff confirms gateway/subscription auth and installer lifecycle logic unchanged; model-console changes are qualification wording, with saved-route storage and restoration operations unchanged. Exact installed dev33 normal PDF/collection answers and saved-model/retained-answer reopen passed. No new authenticated answer or model restoration is claimed in the final guest.
+
+Fresh guest cd8c3c09 actually installed dev32, upgraded to exact dev33 preserving configuration/data, launched/reopened via the real Start Menu, then native-uninstalled preserving configuration/all7 data files. Recorded service6924/9532, installers8900/6024, drivers9132/7164, login6012 and uninstaller10048 are physically absent. Guest was physically stopped14:33:34MDT and live Sandbox list empty; Townlight notified. Guest-only approved security exception is recorded; host unchanged. Proof: first-user-dev33/proof/{upgrade-result,lifecycle-noauth-result,owned-live}.json and sandbox-release.json; dev33-setup-evidence-reuse.json binds earlier independent authentication and current installed runtime proof.
+
+Dev34 is a documentation/version-only packaging follow-up correcting stale pending-verification statements. No application, gateway, installer lifecycle, model setting or admission rule changes. Reuse dev33 installed runtime and fresh-guest lifecycle evidence; verify changed packaged documentation/provenance and real-host upgrade/Start Menu without another model request or sign-in. Final dev34 artifact and closure proof remain to be recorded before completion.
+
 ## Active correction — whole-app completion not established
 
 The previous dev31 completion claim is retracted. The underlying historical evidence is preserved below, but its PASS labels do not override these open requirements. Gemini and API-key routes remain owner-deferred. Existing DeepSeek1017 stays LOW. The original budget remains in force.
