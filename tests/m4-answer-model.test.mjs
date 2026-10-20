@@ -13,11 +13,11 @@ function consolePage() {
     scrollIntoView() {}, textContent: '', disabled: false });
   const element = id => { if (!elements.has(id)) elements.set(id, make(id)); return elements.get(id); };
   const document = { getElementById: element, visibilityState: 'visible', createElement: tag => ({ ...make(`new-${Math.random()}`), tagName: tag.toUpperCase() }), createTextNode: text => ({ textContent: text }) };
-  const replies = { synthesis_create: { id: 'job-1', status: 'RUNNING', routeId: 'route-1' }, research_get: { id: 'run-1', status: 'SUCCEEDED' }, synthesis_list: [], document_list: [] };
-  const context = { document, setInterval() {}, setTimeout, console,
-    fetch: async (url, options) => { const name = url.split('/').pop(); requests.push({ name, args: JSON.parse(options.body) }); return { ok: true, status: 200, json: async () => ({ data: replies[name] ?? {} }) }; } };
+  const replies = { synthesis_create: { id: 'job-1', status: 'RUNNING', routeId: 'route-1' }, synthesis_get: { id: 'job-1', status: 'SUCCEEDED', routeId: 'route-1' }, synthesis_result: { ok: true, policy: 'M4.1', status: 'EMPTY', claims: [], sources: [], withheld: [], answer: null }, research_get: { id: 'run-1', status: 'SUCCEEDED' }, synthesis_list: [], document_list: [] };
+  const context = { document, setInterval() {}, setTimeout, clearTimeout, console,
+    fetch: async (url, options) => { const name = url.split('/').pop(); const args = JSON.parse(options.body); requests.push({ name, args }); const data = typeof replies[name] === 'function' ? await replies[name](args) : replies[name] ?? {}; return { ok: true, status: 200, json: async () => ({ data }) }; } };
   runInNewContext(['console.js', 'research-console.js', 'model-console.js'].map(name => readFileSync(`apps/${name}`, 'utf8')).join('\n'), context);
-  return { context, element, requests, press: async () => { await element('m4Synthesize').click(); await new Promise(resolve => setTimeout(resolve, 450)); } };
+  return { context, element, requests, replies, press: async () => { await element('m4Synthesize').click(); await new Promise(resolve => setTimeout(resolve, 450)); } };
 }
 
 test('cited-answer panel sends the saved answer model as routeId', async () => {

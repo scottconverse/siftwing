@@ -112,8 +112,7 @@ available for inspection. Assessment failure leaves the answer empty with a name
 failure. Model judgement is not certified truth. `synthesis_create` remains the
 lower-level cited-draft operation; citation validation alone is not this contextual
 assessment. Cancel on Ask settles its actual current child, including assessment.
-The older research-page Write answer panel still uses the lower-level draft path;
-its check label must not be read as a completed contextual assessment.
+The research-page Write answer button also follows generation with one bounded assessment and offline admission through the saved route. It preserves verbatim quote citations and withholding reasons, exports only the assessed projection, and cancels the actual generation or assessment child. Refresh never starts a model call. Historical drafts without an assessment cached in the current window are labelled unassessed and are not displayed as answers.
 
 For explicit original scholarly-work questions, the web synthesis context is
 restricted to retained title-matching sources of record. Government requirements

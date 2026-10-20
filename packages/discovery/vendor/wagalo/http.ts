@@ -35,40 +35,61 @@ export async function fetchBytes(url: string, opts: HttpOptions = {}) {
   const ctrl = new AbortController();
   const inherited = operationSignal(opts.signal);
   const signal = inherited ? AbortSignal.any([ctrl.signal, inherited]) : ctrl.signal;
-  const timer = setTimeout(() => ctrl.abort(Object.assign(new Error("HTTP timeout"), { code: "TIMEOUT" })), opts.timeoutMs ?? 7000);
+  const overallTimer = setTimeout(() => ctrl.abort(Object.assign(new Error("HTTP watchdog timeout"), { code: "TIMEOUT" })), 180_000);
   let current = url;
   try {
     for (let hop = 0; hop <= 5; hop++) {
       signal.throwIfAborted();
       const target = assertPublicHttpUrl(current);
-      await opts.beforeRequest?.(target,signal);
-      const addresses = await (opts.resolver ?? resolvePublic)(target.hostname);
-      signal.throwIfAborted();
-      // Connect using the address just validated, preserving hostname for Host and TLS.
-      const dispatcher = new Agent({ connect: { lookup: (_host, options, callback) => {
-        const rows = addresses.map(address => ({ address, family: isIP(address) }));
-        const selected = rows.find(r => !options.family || r.family === options.family) ?? rows[0];
-        if (options.all) callback(null, rows);
-        else callback(null, selected.address, selected.family);
-      } } });
       try {
-        const res = await (opts.transport ?? httpTransport.fetch)(target, { signal, redirect: "manual", headers: { "user-agent": UA, accept: opts.accept ?? "*/*", ...opts.headers }, dispatcher });
-        if(res.status===304&&opts.allowNotModified){await res.body?.cancel();return {bytes:Buffer.alloc(0),contentType:res.headers.get('content-type')??'',status:304,finalUrl:target.toString(),headers:Object.fromEntries(res.headers.entries())};}
-        if ([301, 302, 303, 307, 308].includes(res.status)) {
-          await res.body?.cancel();
-          const location = res.headers.get("location");
-          if (!location) throw new EngineHttpError(res.status, `Redirect without location: ${current}`);
-          const next = new URL(location, current);
-          if (next.origin !== target.origin && opts.headers && Object.keys(opts.headers).some(k => /authorization|cookie|api[-_]?key|token|secret/i.test(k))) throw new Error("Refusing to forward credentials across redirect origins");
-          current = next.toString(); continue;
+        await opts.beforeRequest?.(target, signal);
+        signal.throwIfAborted();
+        const addresses = await (opts.resolver ?? resolvePublic)(target.hostname);
+        signal.throwIfAborted();
+        const hopCtrl = new AbortController();
+        const hopSignal = AbortSignal.any([hopCtrl.signal, signal]);
+        const timer = setTimeout(() => hopCtrl.abort(Object.assign(new Error("HTTP timeout"), { code: "TIMEOUT" })), opts.timeoutMs ?? 7000);
+        let dispatcher: Agent | undefined;
+        try {
+          signal.throwIfAborted();
+          dispatcher = new Agent({ connect: { lookup: (_host, options, callback) => {
+            const rows = addresses.map(address => ({ address, family: isIP(address) }));
+            const selected = rows.find(r => !options.family || r.family === options.family) ?? rows[0];
+            if (options.all) callback(null, rows);
+            else callback(null, selected.address, selected.family);
+          } } });
+          hopSignal.throwIfAborted();
+          const res = await (opts.transport ?? httpTransport.fetch)(target, { signal: hopSignal, redirect: "manual", headers: { "user-agent": UA, accept: opts.accept ?? "*/*", ...opts.headers }, dispatcher });
+          if(res.status===304&&opts.allowNotModified){await res.body?.cancel();return {bytes:Buffer.alloc(0),contentType:res.headers.get('content-type')??'',status:304,finalUrl:target.toString(),headers:Object.fromEntries(res.headers.entries())};}
+          if ([301, 302, 303, 307, 308].includes(res.status)) {
+            await res.body?.cancel();
+            const location = res.headers.get("location");
+            if (!location) throw new EngineHttpError(res.status, `Redirect without location: ${current}`);
+            const next = new URL(location, current);
+            if (next.origin !== target.origin && opts.headers && Object.keys(opts.headers).some(k => /authorization|cookie|api[-_]?key|token|secret/i.test(k))) throw new Error("Refusing to forward credentials across redirect origins");
+            current = next.toString();
+          } else {
+            if (!res.ok) { await res.body?.cancel(); throw Object.assign(new EngineHttpError(res.status, `${res.status} ${target}`),{retryAfter:res.headers.get('retry-after')}); }
+            const bytes = await readLimitedBytes(res, opts.maxBytes ?? 2_000_000);
+            return { bytes, contentType: res.headers.get("content-type") ?? "", status: res.status, finalUrl: target.toString(),headers:Object.fromEntries(res.headers.entries()) };
+          }
+        } finally {
+          clearTimeout(timer);
+          if (dispatcher) {
+            try {
+              if (hopSignal.aborted) await dispatcher.destroy();
+              else await dispatcher.close();
+            } catch { /* ignore cleanup errors */ }
+          }
         }
-        if (!res.ok) { await res.body?.cancel(); throw Object.assign(new EngineHttpError(res.status, `${res.status} ${target}`),{retryAfter:res.headers.get('retry-after')}); }
-        const bytes = await readLimitedBytes(res, opts.maxBytes ?? 2_000_000);
-        return { bytes, contentType: res.headers.get("content-type") ?? "", status: res.status, finalUrl: target.toString(),headers:Object.fromEntries(res.headers.entries()) };
-      } finally { try { if (signal.aborted) await dispatcher.destroy(); else await dispatcher.close(); } finally {opts.afterRequest?.();} }
+      } finally {
+        opts.afterRequest?.();
+      }
     }
     throw Object.assign(new Error("Too many redirects"), { code: "REDIRECT_LIMIT" });
-  } finally { clearTimeout(timer); }
+  } finally {
+    clearTimeout(overallTimer);
+  }
 }
 export async function fetchText(url: string, opts: HttpOptions = {}) {
   const { bytes, ...meta } = await fetchBytes(url, opts);
