@@ -6,10 +6,11 @@ import {readLimitedBytes} from '../discovery/vendor/wagalo/http.ts';
 import {createInferenceScheduler,probeHardware,resolveHardwareProfile,preflightModelLoad,preflightGpuOperation} from '../hardware/index.ts';
 import {invokeText} from './text-adapter.ts';
 import {createHostedTextAdapters,parseOpenAITextResponse} from './hosted-adapters.ts';
-import {mkdirSync,mkdtempSync,rmSync} from 'node:fs';
+import {mkdirSync,mkdtempSync,rmSync,appendFileSync} from 'node:fs';
 import {join,isAbsolute} from 'node:path';
 import {createClaudeSubscriptionAdapter,subscriptionReadiness,buildClaudeArgs} from '../subscriptions/index.ts';
 import {createGeminiSubscriptionAdapter,geminiReadiness,buildGeminiArgs} from '../subscriptions/gemini.ts';
+import {createCodexSubscriptionAdapter,codexReadiness} from '../subscriptions/codex.ts';
 
 const hostedOrigins={openai:'https://api.openai.com',anthropic:'https://api.anthropic.com',gemini:'https://generativelanguage.googleapis.com'};
 const owners=new WeakMap();
@@ -82,7 +83,7 @@ export function createModelBroker({platform,fetchImpl=fetch,secretResolver=async
  }
  async function inventory(id,{signal}={}){
   const c=connection(id),checkedAt=new Date().toISOString();let models;
-  if(subscription(c))return {connectionId:id,checkedAt,models:[],kind:'subscription-cli',residencyGuarantee:'not-applicable',nativeTools:null,locality:'remote',billing:'unknown',source:'no-native-catalog-probed',coverage:'unavailable',readiness:c.family==='gemini-cli'?geminiReadiness(c.executablePath,c.cliEntryPath,geminiQualificationResolver(c)):subscriptionReadiness(c.family.slice(0,-4),c.executablePath),manualExactModelSelection:true,maxTokensSupported:false};
+  if(subscription(c))return {connectionId:id,checkedAt,models:[],kind:'subscription-cli',residencyGuarantee:'not-applicable',nativeTools:null,locality:'remote',billing:'unknown',source:'no-native-catalog-probed',coverage:'unavailable',readiness:c.family==='gemini-cli'?geminiReadiness(c.executablePath,c.cliEntryPath,geminiQualificationResolver(c)):c.family==='codex-cli'?codexReadiness(c.executablePath):subscriptionReadiness(c.family.slice(0,-4),c.executablePath),manualExactModelSelection:true,maxTokensSupported:false};
   if(hosted(c)||gateway(c))return hostedInventory(c,signal);
   if(c.family==='lmstudio'){
    const body=await request(c,'/api/v1/models',undefined,signal);if(!Array.isArray(body.models))throw error('MODEL_PROTOCOL_ERROR','LM Studio inventory has no models array');
@@ -124,11 +125,14 @@ export function createModelBroker({platform,fetchImpl=fetch,secretResolver=async
     const ready=geminiReadiness(c.executablePath,c.cliEntryPath,geminiQualificationResolver(c),v.modelId);
     if(!ready.generationOnly)throw error(ready.status,'Gemini requires an exact qualified CLI, authentication and model profile');
     buildGeminiArgs(c.cliEntryPath,v.modelId);geminiBinding=ready.qualificationBinding;
+   }else if(c.family==='codex-cli'){
+    if(catalog.readiness.status!=='RUNTIME_QUALIFICATION_REQUIRED')throw error(catalog.readiness.status,'Codex executable has no qualified generation-only profile');
+    if(v.modelId!==catalog.readiness.qualifiedModel)throw error('MODEL_UNQUALIFIED','This exact Codex model has no qualified native profile');
    }else{
     if(c.family!=='claude-cli')throw error('TOOLS_NOT_PROVEN_DISABLED','This subscription CLI has no qualified generation-only adapter');
     buildClaudeArgs({modelId:v.modelId,prompt:'route-validation',...(v.effort!==undefined?{effort:v.effort}:{})});
    }
-   const values=c.family==='gemini-cli'?[]:subscriptionQualifiedEfforts[v.modelId]??[];
+   const values=c.family==='gemini-cli'?[]:c.family==='codex-cli'?['medium']:subscriptionQualifiedEfforts[v.modelId]??[];
    if(v.effort!==undefined&&!values.includes(v.effort))throw error('UNSUPPORTED_EFFORT','Exact subscription model effort is not qualified');
    return frozen(platform.save('modelRoute',{id:randomUUID(),kind:'subscription-cli',connectionId:c.id,family:c.family,executablePath:c.executablePath,...(c.family==='gemini-cli'?{cliEntryPath:c.cliEntryPath,geminiQualificationBinding:geminiBinding}:{}),queueResourceId:c.queueResourceId??null,modelId:v.modelId,modelSource:'operator-selection',actualModelVerified:false,instanceId:null,digest:null,contextLength:null,instanceConfig:null,effort:v.effort??null,effortCapabilities:{values},residencyGuarantee:'not-applicable',runtimeQualification:'required-each-invocation',createdAt:catalog.checkedAt}));
   }
@@ -174,12 +178,15 @@ export function createModelBroker({platform,fetchImpl=fetch,secretResolver=async
       const ready=geminiReadiness(c.executablePath,c.cliEntryPath,geminiQualification,route.modelId);
       if(!ready.generationOnly)throw error(ready.status,'Gemini qualification is unavailable or changed');
       if(route.cliEntryPath!==c.cliEntryPath||route.geminiQualificationBinding!==ready.qualificationBinding)throw error('ROUTE_CHANGED','Frozen Gemini profile changed; choose a new route');
+     }else if(c.family==='codex-cli'){
+      if(catalog.readiness.status!=='RUNTIME_QUALIFICATION_REQUIRED'||route.modelId!==catalog.readiness.qualifiedModel)throw error('CLI_PROFILE_UNQUALIFIED','Codex executable or model qualification changed');
      }else if(c.family!=='claude-cli')throw error('TOOLS_NOT_PROVEN_DISABLED','This subscription CLI has no qualified generation-only adapter');
-     if(route.effort!==null&&(!isDeepStrictEqual({values:subscriptionQualifiedEfforts[route.modelId]??[]},route.effortCapabilities)||!subscriptionQualifiedEfforts[route.modelId]?.includes(route.effort)))throw error('UNSUPPORTED_EFFORT','Frozen subscription effort qualification changed');
+     const qualifiedEfforts=c.family==='codex-cli'?['medium']:subscriptionQualifiedEfforts[route.modelId]??[];
+     if(route.effort!==null&&(!isDeepStrictEqual({values:qualifiedEfforts},route.effortCapabilities)||!qualifiedEfforts.includes(route.effort)))throw error('UNSUPPORTED_EFFORT','Frozen subscription effort qualification changed');
      if(typeof platform.dataDir!=='string')throw error('PLATFORM_WORKDIR_REQUIRED','Subscription worker requires shared platform storage');
      const base=join(platform.dataDir,'subscription-workers');mkdirSync(base,{recursive:true});const cwd=mkdtempSync(join(base,'invoke-'));
-     const adapter=c.family==='gemini-cli'?createGeminiSubscriptionAdapter({executable:c.executablePath,cliEntryPath:c.cliEntryPath,qualification:geminiQualification,cwd,worker:subscriptionWorker}):createClaudeSubscriptionAdapter({executable:c.executablePath,cwd,worker:subscriptionWorker,qualifiedEfforts:subscriptionQualifiedEfforts});
-     try{const result=await adapter.generate({modelId:route.modelId,prompt:v.prompt,timeoutMs:Math.max(1,Math.ceil(expires-performance.now())),...(route.effort!==null?{effort:route.effort}:{})},{signal:workSignal});checkDeadline();workSignal.throwIfAborted();receipt.actual=result.receipt.actual;receipt.usage={...receipt.usage,...result.receipt.usage};receipt.worker=result.receipt.worker;receipt.capabilities={nativeTools:false,toolsQualified:result.receipt.toolsQualified,generationVerified:true,authVerified:false,modelSource:'operator-selection',reasoningVerified:false};return result.text;}finally{await adapter.close();rmSync(cwd,{recursive:true});}
+     const adapter=c.family==='gemini-cli'?createGeminiSubscriptionAdapter({executable:c.executablePath,cliEntryPath:c.cliEntryPath,qualification:geminiQualification,cwd,worker:subscriptionWorker}):c.family==='codex-cli'?createCodexSubscriptionAdapter({executable:c.executablePath,cwd,worker:subscriptionWorker,onSpawn:pid=>appendFileSync(join(base,'processes.jsonl'),JSON.stringify({pid,role:'codex-subscription',routeId:route.id,startedAt:new Date().toISOString(),cwd})+'\n')}):createClaudeSubscriptionAdapter({executable:c.executablePath,cwd,worker:subscriptionWorker,qualifiedEfforts:subscriptionQualifiedEfforts});
+     try{const result=await adapter.generate({modelId:route.modelId,prompt:v.prompt,timeoutMs:Math.max(1,Math.ceil(expires-performance.now())),...(route.effort!==null?{effort:route.effort}:{})},{signal:workSignal});checkDeadline();workSignal.throwIfAborted();receipt.actual=result.receipt.actual;receipt.usage={...receipt.usage,...result.receipt.usage};receipt.worker=result.receipt.worker;if(result.receipt.configured)receipt.configured=result.receipt.configured;if(result.receipt.qualification)receipt.qualification=result.receipt.qualification;receipt.capabilities={nativeTools:false,toolsQualified:result.receipt.toolsQualified,generationVerified:true,authVerified:result.receipt.authVerified===true,modelSource:'operator-selection',reasoningVerified:false};return result.text;}finally{await adapter.close();rmSync(cwd,{recursive:true});}
     }
     if(gateway(c)){
      if(catalog.coverage==='unavailable')throw error(catalog.readiness.error.code,catalog.readiness.error.message);

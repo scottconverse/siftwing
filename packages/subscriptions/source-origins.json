@@ -1,4 +1,11 @@
 {
+  "codexProtocol": {
+    "repository": "https://github.com/openai/codex",
+    "commit": "46d252f8bf8b09f4ef765bc72e40f02c229da3e6",
+    "paths": ["codex-rs/core/config.schema.json", "codex-rs/core/src/tools/spec_plan.rs", "codex-rs/ext/extension-api/src/tool_policy.rs"],
+    "destination": "packages/subscriptions/codex.ts",
+    "adaptation": "Generation-only native CLI glue uses source-inspected catalog/config switches and validates the actual outgoing empty tool roster on each invocation. Explicitly disables inherited MCP servers without changing user configuration. Reuses native ChatGPT account sign-in, never copies credentials; source/executable/model/profile bindings, text-only JSONL validation and honest unknown returned model identity are retained. Uses the existing Wagalo-derived worker and Windows Job Object containment."
+  },
   "geminiProtocol": {
     "repository": "https://github.com/google-gemini/gemini-cli",
     "commit": "51617c1bcbcb038291125b092501b4342f4e7f77",
@@ -17,7 +24,7 @@
       "via": "packages/documents/document-worker.ts",
       "viaSha256": "32893275dbcd464ab7dcf619785891cd1f2f0c62986c65a20087ee614387a637",
       "destination": "packages/subscriptions/worker.ts",
-      "adaptation": "Actual existing Wagalo-derived subprocess spawn/settled/finish/stop/abort/timer/close lifecycle reused first. Generalizes Python argv to direct official CLI argv and stdin, retains owned Windows taskkill tree or POSIX process-group termination, waits for both child close and tree termination callback, adds bounded JSONL/stdout/stderr and secret-safe error codes."
+      "adaptation": "Actual existing Wagalo-derived subprocess spawn/settled/finish/stop/abort/timer/close lifecycle reused first. Generalizes Python argv to direct official CLI argv and stdin. Windows now reuses packages/browser/vendor/wagalo/containment.ts CreateJobObjectW and KILL_ON_JOB_CLOSE, closing the owned job at root exit before inherited pipes can delay settlement. POSIX process-group termination remains. Adds bounded JSONL/stdout/stderr, fixed native login-status booleans and secret-safe error codes."
     }
   ],
   "inspectedGaps": [
