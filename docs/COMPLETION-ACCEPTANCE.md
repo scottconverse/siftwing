@@ -1,5 +1,28 @@
 # Siftwing completion acceptance — October 20, 2026
 
+## Current delivery and unresolved failure — October 20, 17:04 MDT
+
+**Whole-plan completion remains INCOMPLETE. Dev38 is installed; the answer-quality acceptance failed.** This supersedes every earlier blanket PASS decision. No failing result has been converted to a product limit.
+
+Installed/runtime source:37518fd97191527a215b6a05282c32b92f72d44c, branch redesign. Real root:C:\Users\scott\AppData\Local\Siftwing. Installer:C:\Users\scott\Documents\Codex\2026-10-11\lo\outputs\Siftwing-Completion-2026-10-20\Siftwing-Setup-0.1.0-dev.38.exe;1169711035bytes;SHA256fd779d74775ef9ced327cabff879b084960261af4ab9920e36dbc87c0f7a9e22. This post-build outcome record does not change the immutable installer/runtime.
+
+| Changed outcome | Actual evidence and status |
+|---|---|
+| Official-source discovery | Implemented search despite matching summaries, policy authority matching and secondary-budget protection. The final live question still missed relevant renewal guidance: FAIL, not complete. |
+| Explicit question coverage | Separate research tracks/reservations, preserved policy subject and explicit coverage parts. Latest38affected checks PASS; installed result correctly identifies both parts as not-established. |
+| Faithful, useful answer | Two exact supported claims and clickable highlight resolve, but they concern general SSN requirements, not the requested online-renewal documents and office-visit rules. FAIL for answering this question. |
+| Installer lifecycle | Dev37 failed because STOPPED PID66476 had been recycled by an unrelated Node process and status contacted a nonexistent pipe. Exact regression reproduced; STOPPED guard and transactional install/upgrade/uninstall checks2PASS. The unrelated process was never stopped. Dev38 actually upgrades36->38. |
+| Real installed delivery | Actual real-user Start Menu PASS;26critical source hashes match; configuration, all3042preexisting data-file hashes and dev16 dependency preserved. Existing saved route/answer readback unchanged. |
+| Console/citations | Real installed headless answer.png/citation.png,2exact citation resolutions and nonempty highlighted quote PASS. This does not pass answer completeness. |
+| Closure | Runtime25780, browser59468, installer22120 and recorded descendants physically absent. apps/server.mjs=[];ownedhelpers=[]. Delivery task terminal0. Townlight notified; no Sandbox/control reservation. |
+
+The decisive diagnosis uses only retained original HTML, with zero network calls: the official DMV homepage contains Renew Your Card ->https://www.oregon.gov/odot/DMV/pages/driverid/licenseget.aspx. The collector never acquired it. The final run used all4searches but only2of8fetches, leaving6fetch slots unused. Its repeated overlong search rewrites did not recover; neither selected source established the requested facts. Proof:dev38-source-quality-diagnosis.json and dev38-installed-source-answer/result.json. The result is not merely an inaccessible-site case.
+
+Remaining concrete work: reuse Wigolo src/crawl/mapper.ts extractLinks over retained original HTML as discovery leads, feed relevant eligible links into the existing guarded collector and existing fetch/deadline allowance, preserve evidence text/hashes/offsets, and verify recovery before research stops. Then verify one ordinary real answer through the installed console. Do not weaken exact quote/fact/name/context checks or call generic supported context a successful answer. Earlier clean-Windows/model/OCR evidence is retained by exact version; no fresh authenticated dev38 clean-guest journey or native provider-returned Codex identity is claimed. Gemini/API-key routes remain owner-deferred.
+
+The extension ceiling remains17:06MDT. A further source change plus installer rebuild/upgrade/live acceptance cannot fit the remaining interval; no new correction or generation is launched. Goal remains active and incomplete. Scratch size at16:55:20:57997294433bytes/56373files, retained; installation/answer files added afterward. No push.
+
+
 ## Active source and answer-quality correction — October 20, 16:42 MDT
 
 Whole-plan completion remains unproven. The earlier blanket PASS decision below is retracted. Dev38 is the changed source candidate. Dev37 installer failed before activation: a STOPPED lifecycle record had a PID recycled by an unrelated Node process, but status incorrectly tried its missing pipe. The exact failure was reproduced; the lifecycle guard now ignores STOPPED PIDs without stopping their new owner. Dev36 remains installed pending dev38.
