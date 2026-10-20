@@ -47,7 +47,7 @@ Version `0.1.0-dev.22` adds bounded same-route model assessment to ordinary Ask 
 
 ## Project status
 
-Siftwing is early: version 0.1.0 development builds. Ask works end to end on Windows and was checked by hand on a real public PDF. The latest Windows compatibility check exercised all 109 operation catalogs through API, CLI and both MCP transports, plus representative installed calls and a bounded online research job. The dev.22 final suite ran once: 154 tests, 153 passed, zero failed and one existing environment-specific skip. These passing checks do not close the source-discovery or legacy-panel integration gaps listed below. This is not live qualification of every model provider or OCR engine.
+Siftwing is early: version 0.1.0 development builds. Ask works end to end on Windows and was checked by hand on a real public PDF. The latest Windows compatibility check exercised all 109 operation catalogs through API, CLI and both MCP transports, including a fresh Normal PDF question started in the real Start Menu console, with the saved model and a working page citation. The dev.22 final suite ran once: 154 tests, 153 passed, zero failed and one existing environment-specific skip. These passing checks do not close the source-discovery or legacy-panel integration gaps listed below. This is not live qualification of every model provider or OCR engine.
 
 Known limits:
 
