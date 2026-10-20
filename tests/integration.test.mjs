@@ -106,6 +106,25 @@ test('website collection walks bounded same-origin links and retains before/afte
  }finally{discovery.close();evidenceStore.close();rmSync(dataDir,{recursive:true,force:true});}
 });
 
+test('website collection reuses Wigolo sitemap ordering and supports DFS, map and auto within guarded budgets',async()=>{
+ const dataDir=mkdtempSync(join(resolve('work/m4-data'),'siftwing-crawl-')),evidenceStore=createEvidenceStore(dataDir),requested=[];let sitemapBlocked=false;
+ const discovery=createDiscovery({dataDir,evidenceStore,minIntervalMs:0,testResolveHost:async()=>['8.8.8.8'],testTransport:async url=>{
+  requested.push(url.href);
+  if(url.pathname==='/robots.txt')return new Response('User-agent: *\nAllow: /\nSitemap: https://source.example/sitemap.xml');
+  if(url.pathname==='/sitemap.xml')return sitemapBlocked?new Response('Blocked',{status:403}):new Response('<sitemapindex><sitemap><loc>https://source.example/part.xml</loc></sitemap></sitemapindex>',{headers:{'content-type':'application/xml'}});
+  if(url.pathname==='/part.xml')return new Response('<urlset><url><loc>https://source.example/older</loc><lastmod>2025-01-01</lastmod></url><url><loc>https://source.example/newer</loc><lastmod>2026-10-20</lastmod></url><url><loc>http://127.0.0.1/private</loc></url></urlset>',{headers:{'content-type':'application/xml'}});
+  return new Response('<html><head><title>Official record</title></head><body><main>'+('<p>Retained official record context for the source.</p>'.repeat(40))+'<a href="/older">Older</a><a href="/newer">Newer</a></main></body></html>',{headers:{'content-type':'text/html'}});
+ }});
+ try{
+  const input={url:'https://source.example/',maxPages:2,maxDepth:1};
+  const dfs=await collectWebsite({...input,strategy:'dfs'},{discovery,evidenceStore});assert.equal(new URL(dfs.rows[1].url).pathname,'/newer');
+  for(const strategy of ['sitemap','auto','map']){const result=await collectWebsite({...input,strategy},{discovery,evidenceStore});assert.equal(result.strategy,strategy);assert.ok(result.discoveryReceipts.length<=4);assert.ok(result.rows.length<=2);assert.ok(result.discoveredUrls.includes('https://source.example/newer'));assert.ok(result.discoveredUrls.every(url=>new URL(url).origin==='https://source.example'));if(strategy!=='map')assert.equal(new URL(result.rows[0].url).pathname,'/newer');for(const row of result.rows)assert.ok(evidenceStore.readBytes(row.evidenceId).length);}
+  assert.ok(!requested.some(url=>url.includes('127.0.0.1')));
+  const explicit=await collectWebsite({...input,strategy:'urls',urls:['https://source.example/newer','https://elsewhere.example/foreign','https://source.example/newer#duplicate']},{discovery,evidenceStore});assert.deepEqual(explicit.rows.map(row=>row.url),['https://source.example/newer']);
+  sitemapBlocked=true;const fallback=await collectWebsite({...input,strategy:'auto'},{discovery,evidenceStore});assert.ok(fallback.rows.length);assert.ok(fallback.omissions.some(row=>row.code==='SITEMAP_DISCOVERY_FAILED'));const unavailable=await collectWebsite({...input,strategy:'sitemap'},{discovery,evidenceStore});assert.equal(unavailable.rows.length,0);assert.ok(unavailable.omissions.some(row=>row.code==='NO_SITEMAP_URLS'));
+ }finally{discovery.close();evidenceStore.close();rmSync(dataDir,{recursive:true,force:true});}
+});
+
 test('real acquired Actor source becomes retained evidence and resolves after offline service restart', async () => {
   const dataDir = mkdtempSync(join(tmpdir(), 'siftwing-integration-'));
   const bytes = Buffer.from('<html><body><p>A retained primary source for the integration gate.</p></body></html>');

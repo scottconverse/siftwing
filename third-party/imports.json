@@ -1427,6 +1427,17 @@
       "destination": "packages/search/vendor/minilm",
       "license": "Apache-2.0",
       "adaptation": "Unmodified pinned model assets used by the already bundled XERJ v1.0.0-rc.96 in-process Candle neural backend. Per-file hashes in minilm-release.json; no download, proxy or external reranker at runtime. Glue adapts Wigolo retained-candidate semantic ranking to existing Siftwing Actor/evidence ownership. The same XERJ semantic API now ranks overlapping full-text chunks and validated PDF page spans for saved-collection Ask, fused with the existing lexical results using Wigolo reciprocal-rank convention. Exact offsets, collection confinement and OCR eligibility remain owned by existing shared evidence/document validation."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/crawl/crawler.ts",
+      "sourceSha256": "13175a4ce19cb6e5074ab700c4c2df23a3258a0fc3642ae9244a62e3ba4fceb2",
+      "destination": "packages/research/web-collection.ts",
+      "targetSha256": "5dfc7c5749f7ab41430f667ba09a4a3bfed89844bfebd17280239074b7d95bf1",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Strategy glue only: retain existing guarded Siftwing acquisition/evidence/watch baseline; reuse already imported original Wigolo canonicalForCrawl and sitemap parser/index/robots/lastmod sort. Add DFS queue selection, ordered sitemap acquisition, auto fallback, explicit same-origin URLs and discovered-URL map to existing Actor input. At most4 metadata reads, max20 content pages, shared20MB/deadline. Read retained Wagalo specialty.ts collector and actual Crawlee Cloud scheduler/schedule schema; neither replaces these crawler primitives. No new interface, daemon, cache server or provider."
     }
   ],
   "schemaVersion": 1
