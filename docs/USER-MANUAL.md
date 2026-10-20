@@ -66,7 +66,7 @@ Siftwing never loads or swaps a model by itself. You choose the model in Setting
 
 ## Install on Windows
 
-Current source candidate: **0.1.0-dev.26**. It contains evidence-backed question coverage, corrected local passage ranking, related-source discovery and website collection/watch/diffs through existing Actors/Tasks, plus current exact DeepSeek1017 LOW and native Claude answer corrections. The required source suite passed167 checks with0 failures and1 existing environment skip. Dev26 installation and independent first-time gateway setup are still under acceptance; dev25 remains the previous verified local delivery until that finishes.
+Current source candidate: **0.1.0-dev.27**, not delivered. It adds evidence-backed question coverage, corrected local passage ranking, related-source discovery and website collection/watch/diffs through existing Actors/Tasks, exact DeepSeek1017 LOW and native Claude answer corrections. It also preserves explicitly retained development releases and reserves time for generation and assessment within the existing question deadline. Dev26 exposed a release-retention defect and a Normal question timeout; it is not accepted. The required source suite previously passed167 checks with0 failures and1 existing environment skip; affected installer, cloud-picker and question checks passed after these corrections. Corrected installed acceptance and independent first-time gateway authentication remain incomplete. Dev25 is the previous verified local delivery.
 
 Siftwing installs for your Windows user only. It does not need administrator rights.
 
@@ -174,9 +174,11 @@ Siftwing opens the Answer screen and shows the four steps as they happen. You ca
 
 To change one limit, open **Advanced limits**. The note under the choices then says "Custom limits."
 
+These are ceilings within the whole-job deadline, not additive time allowances. PDF reading shares a cutoff that reserves time for both writing and checking the answer: at Normal limits, up to90 seconds is reserved for those two required stages. A slow PDF may therefore stop earlier with a visible omission, while retained web passages can still support an assessed answer. Multiple PDFs share the reading window.
+
 **Other choices on the Ask screen:**
 
-- **Use sources from: My saved collection — local search.** Choose a Library collection. Bundled XERJ searches its retained web text and eligible PDF page passages on loopback, without outside rerankers or new web acquisition. It starts on demand and stops with Siftwing. A Normal saved-collection question allows 120 seconds for a cold PDF reader, within the same three-minute total. Automatically admitted OCR is labelled machine-read, not human-reviewed; uncertain text remains ineligible. Rebuilding the index does not change evidence, hashes or citation offsets.
+- **Use sources from: My saved collection — local search.** Choose a Library collection. Bundled XERJ searches its retained web text and eligible PDF page passages on loopback, without outside rerankers or new web acquisition. It starts on demand and stops with Siftwing. A saved-collection question requests a120-second PDF ceiling, further bounded by the shared reading window; Normal leaves up to90 seconds for a cold reader and reserves the rest of the three-minute total for writing and checking. Automatically admitted OCR is labelled machine-read, not human-reviewed; uncertain text remains ineligible. Rebuilding the index does not change evidence, hashes or citation offsets.
 - **Read scanned pages too.** Siftwing also reads pages that are pictures of text. This is slow, about 15 seconds per page on a normal computer. Text from scanned pages is kept out of answers until a person checks it in **Tools, Check scanned text**.
 - **Only collect sources. Do not write an answer.** The button changes to **Collect sources**. Siftwing finds and saves sources but does not call a model. You then see the [Collected sources](#7-collected-sources) screen.
 - **Advanced limits** also has **Pages that need a browser to show** (up to 4 addresses that Siftwing opens in a real browser) and **Use a different model for this job**.
@@ -696,11 +698,10 @@ sequenceDiagram
 |---|---|
 | `RESEARCH_INCOMPLETE` | Research did not finish. |
 | `NO_RETAINED_EVIDENCE` | Research saved no sources. |
-| `DOCUMENT_BUDGET_OMITTED` | More PDFs than `maxDocuments`; this one was skipped. |
+| `DOCUMENT_BUDGET_OMITTED` | The PDF count or shared reading window was exhausted; this PDF was skipped to preserve time for writing and checking. |
 | `DOCUMENT_PARTIAL` | Some pages were skipped, failed or uncertain. |
 | `OCR_DISABLED` | `ocr` was off and the PDF has scanned or mixed pages. |
 | `DOCUMENT_FAILED` or a child code | A PDF job failed (for example `TIMEOUT`, `MEMORY_PRESSURE`). |
-| `INSUFFICIENT_DOCUMENT_BUDGET` | Less than one second was left for PDFs. |
 | `SYNTHESIS_FAILED` or a synthesis code | The answer step failed (for example `NO_ELIGIBLE_PASSAGES`, `MALFORMED_MODEL_OUTPUT`). |
 | `CHILD_CANCEL_FAILED` | A child job did not stop on cancel. |
 
