@@ -11,7 +11,7 @@ export function questionScope(draft:any){
 export function requestedQuestionParts(scope:any){
  // Reuse Wagalo's explicit requirement clauses. Split only a new interrogative,
  // not noun lists such as "date and time" or a proper name containing "and".
- return [...new Set([scope.question,...(scope.requirements??[])].filter(Boolean).flatMap((text:string)=>deriveRequirements(text).flatMap(part=>part.split(/\s+(?:and|also)\s+(?=(?:what|when|where|who|why|how|which)\b)/i))).map(part=>part.trim().replace(/[?!.;]+$/u,'')))].slice(0,12);
+ return [...new Set([scope.question,...(scope.requirements??[])].filter(Boolean).flatMap((text:string)=>deriveRequirements(text)).map(part=>part.trim().replace(/[?!.;]+$/u,'')))].slice(0,12);
 }
 const coveragePartKey=(text:string)=>text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 export function validateQuestionCoverage(raw:any,scope:any,claims:any[],assessments:any[]=[]){

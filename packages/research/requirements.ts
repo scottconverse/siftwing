@@ -165,12 +165,13 @@ export function deriveRequirements(question: string): string[] {
   const clauses = protectedQuestion
     .replace(/\r/g, "\n")
     .split(/(?:\n+|(?<=[.!?;])\s+)/)
+      .flatMap(part=>part.split(/\s+(?:and|also)\s+(?=(?:what|when|where|who|why|how|which)\b)/i))
     .map((part) =>
       part
         .replaceAll("\uE000", ".")
         .replace(/^\s*(?:[-*]|\d+[.)])\s*/, "")
         .trim()
-        .replace(/[.;]+$/, ""),
+          .replace(/[,.;]+$/, ""),
     )
     .filter((part) => part.length >= 6 && !PROCEDURAL.test(part));
   const expanded = clauses.flatMap((clause) => {
@@ -529,7 +530,7 @@ export function relevantExcerpt(text: string, query: string, maxChars = 1800): s
   return selected.join("\n\n").slice(0, maxChars);
 }
 
-export function assessRequirements(requirements: string[], evidence: RequirementEvidence[]) {
+export function assessRequirements(requirements: string[], evidence: RequirementEvidence[], question = '') {
   return requirements.map((label) => {
     const material = [...new Set(tokenize(label))];
     const jurisdiction = STATE_NAMES.find((state) =>
@@ -561,7 +562,7 @@ export function assessRequirements(requirements: string[], evidence: Requirement
     matches = evidence.filter((item) => {
       // Match synthesis admission: a secondary policy summary cannot satisfy
       // the collector and prevent acquisition of a required official source.
-      if(asksForGovernmentPolicyAuthority(label)&&!isGovernmentPolicySource(item.url))return false;
+      if(asksForGovernmentPolicyAuthority(`${question} ${label}`)&&!isGovernmentPolicySource(item.url))return false;
       const haystack = item.text.toLowerCase();
       if (jurisdiction && /\b(?:law|statute|enforcement|repair)\b/i.test(label)) {
         const statePattern = new RegExp(`\\b${jurisdiction.replace(/ /g, "\\s+")}\\b`, "gi");

@@ -5,7 +5,7 @@ import {
   type ResearchSourceType,
   type SourceRegistry,
 } from "./source-registry.ts";
-import { researchQuery } from "./requirements.ts";
+import { asksForGovernmentPolicyAuthority, researchQuery } from "./requirements.ts";
 
 export type ResearchTrackKind = "authority" | "enforcement" | "disposition" | "docket" | "evidence";
 export type ResearchTrack = {
@@ -41,7 +41,8 @@ function trackQuery(
     // Default requirements may be the whole question: the upstream ten-term
     // allowance then erases later subjects even when they fit the char bound.
     const wholeQuestion = requirement.replace(/\s+/g, ' ').trim() === question.replace(/\s+/g, ' ').trim();
-    return compactTerms(researchQuery(question, `${requirement} ${question}`, 0, wholeQuestion ? 64 : 10));
+    const needsPolicyContext = asksForGovernmentPolicyAuthority(`${question} ${requirement}`);
+    return compactTerms(researchQuery(question, `${requirement} ${question}`, 0, wholeQuestion || needsPolicyContext ? 64 : 10));
   }
   const text = `${question} ${requirement}`;
   const types: Record<ResearchTrackKind, ResearchSourceType[]> = {

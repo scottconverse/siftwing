@@ -193,7 +193,7 @@ export async function deepResearch(
     if (novelty.duplicate) warnings.add("DUPLICATE_QUERY_REUSED");
     if (novelty.newUrlCount === 0) warnings.add("NO_NEW_EVIDENCE");
     run = getResearchRun(run.id)!;
-    for (const row of assessRequirements(run.requirements.map((requirement) => requirement.label), evidence)) if (row.status === 'satisfied') markRequirement(run.id, row.label, 'satisfied', row.evidenceIds);
+    for (const row of assessRequirements(run.requirements.map((requirement) => requirement.label), evidence, question)) if (row.status === 'satisfied') markRequirement(run.id, row.label, 'satisfied', row.evidenceIds);
     run = getResearchRun(run.id)!;
 
     const searchesIncludingCurrent = Math.max(1, run.maxSearches - run.searchesUsed + 1);
@@ -382,6 +382,7 @@ export async function deepResearch(
     for (const assessment of assessRequirements(
       run.requirements.map((requirement) => requirement.label),
       evidence,
+      question,
     )) {
       if (assessment.status === "satisfied")
         markRequirement(run.id, assessment.label, "satisfied", assessment.evidenceIds);
