@@ -81,7 +81,7 @@
       <p class="lede" style="margin-top:16px">Public records live in long PDFs and old web pages. Chat tools give a confident answer, but you cannot see where a number came from. Checking it by hand takes longer than finding it.</p>
     </div>
     <div class="points">
-      <p><strong>Every sentence cites a saved source.</strong> Each sentence points to passages Siftwing saved, and Siftwing checks that those passages exist. With the strict check, a sentence stays only when its word-for-word quote is in the passage and its numbers and names match; the rest go to a "Left out of the answer" list. The screen tells you which check ran.</p>
+      <p><strong>Every sentence cites a saved source.</strong> On the verified gateway route, strict quotation, number and name checks produce a draft. Ask then assesses its claims against the retained passages through the same model route. Only admitted sentences appear, with highlighted citations and reasons for withheld claims. The answer is at most 150 words. A model assessment can still be wrong; it does not certify truth or complete source coverage.</p>
       <p><strong>The gaps are on the screen.</strong> If a PDF was only partly read, or scanned pages were skipped, the answer says so under "What Siftwing could not do".</p>
       <p><strong>The originals stay with you.</strong> Every page and PDF Siftwing reads is saved on your computer with its text, so you can search it again later, offline.</p>
       <p><strong>Nothing happens behind your back.</strong> Ask uses only the model you saved. Siftwing never loads or swaps a model by itself; loading is a separate step you start, after a memory check. The screen shows which model wrote the answer.</p>
@@ -96,8 +96,8 @@
     <p class="lede" style="margin-top:16px">Pick Quick, Normal or Thorough, press <strong>Find the answer</strong>, and follow the steps live. You can leave the page; the job keeps running. Research can be paused and resumed from where it stopped.</p>
     <ol class="steps">
       <li><h3>Find sources</h3><p>Searches the web, or starts from links you give it, and saves each page and PDF with its text.</p></li>
-      <li><h3>Read PDFs</h3><p>Reads the text in each PDF page by page. Scanned pages can be read too, and are held back until you check them.</p></li>
-      <li><h3>Write the answer</h3><p>Your chosen model writes a short answer from the saved passages. Each sentence must cite at least one.</p></li>
+      <li><h3>Read PDFs</h3><p>Reads the text in each PDF page by page. Scanned pages can be read too. Human review is optional; uncertain scanned text is held back.</p></li>
+      <li><h3>Write the answer</h3><p>The saved model writes a cited draft and checks its claims against retained passages. Unsupported claims are withheld with reasons.</p></li>
       <li><h3>Done</h3><p>Press a number to open the passage on its page, with the line marked. Export the answer as Markdown or JSON.</p></li>
     </ol>
   </div>
@@ -131,8 +131,8 @@
       <div class="cap"><h3>Ask with limits you can see</h3><p>Quick, Normal and Thorough set the number of searches, pages and PDFs and a time limit. Advanced limits let you change each one.</p></div>
       <div class="cap"><h3>Cited answers with a paper trail</h3><p>Numbered citations, the passage and page, whether the text came from the PDF's text or from scanned-page reading, and which check the answer passed.</p></div>
       <div class="cap"><h3>A library of saved sources</h3><p>Original files and their text, named collections, and export to Markdown or JSON without network access. Search finds words in web pages and inside PDF pages, and says whether the text came from the PDF or from scanned-page reading.</p></div>
-      <div class="cap"><h3>Read hard PDFs</h3><p>Page-by-page reading with page pictures. Scanned text is held back from answers until a person marks it as exact. That approval is tied to that exact text and its page picture. A later "uncertain" or "rejected" takes it back.</p></div>
-      <div class="cap"><h3>Your model, your choice</h3><p>LM Studio, Ollama, an OpenAI-compatible gateway, a hosted API or a subscription app. A memory check runs before you load a local model, and each job records which model ran.<span class="tag">Some not yet tested</span></p></div>
+      <div class="cap"><h3>Read hard PDFs</h3><p>Page-by-page reading with page pictures. Scanned text that passes retained confidence, reading-order and provenance checks can support answers, labelled machine-read, not human-reviewed. Uncertain or conflicting text is withheld. Manual review is optional; an uncertain or rejected decision overrides automatic admission.</p></div>
+      <div class="cap"><h3>A saved answer model</h3><p>The verified answer route uses a separate OAuth gateway, alias codex-oauth-gpt-6.1-sol. Siftwing restores the saved route when reopened. Other existing provider adapters remain experimental and unqualified for answers.</p></div>
       <div class="cap"><h3>Pages that need a browser</h3><p>Open a page in a real browser when plain download is not enough, with request and size limits.<span class="tag">Optional</span></p></div>
       <div class="cap"><h3>Drafts and claim checks</h3><p>Write a longer cited draft from earlier research, then check each claim against its passages.<span class="tag">Advanced</span></p></div>
       <div class="cap"><h3>Repeatable jobs</h3><p>Actors, saved tasks, schedules and webhooks run collection jobs again and keep every result. An Actor is a local script that you trust; Siftwing runs its code on your computer.</p></div>
@@ -253,7 +253,7 @@ npm start</pre></li>
       <li><span>Go to Settings, Answer model, and choose a model. Then go to Ask and press <strong>Find the answer</strong>.</span></li>
     </ol>
     <div class="note">
-      <p><strong>Windows installer.</strong> Siftwing has a Windows installer that adds Start Menu shortcuts and connects for you. Install kits are built from this repository today; there is no public download yet. The <a href="https://github.com/scottconverse/siftwing/blob/main/docs/USER-MANUAL.md#install-on-windows">user manual</a> explains how to build and install one.</p>
+      <p><strong>Windows installer.</strong> The local Siftwing-Setup-&lt;version&gt;.exe bundles XERJ, Node, Python, PDF extraction and CPU OCR. Run it from File Explorer, then open Siftwing from the Start Menu. The answer gateway is a separate dependency. There is no public signed download. The <a href="https://github.com/scottconverse/siftwing/blob/main/docs/USER-MANUAL.md#install-on-windows">user manual</a> covers installation and setup.</p>
     </div>
   </div>
 </section>
@@ -262,20 +262,21 @@ npm start</pre></li>
   <div class="wrap">
     <p class="eyebrow">Project status</p>
     <h2>Early, and honest about it.</h2>
-    <p class="lede" style="margin-top:16px">Siftwing is at version 0.1.0 development builds. Its maintainer uses it on Windows. Every change runs the main test set on Windows and Linux; some slower tests, such as model and real scanned-page tests, run only by hand.</p>
+    <p class="lede" style="margin-top:16px">Siftwing is a version 0.1.0 development build. Dev.25 passed real Windows Start Menu launch and a scanned-page answer with a highlighted citation. A fresh Windows guest also passed install, native OCR through local XERJ and the real gateway, and uninstall with retained data. The unsigned installer required an approved guest-only Smart App Control change; stock trust is not established. This is a verified local build, not a signed public release.</p>
     <div class="status-grid">
       <div><h3><span class="pill ok">Works</span></h3><ul>
         <li>Ask, from question to cited answer, checked by hand on a real public PDF</li>
         <li>Saved sources, search, collections and offline export</li>
         <li>PDF reading from the text layer</li>
         <li>HTTP API, MCP, CLI and Python SDK</li>
-        <li>Windows install and upgrade on the maintainer's PC; rollback in automatic tests</li>
+        <li>Real Windows Start Menu install and upgrade; fresh-guest install, OCR answer and retained-data uninstall</li>
       </ul></div>
       <div><h3><span class="pill part">Limited</span></h3><ul>
-        <li>The strict word-for-word quote check runs only with one local gateway model (<code>codex-oauth-gpt-6.1-sol</code> at 127.0.0.1:8317); other models get reference checks</li>
-        <li>Finding sources: in a 26-question research test, Siftwing found 18 of 28 known sources and downloaded 13 (target: 21). Some PDFs were over that test's 2 MB download limit</li>
+        <li>The qualified answer route is <code>codex-oauth-gpt-6.1-sol</code> through the separate gateway at 127.0.0.1:8317. Generation and assessment receipts record the returned model.</li>
+        <li>Reused Wigolo engines improve discovery, but do not guarantee sufficient sources. The fixed sample still did not establish the council budget decision or retain the needed DMV guidance. Named omissions remain visible.</li>
+        <li>Normal web research allows four searches, eight fetches, two PDFs and three pages per PDF. The three-minute total includes acquisition, reading, generation and assessment. Relevant material can be missed; limits are adjustable.</li>
         <li>Longmont is the only city whose records system it searches directly</li>
-        <li>Reading scanned pages on a CPU is slow: one test page took about 15 seconds</li>
+        <li>CPU OCR takes time; uncertain or conflicting scanned text is withheld and human review is optional</li>
         <li>LM Studio, Ollama and hosted APIs are not yet tested for answers</li>
         <li>Claude subscription app needs a check first; Codex and Gemini apps are not yet available</li>
         <li>Stronger reading engines run on a separate server you set up</li>

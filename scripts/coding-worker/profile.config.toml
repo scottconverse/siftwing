@@ -1,6 +1,6 @@
 model = "deepseek-v4.1-flash:1017-cloud"
 model_provider = "ollama-code-worker"
-model_reasoning_effort = "none"
+model_reasoning_effort = "low"
 model_catalog_json = "__MODEL_CATALOG__"
 model_context_window = 262144
 model_auto_compact_token_limit = 200000

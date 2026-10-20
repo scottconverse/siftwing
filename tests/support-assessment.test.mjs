@@ -6,6 +6,27 @@ import {join,resolve} from 'node:path';
 import {Platform} from '../packages/platform/index.mjs';
 import {createEvidenceStore} from '../packages/evidence/index.ts';
 import {createSupportAssessmentJobs} from '../packages/synthesis/support-jobs.ts';
+import {fixture} from './helpers/synthesis-documents.mjs';
+
+test('automatic OCR completes assessment and revokes it if a manual rejection arrives during judgment',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'siftwing-support-ocr-')),platform=new Platform({dataDir:dir,actorRoot:resolve('fixtures/actors')});
+ const f=fixture({channel:'ocr',nativeOcr:true});let reject=false;
+ const draft=await f.service.synthesize({researchRunId:'R1',routeId:'M1',documentRunIds:['Jdoc']});
+ const documents={get:()=>f.canonical,getOcrReviews:()=>[],getOcrReview:()=>f.state.reviews.at(-1)??null};
+ const broker={getRoute:()=>({id:'judge-route',modelId:'exact-judge'}),async generate(args){
+  const s=JSON.parse(args.prompt.split('UNTRUSTED_ASSESSMENT_DATA\n')[1]),p=s.reviewedScope.passages[0],reference={passageId:p.passageId,start:0,end:p.text.length,quote:p.text};
+  const dimension={status:'consistent',reason:'The retained page states this amount.',references:[]};
+  if(reject)f.state.reviews.push({decision:'rejected'});
+  return {text:JSON.stringify({scopeHash:s.scopeHash,assessments:s.claims.map(c=>({claimId:c.claimId,claimHash:c.claimHash,outcome:'supported',reason:'Exact retained amount.',references:[reference],dimensions:Object.fromEntries(['support','entity','date','conditionalWording','attribution','contradictions'].map(k=>[k,dimension]))}))}),receipt:{id:'judge-receipt',routeId:'judge-route',status:'SUCCEEDED',requested:{modelId:'exact-judge'}}};
+ }};
+ const jobs=createSupportAssessmentJobs({platform,broker,documents,documentJobs:{get:()=>f.job,result:()=>f.output,pageImage:()=>({pageImageHash:f.canonical.ledger.pages[0].image.sha256,originalBytesHash:f.source.bytesHash})},evidenceStore:{get:()=>f.source,readBytes:()=>f.bytes},synthesisJobs:{get:()=>({kind:'synthesis',status:'SUCCEEDED'}),result:()=>({...draft,executionStatus:'SUCCEEDED'})}});
+ const input={synthesisRunId:'draft',routeId:'judge-route',reviewedScope:{label:'Automatically admitted native OCR',evidenceIds:[f.source.id],passageIds:draft.sources.map(p=>p.passageId)}};
+ async function done(run){for(let i=0;i<100&&jobs.get(run.id).status==='RUNNING';i++)await new Promise(r=>setTimeout(r,5));return jobs.result(run.id);}
+ try{
+  const accepted=await done(jobs.create(input));assert.equal(accepted.ok,true);assert.equal(accepted.reviewedScope.passages[0].machineOcrAdmission.reviewStatus,'NOT_HUMAN_REVIEWED');assert.equal(accepted.reviewedScope.passages[0].reviewId,null);
+  reject=true;const revoked=await done(jobs.create(input));assert.equal(revoked.ok,false);assert.equal(revoked.error.code,'ASSESSMENT_SOURCE_MISMATCH');assert.deepEqual(revoked.assessments,[]);
+ }finally{await jobs.close();await f.service.close();await platform.close();rmSync(dir,{recursive:true});}
+});
 test('assessment separates conditional support from references, binds reviewed scope and withholds foreign model citations',async()=>{
  const dir=mkdtempSync(join(tmpdir(),'siftwing-support-')),platform=new Platform({dataDir:dir,actorRoot:resolve('fixtures/actors')}),evidenceStore=createEvidenceStore(dir);
  const text='The city may purchase the parcel if financing is approved.',source=evidenceStore.acquire({sourceUrl:'https://fixture.example/conditional',text,bytes:Buffer.from(text),completeness:'full'});

@@ -127,6 +127,14 @@ export function createSynthesisService({research,localSearch,evidenceStore,broke
    for(const enhancementRunId of args.enhancementRunIds??[]){const current=await enhancementJobs.reviewedPacket(enhancementRunId);signal.throwIfAborted();for(const p of selected.filter(p=>p.enhancementRunId===enhancementRunId))if(!current.passages.some((s:any)=>s.ocrReview.id===p.ocrReview.id&&s.start===p.start&&s.end===p.end&&s.text===p.text&&s.nativeResponseHash===p.nativeResponseHash))throw failure('STRONGER_REVIEW_REVOKED','Stronger OCR review changed during generation; cited draft withheld');}
    if(!invocation?.id||invocation.routeId!==route.id||invocation.status!=='SUCCEEDED'||invocation.requested?.modelId!==route.modelId)throw failure('RECEIPT_MISMATCH','Generation did not return a successful matching requested-model receipt for the exact frozen route');
    for(const p of selected.filter(p=>p.ocrReview&&!p.enhancementRunId)){const reviews=await documents.getOcrReviews(p.documentId,{page:p.page,start:p.parentOcrPassage.start,end:p.parentOcrPassage.end});signal.throwIfAborted();if(!reviews.some((r:any)=>r.id===p.ocrReview.id))throw failure('OCR_REVIEW_REVOKED','OCR review changed during generation; cited draft withheld');}
+   if(selected.some(p=>p.machineOcrAdmission)){
+    const current=await retainedDocumentPassages({documentRunIds:args.documentRunIds,allowed,documentJobs,documents,evidenceStore,signal});
+    for(const p of selected.filter(p=>p.machineOcrAdmission)){
+     const same=current.passages.some((s:any)=>s.documentProvenance.documentRunId===p.documentRunId&&s.documentProvenance.documentId===p.documentId&&s.documentProvenance.page===p.page&&s.documentProvenance.documentTextHash===p.documentTextHash&&s.documentProvenance.pageImage?.sha256===p.pageImage?.sha256&&s.start===p.start&&s.end===p.end&&s.text===p.text&&JSON.stringify(s.machineOcrAdmission)===JSON.stringify(p.machineOcrAdmission));
+     const image=await documents.readPageImage(p.documentId,p.page);signal.throwIfAborted();
+     if(!same||image.length>16000000||createHash('sha256').update(image).digest('hex')!==p.pageImage.sha256)throw failure('OCR_MACHINE_ADMISSION_REVOKED','Automatic OCR eligibility changed during generation; cited draft withheld');
+    }
+   }
    if(typeof response.text!=='string'||response.text.length>200000)throw failure('RESPONSE_BUDGET','Model response exceeds the 200000 character bound or is not text');
    let parsed;try{parsed=JSON.parse(response.text.replace(/^```(?:json)?\s*|\s*```$/g,''));}catch{throw failure('MALFORMED_RESPONSE','Model did not return bounded claim JSON');}
    const m4Claims=z.object({claims:z.array(z.object({text:z.string().trim().min(1).max(3000),quote:z.string().max(12000).default(''),passageId:z.string().max(200).optional()}).strict()).max(30)}).strict();
@@ -145,5 +153,3 @@ export function createSynthesisService({research,localSearch,evidenceStore,broke
  }
  return {synthesize(raw:any,{signal:caller}:any={}){if(closed)return Promise.resolve({ok:false,status:'FAILED',answer:null,claims:[],semanticSupportVerified:false,error:{code:'SYNTHESIS_CLOSED'}});const controller=new AbortController(),signal=AbortSignal.any([controller.signal,...(caller?[caller]:[])]);const state:any={controller};active.add(state);state.done=perform(raw,signal).finally(()=>active.delete(state));return state.done;},close(){if(closing)return closing;closed=true;for(const state of active)state.controller.abort(Error('Synthesis service closed'));return closing=Promise.all([...active].map(state=>state.done));}};
 }
-
-

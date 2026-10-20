@@ -179,7 +179,7 @@ function citedClaims(result,onError,keyPrefix='claims'){
   for(const claim of result.claims||[]) {
     const p=document.createElement('p'),text=document.createElement('span');displayM4Text(text,claim.text);p.append(text);
     for(const [index,citation] of (claim.citations||[]).entries()) {
-      number++;const sourceNumber=number;const method=citation.channel==='ocr'?'checked scanned text':'text layer';
+      number++;const sourceNumber=number;const method=citation.channel==='ocr'?(citation.machineOcrAdmission?'MACHINE-READ · NOT HUMAN-REVIEWED':'checked scanned text'):'text layer';
       const button=document.createElement('button');button.className='m4-citation';button.textContent=String(number);
       button.title=`Source ${sourceNumber}${citation.documentRunId?`: ${fileName(citation.sourceUrl)}, page ${citation.page}, ${method}`:`: ${citation.sourceUrl}`}`;button.setAttribute?.('aria-label',button.title);
       p.append(' ',button);

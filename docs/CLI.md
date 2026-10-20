@@ -187,11 +187,8 @@ only in the research question is insufficient. The other admission rules and
 WITHHELD reasons are unchanged. PDF citations include the page and method and open the
 page text with the quote highlighted, without an image overlay.
 
-OCR never contributes supported facts automatically. Use **Tools, Check scanned text**
-to compare an exact span with its original page image and record a
-`verified-exact` review, reviewer identity and kind, and checked critical values.
-Only that current hash-bound span becomes eligible on an explicit new synthesis;
-all remaining OCR ranges stay omitted. An uncertain page remains uncertain.
+Human OCR review is optional. Baseline OCR can contribute automatically when its retained cells exactly reconstruct the passage, every cell has native confidence of at least 0.90, reading order is qualified, and the retained page image and provenance pass validation. Missing confidence, uncertain pages, conflicting text and ambiguous order remain withheld. This confidence threshold is an admission rule, not a calibrated probability of correctness.
+Automatically admitted OCR is labelled **MACHINE-READ · NOT HUMAN-REVIEWED**. Use **Tools, Check scanned text** for optional comparison with the original page and a hash-bound decision. An uncertain or rejected decision prevents automatic admission of that page; an accepted exact span remains eligible. The same native admission proof is checked again after generation and during claim assessment. OCR still runs only when requested, and an uncertain page remains uncertain. The dev.25 Windows installer supplies the app-local Microsoft C++ dependencies used by OCR and XERJ; no machine-wide runtime install is required.
 An all-withheld model answer is empty with its reason. These controls do not
 certify a source's truth or the model's interpretation.
 
@@ -255,4 +252,4 @@ claims. Failed jobs show the error and a suggested next action.
 
 ## Local collection answers (stage 2)
 
-Pass `collectionId`, `question`, and the approved gateway `routeId` to `ask_create` using the existing CLI/API/MCP operation. Read progress with `ask_get` and the answer with `ask_result`; `ask_cancel` uses the same cancellation lifecycle. This mode searches retained text and eligible PDF page passages through bundled local XERJ and does not acquire web sources. Local packets are stored separately from research runs. Existing document jobs read PDFs within maxDocuments/maxPages limits; ocr remains opt-in. Only visually reviewed OCR spans support answers. Successful jobs with matching page/OCR limits are reused, so an explicit review becomes available to the next question. Page citations retain the document run, physical page, channel and exact offsets. The existing `evidence_search` operation remains unchanged.
+Pass `collectionId`, `question`, and the approved gateway `routeId` to `ask_create` using the existing CLI/API/MCP operation. Read progress with `ask_get` and the answer with `ask_result`; `ask_cancel` uses the same cancellation lifecycle. This mode searches retained text and eligible PDF page passages through bundled local XERJ and does not acquire web sources. Local packets are stored separately from research runs. Existing document jobs read PDFs within maxDocuments/maxPages limits; ocr remains opt-in. High-confidence baseline OCR may support answers automatically, labelled machine-read, not human-reviewed; optional review and rejection remain available. Successful jobs with matching page/OCR limits are reused, so an explicit review becomes available to the next question. Page citations retain the document run, physical page, channel and exact offsets. The existing `evidence_search` operation remains unchanged.

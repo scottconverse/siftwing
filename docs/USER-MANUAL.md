@@ -68,13 +68,13 @@ Siftwing never loads or swaps a model by itself. You choose the model in Setting
 
 Siftwing installs for your Windows user only. It does not need administrator rights.
 
-**Before you start.** Install kits are built from the source code today. There is no public download yet. To build a kit, see [Windows installer internals](#27-windows-installer-internals).
+**Before you start.** Use the supplied local `Siftwing-Setup-0.1.0-dev.25.exe`. It bundles XERJ, Node, Python, PDF extraction, CPU OCR and their app-local C++ runtime dependencies. Human OCR review is optional; eligible machine-read passages still pass the same admission and assessment checks. There is no public signed download. Smart App Control may block the unsigned installer; the clean-Windows qualification used an owner-approved change only inside its disposable guest, and did not change host security. The answer gateway is separate: the installer does not provide a model or sign you into an account. See [Answer models and checks](#24-answer-models-and-checks).
 
 **To install:**
 
-1. Open the install kit folder in **File Explorer**.
-2. Double-click **Install-Siftwing.cmd**.
-3. Wait for the window to close.
+1. Find `Siftwing-Setup-<version>.exe` in **File Explorer**.
+2. Double-click it and follow the setup steps. Windows may warn that this local development installer is unsigned.
+3. Wait for setup to finish, then open **Siftwing** from the Start Menu.
 
 > Start the installer from File Explorer. If you start it from inside another app, such as the Codex app, Windows may put Siftwing in that app's private copy of AppData. The Start Menu shortcuts will then not find it.
 
@@ -110,7 +110,7 @@ Keep the access key private. Anyone with the key can use your Siftwing.
 
 ## 4. Choose an answer model
 
-Siftwing needs a model to write answers. You choose it once. Siftwing remembers it in this browser.
+Siftwing needs a model to write answers. You choose it once; Siftwing restores the saved route when you reopen the same browser. The only end-to-end qualified answer route is the separate OAuth gateway at `http://127.0.0.1:8317/v1`, model alias `codex-oauth-gpt-6.1-sol` (the provider reported `gpt-6.1-sol`). Other adapters are experimental, not qualified answer routes. A populated model list or successful short model test is not complete answer qualification.
 
 1. Go to **Settings**, then **Answer model**.
 2. **1. Choose a connection.** Pick a connection from the list. If the list is empty, open **Add a connection**, fill in the form, and press **Add connection**.
@@ -172,6 +172,7 @@ To change one limit, open **Advanced limits**. The note under the choices then s
 
 **Other choices on the Ask screen:**
 
+- **Use sources from: My saved collection — local search.** Choose a Library collection. Bundled XERJ searches its retained web text and eligible PDF page passages on loopback, without outside rerankers or new web acquisition. It starts on demand and stops with Siftwing. A Normal saved-collection question allows 120 seconds for a cold PDF reader, within the same three-minute total. Automatically admitted OCR is labelled machine-read, not human-reviewed; uncertain text remains ineligible. Rebuilding the index does not change evidence, hashes or citation offsets.
 - **Read scanned pages too.** Siftwing also reads pages that are pictures of text. This is slow, about 15 seconds per page on a normal computer. Text from scanned pages is kept out of answers until a person checks it in **Tools, Check scanned text**.
 - **Only collect sources. Do not write an answer.** The button changes to **Collect sources**. Siftwing finds and saves sources but does not call a model. You then see the [Collected sources](#7-collected-sources) screen.
 - **Advanced limits** also has **Pages that need a browser to show** (up to 4 addresses that Siftwing opens in a real browser) and **Use a different model for this job**.
@@ -187,7 +188,7 @@ The Answer screen shows one question job.
 - A status label with the time asked and how long it took. The labels are **Waiting**, **Working**, **Paused**, **Done**, **Done, with gaps**, **Needs attention**, **Cancelled**, **Failed** and **Failed: took too long**.
 - Four step boxes: **Find sources**, **Read PDFs**, **Write the answer**, **Done**. A running step shows what it is doing and a clock.
 
-**The answer.** Each sentence ends with a number. Next to the number you see the page and how the text was read: **text layer** (text stored in the PDF) or **checked scanned text**.
+**The answer.** Each sentence ends with a number. Next to the number you see the page and how the text was read: **text layer** (text stored in the PDF), **checked scanned text** for an accepted manual review, or **MACHINE-READ · NOT HUMAN-REVIEWED** for automatically admitted OCR.
 
 **Press a number** to open the source. The window shows the file name, the page, and the passage, with the cited line marked in yellow.
 
@@ -195,7 +196,7 @@ The Answer screen shows one question job.
 
 **Which check ran.** The note under the answer tells you how strictly it was checked:
 
-- **Strict check:** "Siftwing kept a sentence only when a word-for-word quote supported it." Every sentence matched an exact quote, and its numbers and names appear in the quote. Sentences that failed are listed under **Left out of the answer**. This check runs only with the approved gateway route. See [Answer models and checks](#24-answer-models-and-checks).
+- **Strict check:** every sentence has a verbatim retained quote, matching facts and names. Ordinary Ask and the research-page **Write answer** then assess draft claims against their retained passages through the same saved model route. Only admitted claims appear; withheld claims include their reasons. This additional model judgement is not certified truth. See [Answer models and checks](#24-answer-models-and-checks).
 - **Reference check:** "Siftwing checked that each cited passage exists. It did not check each sentence against a word-for-word quote." The model cited real saved passages, but Siftwing did not compare each sentence with a quote. Read the cited passages before you rely on the answer.
 
 In both cases, Siftwing does not prove that a sentence is true. It shows you the source so you can check it.
@@ -224,7 +225,7 @@ Other gaps appear in plain lower-case words, for example "research incomplete" o
 You see this screen when you press **Collect sources**, or when you open a "Sources only" job from History.
 
 - **Research** chooses the job. **Pause**, **Resume** and **Cancel** control a running job.
-- **Write an answer from these sources** writes an answer later, with your saved answer model. Under **Read PDFs to use (up to four)**, tick PDFs that were already read. Press **Write answer**.
+- **Write an answer from these sources** writes and assesses an answer later, with your saved answer model. Under **Read PDFs to use (up to four)**, tick PDFs that were already read. Press **Write answer**. Progress includes checking claims against retained passages. Citation buttons open highlighted quotes; the JSON export contains the assessed answer and withheld reasons. Cancel also cancels the assessment child. Refreshing the research page makes no new model call. Older drafts without an assessment cached in this tab are labelled unassessed and hidden; explicitly start a new answer to assess them.
 - **Sources** lists what was found. **Export research JSON** and **Export research Markdown** save the list.
 - **Save these sources to the Library as** saves them as a named collection. Press **Save sources**.
 
@@ -259,7 +260,7 @@ Tools has ten parts. Use the buttons at the top of the Tools page to switch.
 | Tool | What it is for |
 |---|---|
 | **Read a PDF** | Read one saved PDF. Choose the PDF by its passage ID, or press **Use the source I opened last**. Set **Most pages** and **Time limit, seconds**, then press **Read PDF**. |
-| **Check scanned text** | Approve text read from scanned pages, so it can be used in answers. Open a page, select the text, compare it with the page picture, choose a **Decision**, and press **Save decision**. Only "Exact; the text matches the page" lets the text into answers. |
+| **Check scanned text** | Optionally review text read from scanned pages. Open a page, select the text, compare it with the page picture, choose a **Decision**, and press **Save decision**. An exact accepted span can support answers; uncertain or rejected decisions override automatic admission. |
 | **Stronger reading** | Read up to 4 hard pages again with a stronger reading engine on another server. Set up engines first in **Settings, Reading engines**. Press **Read pages again**. |
 | **Write a cited draft** | Write a longer cited draft from earlier research, with up to 4 PDFs and 4 stronger readings. Press **Write draft**. |
 | **Check claims** | Check each claim of a draft against its passages. This makes one model call. **Read checked answer** shows the result without a new call. |
@@ -285,22 +286,21 @@ Settings has five parts:
 
 ## 12. Upgrade, roll back and uninstall
 
-These steps use PowerShell. Open **Windows PowerShell** from the Start Menu.
-
-**Upgrade to a newer kit:**
+**Upgrade to a newer single-file installer:**
 
 1. Click **Stop Siftwing** in the Start Menu. An upgrade does not run while Siftwing runs.
-2. In PowerShell, run the upgrade from the new kit folder:
-
-   ```powershell
-   powershell -NoProfile -ExecutionPolicy Bypass -File "<kit folder>\Manage-Siftwing.ps1" -Mode upgrade -Manifest "<kit folder>\manifest.json" -CachedNodeArchive "<kit folder>\node-windows-x64.zip" -Offline
-   ```
-
+2. Open the newer `Siftwing-Setup-<version>.exe` from File Explorer. Setup detects the existing installation and upgrades it.
 3. Start Siftwing from the Start Menu.
 
-Your data and settings stay, including a gateway key file set at install. To set or change that file, add `-GatewayKeyFile "<path to key file>"` to the command. Siftwing keeps the new version and the one before it.
+Your data and settings stay, including a gateway key file set at install. Siftwing keeps the new version and the one before it. Developer kit upgrades and initial gateway-key configuration use the existing `Manage-Siftwing.ps1` options described in section 27; the single-file installer does not sign you into a gateway or create its credentials.
 
-**Roll back to the version before:** stop Siftwing, then run the same command with `-Mode rollback`.
+**Roll back to the version before:** stop Siftwing, open Windows PowerShell and run the installed lifecycle helper:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\Siftwing\installer\Manage-Siftwing.ps1" -Mode rollback -InstallRoot "$env:LOCALAPPDATA\Siftwing" -Offline
+```
+
+Then reopen Siftwing from the Start Menu. A rollback changes application code; it preserves retained research and settings.
 
 **Uninstall:** click **Uninstall Siftwing** in the Start Menu. This removes the program files and the shortcuts. It keeps your data folder, `config.json`, logs and receipts, so a later install finds your sources again. To remove everything, delete `%LOCALAPPDATA%\Siftwing` and `%LOCALAPPDATA%\SiftwingBootstrap` after the uninstall.
 
@@ -390,7 +390,7 @@ flowchart TB
 | `platform` | Durable store (`platform.sqlite`, one `entities` table of JSON rows), Actor runtime, schedules, webhooks and deliveries. |
 | `questions` | The Ask orchestrator. Runs research, then document jobs, then synthesis, and records gaps. |
 | `research` | Bounded research runs: planning, requirements, passage selection and records routing. |
-| `discovery` | Web search (DuckDuckGo, Mojeek, Wikipedia), guarded fetch, robots and sitemaps, rank fusion, caches. |
+| `discovery` | Reused Wigolo search coordinator and engine adapters, guarded Wagalo HTTP acquisition, robots and sitemaps, ranking and caches. Automatic engine fan-out is bounded; challenges and acquisition failures remain visible. |
 | `extraction` | HTML and Markdown extraction (Readability, JSON-LD, tables) and schema-guided extraction. |
 | `evidence` | Saved sources: immutable original bytes, metadata, FTS5 full-text search, collections, signed cursors. |
 | `documents` | PDF reading through a Python worker, document jobs, reviews, and optional stronger OCR over HTTP. |
@@ -600,17 +600,19 @@ Helpers: `search`, `fetch`, `extract`, `research`, `list_jobs`, `job_status`, `c
 
 **Routes.** "Use this model for answers" freezes a route: the connection, the exact model and its settings. Later calls fail with a clear code (`ROUTE_CHANGED`, `RESIDENT_CHANGED`, `MODEL_ROUTE_MISMATCH`) if the model changes under the route. Siftwing never loads, unloads or swaps a model by itself. Calls to one resource run one at a time.
 
-**Two levels of answer check.** The synthesis service chooses the check from the route:
+**Draft checks and final answer assessment.** The synthesis service chooses the draft check from the route. Direct `synthesis_create` remains a draft operation; it does not by itself run the final contextual assessment:
 
 | | Strict check | Reference check |
 |---|---|---|
 | When | The route is the approved gateway route: family `openai-compatible`, endpoint `http://127.0.0.1:8317`, model `codex-oauth-gpt-6.1-sol`, key name `M4_GATEWAY`. | Every other route. |
 | Model output | Claims with a `quote` and a `passageId`. | Claims with `evidenceIds` and `passageIds`. |
-| Checks | The quote is an exact substring of the passage. Numbers, dates, times and money in the sentence appear in the quote or question. Names appear in the quote, title or question. The whole answer is at most 150 words. | The cited evidence and passages exist and belong together. |
+| Checks | The quote is an exact substring of the passage. Numbers, dates, times and money in the sentence appear in the quote after normalization. Names appear in the quote, title or question. The whole answer is at most 150 words. | The cited evidence and passages exist and belong together. |
 | Failures | Listed as `withheld`, with a reason: `NO_CITATION`, `QUOTE_NOT_FOUND`, `FACTS_NOT_IN_QUOTE`, `NAMES_NOT_IN_CONTEXT`, `ANSWER_WORD_BUDGET`. | Not listed. |
 | Claim `support` value | `exact_quote_fact_and_name_checks` | `references_validated_only` |
 
-Source and prompt budgets for both paths are in `synthesisRequestSchema` in `packages/synthesis/service.ts`. Neither check proves meaning. Every result has `semanticSupportVerified: false`. The Answer screen states which check ran.
+Ordinary `ask_create` and the console's research-page **Write answer** additionally invoke the existing support assessment and offline admission services. They admit only unchanged draft sentences with validated citations and supported assessment results. Generation and assessment receipts identify the actual model separately. Assessment is limited to 12 draft claims, eight sources, 64 passages and at most 90 seconds within the overall remaining budget. Failures and cancellation do not expose an unassessed draft as an answer. The gateway answer is at most 150 words. Read `ask_result` for the final answer; `synthesis_result` alone is the retained draft. Advanced direct support operations remain available through API, CLI and MCP.
+
+Source and prompt budgets are in `synthesisRequestSchema` in `packages/synthesis/service.ts`. Neither mechanical checks nor model assessment prove truth or complete research coverage. Every result retains `semanticSupportVerified: false` and `certifiedTruth: false`. Withheld claims, model reasons and acquisition omissions remain inspectable.
 
 The gateway route constants are in `packages/synthesis/m4.ts`. If a `synthesis_create` call gives no `routeId`, Siftwing uses this gateway route: it saves the connection and route the first time. `ask_create` and the web screen always send a route. For an installed copy, pass `-GatewayKeyFile <path>` to the installer; the key is read from that file at start and given to the service as `SIFTWING_SECRET_M4_GATEWAY`.
 
@@ -649,7 +651,11 @@ sequenceDiagram
   Q->>S: write answer (researchRunId, routeId, PDFs read)
   S->>B: generate on the frozen route
   B-->>S: text and receipt
-  S-->>Q: cited answer or failure
+  S-->>Q: cited draft or failure
+  Q->>S: assess draft claims against retained passages on the same route
+  S->>B: bounded support assessment
+  B-->>S: assessment and model receipt
+  S-->>Q: offline admission: supported claims and withheld reasons
   Q->>P: OUTPUT.json, outcome, stage finished
   C->>Q: ask_get (stage, gaps), then ask_result (answer)
 ```
@@ -665,7 +671,7 @@ sequenceDiagram
 | `researchDeadlineMs` | 60,000 | 1,000 to 180,000 |
 | `maxDocuments` | 2 | 0 to 4 |
 | `maxPages` | 3 | 1 to 50 |
-| `documentTimeoutSecs` | 90 | 1 to 150 |
+| `documentTimeoutSecs` | 90 for web research; 120 for a saved collection when omitted | 1 to 150 |
 | `maxTokens` | 800 | 1 to 8,192 |
 | `synthesisTimeoutMs` | 45,000 | 1 to 45,000 |
 | `ocr` | `false` | |
@@ -691,7 +697,7 @@ sequenceDiagram
 `packages/documents` runs `worker.py` as a child process, one per PDF job. The Python environment is pinned in `packages/documents/requirements-lock.txt` (pypdf, pypdfium2, Docling, RapidOCR on ONNX Runtime, CPU).
 
 - **Text layer** (`embedded`): text stored in the PDF, read with pypdf. It can support answers directly.
-- **OCR** (`ocr`): text read from page pictures with Docling and RapidOCR. It is kept out of answers until a person chooses **Exact; the text matches the page** in **Check scanned text** (a `documentReview` with `verified-exact` and all critical values checked).
+- **OCR** (`ocr`): text read from page pictures with Docling and RapidOCR. Human review is optional. Automatic admission requires exact reconstruction from retained OCR cells, native confidence of at least 0.90 for every cell, qualified reading order, and a validated original page image and provenance. Uncertain or conflicting text, missing confidence and ambiguous order are withheld. Accepted automatic text is labelled **MACHINE-READ · NOT HUMAN-REVIEWED**. Confidence is not a guarantee of correctness. **Check scanned text** remains available; a later uncertain or rejected decision overrides automatic admission. Existing exact reviewed spans remain eligible, and eligibility is checked again after generation.
 - Each page is `text`, `scanned` or `mixed`, and ends `extracted`, `uncertain`, `failed` or `skipped`.
 - Limits: 500 pages and 50 MB per PDF; encrypted PDFs are refused. Pages past `maxPages` are skipped with `PAGE_BUDGET`.
 - The direct `document_create` operation reads scanned pages by default. Ask does not, unless `ocr` is true.
@@ -699,6 +705,8 @@ sequenceDiagram
 **Stronger reading** sends up to 4 pages to a Paddle (PaddleOCR-VL) or Chandra server over HTTP. You set the server up yourself. Its text also needs review before it can support answers.
 
 ## 27. Windows installer internals
+
+**Single-file setup.** `Siftwing-Setup-<version>.exe` is an unsigned Inno Setup wrapper around the existing verified archives and lifecycle scripts. `packages/installer/make-windows-setup.mjs` takes an application receipt, baseline document-runtime receipt, pinned Node archive, `ISCC.exe` path and new output directory. It verifies the archives before assembling setup. The older kit below remains a developer workflow, not the normal user installation instruction. Do not infer fresh-Windows qualification from successful upgrades on an existing machine.
 
 **Kit contents:** `Install-Siftwing.cmd`, `Manage-Siftwing.ps1`, `Bootstrap-Siftwing.ps1`, the verified ZIP archives (application, CPU documents runtime, Python 3.12, Node 24.21.0), `manifest.json` with SHA-256 pins, and dependency lists.
 

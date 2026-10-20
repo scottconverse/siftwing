@@ -11,13 +11,13 @@ Siftwing answers questions about public records and shows where each answer came
 - **Ask** a question in plain words. Choose Quick, Normal or Thorough, and watch four steps: find sources, read PDFs, write the answer, done.
 - **Check** each sentence. Citations open the passage with the line marked. The screen says which check the answer passed, lists sentences that failed the strict check, and lists what Siftwing could not do.
 - **Keep** every source: original bytes, extracted text, full-text search, collections, and offline export to Markdown or JSON.
-- **Read PDFs** page by page from the text layer, or from scanned pages with OCR that a person reviews before it can support answers.
-- **Choose the model**: LM Studio, Ollama, an OpenAI-compatible gateway, a hosted API or a subscription app. Ask uses only the model you saved, and Siftwing never loads or swaps a model by itself.
+- **Read PDFs** page by page from the text layer, or from scanned pages with OCR. Human review is optional: high-confidence text with qualified reading order and retained provenance may support answers automatically, labelled machine-read, not human-reviewed. Uncertain or conflicting text is withheld.
+- **Use the verified answer route**: the separately installed OAuth gateway at `127.0.0.1:8317`, alias `codex-oauth-gpt-6.1-sol`. Other provider adapters remain experimental and are not qualified for answers. Ask uses the saved route and never loads or swaps a model by itself.
 - **Automate** with the HTTP API, MCP, the CLI and the Python SDK. All 109 operations are in every interface; MCP and the CLI add a few short names. Actors, tasks, schedules and webhooks repeat collection jobs.
 
 ## Quick start
 
-For the local Windows build, run `Siftwing-Setup-0.1.0-dev.23.exe` from Windows Explorer, then open **Siftwing** from the Start Menu. The installer bundles XERJ and the existing Node, Python, PDF and OCR runtimes. The answer gateway remains a separate dependency. Upgrades preserve settings and retained research. The following commands are for a source checkout.
+For the local Windows build, run `Siftwing-Setup-0.1.0-dev.25.exe` from Windows Explorer, then open **Siftwing** from the Start Menu. The installer bundles XERJ and the existing Node, Python, PDF and OCR runtimes. The answer gateway remains a separate dependency. Upgrades preserve settings and retained research. The following commands are for a source checkout.
 
 You need Node 24.21 or later (within Node 24), npm and Git, on Windows or Linux.
 
@@ -37,23 +37,23 @@ Source installs need the Python document environment for PDF reading. The local 
 - [User manual](docs/USER-MANUAL.md): using every screen, then the technical reference (architecture, HTTP API, MCP, CLI, Python SDK, configuration, installer).
 - [Operation reference](docs/reference/OPERATIONS.md): every operation and its arguments, generated from the code.
 - [CLI notes](docs/CLI.md) and [Python SDK](sdks/python/README.md).
-- [Requirements status](docs/REQUIREMENTS-STATUS.md), the [PRD](docs/PRD.md), and milestone acceptance notes in `docs/`.
+- [Current acceptance and remaining work](docs/COMPLETION-ACCEPTANCE.md), the [PRD](docs/PRD.md), and milestone acceptance notes in `docs/`.
 
-## Local collection answers — stage 1
+## Current local Windows build
 
 On Windows x64, Ask now offers **My saved collection — local search**. Choose an existing Library collection and the approved Codex OAuth gateway answer model, then ask a question. The bundled, checksum-pinned XERJ engine searches retained source text and eligible PDF page passages on loopback; no external reranker or new web acquisition is used. Selected passages go through the existing answer service, and citation buttons open the retained quotes. Search starts on demand and stops with Siftwing. Its index can be rebuilt without changing saved evidence.
 
-Version `0.1.0-dev.23` applies bounded same-route model assessment to ordinary Ask and the existing research-page Write answer button. Only admitted sentences appear, with exact retained citations, withholding reasons and assessed JSON export; the original draft and model receipts remain inspectable. Refreshing research does not dispatch another model request. The fixed original-paper question now answers from its retained arXiv abstract. Acquisition respects robots crawl delays separately from network timeouts. PDF text and reviewed OCR remain local through bundled XERJ. Model judgement is not certified truth. The council decision and Colorado DMV guidance remain unestablished in the fixed sample, clean Windows qualification remains blocked by the host Sandbox failure, and other model routes remain unqualified. See docs/COMPLETION-ACCEPTANCE.md for verification and installation evidence.
+Version `0.1.0-dev.25` adds optional human OCR review and explicit model qualification labels. Native baseline OCR requires exact cell reconstruction, confidence of at least 0.90 per cell, qualified reading order and validated page provenance; accepted text is labelled machine-read, not human-reviewed. Uncertain text and manual rejection remain withheld. The same admission proof is checked during generation and assessment. The Windows installer includes the app-local Microsoft C++ dependencies required by OCR and XERJ. Ordinary Ask and the research-page Write answer button apply bounded same-route model assessment. Only admitted sentences appear, with retained citations, withholding reasons and assessed JSON export; drafts and model receipts remain inspectable. PDF text and eligible OCR pass through local XERJ. The fixed original-paper question answers from its retained arXiv abstract. The council budget decision and required Colorado DMV guidance remain unestablished in the fixed sample; other model routes remain unqualified. Model judgement is not certified truth. See [the acceptance record](docs/COMPLETION-ACCEPTANCE.md) for evidence and limits.
 
 ## Project status
 
-Siftwing is early: version 0.1.0 development builds. Ask works end to end on Windows and was checked by hand on a real public PDF. The latest Windows compatibility check exercised all 109 operation catalogs through API, CLI and both MCP transports, including a fresh Normal PDF question started in the real Start Menu console, with the saved model and a working page citation. The dev.22 final suite ran once: 154 tests, 153 passed, zero failed and one existing environment-specific skip. Those historical checks are retained; dev.23 changes have their own affected and installed acceptance. This is not live qualification of every model provider or OCR engine.
+Siftwing is a version 0.1.0 development build. Dev.25 is installed in the real Windows user folder and passed actual Start Menu launch, saved-model and automatically admitted scanned-page answer checks, including a highlighted page citation. A fresh Windows guest passed dev.25 install, Start Menu launch, native OCR through XERJ and the real gateway, then Start Menu uninstall with configuration and all 419 data files preserved. Earlier guest upgrade and authenticated model-reopen evidence remains valid. The unsigned installer required an explicitly approved Smart App Control change only in the disposable guest; stock Smart App Control trust is not established. API, CLI and both MCP transports retain the same 109 operations. The final suite recorded 153 passes, one existing skip and one Actor timeout; the exact timeout recheck passed. The subsequent OCR/assessment correction passed 15 affected checks. See the acceptance record for raw evidence. This is a verified local development build, not a signed public release.
 
 Known limits:
 
 - The strict word-for-word quote check runs only with one configured gateway route. Other models get a reference check. The Answer screen says which one ran.
 - LM Studio, Ollama and hosted APIs are not yet tested for answers. The Codex and Gemini subscription apps are not yet available.
-- Reading scanned pages on a CPU is slow: one test page took about 15 seconds.
+- CPU OCR includes loading the document libraries and remains subject to the job time limits. Uncertain or conflicting text is withheld.
 - Discovery now uses more actual Wigolo engines, but coverage remains incomplete. The fixed completion sample still could not establish a council budget decision or acquire the needed Colorado DMV guidance. The original-paper acceptance now cites the original arXiv abstract; some PDF reads still time out and are reported as omissions. Keyword coverage and exact citations are not semantic verification. Ordinary Ask adds bounded model assessment, but a model judgement is not certified truth and does not establish that discovery found every relevant source.
 - Longmont is the only city whose records system Siftwing searches directly.
 - The single-file local Windows installer is unsigned. There is no public, signed install download yet.

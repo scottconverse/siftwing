@@ -9,7 +9,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $dataRoot = Join-Path $root 'work/m4-data'
 $model = 'deepseek-v4.1-flash:1017-cloud'
 $endpoint = 'http://127.0.0.1:11434'
-$reasoningEffort = 'none'
+$reasoningEffort = 'low'
 $codex = 'C:\Users\scott\scoop\shims\codex.exe'
 
 if (-not (Test-Path -LiteralPath $codex -PathType Leaf)) { throw "Codex exe not found: $codex" }
@@ -103,8 +103,8 @@ $initialReceipt = [ordered]@{
     endpoint = $endpoint
     configuredContextWindow = 262144
     autoCompactTokenLimit = 200000
-    requestedReasoningEffort = 'none'
-        reasoningEffort = 'none'
+    requestedReasoningEffort = $reasoningEffort
+        reasoningEffort = $reasoningEffort
     pid = $pidValue
     start = $start
     end = $null
@@ -145,8 +145,8 @@ finally {
         endpoint = $endpoint
         configuredContextWindow = 262144
         autoCompactTokenLimit = 200000
-        requestedReasoningEffort = 'none'
-        reasoningEffort = 'none'
+        requestedReasoningEffort = $reasoningEffort
+        reasoningEffort = $reasoningEffort
         pid = $pidValue
         start = $start
         end = $end
