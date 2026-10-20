@@ -4,8 +4,9 @@
 import { spawn,execFile } from 'node:child_process';
 import { join,isAbsolute } from 'node:path';
 import { StringDecoder } from 'node:string_decoder';
-const messages:Record<string,string>={INVALID_REQUEST:'Invalid subscription worker request',INPUT_LIMIT:'Subscription input exceeds limit',OUTPUT_LIMIT:'Subscription output exceeds limit',EXECUTABLE_NOT_FOUND:'Subscription executable not found',WORKER_EXIT:'Subscription worker exited unsuccessfully',WORKER_FAILED:'Subscription worker failed',TIMEOUT:'Subscription worker deadline exceeded',CANCELLED:'Subscription worker cancelled',MALFORMED_OUTPUT:'Malformed subscription output',INCOMPLETE_OUTPUT:'Incomplete subscription output',TOOLS_NOT_DISABLED:'Generation-only tool qualification failed',PROVIDER_FAILED:'Subscription provider returned an unsuccessful result',UNSUPPORTED_EFFORT:'Requested effort is not qualified',MODEL_REQUIRED:'An explicit exact model ID is required'};
-export function subscriptionError(code:string){const accepted=Object.hasOwn(messages,code)?code:'WORKER_FAILED';return Object.assign(new Error(messages[accepted]),{code:accepted});}
+import {win32JobAttach,killPid,untrackPid} from '../browser/vendor/wagalo/containment.ts';
+const messages:Record<string,string>={INVALID_REQUEST:'Invalid subscription worker request',INPUT_LIMIT:'Subscription input exceeds limit',OUTPUT_LIMIT:'Subscription output exceeds limit',EXECUTABLE_NOT_FOUND:'Subscription executable not found',WORKER_EXIT:'Subscription worker exited unsuccessfully',WORKER_FAILED:'Subscription worker failed',WORKER_CONTAINMENT_UNAVAILABLE:'Owned subscription process containment unavailable',TIMEOUT:'Subscription worker deadline exceeded',CANCELLED:'Subscription worker cancelled',MALFORMED_OUTPUT:'Malformed subscription output',INCOMPLETE_OUTPUT:'Incomplete subscription output',TOOLS_NOT_DISABLED:'Generation-only tool qualification failed',PROVIDER_FAILED:'Subscription provider returned an unsuccessful result',UNSUPPORTED_EFFORT:'Requested effort is not qualified',MODEL_REQUIRED:'An explicit exact model ID is required'};
+export function subscriptionError(code:string){const nativeFailures:Record<string,string>={AUTH_UNAVAILABLE:'Native subscription authentication unavailable',MODEL_UNAVAILABLE:'Native subscription model unavailable'};const accepted=Object.hasOwn(messages,code)||Object.hasOwn(nativeFailures,code)?code:'WORKER_FAILED';return Object.assign(new Error(messages[accepted]??nativeFailures[accepted]),{code:accepted});}
 // Only fixed protocol labels may leave the worker; never retain event values.
 export function protocolDiagnostic(stage:any,eventType:any,systemSubtype?:any){
  const stages=['before-init','stream','after-result','finish','jsonl'];
@@ -21,19 +22,32 @@ export async function runJsonlWorker(request:any){
  if(signal?.aborted)throw subscriptionError('CANCELLED');
  return new Promise<any>((resolve,reject)=>{
   const worker=spawn(executable,argv,{cwd,stdio:['pipe','pipe','pipe'],shell:false,windowsHide:true,detached:process.platform!=='win32',env:request.env??process.env});
-  let settled=false,buffer='',stdoutBytes=0,stderrBytes=0,pendingError:any,killPending=false,closed=false,exitCode:number|null=null;
+  let settled=false,buffer='',statusText='',stdoutBytes=0,stderrBytes=0,pendingError:any,killPending=false,closed=false,rootExited=false,contained=false,exitCode:number|null=null;
   const events:any[]=[],decoder=new StringDecoder('utf8');
-  const finish=()=>{if(settled||!closed||killPending)return;settled=true;clearTimeout(timer);signal?.removeEventListener('abort',abort);const failure=pendingError??(exitCode!==0?subscriptionError('WORKER_EXIT'):undefined);if(failure){Object.assign(failure,{workerReceipt:{exitCode,stdoutBytes,stderrBytes,physicalSettlement:true,...(failure.protocolDiagnostic?{protocolDiagnostic:failure.protocolDiagnostic}:{})}});reject(failure);}else resolve({events,exitCode,stdoutBytes,stderrBytes,physicalSettlement:true});};
-  const stop=(error:any)=>{if(settled||pendingError)return;pendingError=subscriptionError(error?.code);if(error?.protocolDiagnostic)Object.assign(pendingError,{protocolDiagnostic:protocolDiagnostic(error.protocolDiagnostic.stage,error.protocolDiagnostic.eventType,error.protocolDiagnostic.systemSubtype)});if(worker.pid&&!closed){killPending=true;if(process.platform==='win32'){execFile(join(process.env.SystemRoot??'C:/Windows','System32','taskkill.exe'),['/PID',String(worker.pid),'/T','/F'],{windowsHide:true},failure=>{if(failure)worker.kill('SIGKILL');killPending=false;finish();});}else{try{process.kill(-worker.pid,'SIGKILL');}catch{worker.kill('SIGKILL');}killPending=false;}}};
+  const finish=()=>{if(settled||!closed||killPending)return;settled=true;clearTimeout(timer);signal?.removeEventListener('abort',abort);const nativeStatus=request.statusProbe==='codex-login'?{chatgptAccount:/logged in using chatgpt/i.test(statusText),apiKey:/logged in using.*api key/i.test(statusText),notSignedIn:/not logged in/i.test(statusText)}:undefined;statusText='';const failure=pendingError??(exitCode!==0?subscriptionError('WORKER_EXIT'):undefined);if(failure){Object.assign(failure,{workerReceipt:{exitCode,stdoutBytes,stderrBytes,physicalSettlement:true,...(nativeStatus?{nativeStatus}:{}),...(failure.protocolDiagnostic?{protocolDiagnostic:failure.protocolDiagnostic}:{})}});reject(failure);}else resolve({events,exitCode,stdoutBytes,stderrBytes,physicalSettlement:true,...(nativeStatus?{nativeStatus}:{})});};
+  const stop=(error:any)=>{if(settled||pendingError)return;pendingError=subscriptionError(error?.code);if(error?.protocolDiagnostic)Object.assign(pendingError,{protocolDiagnostic:protocolDiagnostic(error.protocolDiagnostic.stage,error.protocolDiagnostic.eventType,error.protocolDiagnostic.systemSubtype)});if(worker.pid&&!closed){killPending=true;if(process.platform==='win32'&&contained){killPid(worker.pid,'SIGKILL');killPending=false;finish();}else if(process.platform==='win32'){execFile(join(process.env.SystemRoot??'C:/Windows','System32','taskkill.exe'),['/PID',String(worker.pid),'/T','/F'],{windowsHide:true},failure=>{if(failure)worker.kill('SIGKILL');untrackPid(worker.pid!);killPending=false;finish();});}else{try{process.kill(-worker.pid,'SIGKILL');}catch{worker.kill('SIGKILL');}killPending=false;}}};
   const abort=()=>stop(subscriptionError('CANCELLED'));
+  try{request.onSpawn?.(worker.pid);}catch{stop(subscriptionError('WORKER_FAILED'));}
   const timer=setTimeout(()=>stop(subscriptionError('TIMEOUT')),timeoutMs);signal?.addEventListener('abort',abort,{once:true});
-  const consume=(line:string)=>{if(pendingError||!line.trim())return;try{const event=JSON.parse(line);if(!event||typeof event!=='object'||Array.isArray(event))throw subscriptionError('MALFORMED_OUTPUT');onEvent?.(event);events.push(event);}catch(error:any){const failure=subscriptionError(error?.code??'MALFORMED_OUTPUT');Object.assign(failure,{protocolDiagnostic:error?.protocolDiagnostic??protocolDiagnostic('jsonl',undefined)});stop(failure);}};
+  const consume=(line:string)=>{if(pendingError||!line.trim())return;if(request.statusProbe==='codex-login'){statusText+=line+'\n';return;}try{const event=JSON.parse(line);if(!event||typeof event!=='object'||Array.isArray(event))throw subscriptionError('MALFORMED_OUTPUT');onEvent?.(event);events.push(event);}catch(error:any){const failure=subscriptionError(error?.code??'MALFORMED_OUTPUT');Object.assign(failure,{protocolDiagnostic:error?.protocolDiagnostic??protocolDiagnostic('jsonl',undefined)});stop(failure);}};
   worker.stdout.on('data',chunk=>{stdoutBytes+=chunk.length;if(stdoutBytes>maxOutputBytes){stop(subscriptionError('OUTPUT_LIMIT'));return;}buffer+=decoder.write(chunk);let index;while((index=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,index);buffer=buffer.slice(index+1);consume(line);}});
-  worker.stderr.on('data',chunk=>{stderrBytes+=chunk.length;if(stderrBytes>maxStderrBytes)stop(subscriptionError('OUTPUT_LIMIT'));});
+  worker.stderr.on('data',chunk=>{stderrBytes+=chunk.length;if(stderrBytes>maxStderrBytes)stop(subscriptionError('OUTPUT_LIMIT'));else if(request.statusProbe==='codex-login')statusText+=chunk.toString('utf8');});
   worker.once('error',(error:any)=>{pendingError??=subscriptionError(error.code==='ENOENT'?'EXECUTABLE_NOT_FOUND':'WORKER_FAILED');});
+  // Close the owned Job Object when the root exits, before stdout closes.
+  // Descendants may retain those pipes after a successful root exit.
+  worker.once('exit',()=>{rootExited=true;if(worker.pid)untrackPid(worker.pid);});
   worker.once('close',code=>{exitCode=code;closed=true;buffer+=decoder.end();if(buffer.trim())consume(buffer);finish();});
   worker.stdin.on('error',()=>{stop(subscriptionError('WORKER_FAILED'));});
-  worker.stdin.end(input);
+  void (async()=>{
+   if(process.platform==='win32'&&worker.pid){
+    const attached=await win32JobAttach(worker.pid);
+    if(rootExited){untrackPid(worker.pid);return;}
+    if(!attached.ok){stop(subscriptionError('WORKER_CONTAINMENT_UNAVAILABLE'));return;}
+    contained=true;
+    if(pendingError){killPid(worker.pid,'SIGKILL');return;}
+   }
+   if(!pendingError)worker.stdin.end(input);
+  })().catch(()=>stop(subscriptionError('WORKER_CONTAINMENT_UNAVAILABLE')));
   if(signal?.aborted)abort();
  });
 }

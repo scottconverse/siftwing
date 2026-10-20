@@ -7,6 +7,25 @@ import { buildClaudeArgs,subscriptionReadiness,createClaudeSubscriptionAdapter }
 import { runJsonlWorker } from '../packages/subscriptions/worker.ts';
 import { createHash } from 'node:crypto';
 import { createGeminiSubscriptionAdapter,issueInternalGeminiQualification,geminiReadiness } from '../packages/subscriptions/gemini.ts';
+import {buildCodexProfile,codexStreamGuard} from '../packages/subscriptions/codex.ts';
+import {mkdirSync} from 'node:fs';
+import {resolve} from 'node:path';
+
+test('Codex profile disables each inherited MCP server, binds configuration and never puts prompt or credentials into argv',t=>{
+ const parent=resolve('work/m4-data');mkdirSync(parent,{recursive:true});const cwd=mkdtempSync(join(parent,'codex-profile-check-')),home=join(cwd,'home');mkdirSync(home);t.after(()=>rmSync(cwd,{recursive:true}));
+ writeFileSync(join(home,'config.toml'),'[mcp_servers.saved]\ncommand="fixture-command"\n');
+ const profile=buildCodexProfile({modelId:'gpt-6.1-sol',effort:'medium',cwd,home}),args=profile.args();assert.ok(args.includes('mcp_servers.saved.enabled=false'));assert.ok(!args.includes('mcp_servers={}'));assert.ok(args.includes('features.computer_use=false'));assert.ok(!args.some(value=>value.includes('fixture-command')));assert.equal(profile.env.CODEX_HOME,home);
+ assert.throws(()=>buildCodexProfile({modelId:'auto',cwd,home}),{code:'MODEL_UNQUALIFIED'});assert.throws(()=>buildCodexProfile({modelId:'gpt-6.1-sol',effort:'high',cwd,home}),{code:'UNSUPPORTED_EFFORT'});
+ writeFileSync(join(home,'config.toml'),'[mcp_servers.changed]\ncommand="fixture-command"\n');assert.throws(()=>profile.validate(),{code:'PROFILE_BINDING_MISMATCH'});
+});
+test('Codex native stream accepts only its fixed legacy notice and complete text, rejecting ignored restrictions and tools',()=>{
+ const notice=key=>({type:'item.completed',item:{type:'error',message:'Codex is ignoring 1 unrecognized configuration setting: `'+key+'` is ignored.'}});
+ const guard=codexStreamGuard();guard.accept({type:'thread.started',thread_id:'fixture-thread'});guard.accept(notice('computer_use.windows.always_allowed_app_ids'));guard.accept({type:'turn.started'});guard.accept({type:'item.completed',item:{type:'agent_message',text:'Fixture answer'}});guard.accept({type:'turn.completed',usage:{input_tokens:7,output_tokens:2}});assert.equal(guard.finish().text,'Fixture answer');assert.deepEqual(guard.finish().ignoredLegacyKeys,['computer_use.windows.always_allowed_app_ids']);
+ const ignored=codexStreamGuard();assert.throws(()=>ignored.accept(notice('features.shell_tool')),{code:'TOOLS_NOT_DISABLED'});
+ const tool=codexStreamGuard();tool.accept({type:'turn.started'});assert.throws(()=>tool.accept({type:'item.started',item:{type:'command_execution'}}),{code:'TOOLS_NOT_DISABLED'});
+ const partial=codexStreamGuard();partial.accept({type:'turn.started'});partial.accept({type:'item.completed',item:{type:'agent_message',text:'partial'}});assert.throws(()=>partial.finish(),{code:'INCOMPLETE_OUTPUT'});
+ const auth=codexStreamGuard();assert.throws(()=>auth.accept({type:'error',message:'401 unauthorized'}),{code:'AUTH_UNAVAILABLE'});
+});
 
 function fixture(t,mode='success'){
  const cwd=mkdtempSync(join(tmpdir(),'siftwing-subscription-'));
@@ -15,6 +34,7 @@ function fixture(t,mode='success'){
 let input='';process.stdin.on('data',b=>input+=b);process.stdin.on('end',()=>{
  const mode=${JSON.stringify(mode)};const emit=e=>console.log(JSON.stringify(e));
  writeFileSync('pid',String(process.pid));writeFileSync('argv',JSON.stringify(process.argv.slice(2)));writeFileSync('input',input);
+ if(mode==='orphan-pipes'){const c=spawn(process.execPath,['-e',"setInterval(()=>{},1000)"],{stdio:['ignore',1,2],windowsHide:true});writeFileSync('childPid',String(c.pid));c.unref();}
  if(mode==='hang'||mode==='descendant'){if(mode==='descendant'){const c=spawn(process.execPath,['-e',"setInterval(()=>{},1000)"],{stdio:'ignore',windowsHide:true});writeFileSync('childPid',String(c.pid));}setInterval(()=>{},1000);return;}
  if(mode==='overflow'){process.stdout.write('x'.repeat(10000));setInterval(()=>{},1000);return;}
  if(mode==='stderr'||mode==='stderr-overflow'){process.stderr.write(mode==='stderr'?'fixture-secret-do-not-expose':'secret'.repeat(20000));process.exitCode=3;return;}
@@ -35,6 +55,11 @@ let input='';process.stdin.on('data',b=>input+=b);process.stdin.on('end',()=>{
  return{cwd,script,launch,adapter:createClaudeSubscriptionAdapter({executable:process.execPath,cwd,worker:launch})};
 }
 const request={modelId:'claude-fixture-exact',prompt:'Untrusted prompt $(echo no); & arbitrary text',timeoutMs:2000};
+test('successful subscription root exit closes an owned descendant retaining stdout pipes',{skip:process.platform!=='win32'},async t=>{
+ const {adapter,cwd}=fixture(t,'orphan-pipes'),result=await adapter.generate(request);
+ assert.equal(result.text,'Fixture answer');assert.equal(result.receipt.worker.physicalSettlement,true);
+ for(const file of ['pid','childPid'])assert.throws(()=>process.kill(Number(readFileSync(join(cwd,file),'utf8')),0),{code:'ESRCH'});
+});
 test('Claude documented thinking-token progress preserves the empty-tool boundary',async t=>{
  const good=fixture(t,'thinking-progress');assert.equal((await good.adapter.generate(request)).text,'Fixture answer');
  for(const mode of ['thinking-invalid','thinking-tool']){const bad=fixture(t,mode);await assert.rejects(bad.adapter.generate(request),{code:'MALFORMED_OUTPUT'});}

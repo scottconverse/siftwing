@@ -53,7 +53,7 @@ function validateModelSelection() {
     const ready = cliManualReady() && !!cliExactModel();
     modelDisabled('modelFreeze', !ready);
     if (!cliManualReady()) modelState(`Subscription CLI gate: ${modelCatalog.readiness?.status ?? 'READINESS_UNKNOWN'}. This provider cannot freeze or generate.`, true);
-    else modelState(`Claude executable exists; auth and generation are unverified. ${ready ? `Manual exact model ${cliExactModel()}` : 'Enter an exact model ID; rolling aliases are unavailable'}. Native empty tool roster is required on every invocation. Requested token limit is not enforced by the CLI; byte and deadline limits apply.`);
+    else modelState(`Subscription executable exists; this invocation's authentication and generation are unverified. ${ready ? `Manual exact model ${cliExactModel()}` : 'Enter an exact model ID; rolling aliases are unavailable'}. Native empty tool roster is required on every invocation. Requested token limit is not enforced by the CLI; byte and deadline limits apply.`);
     return ready;
   }
   if (hostedModelCatalog()) {
@@ -163,7 +163,7 @@ $('modelFamily').addEventListener('change', () => {
   $('modelEndpoint').disabled = cli; $('modelSecretRef').disabled = cli; $('modelExecutable').disabled = !cli;
   $('modelCliEntry').disabled = $('modelFamily').value !== 'gemini-cli';
   const origin = hostedModelOrigins[$('modelFamily').value];
-  $('modelConnectionNote').textContent = cli ? 'Explicit subscription CLI executable; registration does not run it, inspect sign-in or change authentication. API origin and secret reference are omitted. Claude requires per-invocation tool qualification; Codex/Gemini generation is gated. Billing remains unknown.' : $('modelFamily').value === 'openai-compatible' ? 'OpenAI-compatible gateway origin or /v1 base URL. Required server secret reference names its client key; no OAuth credentials are imported. Upstream locality, billing and capabilities are unknown.' : origin ? `Hosted remote API. Enter ${origin} and a required server environment secret reference. API billing may apply. Registration does not contact the provider.` : 'Local model server origin; secret reference is optional. Load models explicitly in the provider first.';
+  $('modelConnectionNote').textContent = cli ? 'Explicit subscription CLI executable; registration does not run it, inspect sign-in or change authentication. API origin and secret reference are omitted. Claude and the pinned Codex profile require per-invocation tool qualification; Gemini remains gated. Billing remains unknown.' : $('modelFamily').value === 'openai-compatible' ? 'OpenAI-compatible gateway origin or /v1 base URL. Required server secret reference names its client key; no OAuth credentials are imported. Upstream locality, billing and capabilities are unknown.' : origin ? `Hosted remote API. Enter ${origin} and a required server environment secret reference. API billing may apply. Registration does not contact the provider.` : 'Local model server origin; secret reference is optional. Load models explicitly in the provider first.';
 });
 $('modelConnections').addEventListener('change', () => { modelInventoryVersion++; modelCatalog = null; clearModelRoute(); modelDisabled('modelFreeze', true); modelDisabled('modelExactId', true); $('modelChoices').replaceChildren(); $('modelInstances').replaceChildren(); modelState('Connection changed. Refresh inventory explicitly.'); });
 $('modelExactId').addEventListener('input', () => { clearModelRoute(); validateModelSelection(); });
