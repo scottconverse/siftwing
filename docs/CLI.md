@@ -105,6 +105,24 @@ link text (url), and other markdown symbols are removed for display only; stored
 evidence, hashes and offsets are unchanged. These checks do not certify the
 underlying source's truth.
 
+`ask_create` now follows generation with one bounded support assessment through
+that same frozen route, then reads the existing offline admission service. Only
+admitted claims appear in the answer; the original draft and both receipts stay
+available for inspection. Assessment failure leaves the answer empty with a named
+failure. Model judgement is not certified truth. `synthesis_create` remains the
+lower-level cited-draft operation; citation validation alone is not this contextual
+assessment. Cancel on Ask settles its actual current child, including assessment.
+The older research-page Write answer panel still uses the lower-level draft path;
+its check label must not be read as a completed contextual assessment.
+
+For explicit original scholarly-work questions, the web synthesis context is
+restricted to retained title-matching sources of record. Government requirements
+questions use relevant retained official government-domain sources. Missing
+eligible originals or official guidance produces an evidence brief with
+`ORIGINAL_SOURCE_NOT_RETAINED` or `OFFICIAL_SOURCE_NOT_RETAINED`; secondary
+summaries are retained but cannot silently substitute. Explicit local collections
+keep their selected evidence scope. Evidence bytes, hashes and offsets are unchanged.
+
 Cancellation immediately commits `CANCELLED`; late generation cannot change it.
 Gateway, authentication, timeout, prompt-budget and model-output errors are named
 failures. The research result remains independently readable.
@@ -181,7 +199,7 @@ certify a source's truth or the model's interpretation.
 API uses POST `/v1/tools/<operation>` with the same JSON. MCP prefixes the same
 operation names with `siftwing_`; it calls the same service as the console and CLI.
 
-## Windows install — current local build
+## Windows install ï¿½ current local build
 
 Run `Siftwing-Setup-0.1.0-dev.20.exe` from Windows Explorer. This single-file, unsigned
 local installer bundles XERJ and the existing application, Node, Python and CPU

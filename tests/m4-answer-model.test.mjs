@@ -50,15 +50,16 @@ test('a whole-passage citation marks the line that holds the claim number', () =
 
 test('the answer says which check ran: word-for-word quotes or references only', () => {
   const page = consolePage();
-  const strict = runInNewContext(`answerCheck({claims:[{support:'exact_quote_fact_and_name_checks'}],withheld:[]})`, page.context);
+  const strict = runInNewContext(`answerCheck({policy:'M4.1',claims:[{support:'exact_quote_fact_and_name_checks'}],withheld:[]})`, page.context);
   assert.equal(strict.strict, true);
-  assert.match(strict.note, /exact quotes, numbers and names checked/);
-  assert.match(strict.note, /not independent fact-checking/);
-  const light = runInNewContext(`answerCheck({claims:[{support:'references_validated_only'}]})`, page.context);
+  assert.match(strict.note, /M4\.1 check/);
+  assert.match(strict.note, /word-for-word quote/);
+  const light = runInNewContext(`answerCheck({claims:[{support:'references_validated_only'}]})`, page.context),legacyLeftOut = runInNewContext(`leftOutClaims({claims:[{support:'references_validated_only'}]})`, page.context);
+  assert.match(legacyLeftOut.children.map(child => child.textContent).join(''), /^No withheld sentences were retained\./);
   assert.equal(light.strict, false);
-  assert.match(light.note, /did not check each sentence against a word-for-word quote/);
+  assert.match(light.note, /did not check each sentence against a word-for-word quote, a number or a name filter/);
   const leftOut = runInNewContext(`leftOutClaims({claims:[{support:'references_validated_only'}]})`, page.context);
-  assert.match(leftOut.children.map(child => child.textContent).join(''), /^Not available\./);
+  assert.match(leftOut.children.map(child => child.textContent).join(''), /^No withheld sentences were retained\./);
 });
 
 test('reconnect restores the saved route after asynchronous connection refresh', async () => {

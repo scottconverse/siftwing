@@ -1,0 +1,60 @@
+{
+  "models": [
+    {
+      "additional_speed_tiers": [],
+      "apply_patch_tool_type": null,
+      "auto_compact_token_limit": 200000,
+      "availability_nux": null,
+      "base_instructions": "You are the designated coding worker. Implement only the assigned bounded change. Do not delegate, redesign, expand scope, browse, or start services. The native freeform apply_patch RPC is incompatible with this adapter; the Windows apply_patch.bat also loses multiline arguments. Use exec_command to invoke C:/Users/scott/scoop/shims/codex.exe --codex-run-as-apply-patch with the actual patch string in a single-quoted PowerShell here-string. Never pass a patch filename, escape quotes inside the here-string, or rewrite whole files with PowerShell. Read back the target before claiming an edit succeeded. Preserve source, evidence, hashes, offsets, secrets and unrelated work. Parent owns integration, acceptance checks and delivery.",
+      "context_window": 262144,
+      "default_reasoning_level": "none",
+      "default_reasoning_summary": "auto",
+      "default_service_tier": null,
+      "default_verbosity": null,
+      "description": "Ollama code worker",
+      "display_name": "deepseek-v4.1-flash:1017-cloud",
+      "effective_context_window_percent": 95,
+      "experimental_supported_tools": [],
+      "include_apps_usage_instructions": false,
+      "include_plugin_usage_instructions": false,
+      "include_skills_usage_instructions": false,
+      "input_modalities": [
+        "text"
+      ],
+      "max_context_window": 1048576,
+      "model_messages": null,
+      "priority": 0,
+      "service_tiers": [],
+      "shell_type": "unified_exec",
+      "slug": "deepseek-v4.1-flash:1017-cloud",
+      "support_verbosity": false,
+      "supported_in_api": true,
+      "supported_reasoning_levels": [
+        {
+          "description": "Turn thinking off",
+          "effort": "none"
+        },
+        {
+          "description": "Fast responses with lighter thinking",
+          "effort": "low"
+        },
+        {
+          "description": "Greater thinking depth for complex tasks",
+          "effort": "high"
+        }
+      ],
+      "supports_image_detail_original": false,
+      "supports_parallel_tool_calls": false,
+      "supports_reasoning_summaries": false,
+      "supports_reasoning_summary_parameter": false,
+      "supports_search_tool": false,
+      "truncation_policy": {
+        "limit": 10000,
+        "mode": "tokens"
+      },
+      "upgrade": null,
+      "visibility": "list",
+      "web_search_tool_type": "text"
+    }
+  ]
+}

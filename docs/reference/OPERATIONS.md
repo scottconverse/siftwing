@@ -1,6 +1,6 @@
 # Operation reference
 
-Generated from `apps/operations.mjs` for Siftwing 0.1.0-dev.21. Do not edit by hand; run `npm run docs:operations`.
+Generated from `apps/operations.mjs` for Siftwing 0.1.0-dev.22. Do not edit by hand; run `npm run docs:operations`.
 
 Every operation is the same in every interface:
 
@@ -29,7 +29,7 @@ Every operation is the same in every interface:
 
 ### `ask_create`
 
-Start a bounded question-to-evidence-and-cited-answer workflow through an explicit frozen route. With collectionId, search retained text and eligible PDF page passages locally using bundled XERJ and the approved gateway, without web acquisition. OCR is off by default; source gaps and unreviewed OCR remain visible. No automatic model selection, loading, fallback or review.
+Start a bounded question-to-evidence-and-cited-answer workflow through an explicit frozen route. Ordinary Ask performs one bounded model support assessment through that same frozen route before admitting claims; assessment failures leave no unassessed answer. With collectionId, search retained text and eligible PDF page passages locally using bundled XERJ and the approved gateway, without web acquisition. OCR visual review is never automatic; source gaps and unreviewed OCR remain visible. No automatic model selection, loading, fallback or review.
 
 | Argument | Type | Required | Limits |
 |---|---|---|---|

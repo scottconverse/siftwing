@@ -1,6 +1,6 @@
 // Selected bounded collector from Wagalo specialty.ts; AGPL-3.0-or-later.
 import { assessRequirements, deriveRequirements, findPotentialContradictions, isLikelyPrimarySource, rankResearchCandidates, relevantExcerpt, researchEvidenceLinks, type RequirementEvidence } from './requirements.ts';
-import { closeUnresolvedRequirements, createResearchRun, getResearchRun, inspectResearchFetch, inspectResearchSearch, markRequirement, recordResearchFetch, recordResearchSearch, researchPacket, nextResearchTrack, researchTrackFetchAllowance, persist } from './research-state.ts';
+import { closeUnresolvedRequirements, createResearchRun, getResearchRun, inspectResearchFetch, inspectResearchSearch, markRequirement, recordResearchFetch, recordResearchSearch, researchPacket, nextResearchTrack, persist, researchTrackFetchAllowance, type ResearchRun } from './research-state.ts';
 import { anchorQueries, classifySourceAuthority, clusterResearchMatters, extractLegalAnchors, extractDocumentRelations, fallbackQuery } from './research-planner.ts';
 import { loadSnapshot } from './store.ts';
 import { passageText, selectEvidencePassages } from './passage.ts';
@@ -40,7 +40,12 @@ export async function deepResearch(
       maxFetches: request.maxFetches,
     });
   }
-  if (run.stopRecommended && !request.forceRefresh) {
+  const checkpoint = (run as any).collectorCheckpoint;
+  const canDrainRetainedCandidates = !request.forceRefresh
+    && (run.stopReason === 'search_budget_exhausted' || run.stopReason === 'evidence_saturated' || run.stopReason === 'requirements_resolved')
+    && run.fetchesUsed < run.maxFetches
+    && checkpoint?.remainingCandidates?.some((group: {id:string; items:unknown[]}) => group.items.length);
+  if (run.stopRecommended && !request.forceRefresh && !canDrainRetainedCandidates) {
     return {
       ok: true as const,
       question,
@@ -60,12 +65,12 @@ export async function deepResearch(
   const pages: FetchEnvelope[] = [];
   const sourceRecords: { evidenceId: string; url: string; title: string; text: string }[] = [];
   const searchItems = new Map<string, EvidenceItem>();
-  const checkpoint = (run as any).collectorCheckpoint;
+  const warnings = new Set<string>(["DEEP_RESEARCH", "FINITE_RESEARCH_RUN", "UNTRUSTED_EVIDENCE"]);
   const attempts = new Map<string, number>(Object.entries(checkpoint?.attempts ?? {}));
   const pendingAnchorQueries: string[] = [...(checkpoint?.pendingAnchorQueries ?? [])];
   const documentEdges: { fromEvidenceId: string; toUrl: string; relation: string }[] = [...(checkpoint?.documentEdges ?? [])];
-  const checkpointCollector = () => { const latest = getResearchRun(run!.id)!; (latest as any).collectorCheckpoint = {attempts:Object.fromEntries(attempts),pendingAnchorQueries:[...pendingAnchorQueries],documentEdges:[...documentEdges]}; persist(latest); run = latest; };
-  const warnings = new Set<string>(["DEEP_RESEARCH", "FINITE_RESEARCH_RUN", "UNTRUSTED_EVIDENCE"]);
+  const remainingCandidateGroups: NonNullable<NonNullable<ResearchRun['collectorCheckpoint']>['remainingCandidates']> = [...(checkpoint?.remainingCandidates ?? [])];
+  const checkpointCollector = () => { const latest = getResearchRun(run!.id)!; (latest as any).collectorCheckpoint = {attempts:Object.fromEntries(attempts),pendingAnchorQueries:[...pendingAnchorQueries],documentEdges:[...documentEdges],remainingCandidates:remainingCandidateGroups}; persist(latest); run = latest; };
   // Rehydrate pre-pause evidence rather than assessing only this invocation's pages.
   for (const entry of run.fetches) {
     if (entry.evidenceId.startsWith('ERROR:')) continue;
@@ -76,11 +81,49 @@ export async function deepResearch(
     sourceRecords.push({evidenceId:entry.evidenceId,url:snapshot.url??entry.canonicalUrl,title:snapshot.title??'',text:snapshot.body});
   }
 
-  while (!run.stopRecommended && Date.now() - started < deadlineMs) {
+  while (run.fetchesUsed < run.maxFetches && Date.now() - started < deadlineMs) {
+    // Retained candidates are acquisition work already admitted by a bounded
+    // search. Drain them before spending another search, but never reopen a
+    // completed fetch budget or exceed the elapsed deadline.
+    while (remainingCandidateGroups.some((group) => group.items.length) && run.fetchesUsed < run.maxFetches && Date.now() - started < deadlineMs) {
+      const group = remainingCandidateGroups.find((candidate) => candidate.items.length);
+      if (!group) break;
+      const queuedTrack = run.tracks.find((candidate) => candidate.id === group.trackId);
+      const requirement = queuedTrack && run.requirements[queuedTrack.requirementIndex];
+      if (!queuedTrack || !requirement) { remainingCandidateGroups.splice(remainingCandidateGroups.indexOf(group), 1); checkpointCollector(); continue; }
+      const fetchLimit = researchTrackFetchAllowance(run, queuedTrack.id, run.maxFetches - run.fetchesUsed);
+      if (!fetchLimit) break;
+      const item = group.items.shift()!;
+      checkpointCollector();
+      if (inspectResearchFetch(run.id, item.url, request.forceRefresh).duplicate) {
+        warnings.add('DUPLICATE_FETCH_REUSED');
+        continue;
+      }
+      const page = await deps.fetch(item.url);
+      if (!page.ok) {
+        warnings.add(page.code);
+        recordResearchFetch(run.id, item.url, `ERROR:${page.code}:${run.fetchesUsed + 1}`, page.code, request.forceRefresh, JSON.stringify(page).length, { trackId: queuedTrack.id });
+        run = getResearchRun(run.id)!;
+        continue;
+      }
+      recordResearchFetch(run.id, page.url, page.evidenceId ?? page.citationId, page.contentHash, request.forceRefresh, JSON.stringify(page).length, { trackId: queuedTrack.id });
+      const passageQuery = `${question}\n${requirement.label}`;
+      const passages = selectEvidencePassages(page.evidenceId ?? page.citationId, passageQuery, page.text, { maxChars: 1200 });
+      const excerpt = passages.length ? passageText(passages) : relevantExcerpt(page.text, passageQuery, 1200);
+      sourceRecords.push({ evidenceId: page.evidenceId ?? page.citationId, url: page.url, title: page.title, text: `${page.text}\n${excerpt}` });
+      pages.push({ ...page, text: excerpt, passages, truncated: page.truncated || page.text.length > 1200 });
+      evidence.push({ evidenceId: page.evidenceId ?? page.citationId, url: page.url, text: excerpt });
+      const acquired = loadSnapshot(page.evidenceId ?? page.citationId);
+      const acquiredText = acquired?.kind === 'page' ? acquired.body : page.text;
+      for (const relation of extractDocumentRelations(acquiredText, page.url))
+        if (!documentEdges.some((edge) => edge.fromEvidenceId === (page.evidenceId ?? page.citationId) && edge.toUrl === relation.url)) documentEdges.push({ fromEvidenceId: page.evidenceId ?? page.citationId, toUrl: relation.url, relation: relation.relation });
+      run = getResearchRun(run.id)!;
+      checkpointCollector();
+    }
+    if (run.searchesUsed >= run.maxSearches) break;
     const track = nextResearchTrack(run);
     const unresolved = track ? run.requirements[track.requirementIndex] : undefined;
     if (!track || !unresolved) break;
-    if (run.searchesUsed >= run.maxSearches || run.fetchesUsed >= run.maxFetches) break;
     const attempt = attempts.get(track.id) ?? 0;
     const query = (track.kind !== 'evidence' ? pendingAnchorQueries.shift() : undefined) ?? (attempt === 0
       ? track.query
@@ -120,6 +163,7 @@ export async function deepResearch(
     const skipped = search.items.length - candidates.length;
     if (skipped > 0) warnings.add(`IRRELEVANT_RESULTS_SKIPPED:${skipped}`);
     for (const item of candidates) searchItems.set(item.url, item);
+    remainingCandidateGroups.push({ query, trackId: track.id, items: candidates });
     const allowSaturation = run.requirements
       .map((requirement, requirementIndex) => ({
         requirement,
@@ -144,19 +188,24 @@ export async function deepResearch(
     if (novelty.duplicate) warnings.add("DUPLICATE_QUERY_REUSED");
     if (novelty.newUrlCount === 0) warnings.add("NO_NEW_EVIDENCE");
     run = getResearchRun(run.id)!;
+    for (const row of assessRequirements(run.requirements.map((requirement) => requirement.label), evidence)) if (row.status === 'satisfied') markRequirement(run.id, row.label, 'satisfied', row.evidenceIds);
+    run = getResearchRun(run.id)!;
 
     const searchesIncludingCurrent = Math.max(1, run.maxSearches - run.searchesUsed + 1);
     const fetchesRemaining = run.maxFetches - run.fetchesUsed;
-    const desiredFetchLimit = Math.min(
+    const desiredFetchLimit = Math.max(1, Math.min(
       fetchesRemaining,
       Math.max(2, Math.floor(fetchesRemaining / searchesIncludingCurrent)),
-    );
+    ));
     const fetchLimit = researchTrackFetchAllowance(run, track.id, desiredFetchLimit);
     let fetchedThisSearch = 0;
     for (const item of candidates) {
       checkpointCollector();
       if (fetchedThisSearch >= fetchLimit) break;
       if (run.fetchesUsed >= run.maxFetches || Date.now() - started >= deadlineMs) break;
+      const group = remainingCandidateGroups.find((candidate) => candidate.query === query && candidate.trackId === track.id);
+      if (group) group.items = group.items.filter((candidate) => candidate.url !== item.url);
+      checkpointCollector();
       const existing = inspectResearchFetch(run.id, item.url, request.forceRefresh);
       if (existing.duplicate) {
         warnings.add("DUPLICATE_FETCH_REUSED");

@@ -180,12 +180,76 @@ function citedClaims(result,onError,keyPrefix='claims'){
   return answer;
 }
 // How an answer was checked. Strict = every sentence matched a word-for-word quote (approved gateway route).
-function answerCheck(result){const strict=Array.isArray(result?.withheld)||(result?.claims||[]).some(claim=>claim.support==='exact_quote_fact_and_name_checks');return {strict,note:strict?'Strict check: exact quotes, numbers and names checked. Each source button opens its quote. This is not independent fact-checking.':'Reference check: each number opens the cited passage on its page. Siftwing checked that each cited passage exists. It did not check each sentence against a word-for-word quote; that check runs only with the approved gateway model.'};}
-function leftOutClaims(result){
-  const withheld=document.createElement('div');
-  for(const claim of result.withheld||[]){const p=document.createElement('p'),sentence=document.createElement('span');displayM4Text(sentence,claim.text);const why=document.createElement('span');why.className='hint';why.textContent=String(claim.reason||'').replace(/[_-]+/g,' ').toLowerCase().replace(/^./,c=>c.toUpperCase());p.append(sentence,why);withheld.append(p);}
-  if(!result.withheld?.length)message(withheld,answerCheck(result).strict?'Nothing was left out.':'Not available. Sentences are listed here only after the word-for-word check, which this model did not get.');
-  return withheld;
+function answerCheck(result) {
+  const strict = !!result && result.policy === 'M4.1';
+  let assessed = false;
+  if (result) {
+    if (result.assessment && typeof result.assessment === 'object' && result.assessment.modelJudgement === true) {
+      assessed = true;
+    } else if (result.modelJudgement === true) {
+      assessed = true;
+    }
+  }
+  let note;
+  if (strict) {
+    note = 'M4.1 check: each sentence had to match a word-for-word quote, and its numbers and names had to pass the stated filters.';
+    note += assessed
+      ? ' A bounded model also assessed the retained passages; this is model judgement, not certified truth.'
+      : ' No contextual model assessment is recorded for this draft.';
+  } else {
+    note = 'This draft did not check each sentence against a word-for-word quote, a number or a name filter.';
+    if (assessed) {
+      note += ' A bounded model also assessed the retained passages; this is model judgement, not certified truth.';
+    }
+  }
+  return { strict, assessed, note };
+}
+function leftOutClaims(result) {
+  const div = document.createElement('div');
+
+  if (result.policy === 'M4.1') {
+    message(div, 'Quote, number and name filters ran.');
+    if (result.assessment?.modelJudgement === true || result.modelJudgement === true) {
+      message(div, 'A bounded model assessment ran.');
+    }
+  }
+
+  const withheld = Array.isArray(result.withheld) ? result.withheld : [];
+
+  if (withheld.length === 0) {
+    message(div, 'No withheld sentences were retained.');
+    return div;
+  }
+
+  for (const row of withheld) {
+    const rowDiv = document.createElement('div');
+
+    const textSpan = document.createElement('span');
+    const textValue = row.text != null ? row.text : row.claimText;
+    displayM4Text(textSpan, textValue);
+    rowDiv.appendChild(textSpan);
+
+    const hintSpan = document.createElement('span');
+    let hintParts = [];
+    if (row.judgementReason != null) {
+      hintParts.push(String(row.judgementReason));
+    }
+    if (Array.isArray(row.reasons)) {
+      for (const r of row.reasons) {
+        hintParts.push(String(r));
+      }
+    } else if (row.reason != null) {
+      hintParts.push(String(row.reason));
+    }
+    if (hintParts.length > 0) {
+      hintSpan.textContent = ' ' + hintParts.join('; ');
+      rowDiv.appendChild(hintSpan);
+    }
+
+    div.appendChild(rowDiv);
+  }
+
+  return div;
 }
 
 action('m4Synthesize',async()=>{

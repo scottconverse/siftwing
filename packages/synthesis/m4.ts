@@ -87,8 +87,8 @@ export function admitM4Claims(claims:any[],selected:any[],question='') {
   reason??=words+count>150?'ANSWER_WORD_BUDGET':null;
   if(reason){withheld.push({...claim,status:'WITHHELD',reason,...(missingFacts.length?{missingFacts}:{}),...(missingNames.length?{missingNames}:{})});continue;}
   const evidenceIds=[passage.evidenceId];validateClaims({claims:[{text:claim.text,evidenceIds}]},new Set(selected.map(p=>p.evidenceId)));
-  const start=passage.start+passage.text.indexOf(claim.quote);
-  const citation={...passage,start,end:start+claim.quote.length,text:claim.quote,quote:claim.quote,passageStart:passage.start,passageEnd:passage.end};
+  const start=passage.start+passage.text.indexOf(claim.quote),end=start+claim.quote.length;
+  const citation={...passage,start,end,text:claim.quote,quote:claim.quote,passageStart:passage.start,passageEnd:passage.end};
   cited.push({...claim,status:'ADMITTED',evidenceIds,citations:[citation],support:'exact_quote_fact_and_name_checks',semanticSupportVerified:false});words+=count;
  }
  return {cited,withheld,wordCount:words};

@@ -4,6 +4,22 @@ import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 export const digest=(value:any)=>createHash('sha256').update(value).digest('hex');
 const fail=()=>{throw Object.assign(Error('Reviewed source, passage, page or attestation no longer matches retained evidence'),{code:'ASSESSMENT_SOURCE_MISMATCH'});};
+// Bind a short M4 citation to its canonical retained passage without changing
+// either stored record. Non-M4 citations retain their strict whole-passage match.
+export function supportCitationBinding(citation:any, canonical:any) {
+ if(!citation || !canonical) return false;
+ const same = (key:string) => Object.hasOwn(citation,key) && Object.hasOwn(canonical,key) && JSON.stringify(citation[key]) === JSON.stringify(canonical[key]);
+ const nonM4 = !('quote' in citation) && !('passageStart' in citation) && !('passageEnd' in citation);
+ if(nonM4) return JSON.stringify(citation) === JSON.stringify(canonical);
+ if(typeof citation.quote !== 'string' || !citation.quote.length) return false;
+ if(typeof citation.passageId !== 'string' || citation.passageId !== canonical.passageId) return false;
+ if(!Number.isSafeInteger(citation.passageStart) || !Number.isSafeInteger(citation.passageEnd)) return false;
+ if(citation.passageStart !== canonical.start || citation.passageEnd !== canonical.end) return false;
+ if(!Number.isSafeInteger(citation.start) || !Number.isSafeInteger(citation.end)) return false;
+ if(citation.start < canonical.start || citation.end <= citation.start || citation.end > canonical.end) return false;
+ if(citation.text !== citation.quote || canonical.text.slice(citation.start-canonical.start,citation.end-canonical.start) !== citation.quote) return false;
+ return Object.keys(canonical).every((key:string)=>key === 'text' || key === 'start' || key === 'end' || same(key)) && Object.keys(citation).every((key:string)=>key === 'text' || key === 'start' || key === 'end' || key === 'quote' || key === 'passageStart' || key === 'passageEnd' || same(key));
+}
 export function retainedSupportPassage(p:any,{evidenceStore,documentJobs,documents,enhancementJobs}:any){
  if(!p||typeof p.passageId!=='string'||typeof p.evidenceId!=='string'||typeof p.text!=='string'||!p.text.length||p.text.length>12000||!Number.isSafeInteger(p.start)||!Number.isSafeInteger(p.end)||p.start<0||p.end-p.start!==p.text.length)fail();
  const source=evidenceStore.get(p.evidenceId),bytes=evidenceStore.readBytes(p.evidenceId);
@@ -20,7 +36,7 @@ export function retainedSupportPassage(p:any,{evidenceStore,documentJobs,documen
   let reconstructed='',parent;for(const entry of canonical.ledger.pages){if(entry.outcome==='skipped')continue;for(const [channel,field] of [['embedded','embeddedText'],['ocr','ocrText']]){const text=entry[field];if(!text.trim())continue;reconstructed+=`\n\n[Page ${entry.page} — ${channel}]\n`;const start=reconstructed.length;reconstructed+=text;if(entry.page===p.page&&channel===p.channel)parent={start,end:reconstructed.length,text,entry};}}
   if(reconstructed!==canonical.text||!parent||p.start<parent.start||p.end>parent.end)fail();
   if(p.channel==='ocr'){review=documents.getOcrReviews(p.documentId,{page:p.page,start:parent.start,end:parent.end}).find((r:any)=>r.id===p.ocrReview?.id&&r.start===p.start&&r.end===p.end);if(!review)fail();}
-  else if(p.channel!=='embedded'||p.start!==parent.start||p.end!==parent.end||parent.entry.outcome!=='extracted')fail();
+  else if(p.channel!=='embedded'||parent.entry.outcome!=='extracted'||parent.text.slice(p.start-parent.start,p.end-parent.start)!==p.text)fail();
   const image=documentJobs.pageImage(job.id,p.page);pageImageHash=image.pageImageHash;if(image.originalBytesHash!==source.bytesHash||p.pageImage?.sha256&&p.pageImage.sha256!==pageImageHash)fail();canonicalTextHash=p.documentTextHash;offsetScope=p.offsetScope;
  }else if(p.end>source.text.length||source.text.slice(p.start,p.end)!==p.text)fail();
  const binding={passageId:p.passageId,evidenceId:source.id,start:p.start,end:p.end,offsetScope,passageHash:digest(p.text),sourceTextHash:source.textHash,originalBytesHash:source.bytesHash,page:p.documentRunId?p.page:null,pageImageHash,canonicalTextHash,documentRunId:p.documentRunId??null,enhancementRunId:p.enhancementRunId??null,variantId:p.variantId??null,nativeResponseHash:p.nativeResponseHash??null,routeHash:p.routeHash??null,reviewId:review?.id??null,reviewHash:review?digest(JSON.stringify(review)):null};

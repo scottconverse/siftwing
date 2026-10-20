@@ -85,7 +85,7 @@ export async function createHttpService({ platform, token, discovery, research, 
   platform.supportAdmission = supportAdmission ?? previousSupportAdmission ?? (await import('../packages/synthesis/support-admission.ts')).createSupportAdmission({ synthesisJobs: platform.synthesisJobs, supportJobs: platform.supportJobs, evidenceStore: platform.evidenceStore, documentJobs: platform.documentJobs, documents: platform.documents, enhancementJobs: platform.enhancementJobs });
   const previousQuestionJobs = platform.questionJobs;
   const ownsQuestionJobs = !questionJobs && !previousQuestionJobs;
-  platform.questionJobs = questionJobs ?? previousQuestionJobs ?? createQuestionJobs({ platform, localSearch: platform.localSearch, research: platform.research, documentJobs: platform.documentJobs, synthesisJobs: platform.synthesisJobs, evidenceStore: platform.evidenceStore, broker: platform.broker });
+  platform.questionJobs = questionJobs ?? previousQuestionJobs ?? createQuestionJobs({ platform, localSearch: platform.localSearch, research: platform.research, documentJobs: platform.documentJobs, synthesisJobs: platform.synthesisJobs, evidenceStore: platform.evidenceStore, broker: platform.broker, supportJobs: platform.supportJobs, supportAdmission: platform.supportAdmission });
   const previousDoctor = platform.hardwareDoctor;
   platform.hardwareDoctor = async overrides => resolveHardwareProfile(await hardwareProbe(), { ...policyOverrides, ...overrides });
   const previousHook = platform.onRunComplete;
