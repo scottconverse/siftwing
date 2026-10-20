@@ -50,4 +50,6 @@ The CPU document worker adapts Docling2.137.0's MIT-licensed OCR conversion loop
 
 ## Bundled XERJ local search
 
+The CPU document worker also bundles the unmodified Microsoft C++ 14.44.35211 x64 `msvcp140.dll`, `msvcp140_1.dll`, `msvcp140_atomic_wait.dll`, `vcruntime140_threads.dll` and `vcruntime140.dll`, needed by ONNX Runtime, Torch and XERJ on clean Windows. They are loaded from the application's own directory without a system installation. Their original Microsoft license and exact official-download/file hashes are retained in `packages/documents/vendor/vc-runtime/LICENSE.rtf` and `release.json`.
+
 XERJ v1.0.0-rc.96 is redistributed as an unmodified Windows x64 executable under Apache-2.0. Source: https://github.com/xerj-org/xerj/tree/v1.0.0-rc.96. License: `packages/search/vendor/LICENSE-XERJ`. The executable and official archive hashes are pinned in `packages/search/xerj-release.json`. The application packager verifies the binary before including it.

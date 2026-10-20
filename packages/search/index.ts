@@ -42,9 +42,9 @@ export function createLocalSearch({platform,evidenceStore,documentJobs,documents
   for(const coverage of retained.documentCoverage)if(coverage.status!=='COMPLETE')gaps.push({evidenceId:coverage.evidenceId,code:'DOCUMENT_PARTIAL',message:'Only processed, eligible pages can be searched.'});
   for(const p of retained.passages){const source=evidenceStore.get(p.evidenceId),d=p.documentProvenance;
    const locator={documentRunId:d.documentRunId,documentId:d.documentId,page:d.page,channel:d.channel,documentTextHash:d.documentTextHash};
-   sources.push({...source,text:p.text,textHash:d.documentTextHash,offset:p.start,documentLocator:locator,key:hash(JSON.stringify([source.id,locator,p.start,p.end,d.ocrReview?.id??null]))});
+   sources.push({...source,text:p.text,textHash:d.documentTextHash,offset:p.start,documentLocator:locator,key:hash(JSON.stringify([source.id,locator,p.start,p.end,d.ocrReview?.id??null,d.machineOcrAdmission?.policy??null]))});
   }
-  for(const source of all)if(!sources.some(s=>s.id===source.id))gaps.push({evidenceId:source.id,code:'NO_ELIGIBLE_PASSAGES',message:'No eligible retained text. Scanned text requires an exact visual OCR review before it can support an answer.'});
+  for(const source of all)if(!sources.some(s=>s.id===source.id))gaps.push({evidenceId:source.id,code:'NO_ELIGIBLE_PASSAGES',message:'No eligible retained text. Scanned text must pass automatic confidence and reading-order checks, or have an accepted exact review.'});
   // Serial writes; queries retain their own cancellation and collection filter.
   const pending=queue.then(()=>sync(sources,signal));queue=pending.catch(()=>{});await pending;signal.throwIfAborted();
   const result=sources.length?await request('/'+index+'/_search',{size:12,query:{bool:{must:[{multi_match:{query:question,fields:['body','title']}}],filter:[{terms:{recordKey:sources.map((s:any)=>s.key)}}]}}},'POST',signal):{hits:{hits:[]}};

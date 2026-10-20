@@ -2,6 +2,11 @@
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 const failure=(code:string,message:string)=>Object.assign(Error(message),{code});
+export function nativeOcrAdmission(entry:any,p:any,noReview:boolean){
+ const cells=entry.ocrCells;
+ const eligible=noReview&&entry.outcome==='extracted'&&['scanned','mixed'].includes(entry.kind)&&!entry.embeddedText.trim()&&Array.isArray(entry.warnings)&&entry.warnings.length===0&&entry.ocrReadingOrder?.qualified===true&&Array.isArray(cells)&&cells.length>0&&cells.length<=128&&p.text.length<=12000&&cells.every((cell:any)=>typeof cell.text==='string'&&cell.text.trim()&&Number.isFinite(cell.confidence)&&cell.confidence>=.9&&cell.confidence<=1&&(!cell.warnings||Array.isArray(cell.warnings)&&cell.warnings.length===0))&&cells.map((cell:any)=>cell.text).join('\n')===p.text&&entry.image?.file===`page-${p.page}.png`&&/^[0-9a-f]{64}$/.test(entry.image?.sha256??'');
+ return eligible?{policy:'NATIVE_OCR_CONFIDENCE_AND_ORDER_V1',minimumConfidence:.9,reviewStatus:'NOT_HUMAN_REVIEWED'}:null;
+}
 export async function retainedDocumentPassages({documentRunIds,allowed,documentJobs,documents,evidenceStore,signal}:any){
  const args={documentRunIds},passages:any[]=[],omissions:any[]=[],documentCoverage:any[]=[];let totalPages=0;
  const documentMismatch=()=>{throw failure('DOCUMENT_LINK_MISMATCH','Retained document job, evidence, page or channel provenance does not match');};
@@ -38,11 +43,22 @@ export async function retainedDocumentPassages({documentRunIds,allowed,documentJ
         const text=canonical.text.slice(r.start,r.end);if(createHash('sha256').update(text).digest('hex')!==r.reviewedTextHash)documentMismatch();
         if(r.start>cursor)omit(cursor,r.start,'OCR_UNREVIEWED_RANGE');variants.push({...p,start:r.start,end:r.end,text,ocrReview:r});cursor=r.end;
        }
+       // Automatic admission is a separate proof, never a synthetic review.
+       // Starting with no variants above is essential: failing this proof must
+       // not leave the default, unverified passage eligible.
+       let noReview=false;
+       if(!reviews.length&&documents.getOcrReview){
+        try{noReview=(await documents.getOcrReview(job.documentId,{page:p.page,start:p.start,end:p.end}))===null;}
+        catch{throw failure('DOCUMENT_REVIEW_STORE_UNAVAILABLE','OCR review decisions could not be validated');}
+        signal.throwIfAborted();
+       }
+       const machine=nativeOcrAdmission(entry,p,noReview);
+       if(machine){variants.push({...p,ocrReview:null,machineOcrAdmission:machine});cursor=p.end;}
        if(cursor<p.end)omit(cursor,p.end,reviews.length?'OCR_UNREVIEWED_RANGE':'OCR_FACTS_UNVERIFIED');
       }else if(p.eligibleForSupportedFacts!==true){omit(p.start,p.end,'DOCUMENT_FACTS_UNVERIFIED');continue;}
       for(const span of variants){
        if(entry.outcome!=='extracted'&&!span.ocrReview)continue;
-       passages.push({...span,evidenceId:source.id,documentProvenance:{documentRunId,documentId:job.documentId,page:p.page,channel:p.method,documentTextHash,offsetScope:'retained-document-text',ledgerLocator:{documentRunId,documentId:job.documentId,page:p.page,channel:p.method},verificationScope:'retained-ledger-text-offsets',coordinateAccuracy:p.coordinateAccuracy,artifactImmutabilityVerified:false,...(span.ocrReview?{ocrReview:span.ocrReview,parentOcrPassage:{start:p.start,end:p.end}}:{}),pageImage:entry.image?{file:entry.image.file,sha256:entry.image.sha256,width:entry.image.width,height:entry.image.height,dpi:entry.image.dpi}:null}});
+       passages.push({...span,evidenceId:source.id,documentProvenance:{documentRunId,documentId:job.documentId,page:p.page,channel:p.method,documentTextHash,offsetScope:'retained-document-text',ledgerLocator:{documentRunId,documentId:job.documentId,page:p.page,channel:p.method},verificationScope:'retained-ledger-text-offsets',coordinateAccuracy:p.coordinateAccuracy,artifactImmutabilityVerified:false,...(span.ocrReview?{ocrReview:span.ocrReview,parentOcrPassage:{start:p.start,end:p.end}}:{}),...(span.machineOcrAdmission?{machineOcrAdmission:span.machineOcrAdmission}:{}),pageImage:entry.image?{file:entry.image.file,sha256:entry.image.sha256,width:entry.image.width,height:entry.image.height,dpi:entry.image.dpi}:null}});
       }
     }
     for(const page of ledger.pages)if(page.outcome!=='skipped')for(const [channel,field] of [['embedded','embeddedText'],['ocr','ocrText']])if(page[field].trim()&&!seen.has(page.page+':'+channel))documentMismatch();

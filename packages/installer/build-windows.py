@@ -56,6 +56,12 @@ def build(repo,out,python_embed=None,roles=None,browser_dir=None):
         result['browser']=archive(out/'siftwing-browser-local-candidate.zip',entries,{'role':'browser','qualification':'explicit existing local distribution; official upstream archive equivalence and redistribution review pending','aboutSha256':digest(browser_dir/'ABOUT')})
         result['browser']['executable']={'path':'browser/chrome-win64/chrome.exe','bytes':(browser_dir/'chrome.exe').stat().st_size,'sha256':digest(browser_dir/'chrome.exe')}
     if 'application' in roles:
+        native_root=repo/'packages/documents/vendor/vc-runtime'
+        native_pin=json.loads((native_root/'release.json').read_text(encoding='utf-8-sig'))
+        for pin in native_pin['files']:
+            source=native_root/pin['path']
+            if source.name!=pin['path'] or source.stat().st_size!=pin['bytes'] or digest(source)!=pin['sha256']:
+                raise RuntimeError('Bundled C++ runtime differs from pinned Microsoft distribution')
         search_pin=json.loads((repo/'packages/search/xerj-release.json').read_text(encoding='utf-8-sig'))
         if digest(repo/'packages/search'/search_pin['executable']) != search_pin['sha256']:
             raise RuntimeError('Bundled XERJ executable differs from pinned release')
@@ -80,6 +86,8 @@ def build(repo,out,python_embed=None,roles=None,browser_dir=None):
         for name in ['package.json','package-lock.json','LICENSE','THIRD_PARTY_NOTICES.md','README.md','scripts/quality-retained.mjs']:
             if not (repo/name).is_file(): raise RuntimeError('Missing required product/license file: '+name)
             entries.append((repo/name,name))
+        # Windows loads XERJ's C++ dependency beside its executable on a clean host.
+        entries.append((native_root/'vcruntime140.dll','packages/search/vendor/vcruntime140.dll'))
         entries.append((inventory,'NODE-DEPENDENCIES.json'))
         result['application']=archive(out/'siftwing-application-win-x64.zip',entries,{'role':'application','qualification':'working-tree snapshot, no runtime execution','packageLockSha256':digest(repo/'package-lock.json')})
     if 'documents' in roles:

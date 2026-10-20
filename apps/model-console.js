@@ -21,13 +21,24 @@ function clearModelRoute() { modelSelectionRevision++; modelFrozenRoute = null; 
 // The last frozen route is the saved answer model. Only its id is kept in this
 // browser; the route itself is re-read from the service after each connect.
 const answerModelKey = 'siftwing.answerRouteId';
-function saveAnswerModel(route) { try { localStorage.setItem(answerModelKey, route.id); } catch {} if (typeof showAnswerModel === 'function') showAnswerModel(route); }
-function answerModelName(route = modelFrozenRoute) { return route ? `${route.label || route.modelId || 'the chosen model'}${route.label && route.modelId && route.label !== route.modelId ? ` (${route.modelId})` : ''}` : 'the chosen model'; }
+// Only this route is end-to-end answer-qualified in this build (same predicate
+// as packages/synthesis/m4.ts). Everything else is labelled, retained and callable.
+const qualifiedAnswerFamily = 'openai-compatible';
+const qualifiedAnswerEndpoint = 'http://127.0.0.1:8317';
+const qualifiedAnswerModelId = 'codex-oauth-gpt-6.1-sol';
+function qualifiedAnswerRoute(route) { return !!route && route.family === qualifiedAnswerFamily && route.endpoint === qualifiedAnswerEndpoint && route.modelId === qualifiedAnswerModelId; }
+function answerRouteQualificationText(route) { return qualifiedAnswerRoute(route) ? 'Qualified end-to-end answer route.' : 'UNQUALIFIED for end-to-end answers in this build (experimental; not the qualified answer route).'; }
+function saveAnswerModel(route) {
+  try { localStorage.setItem(answerModelKey, route.id); } catch {}
+  if (typeof showAnswerModel === 'function') showAnswerModel(route);
+  if (!qualifiedAnswerRoute(route)) modelState(`Saved selection is UNQUALIFIED for end-to-end answers (experimental): ${answerModelName(route)}. Only family ${qualifiedAnswerFamily}, endpoint ${qualifiedAnswerEndpoint}, model ${qualifiedAnswerModelId} is qualified.`, true);
+}
+function answerModelName(route = modelFrozenRoute) { if (!route) return 'the chosen model'; const name = `${route.label || route.modelId || 'the chosen model'}${route.label && route.modelId && route.label !== route.modelId ? ` (${route.modelId})` : ''}`; return qualifiedAnswerRoute(route) ? name : `${name} — UNQUALIFIED for answers (experimental)`; }
 async function restoreAnswerModel() {
   if (modelFrozenRoute) return modelFrozenRoute;
   let routeId = null; try { routeId = localStorage.getItem(answerModelKey); } catch {}
   if (!routeId) return null;
-  try { const route = await call('model_route_get', { routeId }); if (route?.id === routeId && !modelFrozenRoute) { modelFrozenRoute = route; modelDisabled('modelGenerate', false); } }
+  try { const route = await call('model_route_get', { routeId }); if (route?.id === routeId && !modelFrozenRoute) { modelFrozenRoute = route; modelDisabled('modelGenerate', false); if (typeof showAnswerModel === 'function') showAnswerModel(route); const qualified = qualifiedAnswerRoute(route); modelState(qualified ? `${answerModelName(route)} · qualified end-to-end answer route.` : `${answerModelName(route)} · ${answerRouteQualificationText(route)} This selection is retained, not changed. Only family ${qualifiedAnswerFamily}, endpoint ${qualifiedAnswerEndpoint}, model ${qualifiedAnswerModelId} is qualified.`, !qualified); } }
   catch { try { localStorage.removeItem(answerModelKey); } catch {} }
   return modelFrozenRoute;
 }
@@ -172,10 +183,11 @@ modelAction('modelFreeze', async () => {
   if (revision !== modelSelectionRevision) { modelState('Retained route created, but selection changed. Freeze the current selection again before generating.'); return; }
   if (!route.id || route.modelId !== model.id || (isHosted || isCli ? route.kind !== (isCli ? 'subscription-cli' : gatewayModelCatalog() ? 'gateway' : 'hosted') || route.instanceId !== null || route.contextLength !== null || route.residencyGuarantee !== 'not-applicable' : route.kind === 'hosted' || route.kind === 'gateway' || route.kind === 'subscription-cli' || route.instanceId !== instance.id || route.contextLength !== instance.contextLength)) throw new Error('Native route changed during freeze. Refresh inventory and freeze again.');
   modelFrozenRoute = route; saveAnswerModel(route);
-  if (gatewayModelCatalog()) { modelDisabled('modelGenerate', false); modelState(`Frozen gateway alias ${route.modelId} · route ${route.id}. Upstream locality, billing, context and reasoning are unknown. Requested and reported model IDs remain distinct in receipts.`); return; }
-  modelDisabled('modelGenerate', false); modelState(isCli ? `Frozen route ${route.id} · manual exact model ${route.modelId}. CLI generation/auth remain unverified until invocation; native tools must be empty. Requested token limit is not enforced by the CLI. Billing, actual context and effort are unknown.` : isHosted ? `Frozen route ${route.id} · ${route.modelId} · remote hosted API. API billing may apply. Native catalog is rechecked on invocation; residency is not applicable and actual inference context is unknown.` : `Frozen route ${route.id} · ${route.modelId} · ${route.instanceId} · context ${route.contextLength}. Fresh provider preflight occurs on invocation; atomic residency is unavailable.`);
+  const qualified = qualifiedAnswerRoute(route);
+  const routeDetail = isCli ? `manual exact model ${route.modelId}. CLI generation/auth remain unverified until invocation; native tools must be empty. Requested token limit is not enforced by the CLI. Billing, actual context and effort are unknown.` : gatewayModelCatalog() ? 'Frozen gateway alias. Upstream locality, billing, context and reasoning are unknown. Requested and reported model IDs remain distinct in receipts.' : isHosted ? `${route.modelId} · remote hosted API. API billing may apply. Native catalog is rechecked on invocation; residency is not applicable and actual inference context is unknown.` : `${route.modelId} · ${route.instanceId} · context ${route.contextLength}. Fresh provider preflight occurs on invocation; atomic residency is unavailable.`;
+  modelDisabled('modelGenerate', false); modelState(qualified ? `Frozen route ${route.id} · ${routeDetail} Qualified end-to-end answer route.` : `UNQUALIFIED for end-to-end answers in this build (experimental, not removed): frozen route ${route.id} · ${routeDetail} Only family ${qualifiedAnswerFamily}, endpoint ${qualifiedAnswerEndpoint}, model ${qualifiedAnswerModelId} is qualified.`, !qualified);
 });
-modelAction('modelRouteRead', async () => { clearModelRoute(); const routeId = $('modelRouteId').value.trim(); if (!routeId) throw new Error('Enter a retained route ID'); $('modelRouteReceipt').textContent = JSON.stringify(await call('model_route_get', { routeId }), null, 2); modelState('Retained route inspected. Freeze a current selection before generating from this panel.'); });
+modelAction('modelRouteRead', async () => { clearModelRoute(); const routeId = $('modelRouteId').value.trim(); if (!routeId) throw new Error('Enter a retained route ID'); const inspected = await call('model_route_get', { routeId }); $('modelRouteReceipt').textContent = JSON.stringify(inspected, null, 2); modelState(qualifiedAnswerRoute(inspected) ? 'Retained route inspected; qualified end-to-end answer route. Freeze a current selection before generating from this panel.' : `Retained route inspected; ${answerRouteQualificationText(inspected)} Freeze a current selection before generating from this panel.`, !qualifiedAnswerRoute(inspected)); });
 modelAction('modelGenerate', async () => {
   if (!modelFrozenRoute) throw new Error('Freeze a current model route first');
   const maxTokens = Number($('modelMaxTokens').value);

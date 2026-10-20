@@ -13,6 +13,14 @@ from pathlib import Path
 from datetime import datetime, timezone
 import importlib.util
 
+# ONNX Runtime's Windows wheels require these C++ libraries. Keep their
+# directory handle alive for this worker only; do not depend on host installs
+# or modify global PATH. Files and Microsoft provenance are pinned by packaging.
+_native_runtime_directory = Path(__file__).parent / 'vendor' / 'vc-runtime'
+_native_runtime_handle = (os.add_dll_directory(str(_native_runtime_directory))
+                          if sys.platform == 'win32' and _native_runtime_directory.is_dir()
+                          else None)
+
 # Embedded Python's isolated ._pth excludes the script directory. Load only
 # this bundled sibling explicitly, without broadening global module search.
 _ocr_order_spec = importlib.util.spec_from_file_location('siftwing_ocr_order', Path(__file__).with_name('ocr_order.py'))

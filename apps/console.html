@@ -114,7 +114,7 @@ article{border-top:1px solid var(--rule);padding:12px 0}article h3{margin:0 0 4p
 <h1 id="h-ask">Ask</h1>
 <div class="panel">
 <label>Use sources from<select id="askSourceMode"><option value="web">Find sources online</option><option value="collection">My saved collection — local search</option></select></label>
-<div id="askLocalOptions" hidden><label>Saved collection<select id="askCollection"></select></label><button id="askCollectionsRefresh" type="button">Refresh collections</button><p class="hint">Searches saved source text on this computer. No new web sources are fetched. PDF pages use the existing reader; scanned passages require an exact visual review before they can support an answer. The connected answer model receives only selected passages.</p></div>
+<div id="askLocalOptions" hidden><label>Saved collection<select id="askCollection"></select></label><button id="askCollectionsRefresh" type="button">Refresh collections</button><p class="hint">Searches saved source text on this computer. No new web sources are fetched. PDF pages use the existing reader; high-confidence scanned text may support answers automatically, labelled machine-read, not human-reviewed. Human review is optional; uncertain or conflicting text remains withheld. The connected answer model receives only selected passages.</p></div>
 <label class="big">What do you want to find out?<textarea id="askQuestion" maxlength="10000" placeholder="For example: How many building permits did Longmont issue in 2025?"></textarea></label>
 <div class="grid">
 <label>Start from these links<span class="hint">Optional. One web address per line.</span><textarea id="askSeeds" rows="3"></textarea></label>
@@ -126,7 +126,7 @@ article{border-top:1px solid var(--rule);padding:12px 0}article h3{margin:0 0 4p
 <label class="seg"><input type="radio" name="effort" value="thorough"> Thorough</label>
 <span class="hint" id="effortNote" style="width:100%"></span>
 </fieldset>
-<label class="check"><input id="askOcr" type="checkbox"> Read scanned pages too <span class="hint">(slower; text on scanned pages is held back from answers until you check it)</span></label>
+<label class="check"><input id="askOcr" type="checkbox"> Read scanned pages too <span class="hint">(slower; uncertain scanned text is withheld; human review is optional)</span></label>
 <label class="check"><input id="onlySources" type="checkbox"> Only collect sources. Do not write an answer.</label>
 <p class="modelline">Answer model: <strong id="answerModelName">None chosen yet</strong> · <a href="#settings/model">Change</a> <span class="hint">Your provider may charge for this.</span></p>
 <details class="adv"><summary>Advanced limits</summary>
