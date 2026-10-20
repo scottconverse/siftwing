@@ -30,6 +30,31 @@ test('related sources exclude their seed, retain acquired leads and distinguish 
  }finally{discovery.close();evidenceStore.close();rmSync(dataDir,{recursive:true,force:true});}
 });
 
+test('related source crawl follows retained same-origin links without search or semantic-ranking claims',async()=>{
+ const dataDir=mkdtempSync(join(resolve('work/m4-data'),'siftwing-crawl-related-')),evidenceStore=createEvidenceStore(dataDir),requested=[];
+ const discovery=createDiscovery({dataDir,evidenceStore,minIntervalMs:0,testResolveHost:async()=>['8.8.8.8'],testTransport:async url=>{
+  requested.push(url.href);if(url.pathname==='/robots.txt')return new Response('User-agent: *\nAllow: /');
+  if(url.pathname==='/blocked')return new Response('Forbidden',{status:403});
+  const links=url.pathname==='/seed'?'<a href="/paper#first">Paper</a><a href="/paper#duplicate">Duplicate</a><a href="/blocked">Blocked</a><a href="/last">Last</a><a href="/seed">Self</a><a href="https://elsewhere.example/out">Elsewhere</a><a href="http://127.0.0.1/private">Private</a><a href="javascript:alert(1)">Script</a>':'';
+  return new Response('<html><title>Official research</title><body><main>'+('Retained original research record. '.repeat(35))+links+'</main></body></html>',{headers:{'content-type':'text/html'}});
+ }});
+ try{
+  const seed=await discovery.fetch({url:'https://research.example/seed'}),deps={evidenceStore,discovery:{fetch:discovery.fetch,search:()=>{throw Error('Crawl must not search');}}};
+  requested.length=0;
+  const result=await relatedSources({mode:'crawl-rank',evidenceId:seed.evidenceId,maxFetches:2,maxResults:3},deps);
+  assert.equal(result.rows.length,3);assert.equal(result.budget.searches,0);assert.equal(result.budget.seedFetches,0);assert.equal(result.budget.fetches,2);
+  assert.deepEqual(result.rows.map(row=>row.url),['https://research.example/paper','https://research.example/blocked','https://research.example/last']);
+  assert.equal(result.rows[0].status,'retained');assert.ok(evidenceStore.readBytes(result.rows[0].evidenceId).length);
+  assert.ok(result.rows.slice(1).every(row=>row.status==='candidate-only'&&!row.evidenceId));assert.ok(!requested.some(url=>url.includes('127.0.0.1')||url.includes('elsewhere.example')||url.endsWith('/last')));
+  assert.equal(result.embeddingAvailable,false);assert.equal(result.status,'PARTIAL');assert.ok(result.rows.every(row=>!row.semanticSimilarityVerified&&row.matchMethod==='source-link-order-no-embedding'));
+  assert.ok(result.omissions.some(row=>row.code==='EMBEDDING_UNAVAILABLE'));assert.ok(result.omissions.some(row=>row.code==='UNRETAINED_CANDIDATES'&&row.count===2));
+  requested.length=0;await assert.rejects(relatedSources({mode:'crawl-rank',evidenceId:seed.evidenceId,includeWeb:false},deps),{code:'INVALID_CRAWL_INPUT'});assert.equal(requested.length,0);
+  await assert.rejects(relatedSources({mode:'crawl-rank',concept:'research'},deps),{code:'INVALID_CRAWL_INPUT'});
+  const controller=new AbortController();controller.abort(Error('caller cancelled'));
+  await assert.rejects(relatedSources({mode:'crawl-rank',evidenceId:seed.evidenceId},{...deps,signal:controller.signal}),/caller cancelled/);assert.equal(requested.length,0);
+ }finally{discovery.close();evidenceStore.close();rmSync(dataDir,{recursive:true,force:true});}
+});
+
 test('website collection walks bounded same-origin links and retains before/after diffs without replacing a blocked baseline',async()=>{
  const dataDir=mkdtempSync(join(tmpdir(),'siftwing-website-')),evidenceStore=createEvidenceStore(dataDir),requested=[];let revision=1,blocked=false;
  const discovery=createDiscovery({dataDir,evidenceStore,minIntervalMs:0,testResolveHost:async()=>['8.8.8.8'],testTransport:async url=>{
