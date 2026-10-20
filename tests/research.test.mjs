@@ -89,6 +89,15 @@ test('policy collection cannot finish on secondary evidence that answer admissio
  const text='Driver license renewal documents are required for a driver license renewal application.';
  assert.equal(assessRequirements([label],[{evidenceId:'secondary',url:'https://guide.example/renew',text}])[0].status,'unresolved');
  assert.equal(assessRequirements([label],[{evidenceId:'official',url:'https://agency.example.gov/renew',text}])[0].status,'satisfied');
+ assert.equal(assessRequirements(['required documents'],[{evidenceId:'secondary',url:'https://guide.example/renew',text}],label)[0].status,'unresolved');
+});
+
+test('explicit question clauses each receive a research track and reserved acquisition',()=>{
+ const question='What documents does Oregon require to renew a driver license online, and which applicants must visit an office?';
+ const requirements=deriveRequirements(question);assert.equal(requirements.length,2);assert.match(requirements[1],/^which applicants/);
+ const plan=buildResearchPlan(question,requirements,{maxSearches:4,maxFetches:8});assert.equal(plan.tracks.length,2);assert.ok(plan.tracks.every(t=>t.fetchReservation===1&&t.searchReservation===1));
+ for(const track of plan.tracks)for(const word of ['oregon','driver','license','online'])assert.ok(track.query.includes(word),`question context lost ${word}: ${track.query}`);
+ assert.deepEqual(deriveRequirements('What is the date and time of the hearing?'),['What is the date and time of the hearing?']);
 });
 
 test('policy collection reserves acquisition for official evidence instead of draining secondary guides',async()=>{
