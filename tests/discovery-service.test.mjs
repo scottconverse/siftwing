@@ -4,6 +4,7 @@ import { mkdtemp,rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createDiscovery } from '../packages/discovery/service.ts';
+import { fetchBytes } from '../packages/discovery/vendor/wagalo/http.ts';
 import { createEvidenceStore } from '../packages/evidence/index.ts';
 
 const ddg='<a class="result-link" href="https://source.example/a">Budget source</a><td class="result-snippet">2026-10-01 - Budget passage</td><a class="result-link" href="https://source.example/b">Other source</a><td class="result-snippet">Other</td>';
@@ -115,4 +116,17 @@ test('default search cancellation aborts real engine requests and does not save 
  const dir=await mkdtemp(join(tmpdir(),'siftwing-search-cancel-')),evidence=createEvidenceStore(dir);let active=0,aborted=0;
  const d=createDiscovery({dataDir:dir,evidenceStore:evidence,minIntervalMs:0,testResolveHost:async()=>['8.8.8.8'],testTransport:async(_url,opts)=>new Promise((resolve,reject)=>{active++;const stop=()=>{active--;aborted++;reject(opts.signal.reason);};if(opts.signal.aborted)stop();else opts.signal.addEventListener('abort',stop,{once:true});})});
  try{const controller=new AbortController(),pending=d.search({query:'search cancellation contract'},{signal:controller.signal});const rejection=assert.rejects(pending);for(let n=0;n<100&&!active;n++)await new Promise(r=>setTimeout(r,5));assert.ok(active>0);controller.abort(new Error('cancelled by caller'));await rejection;assert.equal(active,0);assert.ok(aborted>0);}finally{d.close();evidence.close();await rm(dir,{recursive:true,force:true});}
+});
+
+test('per-hop timeout starts after beforeRequest and inherited cancellation skips transport',async()=>{
+ let transported=0;
+ const transport=async()=>{transported+=1;return new Response('ok');};
+ const fast=await fetchBytes('https://source.example/fast',{timeoutMs:50,resolver:async()=>['8.8.8.8'],transport,beforeRequest:async()=>{await new Promise(r=>setTimeout(r,100));}});
+ assert.ok(fast.bytes.length>0);
+ assert.equal(transported,1);
+ const controller=new AbortController();
+ const started=fetchBytes('https://source.example/wait',{timeoutMs:7000,resolver:async()=>['8.8.8.8'],transport,signal:controller.signal,beforeRequest:async(_url,hopSignal)=>{await new Promise((_,reject)=>{if(hopSignal.aborted)return reject(hopSignal.reason);hopSignal.addEventListener('abort',()=>reject(hopSignal.reason),{once:true});});}});
+ setTimeout(()=>controller.abort(new Error('cancelled during wait')),20);
+ await assert.rejects(started,/cancelled during wait/);
+ assert.equal(transported,1);
 });

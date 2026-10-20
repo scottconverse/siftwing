@@ -37,7 +37,9 @@ async function refreshResearch() {
   } finally { pollingResearch = false; }
 }
 async function inspectResearch() {
-  researchSelected = $('researchRuns').value;
+  const value=$('researchRuns').value;
+  if(value!==researchSelected&&m4Active){m4Active.cancelled=true;cancelM4Child(m4Active);m4Button('m4Synthesize',true);m4Button('m4Cancel',true);}
+  researchSelected = value;
   if (!researchSelected) { $('researchProgress').textContent = 'No research run selected.'; return; }
   const run = await call('research_get', { runId: researchSelected });
   progressFromRun('researchStart',run);
@@ -72,7 +74,8 @@ async function inspectResearch() {
   await refreshM4Answer(run);
 }
 
-let m4ResearchId, m4JobId, m4RenderedId;
+let m4ResearchId, m4JobId, m4RenderedId, m4Active;
+const m4Assessed=new Map();
 const m4DocumentChoices=new Map();
 async function refreshM4Documents() {
   const eligible=new Set(researchPacket?.evidenceIds||[]);
@@ -115,29 +118,54 @@ function displayM4Text(container,raw,quoteStart=-1,quoteEnd=-1) {
   plain(raw.slice(cursor),cursor);flush();container.replaceChildren(fragment);
 }
 function m4Button(id,disabled) { $(id).dataset.stateDisabled=String(disabled);$(id).disabled=disabled; }
+function m4CitationBinding(citation,canonical){
+ if(!citation || !canonical) return false;
+ const same = key => Object.hasOwn(citation,key) && Object.hasOwn(canonical,key) && JSON.stringify(citation[key]) === JSON.stringify(canonical[key]);
+ const nonM4 = !('quote' in citation) && !('passageStart' in citation) && !('passageEnd' in citation);
+ if(nonM4) return JSON.stringify(citation) === JSON.stringify(canonical);
+ if(typeof citation.quote !== 'string' || !citation.quote.length) return false;
+ if(typeof citation.passageId !== 'string' || citation.passageId !== canonical.passageId) return false;
+ if(!Number.isSafeInteger(citation.passageStart) || !Number.isSafeInteger(citation.passageEnd)) return false;
+ if(citation.passageStart !== canonical.start || citation.passageEnd !== canonical.end) return false;
+ if(!Number.isSafeInteger(citation.start) || !Number.isSafeInteger(citation.end)) return false;
+ if(citation.start < canonical.start || citation.end <= citation.start || citation.end > canonical.end) return false;
+ if(citation.text !== citation.quote || canonical.text.slice(citation.start-canonical.start,citation.end-canonical.start) !== citation.quote) return false;
+ return Object.keys(canonical).every(key=>key === 'text' || key === 'start' || key === 'end' || same(key)) && Object.keys(citation).every(key=>key === 'text' || key === 'start' || key === 'end' || key === 'quote' || key === 'passageStart' || key === 'passageEnd' || same(key));
+}
+function m4Owned(action){return m4Active===action&&!action.cancelled&&researchSelected===action.researchId;}
+async function cancelM4Child(action){const child=action.child;if(child)try{await call(child.kind==='support'?'support_cancel':'synthesis_cancel',{runId:child.id});}catch{}}
 async function refreshM4Answer(researchRun) {
-  if(m4ResearchId!==researchRun.id) {
-    m4ResearchId=researchRun.id;m4JobId=null;m4RenderedId=null;m4DocumentChoices.clear();
+  const incomingId=researchRun.id;
+  if(researchSelected!==incomingId)return;
+  if(m4ResearchId!==incomingId) {
+    m4ResearchId=incomingId;m4JobId=null;m4RenderedId=null;m4DocumentChoices.clear();
     $('m4Answer').replaceChildren();$('m4Withheld').textContent='No answer generated yet.';
     $('m4Progress').textContent='Ready after research finishes.';
     const jobs=await call('synthesis_list');
+    if(researchSelected!==incomingId)return;
     m4JobId=jobs.filter(job=>job.researchRunId===m4ResearchId).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))[0]?.id;
   }
   await refreshM4Documents();
+  if(researchSelected!==incomingId)return;
   let job=m4JobId?await call('synthesis_get',{runId:m4JobId}):null;
+  if(researchSelected!==incomingId)return;
+  if(m4Active){m4Button('m4Synthesize',true);m4Button('m4Cancel',m4Active.cancelled);m4Button('m4Export',true);return;}
   m4Button('m4Synthesize',researchRun.status!=='SUCCEEDED'||job?.status==='RUNNING');
-  m4Button('m4Cancel',job?.status!=='RUNNING');m4Button('m4Export',!job||job.status==='RUNNING');
+  m4Button('m4Cancel',true);m4Button('m4Export',!m4Assessed.has(m4JobId));
   if(!job)return;
   progressFromRun('m4Synthesize',job);
   if(job.status==='RUNNING'){$('m4Progress').textContent=`Generating cited answer with ${job.routeId&&job.routeId===modelFrozenRoute?.id?answerModelName():'the chosen model'}…`;return;}
   if(m4RenderedId===job.id)return;
   const result=await call('synthesis_result',{runId:job.id});
+  if(researchSelected!==incomingId){return;}
   m4RenderedId=job.id;
-  progressFromRun('m4Synthesize',job,result.answer || result.error?.message || 'No answer was admitted.');
+  progressFromRun('m4Synthesize',job,m4Assessed.has(job.id) ? 'Assessment recorded; model judgement, not certified truth.' : (result.error?.message || 'Draft retained; contextual assessment is required.'));
   if(progressStates.get('m4Synthesize')?.runId===job.id&&!progressStates.get('m4Synthesize')?.terminalNotified){progressSet('m4Synthesize',{next:job.status==='SUCCEEDED'?'Done':'Check the error and try again.',terminalNotified:true});}
-  $('m4Answer').replaceChildren(citedClaims(result,message=>{$('m4Progress').textContent=message;},`m4-${job.id}`));
-  $('m4Withheld').replaceChildren(leftOutClaims(result));
-  $('m4Progress').replaceChildren(statusChip(job.status,result.status),document.createTextNode(result.error?` ${plainError(result.error)}`:` ${result.wordCount??0} words`));
+  const cached=m4Assessed.get(job.id);
+  if(!cached){$('m4Answer').replaceChildren();$('m4Withheld').textContent='Historical draft not assessed in this session; no unassessed answer is shown.';$('m4Progress').textContent='Unassessed draft; use Write answer to assess it.';return;}
+  $('m4Answer').replaceChildren(citedClaims(cached,message=>{$('m4Progress').textContent=message;},`m4-${job.id}`));
+  $('m4Withheld').replaceChildren(leftOutClaims(cached));
+  $('m4Progress').replaceChildren(statusChip(job.status,cached.status),document.createTextNode(` ${cached.wordCount??0} words`));
 }
 // In a cited span, find the line that holds a number from the claim (for example 5,377). Returns [from,to] or null.
 function wholePassageLine(text,from,to,claimText){
@@ -221,7 +249,8 @@ function leftOutClaims(result) {
     return div;
   }
 
-  for (const row of withheld) {
+  for (const raw of withheld) {
+    const row = raw && raw.claimText !== undefined ? {...raw,text:raw.claimText,reason:(raw.reasons??[]).join('; '),judgementReason:raw.judgements?.find(j=>typeof j.reason==='string')?.reason??null} : raw;
     const rowDiv = document.createElement('div');
 
     const textSpan = document.createElement('span');
@@ -256,19 +285,58 @@ action('m4Synthesize',async()=>{
   if(!researchSelected)throw Error('Select a finished research run first');
   const route=typeof modelFrozenRoute!=='undefined'?modelFrozenRoute:null;
   if(!route?.id){const link=document.createElement('a');link.href='#settings/model';link.textContent='Settings, Answer model';$('m4Progress').replaceChildren('Choose an answer model first. Go to ',link,'.');throw Error('Choose an answer model first.');}
+  if(m4Active)throw Error('An answer action is already active');
   const selected=researchSelected;
-  progressBegin('m4Synthesize');
-  $('m4Progress').textContent=`Starting cited answer with ${answerModelName(route)}…`;
   const documents=[...m4DocumentChoices].filter(([,checked])=>checked).map(([id])=>id);
   if(documents.length>4)throw Error('Choose at most four completed PDFs');
-  const job=await call('synthesis_create',m4SynthesisArgs(selected,documents,route.id));
-  if(job.ok===false){$('m4Progress').textContent=`${job.error.code}: ${job.error.message}`;throw Error(job.error.message);}
-  if(researchSelected!==selected)return;
-  m4ResearchId=selected;m4JobId=job.id;m4RenderedId=null;progressSet('m4Synthesize',{runId:job.id,state:'Working',stage:'Writing answer'});$('m4Answer').replaceChildren();$('m4Withheld').textContent='Waiting for model claims…';
-  await refreshM4Answer(await call('research_get',{runId:selected}));
+  const action={researchId:selected,routeId:route.id,documents,cancelled:false,child:null,childKind:null,timer:null},deadline=Date.now()+180000;
+  m4Active=action;m4Button('m4Synthesize',true);m4Button('m4Cancel',false);m4Button('m4Export',true);
+  progressBegin('m4Synthesize');progressSet('m4Synthesize',{state:'Working',stage:'Writing answer'});
+  $('m4Progress').textContent=`Starting cited answer with ${answerModelName(route)}…`;$('m4Answer').replaceChildren();$('m4Withheld').textContent='Waiting for model claims…';
+  action.timer=setTimeout(()=>{action.cancelled=true;cancelM4Child(action);},180000);
+  const wait=async(kind,id,limit)=>{action.child={kind,id};action.childKind=kind;let run=await call(kind+'_get',{runId:id});const until=Math.min(deadline,Date.now()+limit);while(['READY','RUNNING'].includes(run.status)&&m4Owned(action)){if(Date.now()>=until){action.cancelled=true;await cancelM4Child(action);throw Error(kind==='support'?'Answer assessment timed out':'Writing timed out');}await new Promise(resolve=>setTimeout(resolve,500));run=await call(kind+'_get',{runId:id});}return run;};
+  const waitOwned=async(kind,id,limit)=>{const run=await wait(kind,id,limit);if(!m4Owned(action))return null;if(action.child?.id===id)action.child=null;return run;};
+  const cancelLate=async(child)=>{if(child)try{await call(child.kind==='support'?'support_cancel':'synthesis_cancel',{runId:child.id});}catch{}};
+  let child;
+  try{
+    child=await call('synthesis_create',m4SynthesisArgs(selected,documents,action.routeId));
+    if(!m4Owned(action)){await cancelLate({kind:'synthesis',id:child.id});return;}
+    if(child.ok===false)throw Error(child.error?.message||'Synthesis did not start');
+    action.child={kind:'synthesis',id:child.id};m4ResearchId=selected;m4JobId=child.id;m4RenderedId=null;progressSet('m4Synthesize',{runId:child.id,state:'Working',stage:'Writing answer'});
+    const run=await waitOwned('synthesis',child.id,60000);if(!run)return;child=null;
+    if(run.status!=='SUCCEEDED')throw Error(`Synthesis ${run.status}; no answer is shown`);
+    const draft=await call('synthesis_result',{runId:m4JobId});if(!m4Owned(action))return;
+    if(draft.ok!==true||!Array.isArray(draft.claims)||draft.claims.length>30||!Array.isArray(draft.sources)||!Array.isArray(draft.withheld))throw Error('The retained draft is unavailable');
+    const selectedClaims=draft.claims.slice(0,12),passageIds=[...new Set(selectedClaims.flatMap(claim=>(claim.citations||[]).map(citation=>citation.passageId)))],evidenceIds=[...new Set(selectedClaims.flatMap(claim=>(claim.citations||[]).map(citation=>citation.evidenceId)))];
+    if(selectedClaims.length===0){m4Assessed.set(m4JobId,{...draft,answer:null,claims:[],wordCount:0,modelJudgement:false});m4RenderedId=null;return;}
+    if(!passageIds.length)throw Error('Draft claims have no citations');
+    if(passageIds.length>64||evidenceIds.length>8)throw Error('Draft citations exceed the bounded review scope');
+    const support=await call('support_create',{synthesisRunId:m4JobId,routeId:action.routeId,reviewedScope:{label:'Draft claims assessed only against their exact retained citations. Model judgement, not certified truth.',evidenceIds,passageIds},claimIndexes:selectedClaims.map((_,index)=>index),timeoutMs:Math.max(1,Math.min(90000,deadline-Date.now()))});
+    if(!m4Owned(action)){await cancelLate({kind:'support',id:support.id});return;}
+    if(!support?.id||!['READY','RUNNING','SUCCEEDED'].includes(support.status))throw Error('Assessment did not return a valid support run');
+    action.child={kind:'support',id:support.id};m4Button('m4Cancel',false);progressSet('m4Synthesize',{state:'Working',stage:'Checking claims against retained passages'});$('m4Progress').textContent='Checking claims against retained passages…';
+    const assessed=await waitOwned('support',support.id,90000);if(!assessed)return;
+    if(assessed.status!=='SUCCEEDED')throw Error(`Assessment ${assessed.status}; no answer is admitted`);
+    const supportResult=await call('support_result',{runId:support.id});if(!m4Owned(action))return;
+    if(supportResult.ok!==true||supportResult.modelJudgement!==true)throw Error('Assessment did not return a model-judged result');
+    const admission=await call('support_answer',{synthesisRunId:m4JobId,assessmentRunIds:[support.id]});if(!m4Owned(action))return;
+    const answer={admission,assessmentRunId:support.id,assessment:supportResult};
+    if(!m4Owned(action))return;
+    const admitted=answer.admission;if(admitted.ok!==true||admitted.modelJudgement!==true||admitted.semanticSupportVerified!==false||admitted.certifiedTruth!==false||admitted.qualityGatePassed!==false||!Array.isArray(admitted.claims)||!Array.isArray(admitted.withheld)||admitted.claims.some(claim=>!Number.isSafeInteger(claim.index)||claim.index<0||claim.index>=Math.min(12,draft.claims.length)))throw Error('Admission did not return a current assessed projection');
+    if(!Array.isArray(admitted.assessmentRunIds)||admitted.assessmentRunIds.length!==1||admitted.assessmentRunIds[0]!==support.id)throw Error('Admission assessment run ids did not match the actual support run');
+    if(new Set(admitted.claims.map(claim=>claim.index)).size!==admitted.claims.length)throw Error('Admission returned duplicate claim indices');
+    const byIndex=new Map(admitted.claims.map(claim=>[claim.index,claim])),projected=draft.claims.map((claim,index)=>{const current=byIndex.get(index);if(!current)return null;if(current.text!==claim.text)throw Error('Admitted claim text differs from the draft');const citations=(current.citations||[]).map(canonical=>{const original=(claim.citations||[]).find(citation=>citation.passageId===canonical.passageId);return original&&m4CitationBinding(original,canonical)?original:canonical;});
+      if(!citations.length)throw Error('Admitted claim has no validated citations');const {claimHash,...rest}=current;return {...claim,...rest,citations,support:'model_assessed_supported',modelJudgement:true,semanticSupportVerified:false,certifiedTruth:false};}).filter(Boolean);
+    if(projected.length!==admitted.claims.length||projected.some(claim=>claim.index>=12))throw Error('Admitted claims did not match the assessed draft');
+    const withheld=[...(draft.withheld||[]),...admitted.withheld],m4=draft.policy==='M4.1',text=projected.map(claim=>claim.text.trim()).join(' '),wordCount=m4?text.split(/\s+/u).filter(Boolean).length:null;
+    if(m4&&wordCount>150)throw Error('Admitted answer exceeds 150 words; nothing was truncated');
+    const cached={...draft,status:admitted.status==='PARTIAL'?'PARTIAL':draft.status,ok:true,claims:projected.map(claim=>({...claim,admitted:true})),answer:projected.length?text:null,wordCount,withheld,admission:{...admitted,modelJudgement:true,semanticSupportVerified:false,certifiedTruth:false},assessment:{...answer.assessment,modelJudgement:true},modelJudgement:true,semanticSupportVerified:false,certifiedTruth:false};
+    m4Assessed.set(m4JobId,cached);m4RenderedId=null;progressSet('m4Synthesize',{state:'Done',stage:'Model judgement recorded; not certified truth',terminalNotified:true});
+  }catch(error){if(m4Owned(action)){m4RenderedId=m4JobId;m4Assessed.delete(m4JobId);$('m4Answer').replaceChildren();$('m4Withheld').textContent='No assessed answer is available; the unassessed draft is not shown.';$('m4Progress').textContent=error.message;}throw error;}
+  finally{if(child&&!m4Owned(action))await cancelLate({kind:'synthesis',id:child.id});const owned=m4Active===action;clearTimeout(action.timer);if(owned){m4Active=null;}const currentselection=selected;if(researchSelected===currentselection){m4Button('m4Synthesize',false);m4Button('m4Cancel',true);m4Button('m4Export',!m4Assessed.has(m4JobId));}if(researchSelected===currentselection){const fresh=await call('research_get',{runId:currentselection});if(researchSelected===currentselection)await refreshM4Answer(fresh);}}
 });
-action('m4Cancel',async()=>{if(!m4JobId)throw Error('No synthesis is running');await call('synthesis_cancel',{runId:m4JobId});m4RenderedId=null;await refreshM4Answer(await call('research_get',{runId:researchSelected}));});
-action('m4Export',async()=>{if(!m4JobId)throw Error('Create a cited answer first');download(await call('synthesis_export',{runId:m4JobId,format:'json'}),`siftwing-answer-${m4JobId}.json`,'json');$('m4Progress').textContent='Exported answer and citations as one JSON file.';});
+action('m4Cancel',async()=>{const action=m4Active;if(!action)throw Error('No answer action is running');action.cancelled=true;m4Button('m4Cancel',true);await cancelM4Child(action);if(m4Active!==action||researchSelected!==action.researchId)return;$('m4Answer').replaceChildren();$('m4Withheld').textContent='Cancelled; the unassessed draft is not shown.';});
+action('m4Export',async()=>{const cached=m4Assessed.get(m4JobId);if(!cached)throw Error('Create and assess a cited answer first');download({...cached},`siftwing-assessed-answer-${m4JobId}.json`,'json');$('m4Progress').textContent='Exported the assessed projection only.';});
 action('m4PassageClose',async()=>$('m4PassageDialog').close());
 function download(value, filename, format) {
   const text = typeof value === 'string' ? value : value?.body ?? JSON.stringify(value, null, 2);
