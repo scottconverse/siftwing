@@ -27,6 +27,9 @@ const STOP = new Set([
   "two",
   "with",
 ]);
+const GOVERNMENT_POLICY_TOPIC = /\b(?:government|state|federal|city|county|municipal|agency|department|dmv|tax(?:es|ation)?|benefits?|license|licensing|licence|permits?|permit applications?)\b/i;
+const GOVERNMENT_POLICY_ASK = /\b(?:requirements?|required|documents?|eligibility|eligible|qualif(?:y|ication|ications)|apply|application|renew(?:al|als?|ing)?|obtain|how (?:do|can|to))\b/i;
+const SOFTWARE_LICENSING = /\b(?:software|code|library|libraries|package|packages|dependency|dependencies|repo(?:sitory)?|project|API|SDK|module|framework|plugin|tool|application programming interface|open[- ]source|license file|SPDX|GPL|MIT|Apache|BSD|proprietary code|source code)\b/i;
 const PROCEDURAL =
   /^(?:do not|don't|never|cite|report contradictions|use\b|search\b|produce\b|write\b|work independently\b|total token\b|stop researching\b|secondary sources?\b|primary (?:government|court|docket|sources?|documents?)\b|distinguish\b)/i;
 const QUERY_GENERIC = new Set([
@@ -123,6 +126,27 @@ const PRIMARY_LEGAL_SEARCH_DOMAINS: Record<string, string> = {
   Oregon: "oregonlegislature.gov",
 };
 
+function recentPublicationDay(label: string, systemDate: Date): number | null {
+  const months = new Map([
+    ['jan', 1], ['feb', 2], ['mar', 3], ['apr', 4], ['may', 5], ['jun', 6],
+    ['jul', 7], ['aug', 8], ['sep', 9], ['oct', 10], ['nov', 11], ['dec', 12],
+  ]);
+  const normalizeYear = (year: string): number => (Number(year) < 100 ? 2000 + Number(year) : Number(year));
+  let day: number | null = null;
+  const iso = label.match(/\b((?:19|20)\d{2})[-/](0?[1-9]|1[0-2])[-/](0?[1-9]|[12]\d|3[01])\b/);
+  const named = label.match(/\b(Jan(?:uary)?\.?|Feb(?:ruary)?\.?|Mar(?:ch)?\.?|Apr(?:il)?\.?|May|Jun(?:e)?\.?|Jul(?:y)?\.?|Aug(?:ust)?\.?|Sep(?:t(?:ember)?)?\.?|Oct(?:ober)?\.?|Nov(?:ember)?\.?|Dec(?:ember)?\.?)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+((?:19|20)\d{2}|\d{2})\b/i);
+  const numeric = label.match(/\b(0?[1-9]|1[0-2])[/-](0?[1-9]|[12]\d|3[01])[/-]((?:19|20)\d{2}|\d{2})\b/);
+  if (iso) day = Date.UTC(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+  else if (named) day = Date.UTC(normalizeYear(named[3]!), months.get(named[1]!.slice(0, 3).toLowerCase())! - 1, Number(named[2]));
+  else if (numeric) day = Date.UTC(normalizeYear(numeric[3]!), Number(numeric[1]) - 1, Number(numeric[2]));
+  if (day === null) return null;
+  const parsed = new Date(day);
+  if (parsed.getUTCMonth() !== new Date(day).getUTCMonth()) return null;
+  const today = Date.UTC(systemDate.getUTCFullYear(), systemDate.getUTCMonth(), systemDate.getUTCDate());
+  const ageDays = Math.floor((today - day) / 86_400_000);
+  return ageDays >= -1 && ageDays <= 14 ? ageDays : null;
+}
+
 function words(value: string): string[] {
   return (
     value
@@ -210,6 +234,26 @@ export function researchQuery(question: string, requirement: string, iteration: 
   return ordered.slice(0, Math.min(64, Math.max(1, maxTerms))).join(" ").slice(0, 160);
 }
 
+/**
+ * Detects ordinary questions seeking authoritative government policy about
+ * required documents, eligibility or procedural requirements. Technical
+ * software licensing questions are explicitly outside this authority rule.
+ */
+export function asksForGovernmentPolicyAuthority(query: string): boolean {
+  return GOVERNMENT_POLICY_TOPIC.test(query) && GOVERNMENT_POLICY_ASK.test(query) && !SOFTWARE_LICENSING.test(query);
+}
+
+export function isGovernmentPolicySource(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    if (!/^https?:$/.test(parsed.protocol)) return false;
+    const host = parsed.hostname.toLowerCase().replace(/\.$/, "");
+    return host.endsWith(".gov") || host.endsWith(".mil");
+  } catch {
+    return false;
+  }
+}
+
 export function isLikelyPrimarySource(url: string): boolean {
   try {
     const host = new URL(url).hostname.toLowerCase();
@@ -237,7 +281,9 @@ export function researchEvidenceLinks(
     return [];
   }
   const queryTerms = words(query).filter((term) => !QUERY_GENERIC.has(term));
-  const candidates = [...text.matchAll(/\[([^\]]{1,180})\]\(([^)\s]+)\)/g)].flatMap(
+  const genericTemporal = /\b(?:latest|recent|this\s+week|today|news|announced|updates?)\b/i.test(query);
+  const linkView = text.replace(/!\[[^\]]*\]\(([^)]+)\)/g, '');
+  const candidates = [...linkView.matchAll(/\[([^\]]{1,180})\]\(([^)\s]+)\)/g)].flatMap(
     (match, index) => {
       try {
         const url = new URL(match[2]!.replaceAll("&amp;", "&"), baseUrl);
@@ -262,6 +308,8 @@ export function researchEvidenceLinks(
         if (!primary && !samePrimaryHost) return [];
         const overlap = queryTerms.filter((term) => haystack.includes(term)).length;
         let score = Math.min(overlap, 4) * 2;
+        const recentDay = samePrimaryHost ? recentPublicationDay(label, new Date()) : null;
+        if (genericTemporal && recentDay !== null) score += 20 - recentDay * 2;
         if (legal) score += 8;
         if (/\.pdf$/i.test(url.pathname)) score += 5;
         if (
@@ -291,6 +339,73 @@ export function researchEvidenceLinks(
     .map((candidate) => candidate.url);
 }
 
+const ORIGINAL_SOURCE_HOSTS = /^(?:export\.)?arxiv\.org$|^(?:www\.)?aclanthology\.org$|^(?:www\.)?biorxiv\.org$|^(?:www\.)?medrxiv\.org$|^(?:www\.)?pubmed\.ncbi\.nlm\.nih\.gov$|^(?:www\.)?europepmc\.org$|^(?:www\.)?nature\.com$|^(?:www\.)?science\.org$|^(?:www\.)?ieee\.org$|^(?:www\.)?acm\.org$|^(?:www\.)?springer\.com$|^(?:www\.)?link\.springer\.com$|^(?:www\.)?sciencedirect\.com$|^(?:www\.)?plos\.org$|^(?:www\.)?openreview\.net$|^(?:www\.)?papers\.ssrn\.com$|^(?:www\.)?ssrn\.com$/;
+const ORIGINAL_SOURCE_AGGREGATORS = /^(?:www\.)?semanticscholar\.org$|^(?:www\.)?researchgate\.net$/;
+const ORIGINAL_SOURCE_ASK = /\boriginal\s+(?:(?![.!?;\n])[\s\S]){0,120}?\b(?:paper|study|publication|work)\b|\b(?:research|conference|journal|academic)\s+paper\b|\bacademic\s+study\b/;
+
+function normalizedPaperTitle(title: string): string {
+  return title
+    .normalize("NFKC")
+    .replace(/^\s*\[[^\]]{1,40}\]\s*/i, "")
+    .replace(/\s*(?:\|\s*(?:arxiv|semantic scholar|pubmed|researchgate|ssrn|openreview|ieee xplore|acm digital library)|\s*[---]\s*(?:arxiv|semantic scholar|pubmed|ssrn|openreview))\s*$/i, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function paperTitleIdentity(query: string, title: string): boolean {
+  const normalizedTitle = title.toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const normalizedQuestion = query.toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  return normalizedTitle.split(" ").filter((word) => word.length > 1).length >= 3 &&
+    new RegExp(`(?:^| )${normalizedTitle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?: |$)`).test(normalizedQuestion);
+}
+
+function originalPaperIdentity(query: string, item: EvidenceItem): number {
+  const title = normalizedPaperTitle(item.title);
+  const titleIdentity = paperTitleIdentity(query, title);
+  let score = 0;
+  if (titleIdentity) score += 20;
+  if (titleIdentity && isOriginalSourceOfRecord(item.url)) score += 12;
+  if (/\b(?:summary|summarized|explained|explainer|breakdown|tutorial|review|overview|guide|commentary)\b/i.test(title)) score -= 15;
+  return score;
+}
+
+function isOriginalSourceOfRecord(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    if (!/^https?:$/.test(parsed.protocol)) return false;
+    const host = parsed.hostname.toLowerCase();
+    if (ORIGINAL_SOURCE_AGGREGATORS.test(host)) return false;
+    return ORIGINAL_SOURCE_HOSTS.test(host);
+  } catch {
+    return false;
+  }
+}
+
+function asksForOriginalSource(query: string, requirement: string): boolean {
+  return ORIGINAL_SOURCE_ASK.test(`${query} ${requirement}`);
+}
+
+/**
+ * Selects retained scholarly sources of record for an explicit original
+ * paper/study/publication/work request. Null means not applicable; an empty
+ * set means the request applies but the packet has no retained title-matching
+ * original source. Aggregators and arbitrary article-looking paths never qualify.
+ */
+export function selectOriginalSourceIds(
+  query: string,
+  requirement: string,
+  items: EvidenceItem[],
+): Set<string> | null {
+  if (!asksForOriginalSource(query, requirement)) return null;
+  return new Set(
+    items
+      .filter((item) =>
+        paperTitleIdentity(query, normalizedPaperTitle(item.title)) &&
+        isOriginalSourceOfRecord(item.url),
+      )
+      .map((item) => item.evidenceId),
+  );
+}
 function researchCandidateScore(query: string, requirement: string, item: EvidenceItem): number {
   const haystack = `${item.title} ${item.snippet} ${item.url}`.toLowerCase();
   const terms = [
@@ -302,14 +417,24 @@ function researchCandidateScore(query: string, requirement: string, item: Eviden
   ];
   // Reuse Wigolo's English surface-token matching: URL paths and embedded
   // substrings are not evidence that a result's title/snippet addresses a term.
+  const titleTerms = new Set(tokenize(item.title));
   const surfaceTerms = new Set(tokenize(`${item.title} ${item.snippet}`));
   const overlap = terms.filter((term) => surfaceTerms.has(term)).length;
+  const titleOverlap = terms.filter((term) => titleTerms.has(term)).length;
   const legal = /right[- ]to[- ]repair|settlement|consent order|judgment|statute|docket/i.test(
     `${query} ${requirement}`,
   );
   const topical = /\brepair\w*\b/i.test(haystack);
   if (legal && !topical) return Number.NEGATIVE_INFINITY;
   let score = overlap * 2 + item.rrf;
+  score += titleOverlap * 3;
+  // Result titles are the strongest portable identity signal. Favor an
+  // actual paper/report/document over a page merely mentioning its title,
+  // without treating a repository host as proof of identity.
+  const titleCoverage = terms.length ? titleOverlap / terms.length : 0;
+  if (titleCoverage >= 0.65) score += 10;
+  if (/\b(?:original|official|primary)\b/i.test(`${query} ${requirement}`) && titleCoverage >= 0.65) score += 5;
+  if (/\b(?:original|(?:research|conference|journal|academic) paper|study|publication|publication version)\b/i.test(`${query} ${requirement}`)) score += originalPaperIdentity(query, item);
   if (isLikelyPrimarySource(item.url)) score += 14;
   if (
     /\b(?:attorney general|court|consent order|settlement|judgment|docket|statute|legislature|regulation)\b/i.test(`${query} ${requirement}`) &&
@@ -412,6 +537,7 @@ export function assessRequirements(requirements: string[], evidence: Requirement
         label,
         status: matches.length >= 2 ? ("satisfied" as const) : ("unresolved" as const),
         evidenceIds: matches.map((item) => item.evidenceId),
+        semanticStatus: "unverified" as const,
       };
     }
     matches = evidence.filter((item) => {
@@ -477,6 +603,8 @@ export function assessRequirements(requirements: string[], evidence: Requirement
       label,
       status: matches.length ? ("satisfied" as const) : ("unresolved" as const),
       evidenceIds: matches.map((item) => item.evidenceId),
+      // Lexical candidate support never establishes semantic adequacy.
+      semanticStatus: "unverified" as const,
     };
   });
 }

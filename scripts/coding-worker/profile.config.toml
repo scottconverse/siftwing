@@ -1,0 +1,22 @@
+model = "deepseek-v4.1-flash:1017-cloud"
+model_provider = "ollama-code-worker"
+model_reasoning_effort = "none"
+model_catalog_json = "__MODEL_CATALOG__"
+model_context_window = 262144
+model_auto_compact_token_limit = 200000
+project_doc_max_bytes = 0
+web_search = "disabled"
+
+[model_providers.ollama-code-worker]
+name = "Ollama code worker"
+base_url = "http://127.0.0.1:11434/v1"
+wire_api = "responses"
+requires_openai_auth = false
+supports_websockets = false
+supports_standalone_web_search = false
+
+[features]
+apps = false
+memories = false
+multi_agent = false
+plugins = false

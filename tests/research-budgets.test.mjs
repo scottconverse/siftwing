@@ -30,3 +30,17 @@ test('research refuses requirement support referencing absent retained evidence'
  const dir=mkdtempSync(join(tmpdir(),'siftwing-research-ref-'));const platform=new Platform({dataDir:dir,actorRoot:resolve('fixtures/actors')});const evidenceStore=createEvidenceStore(dir);
  try{withResearchStore({platform,evidenceStore},()=>{const state=createResearchRun({question:'battery capacity',requirements:['battery capacity']});assert.throws(()=>markRequirement(state.id,'battery capacity','satisfied',['invented-id']),/INVALID_RESEARCH_EVIDENCE/);});}finally{await platform.close();evidenceStore.close();rmSync(dir,{recursive:true});}
 });
+
+
+test('queued candidates drain through persisted search closure',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'siftwing-research-queue-'));const platform=new Platform({dataDir:dir,actorRoot:resolve('fixtures/actors')});const evidenceStore=createEvidenceStore(dir);
+ const source={citationId:'S3',title:'alpha beta useful guide',url:'https://example.org/useful',snippet:'alpha beta guide',rrf:1,rank:1,engines:['fixture']};
+ const acquire=url=>{const text=url.endsWith('/useful')?'alpha beta useful guide evidence':'alpha beta unrelated preview';const row=evidenceStore.acquire({sourceUrl:url,bytes:Buffer.from(text),text,completeness:'full'});return{ok:true,evidenceId:row.id,citationId:row.id,url,title:url.endsWith('/useful')?'alpha beta useful guide':'alpha beta unrelated preview',text,contentHash:row.textHash,warnings:[]};};
+ const queue=(run)=>{const existing=platform.getRun(run.id);platform.save('run',{...existing,research:{...existing.research,searchesUsed:1,stopRecommended:true,stopReason:'search_budget_exhausted',collectorCheckpoint:{attempts:{},pendingAnchorQueries:[],documentEdges:[],remainingCandidates:[{query:'alpha beta useful guide',trackId:run.tracks[0].id,items:[source]}]}}});};
+ const calls={search:0,fetch:0};
+ try{await withResearchStore({platform,evidenceStore},async()=>{
+  const run=createResearchRun({question:'alpha beta useful guide',requirements:['alpha beta useful guide'],maxSearches:1,maxFetches:2});queue(run);const fetched=[];const packet=await deepResearch({runId:run.id},false,{search:async()=>{calls.search++;throw Error('search budget closed');},fetch:async(url)=>{calls.fetch++;fetched.push(url);return acquire(url);}});
+  assert.deepEqual(fetched,['https://example.org/useful'],'only the queued useful candidate is acquired');assert.equal(calls.search,0);assert.equal(packet.budget.searchesUsed,1);assert.equal(packet.budget.fetchesUsed,1);assert.equal(packet.sources[0].title,'alpha beta useful guide');
+ });
+ }finally{await platform.close();evidenceStore.close();rmSync(dir,{recursive:true});}
+});

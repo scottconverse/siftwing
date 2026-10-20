@@ -33,6 +33,7 @@ export type ResearchRun = {
     fetchesUsed: number;
     lastFailureCode?: string;
     lastNewUrlCount?: number;
+    lastQuery?: string;
   }[];
   searches: {
     fingerprint: string;
@@ -64,6 +65,13 @@ export type ResearchRun = {
     | "evidence_saturated";
   createdAt: string;
   updatedAt: string;
+  collectorCheckpoint?: {
+    remainingCandidates?: {
+      query: string;
+      trackId: string;
+      items: import("./types.ts").EvidenceItem[];
+    };
+  };
 };
 
 export type CreateResearchRunInput = {
@@ -217,8 +225,10 @@ function requireRun(id: string): ResearchRun {
   return run;
 }
 
-function updateStop(run: ResearchRun, allowSaturation = true): void {
-  if (run.requirements.length && run.requirements.every((r) => r.status !== "unresolved")) {
+export function updateResearchStop(run: ResearchRun, allowSaturation = true): void {
+  // Lexical candidate support is not semantic completion; do not close on it.
+  // run before durable candidates, search budget, and fetch budget are spent.
+  if (run.requirements.length && run.requirements.every((requirement) => requirement.status !== 'unresolved')) {
     run.stopRecommended = true;
     run.stopReason = "requirements_resolved";
   } else if (allowSaturation && run.consecutiveSaturatedSearches >= 2) {
@@ -309,9 +319,10 @@ export function recordResearchSearch(
     track.lastNewUrlCount = fresh.length;
   }
   run.searchesUsed += 1;
+  if (track) track.lastQuery = query.trim();
   run.responseCharacters += Math.max(0, Math.trunc(responseCharacters));
   run.consecutiveSaturatedSearches = fresh.length ? 0 : run.consecutiveSaturatedSearches + 1;
-  updateStop(run, allowSaturation);
+  updateResearchStop(run, allowSaturation);
   persist(run);
   return {
     duplicate: false,
@@ -375,7 +386,7 @@ export function recordResearchFetch(
   if (track) track.fetchesUsed += 1;
   run.fetchesUsed += 1;
   run.responseCharacters += Math.max(0, Math.trunc(responseCharacters));
-  updateStop(run);
+  updateResearchStop(run);
   persist(run);
   return { duplicate: false, stopRecommended: run.stopRecommended, stopReason: run.stopReason };
 }
@@ -436,7 +447,7 @@ export function markRequirement(
   row.evidenceIds = [...new Set(evidenceIds)];
   if (status === "satisfied") row.value = value;
   else row.note = value;
-  updateStop(run);
+  updateResearchStop(run);
   return persist(run);
 }
 

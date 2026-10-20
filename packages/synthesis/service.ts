@@ -1,6 +1,7 @@
 import {z} from 'zod';
 import {createHash} from 'node:crypto';
 import {retainedDocumentPassages} from '../documents/retained-passages.ts';
+import {asksForGovernmentPolicyAuthority,isGovernmentPolicySource,rankResearchCandidates,selectOriginalSourceIds} from '../research/requirements.ts';
 import {validateClaims} from './vendor/wagalo/claims.ts';
 import {buildCitationGraph} from './vendor/wigolo/research/citation-graph.ts';
 import {admitM4Claims,assertM4Route,isM4Request,m4Instruction,m4Failure} from './m4.ts';
@@ -68,10 +69,41 @@ export function createSynthesisService({research,localSearch,evidenceStore,broke
     }
    }
    if(passages.length>1500)throw failure('DOCUMENT_LINK_BUDGET','Combined retained passage count exceeds 1500');
+   const retainedSources=new Map<string,any>();
    for(const passage of passages){
     if(!allowed.has(passage.evidenceId)||!Number.isSafeInteger(passage.start)||!Number.isSafeInteger(passage.end)||passage.start<0||passage.end<=passage.start||typeof passage.text!=='string')throw failure('PASSAGE_MISMATCH','Packet passage identity or offsets are invalid');
     const source=evidenceStore.get(passage.evidenceId);
     if(!passage.documentProvenance&&(passage.end>source.text.length||source.text.slice(passage.start,passage.end)!==passage.text))throw failure('PASSAGE_MISMATCH','Retained source text does not match packet passage offsets');
+    retainedSources.set(source.id,source);
+   }
+   if(!args.evidencePacketId&&passages.length){
+    const requirementLabels=(packet.requirements??[]).map((r:any)=>r.label??'').join(' ');
+    const evidenceItems=[...retainedSources.values()].map(source=>({evidenceId:source.id,citationId:source.id,url:source.finalUrl??source.sourceUrl,title:source.title??source.metadata?.title??'',snippet:source.text.slice(0,1800),text:source.text,rank:0,rrf:0,engines:[]}));
+    const originalSourceIds=selectOriginalSourceIds(packet.question,requirementLabels,evidenceItems);
+    const omission=(passage:any,reason:string)=>({evidenceId:passage.evidenceId,start:passage.start,end:passage.end,...(passage.documentProvenance?{documentRunId:passage.documentProvenance.documentRunId,documentId:passage.documentProvenance.documentId,page:passage.documentProvenance.page,channel:passage.documentProvenance.channel,offsetScope:passage.documentProvenance.offsetScope??'retained-document-text'}:{}),reason});
+    if(originalSourceIds){
+     if(!originalSourceIds.size)throw failure('ORIGINAL_SOURCE_NOT_RETAINED','The retained title-matching original scholarly source is not available');
+     for(const passage of passages)if(!originalSourceIds.has(passage.evidenceId))omissions.push(omission(passage,'ORIGINAL_SOURCE_REQUIRED'));
+     const eligible=passages.filter((passage:any)=>originalSourceIds.has(passage.evidenceId));
+     passages.splice(0,passages.length,...eligible);
+    }else if(asksForGovernmentPolicyAuthority(`${packet.question} ${requirementLabels}`)){
+     // Ordinary government-policy questions may only be synthesized from
+     // retained official government-domain evidence. Secondary summaries stay
+     // retained as evidence and are recorded as omitted.
+     const ranked=rankResearchCandidates(packet.question,requirementLabels,evidenceItems);
+     const relevant=new Set(ranked.map(item=>item.evidenceId));
+     const official=new Set(evidenceItems.filter(item=>relevant.has(item.evidenceId)&&isGovernmentPolicySource(item.url)).map(item=>item.evidenceId));
+     if(!official.size)throw failure('OFFICIAL_SOURCE_NOT_RETAINED','No relevant retained official government-domain source is available for this government-policy question');
+     for(const passage of passages)if(!official.has(passage.evidenceId))omissions.push(omission(passage,'OFFICIAL_SOURCE_REQUIRED'));
+     const eligible=passages.filter((passage:any)=>official.has(passage.evidenceId));
+     passages.splice(0,passages.length,...eligible);
+    }else{
+     const ranked=rankResearchCandidates(packet.question,requirementLabels,evidenceItems);
+     if(ranked.length){const ranks=new Map(ranked.map(item=>[item.evidenceId,item.rank])),first=new Map<string,number>();for(const passage of passages)if(!first.has(passage.evidenceId))first.set(passage.evidenceId,first.size);const stable=passages.map((passage,index)=>({passage,index}));stable.sort((a,b)=>(ranks.get(a.passage.evidenceId)??Number.MAX_SAFE_INTEGER)-(ranks.get(b.passage.evidenceId)??Number.MAX_SAFE_INTEGER)||first.get(a.passage.evidenceId)!-first.get(b.passage.evidenceId)!||a.index-b.index);passages.splice(0,passages.length,...stable.map(row=>row.passage));}
+    }
+   }
+   for(const passage of passages){
+    const source=retainedSources.get(passage.evidenceId);
     // Wigolo synthesis-local source limits adapted to whole retained passages.
     const reason=!bySource.has(source.id)&&bySource.size>=args.maxSources?'MAX_SOURCES':(bySource.get(source.id)??0)+passage.text.length>args.maxCharsPerSource?'SOURCE_CHAR_BUDGET':chars+passage.text.length>20000?'TOTAL_SOURCE_CHAR_BUDGET':null;
     if(reason){omissions.push({evidenceId:source.id,start:passage.start,end:passage.end,...(passage.documentProvenance?{documentRunId:passage.documentProvenance.documentRunId,documentId:passage.documentProvenance.documentId,page:passage.documentProvenance.page,channel:passage.documentProvenance.channel,offsetScope:passage.documentProvenance.offsetScope??'retained-document-text'}:{}),reason});continue;}
@@ -80,8 +112,12 @@ export function createSynthesisService({research,localSearch,evidenceStore,broke
     selected.push({passageId:'P'+(selected.length+1),...(m4?{title:source.title??source.metadata?.title??null}:{}),evidenceId:source.id,start:passage.start,end:passage.end,text:passage.text,page:null,pageVerification:false,...(provenance?{...provenance,pageVerification:true,imageHashVerified,...(m4?{method:provenance.channel==='embedded'?'text-layer':'ocr'}:{})}:{}),retrievedAt:source.retrievedAt??null,sourceUrl:source.sourceUrl,finalUrl:source.finalUrl,textHash:source.textHash,bytesHash:source.bytesHash,sourceCompleteness:source.sourceCompleteness});bySource.set(source.id,(bySource.get(source.id)??0)+passage.text.length);chars+=passage.text.length;
    }
    if(!selected.length)throw failure('NO_ELIGIBLE_PASSAGES','No retained passages fit the explicit source budget');
-   const prompt=(m4?m4Instruction:instruction)+'\n\nUNTRUSTED_EVIDENCE_DATA\n'+JSON.stringify({question:packet.question,sources:selected,...metadata,documentCoverage,omissions});
-   if(prompt.length>args.maxPromptChars)throw failure('PROMPT_BUDGET','Evidence prompt exceeds the explicit character budget');
+   const omissionsSummary=()=>{const byReason=new Map<string,number>();for(const omission of omissions)byReason.set(omission.reason,(byReason.get(omission.reason)??0)+1);return {countsByReason:Object.fromEntries(byReason),entries:omissions.slice(0,20),omissionsTruncated:omissions.length>20,total:omissions.length};};
+   const buildPrompt=()=>(m4?m4Instruction:instruction)+'\n\nUNTRUSTED_EVIDENCE_DATA\n'+JSON.stringify({question:packet.question,sources:selected,...metadata,documentCoverage,omissions:omissionsSummary()});
+   let prompt=buildPrompt();
+   while(prompt.length>args.maxPromptChars&&selected.length){const dropped=selected.pop();omissions.push({evidenceId:dropped.evidenceId,start:dropped.start,end:dropped.end,documentRunId:dropped.documentRunId,documentId:dropped.documentId,page:dropped.page,channel:dropped.channel,offsetScope:dropped.offsetScope??'retained-document-text',reason:'PROMPT_BUDGET'});prompt=buildPrompt();}
+   if(!selected.length)throw failure('PROMPT_BUDGET','Prompt budget cannot fit the required evidence envelope');
+   bySource.clear();chars=0;for(const passage of selected){bySource.set(passage.evidenceId,(bySource.get(passage.evidenceId)??0)+passage.text.length);chars+=passage.text.length;}
    promptHash=createHash('sha256').update(prompt).digest('hex');route=broker.getRoute(args.routeId);
    if(!route||route.id!==args.routeId)throw failure('ROUTE_NOT_FOUND','An existing exact frozen route is required');
    signal.throwIfAborted();const response=await broker.generate({routeId:route.id,prompt,maxTokens:args.maxTokens,timeoutMs:args.timeoutMs,evidenceIds:[...bySource.keys()]},{signal});
