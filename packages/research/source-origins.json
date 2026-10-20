@@ -37,9 +37,9 @@
     "source": "src/lib/wagalo/requirements.ts",
     "project": "wagalo",
     "license": "AGPL-3.0-or-later",
-    "adaptation": "Source implementation imported; explicit Siftwing storage seam and extensionful imports. Correct passage offsets; generic planning default; retained evidence validation. Preserve explicit partial discovery outcomes; contextual institutional ranking boost prevents unrelated court results outranking council questions. Optional bounded maxTerms allowance reuses token normalization, anchor/intent ordering and deduplication; default ten terms and legal specialization remain unchanged. Candidate ranking uses the imported Wigolo tokenizer to count exact title/snippet tokens instead of URL/embedded substring hits; retains existing primary-authority/RRF/stable ordering and legal/noise branches. English ASCII token limits remain explicit.",
+    "adaptation": "Source implementation imported; explicit Siftwing storage seam and extensionful imports. Correct passage offsets; generic planning default; retained evidence validation. Preserve explicit partial discovery outcomes; contextual institutional ranking boost prevents unrelated court results outranking council questions. Optional bounded maxTerms allowance reuses token normalization, anchor/intent ordering and deduplication; default ten terms and legal specialization remain unchanged. Candidate ranking uses the imported Wigolo tokenizer to count exact title/snippet tokens instead of URL/embedded substring hits; retains existing primary-authority/RRF/stable ordering and legal/noise branches. English ASCII token limits remain explicit. Policy collection now requires the same official authority as answer admission; retained secondary search leads cannot exhaust the official acquisition allowance. Existing user-selected seeds, finite budgets, evidence and storage contracts remain unchanged.",
     "destination": "packages/research/requirements.ts",
-    "targetSha256": "8def8447c0cbb7cf50cbbd91ea231e49da7e4f09dd222924d21fc88e6484eece"
+    "targetSha256": "3a142984e88ee55fc3b8aaa1f5b62f19771591b604a228fa043c08f045479e1e"
   },
   {
     "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
@@ -69,9 +69,9 @@
     "source": "src/lib/wagalo/specialty.ts",
     "project": "wagalo",
     "license": "AGPL-3.0-or-later",
-    "adaptation": "Selected bounded deepResearch function preserved; synthesis and unrelated specialty imports excluded. Rehydrate evidence and checkpoint attempts; stop duplicate physical requests and zero allowance acquisition. Preserve question context in generic research planning; use available bounded attachment allowance, classify generic document links by path, and follow linked portal relations with explicit unattempted-link warnings. Direct and linked legal-anchor followups enqueue and dispatch only on non-evidence legal tracks; generic research preserves ordinary linked documents without forced legislative queries, including resumed stale anchor queues. Selected generic researchEvidenceLinks children also enter the existing version-specific documentEdges/checkpoint as related before acquisition, preserving typed relations and deduplication; failed downloads remain relationships rather than acquired evidence.",
+    "adaptation": "Selected bounded deepResearch function preserved; synthesis and unrelated specialty imports excluded. Rehydrate evidence and checkpoint attempts; stop duplicate physical requests and zero allowance acquisition. Preserve question context in generic research planning; use available bounded attachment allowance, classify generic document links by path, and follow linked portal relations with explicit unattempted-link warnings. Direct and linked legal-anchor followups enqueue and dispatch only on non-evidence legal tracks; generic research preserves ordinary linked documents without forced legislative queries, including resumed stale anchor queues. Selected generic researchEvidenceLinks children also enter the existing version-specific documentEdges/checkpoint as related before acquisition, preserving typed relations and deduplication; failed downloads remain relationships rather than acquired evidence. Policy collection now requires the same official authority as answer admission; retained secondary search leads cannot exhaust the official acquisition allowance. Existing user-selected seeds, finite budgets, evidence and storage contracts remain unchanged.",
     "destination": "packages/research/collect.ts",
-    "targetSha256": "611e73819394a6bd4e373b2db5a70d0a7031c2946a7732ed79ef7c5eb0538c45"
+    "targetSha256": "0547a3d0276575fe722f9f4db4feb105fcb5fdf8ed7fd0af6d2e40b5f461b096"
   },
   {
     "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",

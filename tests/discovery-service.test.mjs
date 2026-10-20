@@ -147,3 +147,21 @@ test('per-hop timeout starts after beforeRequest and inherited cancellation skip
  await assert.rejects(started,/cancelled during wait/);
  assert.equal(transported,1);
 });
+
+test('policy search requests official evidence even when a relevant secondary summary exists',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'siftwing-policy-')),evidence=createEvidenceStore(dir),queries=[];
+ const d=createDiscovery({dataDir:dir,evidenceStore:evidence,minIntervalMs:0,testResolveHost:async()=>['8.8.8.8'],testTransport:async(url)=>{
+  if(url.hostname.includes('wikipedia'))return new Response(JSON.stringify(['',[],[],[]]));
+  if(!url.hostname.includes('bing'))return new Response('<html><body></body></html>');
+  const query=url.searchParams.get('q');queries.push(query);
+  const official=query?.includes('site:gov');
+  return new Response(`<ol><li class="b_algo"><h2><a href="${official?'https://example.gov/renew':'https://editor.example/docs'}">${official?'Oregon driver license renewal':'Oregon driver license renewal guide'}</a></h2><div class="b_caption"><p>${official?'Required documents for online driver license renewal in Oregon':'Required documents for online driver license renewal in Oregon'}</p></div></li></ol>`);
+ }});
+ try{
+  const found=await d.search({query:'What documents does Oregon require to renew a driver license online?'});
+  assert.equal(found.items[0].url,'https://example.gov/renew');
+  assert.ok(queries.some(query=>query.includes('site:gov')));
+  assert.equal(found.searchMeta.queryRewrites[0].reason,'NO_POLICY_AUTHORITY_MATCH');
+  assert.ok(found.searchMeta.engineRequests<=16);
+ }finally{d.close();evidence.close();await rm(dir,{recursive:true,force:true});}
+});

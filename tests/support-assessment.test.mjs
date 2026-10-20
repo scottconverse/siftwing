@@ -60,3 +60,12 @@ test('assessment separates conditional support from references, binds reviewed s
   foreign=true;const withheld=await done(jobs.create(input));assert.equal(withheld.ok,false);assert.deepEqual(withheld.assessments,[]);assert.equal(withheld.error.code,'ASSESSMENT_REFERENCE_MISMATCH');assert.equal(withheld.receiptId,'fixture-judge-receipt');assert.equal(calls,2,'One call per explicit job, no repairs or retries');foreign=false;const first=draft.claims.length;draft.claims=Array.from({length:13},(_,index)=>({...draft.claims[0],text:index?'The city may purchase the parcel.':'The city purchased the parcel.'}));const bounded=await done(jobs.create({...input,claimIndexes:Array.from({length:12},(_,index)=>index)}));assert.equal(bounded.ok,true);assert.deepEqual(bounded.claims.map(c=>c.index),Array.from({length:12},(_,index)=>index));assert.deepEqual(bounded.unassessedClaimIndexes,[12]);assert.equal(calls,3,'explicit first-12 selection remains one model call');
  }finally{await jobs.close?.();evidenceStore.close();await platform.close();rmSync(dir,{recursive:true});}
 });
+
+
+test('an assessment that omits an explicit second question cannot mark the answer complete',()=>{
+ const scope={question:'When is the hearing and what was the final vote?',requirements:[]},claim={claimId:'C1'};
+ const coverage={questionHash:digest(JSON.stringify(scope)),parts:[{part:'When is the hearing?',status:'answered',reason:'The hearing date is supported.',claimIds:['C1']}]};
+ const result=projectQuestionCoverage(scope,[{questionCoverage:coverage,entries:[{claim,assessmentRunId:'A1',assessment:{references:[]}}]}],[claim]);
+ assert.equal(result.status,'partly-answered');
+ assert.ok(result.parts.some(part=>/final vote/i.test(part.part)&&part.status==='not-established'));
+});

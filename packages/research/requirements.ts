@@ -559,6 +559,9 @@ export function assessRequirements(requirements: string[], evidence: Requirement
       };
     }
     matches = evidence.filter((item) => {
+      // Match synthesis admission: a secondary policy summary cannot satisfy
+      // the collector and prevent acquisition of a required official source.
+      if(asksForGovernmentPolicyAuthority(label)&&!isGovernmentPolicySource(item.url))return false;
       const haystack = item.text.toLowerCase();
       if (jurisdiction && /\b(?:law|statute|enforcement|repair)\b/i.test(label)) {
         const statePattern = new RegExp(`\\b${jurisdiction.replace(/ /g, "\\s+")}\\b`, "gi");
