@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createSynthesisService} from '../packages/synthesis/service.ts';
@@ -131,4 +132,11 @@ test('normal PDF synthesis selects relevant spans from a page larger than the so
  const content='Council Budget Research\nAuthor\nAbstract\n'+('Unrelated background material. '.repeat(220))+'\n\nThe requested council budget amount $500 is recorded.\n\n'+('Further unrelated material. '.repeat(120));
  const f=documentFixture({content});
  try{const result=await f.service.synthesize({researchRunId:'R',routeId:'M1',documentRunIds:['Jdoc']});assert.equal(result.ok,true,JSON.stringify(result.error));assert.ok(result.sources.some(p=>p.text.includes('amount $500')));assert.ok(result.sources.reduce((n,p)=>n+p.text.length,0)<=4000);for(const p of result.sources){assert.equal(p.page,1);assert.equal(p.pageVerification,true);assert.equal(f.canonical.text.slice(p.start,p.end),p.text);}assert.ok(result.omissions.some(o=>o.reason==='DOCUMENT_CONTEXT_WINDOW_SELECTION'));}finally{await f.service.close();}
+});
+
+
+test('local PDF synthesis does not spend the source budget on duplicate leading contexts',async()=>{
+ const blocks=['First background. ','Second background. ','Third background. '].map(t=>t.repeat(120));const answer='The requested budget amount $500 is recorded.';const content=blocks.join('\n\n')+'\n\n'+answer+' '+('Additional explanation. '.repeat(100));
+ const f=documentFixture({retrieval:true,content,change:s=>{const h=createHash('sha256').update(s.canonical.text).digest('hex'),locator={documentRunId:'Jdoc',documentId:'Dfixture',page:1,channel:'embedded',documentTextHash:h};let offset=s.canonical.passages[0].start;s.packet.passages=blocks.map(text=>{const p={evidenceId:'Epdf',start:offset,end:offset+text.length,text,documentLocator:locator};offset+=text.length+2;return p;});s.packet.passages.splice(1,0,{...s.packet.passages[0],end:s.packet.passages[0].start+1200,text:blocks[0].slice(0,1200)});const start=s.canonical.text.indexOf(answer);s.packet.passages.push({evidenceId:'Epdf',start,end:s.canonical.text.length,text:s.canonical.text.slice(start),documentLocator:locator});}});
+ try{const result=await f.service.synthesize({evidencePacketId:'L',routeId:'M1',documentRunIds:['Jdoc']});assert.equal(result.ok,true,JSON.stringify(result.error));assert.ok(result.sources.some(p=>p.text.includes(answer)));assert.ok(result.sources.reduce((n,p)=>n+p.text.length,0)<=4000);for(const p of result.sources)assert.equal(f.canonical.text.slice(p.start,p.end),p.text);}finally{await f.service.close();}
 });
