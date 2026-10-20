@@ -7,8 +7,31 @@ import { Platform } from '../packages/platform/index.mjs';
 import { createEvidenceStore } from '../packages/evidence/index.ts';
 import { createResearchService } from '../packages/research/index.ts';
 import { buildResearchPlan } from '../packages/research/research-planner.ts';
-import { deriveRequirements, rankResearchCandidates } from '../packages/research/requirements.ts';
+import { asksForGovernmentPolicyAuthority, deriveRequirements, rankResearchCandidates } from '../packages/research/requirements.ts';
 const delay = ms => new Promise(r => setTimeout(r, ms));
+test('authority and engine rank cannot admit an unrelated discovered page', () => {
+ const candidates=[
+  {url:'https://example.gov/parks',title:'Parks and trails',snippet:'Outdoor recreation',rrf:100},
+  {url:'https://example.org/license',title:'Driver license renewal documents',snippet:'Documents required to renew a driver license',rrf:1},
+  {url:'https://example.gov/license',title:'Driver license renewal documents',snippet:'Required documents and eligibility',rrf:1},
+  {url:'https://duckduckgo.com/y.js?ad_domain=license.example&ad_provider=search',title:'Driver license renewal documents',snippet:'Documents required to renew a driver license',rrf:100},
+ ];
+ const ranked=rankResearchCandidates('renew driver license documents','renew driver license documents',candidates);
+ assert.deepEqual(ranked.map(row=>row.url),['https://example.gov/license','https://example.org/license']);
+});
+test('policy discovery requires the requested subject beyond procedural words', () => {
+ const question='What documents does Oregon require to renew a driver license online?';
+ const candidates=[
+  {url:'https://example.com/docs',title:'Documents online',snippet:'Create documents online',rrf:100},
+  {url:'https://example.gov/license',title:'Oregon driver license renewal',snippet:'Required documents and eligibility',rrf:1},
+ ];
+ assert.deepEqual(rankResearchCandidates(question,question,candidates).map(row=>row.url),['https://example.gov/license']);
+});
+test('government decisions require original authority while software decisions do not',()=>{
+ assert.equal(asksForGovernmentPolicyAuthority('What did Riverton council decide about its budget?'),true);
+ assert.equal(asksForGovernmentPolicyAuthority('Did the school board adopt the new attendance policy?'),true);
+ assert.equal(asksForGovernmentPolicyAuthority('Which software license did the project adopt?'),false);
+});
 test('generic default question preserves late named subject within the query character allowance', () => {
  const question='How does a telescope observatory document instrument maintenance calibration scheduling staffing operations and the Aurora detector cooling power consumption?';
  const requirements=deriveRequirements(question);

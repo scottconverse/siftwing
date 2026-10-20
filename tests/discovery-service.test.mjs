@@ -9,6 +9,23 @@ import { createEvidenceStore } from '../packages/evidence/index.ts';
 
 const ddg='<a class="result-link" href="https://source.example/a">Budget source</a><td class="result-snippet">2026-10-01 - Budget passage</td><a class="result-link" href="https://source.example/b">Other source</a><td class="result-snippet">Other</td>';
 const mojeek='<ul class="results-standard"><li><h2><a class="title" href="https://source.example/a">Budget source</a></h2><p class="s">Budget passage</p></li></ul>';
+test('policy search backfills an authority query instead of admitting document-editor collisions',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'siftwing-policy-')),evidence=createEvidenceStore(dir),queries=[];
+ const d=createDiscovery({dataDir:dir,evidenceStore:evidence,minIntervalMs:0,testResolveHost:async()=>['8.8.8.8'],testTransport:async(url)=>{
+  if(url.hostname.includes('wikipedia'))return new Response(JSON.stringify(['',[],[],[]]));
+  if(!url.hostname.includes('bing'))return new Response('<html><body></body></html>');
+  const query=url.searchParams.get('q');queries.push(query);
+  const official=query?.includes('site:gov');
+  return new Response(`<ol><li class="b_algo"><h2><a href="${official?'https://example.gov/renew':'https://editor.example/docs'}">${official?'Oregon driver license renewal':'Documents online'}</a></h2><div class="b_caption"><p>${official?'Required documents for online driver license renewal in Oregon':'Create documents online'}</p></div></li></ol>`);
+ }});
+ try{
+  const found=await d.search({query:'What documents does Oregon require to renew a driver license online?'});
+  assert.deepEqual(found.items.map(row=>row.url),['https://example.gov/renew']);
+  assert.ok(queries.some(query=>query.includes('site:gov')));
+  assert.equal(found.searchMeta.queryRewrites[0].reason,'NO_POLICY_SUBJECT_MATCH');
+  assert.ok(found.searchMeta.engineRequests<=16);
+ }finally{d.close();evidence.close();await rm(dir,{recursive:true,force:true});}
+});
 test('HTTP 200 CAPTCHA is a blocked engine outcome rather than empty coverage',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'siftwing-challenge-')),evidence=createEvidenceStore(dir);const d=createDiscovery({dataDir:dir,evidenceStore:evidence,minIntervalMs:0,testResolveHost:async()=>['8.8.8.8'],testTransport:async()=>new Response('<html><head><title>Captcha</title></head><body><div class="captcha-wrap">JavaScript is required to complete this challenge</div><script src="altcha.js"></script></body></html>')});
  try{const found=await d.search({query:'documentation',engines:['mojeek']});assert.equal(found.engineOutcomes[0].status,'blocked');assert.equal(found.coverage.succeeded,0);assert.equal(found.coverage.contributing,0);assert.equal(found.ok,false);assert.deepEqual(found.warnings,['mojeek:blocked']);}finally{d.close();evidence.close();await rm(dir,{recursive:true,force:true});}

@@ -13,7 +13,34 @@ import {createSynthesisJobs} from '../packages/synthesis/jobs.ts';
 import {createSupportAssessmentJobs} from '../packages/synthesis/support-jobs.ts';
 import {createSupportAdmission} from '../packages/synthesis/support-admission.ts';
 import {createQuestionJobs,quarantineInterruptedQuestionChildren} from '../packages/questions/jobs.ts';
+test('no retained research preserves its source-gap cause instead of reporting unconfirmed output',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'siftwing-no-evidence-')),platform=new Platform({dataDir:dir});
+ const accessGaps=[{url:'https://example.gov/renew',code:'ROBOTS_UNAVAILABLE'}];
+ const research={create:()=>({id:'research-empty'}),get:()=>({status:'SUCCEEDED'}),result:()=>({evidenceIds:[],accessGaps})};
+ const broker={getRoute:id=>({id})};
+ const jobs=createQuestionJobs({platform,research,broker});
+ try{
+  const job=jobs.create({question:'Which documents are required?',routeId:'fixture'});
+  while(jobs.get(job.id).status==='RUNNING')await new Promise(r=>setTimeout(r,10));
+  const result=jobs.result(job.id);
+  assert.equal(result.error.code,'NO_RETAINED_EVIDENCE');
+  assert.deepEqual(result.packet.accessGaps,accessGaps);
+  assert.equal(result.answer,null);
+ }finally{await jobs.close();await platform.close();rmSync(dir,{recursive:true});}
+});
 import {fixture} from './helpers/synthesis-documents.mjs';
+test('official PDF relevance uses its validated extracted passages, not empty raw PDF text',async()=>{
+ const f=fixture({change:state=>{
+  state.source.text='';state.source.sourceUrl=state.source.finalUrl='https://fixture.gov/report.pdf';
+  state.packet.question='What budget amount did council approve?';
+ }});
+ try{
+  const result=await f.service.synthesize({researchRunId:'R1',routeId:'M1',documentRunIds:['Jdoc']});
+  assert.equal(result.ok,true,JSON.stringify(result.error));
+  assert.equal(result.claims[0].citations[0].documentRunId,'Jdoc');
+  assert.equal(result.claims[0].citations[0].page,1);
+ }finally{await f.service.close();}
+});
 const terminal=async(jobs,id)=>{const deadline=Date.now()+5000;while(jobs.get(id).status==='RUNNING'){if(Date.now()>deadline)throw Error('fixture did not settle');await new Promise(r=>setTimeout(r,10));}return jobs.result(id);};
 test('local PDF jobs allow cold reader startup within the unchanged total deadline and respect explicit limits',async()=>{
  const dir=mkdtempSync(join(tmpdir(),'siftwing-local-budget-')),platform=new Platform({dataDir:dir});
@@ -78,7 +105,7 @@ test('question assessment is bounded, admits only supported claims, fails closed
 test('real M4.1 short quotes bind through assessment and question admission without replacing retained context',async()=>{
  const dir=mkdtempSync(join(tmpdir(),'siftwing-m4-question-binding-')),platform=new Platform({dataDir:dir}),evidenceStore=createEvidenceStore(dir);
  const fullText='The council may approve the waterfront plan if financing is secured. The council scheduled a second hearing for October 20, 2026.';
- const source=evidenceStore.acquire({sourceUrl:'https://fixture.example/m4',text:fullText,bytes:Buffer.from(fullText),completeness:'full'}),evidenceId=source.id;
+ const source=evidenceStore.acquire({sourceUrl:'https://fixture.gov/m4',text:fullText,bytes:Buffer.from(fullText),completeness:'full'}),evidenceId=source.id;
  const packet={id:'m4-packet',question:'What did the council decide about the waterfront plan?',executionStatus:'SUCCEEDED',outcome:'COMPLETE',evidenceIds:[evidenceId],passages:[{evidenceId,start:0,end:fullText.length,text:fullText}],accessGaps:[],requirements:[],contradictions:[]};
  const route={id:'m4-gateway',family:'openai-compatible',endpoint:'http://127.0.0.1:8317',modelId:'codex-oauth-gpt-6.1-sol',secretRef:'M4_GATEWAY'},calls={synthesis:0,assessment:0};let assessmentPrompt;
  const broker={getRoute:id=>id===route.id?route:null,async generate(args){

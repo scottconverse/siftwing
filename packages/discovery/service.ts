@@ -96,7 +96,7 @@ export function createDiscovery(options:any){
    if(useCore){
     const request=async(input:any,init:any={})=>{const result=await requestBytes(String(input),{signal:init.signal,headers:init.headers});const body=result.bytes.toString('utf8');if(hasInterstitialSignal(body.slice(0,32768),body.slice(0,32768).toLowerCase()))throw fault('ENGINE_CHALLENGE','Search engine returned a challenge interstitial');return new Response(result.bytes,{status:result.status,headers:{'content-type':result.contentType}});};
     const found=await searchWeb(args.query,request,signal,disabledEngines);signal?.throwIfAborted();
-    searchMeta={backend:"wigolo-core",vertical:found.vertical,engineRequests:found.requestCount,requestLimit:16};
+    searchMeta={backend:"wigolo-core",vertical:found.vertical,engineRequests:found.requestCount,requestLimit:16,queryRewrites:found.queryRewrites};
     ranked=found.results.filter(row=>{try{return !!publicUrl(row.url);}catch{return false;}}).map(row=>({...row,relevanceScore:row.relevance_score,backend:'wigolo-core',engines:row.engines??[row.engine]}));
     groups.push({engine:'wigolo-core',results:ranked});
     for(const o of found.outcomes){const status=o.ok?(o.results.length?'ok':'empty'):o.timedOut?'timeout':/403|429|challenge|blocked/i.test(o.error??'')?'blocked':'error';outcomes.push({engine:o.engine,backend:'wigolo-core',provider:'unknown',status,ok:o.ok,count:o.results.length,elapsedMs:o.latencyMs,...(o.error?{message:o.error}:{})});if(!o.ok)warnings.push(`${o.engine}:${status}`);}

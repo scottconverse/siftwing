@@ -72,7 +72,14 @@ export function selectPassages(
       /\b(?:\d+(?:\.\d+){1,3}|[a-f0-9]{7,40}|\$[\d,.]+)\b/i,
     ].filter((pattern) => pattern.test(text)).length;
     const density = matchedTerms.reduce((sum, term) => sum + Math.min(3, lower.split(term).length - 1), 0);
-    const score = matchedTerms.length * 5 + density + phraseBonus * 2;
+    // Attachment indexes repeat the subject in labels and URLs but are not
+    // substitutes for the surrounding substantive explanation or schedule.
+    // Rank visible narrative without altering retained text or exact offsets.
+    const linkCount = (text.match(/\[[^\]]*\]\([^)]*\)/g) ?? []).length;
+    const decisionContext = /\b(?:decid\w*|decision\w*|adopt\w*|approv\w*|vot\w*)\b/i.test(query)
+      && /\b(?:adopt\w*|appropriat\w*|readings?|schedul\w*|propos\w*|approv\w*|vot\w*|reject\w*|pending)\b/i.test(lower)
+      && matchedTerms.length > 0 ? 10 : 0;
+    const score = matchedTerms.length * 5 + density + phraseBonus * 2 + decisionContext - Math.min(30,linkCount * 8);
     if (score > 0)
       chunks.push({ start: passageStart, end: passageStart + text.length, page: pageAt(passageStart, end, pageReferences), score, matchedTerms, text });
     if (end >= body.length) break;
