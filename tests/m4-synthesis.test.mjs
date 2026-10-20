@@ -32,6 +32,17 @@ test('M4.1 all-withheld output is empty with an explicit reason',async t=>{
  assert.equal(result.ok,true);assert.equal(result.status,'EMPTY');assert.equal(result.answer,'');assert.deepEqual(result.claims,[]);
  assert.equal(result.withheld[0].reason,'FACTS_NOT_IN_QUOTE');assert.match(result.emptyReason,/answer is empty/i);
 });
+test('government decision answers require retained official evidence, not a secondary summary',async t=>{
+ const text='Riverton council scheduled budget adoption for November 9.';
+ const f=fixture([{text,quote:text,passageId:'P1'}],{text,question:'What did Riverton council decide about its budget?'});
+ t.after(()=>f.service.close());
+ const secondary=await f.service.synthesize(f.input);
+ assert.equal(secondary.ok,false);assert.equal(secondary.error.code,'OFFICIAL_SOURCE_NOT_RETAINED');
+ f.source.sourceUrl=f.source.finalUrl='https://fixture.gov/budget';
+ const official=await f.service.synthesize(f.input);
+ assert.equal(official.ok,true);assert.equal(official.claims.length,1);
+ assert.equal(official.claims[0].quote,text);
+});
 
 test('M4.1 does not shorten a claim to evade the 150-word answer limit',async t=>{
  const first='First '+('word '.repeat(90)).trim()+'.',second='Second '+('word '.repeat(90)).trim()+'.';

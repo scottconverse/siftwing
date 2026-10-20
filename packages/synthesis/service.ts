@@ -78,7 +78,7 @@ export function createSynthesisService({research,localSearch,evidenceStore,broke
    }
    if(!args.evidencePacketId&&passages.length){
     const requirementLabels=(packet.requirements??[]).map((r:any)=>r.label??'').join(' ');
-    const evidenceItems=[...retainedSources.values()].map(source=>({evidenceId:source.id,citationId:source.id,url:source.finalUrl??source.sourceUrl,title:source.title??source.metadata?.title??'',snippet:source.text.slice(0,1800),text:source.text,rank:0,rrf:0,engines:[]}));
+    const evidenceItems=[...retainedSources.values()].map(source=>({evidenceId:source.id,citationId:source.id,url:source.finalUrl??source.sourceUrl,title:source.title??source.metadata?.title??'',snippet:passages.filter((passage:any)=>passage.evidenceId===source.id).map((passage:any)=>passage.text).join("\n").slice(0,1800),text:source.text,rank:0,rrf:0,engines:[]}));
     const originalSourceIds=selectOriginalSourceIds(packet.question,requirementLabels,evidenceItems);
     const omission=(passage:any,reason:string)=>({evidenceId:passage.evidenceId,start:passage.start,end:passage.end,...(passage.documentProvenance?{documentRunId:passage.documentProvenance.documentRunId,documentId:passage.documentProvenance.documentId,page:passage.documentProvenance.page,channel:passage.documentProvenance.channel,offsetScope:passage.documentProvenance.offsetScope??'retained-document-text'}:{}),reason});
     if(originalSourceIds){

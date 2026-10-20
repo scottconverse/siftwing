@@ -2,6 +2,15 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { selectPassages } from '../packages/research/passage.ts';
 import { buildResearchPlan } from '../packages/research/research-planner.ts';
+test('substantive adoption schedule survives repeated attachment-link labels',()=>{
+ const intro='# Riverton 2028 Budget\n\nThe council is reviewing the proposed budget.';
+ const attachments=Array.from({length:22},(_,i)=>`[2028 Riverton council budget attachment ${i}](https://example.gov/2028-budget-attachment-${i}.pdf)`).join('\n\n');
+ const schedule='November 9 — First reading budget adoption and appropriation ordinances.\n\nNovember 23 — Second reading budget adoption and appropriation ordinances.';
+ const body=intro+'\n\n'+attachments+'\n\n'+schedule;
+ const passages=selectPassages(body,'What did Riverton council decide about the 2028 budget?');
+ assert.ok(passages.some(p=>p.text.includes('Second reading budget adoption')),'link-label repetition must not displace the actual adoption schedule');
+ for(const p of passages)assert.equal(body.slice(p.start,p.end),p.text);
+});
 test('requirement tracks preserve explicit question context for municipal discovery',()=>{
  const question='Find Longmont City Council meetings agendas and supporting minutes or packets.';
  const plan=buildResearchPlan(question,['City Council meetings agendas'],{maxSearches:1,maxFetches:4});

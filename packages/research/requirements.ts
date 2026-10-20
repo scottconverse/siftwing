@@ -27,8 +27,8 @@ const STOP = new Set([
   "two",
   "with",
 ]);
-const GOVERNMENT_POLICY_TOPIC = /\b(?:government|state|federal|city|county|municipal|agency|department|dmv|tax(?:es|ation)?|benefits?|license|licensing|licence|permits?|permit applications?)\b/i;
-const GOVERNMENT_POLICY_ASK = /\b(?:requirements?|required|documents?|eligibility|eligible|qualif(?:y|ication|ications)|apply|application|renew(?:al|als?|ing)?|obtain|how (?:do|can|to))\b/i;
+const GOVERNMENT_POLICY_TOPIC = /\b(?:government|state|federal|city|county|municipal|council|school board|agency|department|dmv|tax(?:es|ation)?|benefits?|license|licensing|licence|permits?|permit applications?)\b/i;
+const GOVERNMENT_POLICY_ASK = /\b(?:requirements?|required|documents?|eligibility|eligible|qualif(?:y|ication|ications)|apply|application|renew(?:al|als?|ing)?|obtain|decid\w*|decisions?|adopt\w*|approv\w*|voted?|how (?:do|can|to))\b/i;
 const SOFTWARE_LICENSING = /\b(?:software|code|library|libraries|package|packages|dependency|dependencies|repo(?:sitory)?|project|API|SDK|module|framework|plugin|tool|application programming interface|open[- ]source|license file|SPDX|GPL|MIT|Apache|BSD|proprietary code|source code)\b/i;
 const PROCEDURAL =
   /^(?:do not|don't|never|cite|report contradictions|use\b|search\b|produce\b|write\b|work independently\b|total token\b|stop researching\b|secondary sources?\b|primary (?:government|court|docket|sources?|documents?)\b|distinguish\b)/i;
@@ -407,6 +407,7 @@ export function selectOriginalSourceIds(
   );
 }
 function researchCandidateScore(query: string, requirement: string, item: EvidenceItem): number {
+  if (isSponsoredSearchResult(item.url)) return Number.NEGATIVE_INFINITY;
   const haystack = `${item.title} ${item.snippet} ${item.url}`.toLowerCase();
   const terms = [
     ...new Set(
@@ -421,6 +422,15 @@ function researchCandidateScore(query: string, requirement: string, item: Eviden
   const surfaceTerms = new Set(tokenize(`${item.title} ${item.snippet}`));
   const overlap = terms.filter((term) => surfaceTerms.has(term)).length;
   const titleOverlap = terms.filter((term) => titleTerms.has(term)).length;
+  // Authority and engine rank describe provenance, not subject relevance.
+  // Explicit seed URLs bypass this ranker in the collector. A discovered
+  // result must match a subject term before authority can boost its rank.
+  if (terms.length && overlap === 0) return Number.NEGATIVE_INFINITY;
+  if (asksForGovernmentPolicyAuthority(`${query} ${requirement}`)) {
+    const subject = terms.filter(term => !/^(?:documents?|requirements?|required|require|eligibility|eligible|standard|online|apply|application|obtain)$/.test(term));
+    const matched = subject.filter(term => surfaceTerms.has(term)).length;
+    if (matched < Math.min(2, subject.length)) return Number.NEGATIVE_INFINITY;
+  }
   const legal = /right[- ]to[- ]repair|settlement|consent order|judgment|statute|docket/i.test(
     `${query} ${requirement}`,
   );
@@ -461,6 +471,14 @@ export function rankResearchCandidates(
     .filter((row) => Number.isFinite(row.score) && row.score > 0)
     .sort((a, b) => b.score - a.score || a.index - b.index)
     .map((row, rank) => ({ ...row.item, rank: rank + 1 }));
+}
+
+export function isSponsoredSearchResult(raw: string): boolean {
+  try {
+    const url = new URL(raw);
+    return url.searchParams.has('ad_provider') || url.searchParams.has('ad_domain') ||
+      /(?:^|\.)bing\.com$/.test(url.hostname) && url.pathname === '/aclick';
+  } catch { return false; }
 }
 
 export function relevantExcerpt(text: string, query: string, maxChars = 1800): string {
