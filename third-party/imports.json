@@ -1387,6 +1387,36 @@
       "destination": "packages/research/vendor/wigolo/search/crawl-links.ts",
       "license": "AGPL-3.0-only",
       "adaptation": "Extract unchanged filterLinks, domainMatches, normalize and degradedResults; add exports and redirect type import. Existing guarded acquisition retains bounded same-origin leads. No embedding ranking is claimed."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/agent/planner.ts",
+      "sourceSha256": "17e354ed959aad0938ee7cfafe4aaf54858baee1048df4684b1fa981f3a09ace",
+      "destination": "packages/research/vendor/wigolo/agent/planner.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Reuse upstream implementation unchanged except native TypeScript import paths and existing no-global-log shim; planner sampling is adapted to the explicit Siftwing broker route, never an automatic provider."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/agent/relevance.ts",
+      "sourceSha256": "b4c85a87515868aecce8414dc7fba02a7241e7058a9c39cfb57144b5af478232",
+      "destination": "packages/research/vendor/wigolo/agent/relevance.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Reuse upstream implementation unchanged except native TypeScript import paths and existing no-global-log shim; planner sampling is adapted to the explicit Siftwing broker route, never an automatic provider."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/sampling.ts",
+      "sourceSha256": "f0cc79dba4dced746a68d14b70f809b403ccbe436c9b57259095d6d484c88641",
+      "destination": "packages/research/vendor/wigolo/search/sampling.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Reuse upstream implementation unchanged except native TypeScript import paths and existing no-global-log shim; planner sampling is adapted to the explicit Siftwing broker route, never an automatic provider."
     }
   ],
   "schemaVersion": 1

@@ -10,6 +10,35 @@ import {createEvidenceStore} from '../packages/evidence/index.ts';
 import {createDiscovery} from '../packages/discovery/service.ts';
 import {collectWebsite} from '../packages/research/web-collection.ts';
 import {relatedSources} from '../packages/research/related-sources.ts';
+import {researchExtract,loopbackActorService} from '../packages/research/research-extract.ts';
+
+test('research extraction reuses the real planner and grounds structured fields without prose fallback',async()=>{
+ const dataDir=mkdtempSync(join(resolve('work/m4-data'),'siftwing-research-extract-')),evidenceStore=createEvidenceStore(dataDir),seen=[];
+ const discovery=createDiscovery({dataDir,evidenceStore,minIntervalMs:0,testResolveHost:async()=>['8.8.8.8'],testTransport:async url=>{
+  if(url.pathname==='/robots.txt')return new Response('User-agent: *\nAllow: /');
+  return new Response('<html><head><title>Official product</title><script type="application/ld+json">{"@type":"Product","name":"Canopy","count":42}</script></head><body><main><p>Canopy count 42 units.</p>'+('<p>Published original source context for this retained record.</p>'.repeat(30))+'</main></body></html>',{headers:{'content-type':'text/html'}});
+ }});
+ const fields={type:'object',properties:{name:{type:'string'},count:{type:'integer'}},required:['name','count'],additionalProperties:false};
+ const call=async(name,args,{signal})=>{seen.push({name,args});if(name==='model_generate')return {text:JSON.stringify({searches:['official product record'],urls:[],notes:'Find the original record'}),receipt:{id:'fixture-plan',actual:{modelId:'fixture-exact'}}};if(name==='web_search')return {ok:true,items:[{url:'https://source.example/product',title:'Official product',snippet:'Published original product record'}]};if(name==='document_extract')return discovery.extract(args,{signal,broker:{getRoute:()=>({id:'selected-route'}),generate:()=>{throw Error('Complete deterministic fields must not generate');}}});throw Error('Unexpected operation');};
+ try{
+  const result=await researchExtract({question:'Find the official product name and count',schema:fields,routeId:'selected-route',maxSearches:1,maxPages:1},{call});
+  assert.equal(result.plan.samplingUsed,true);assert.deepEqual(result.plan.receiptIds,['fixture-plan']);assert.equal(result.rows.length,1);assert.deepEqual(result.rows[0].data,{name:'Canopy',count:42});
+  for(const locator of result.rows[0].locators){const source=evidenceStore.get(locator.evidenceId);assert.equal(source.text.slice(locator.start,locator.end),locator.literal);assert.ok(evidenceStore.readBytes(source.id).length);}
+  assert.equal(result.rows[0].modelCalls,0);assert.equal(seen[0].args.routeId,'selected-route');assert.equal(seen.filter(row=>row.name==='model_generate').length,1);assert.equal(result.budget.searches,1);assert.equal(result.budget.fetches,1);
+  seen.length=0;const missing=await researchExtract({question:'Find the unpublished field',schema:{type:'object',properties:{unpublished:{type:'string'}},required:['unpublished']},urls:['https://source.example/product'],maxSearches:0},{call});
+  assert.equal(missing.status,'EMPTY');assert.match(missing.emptyReason,/No free-text answer/);assert.ok(missing.rows.every(row=>Object.keys(row.data).length===0));assert.ok(!seen.some(row=>row.name==='model_generate'||row.name==='web_search'));
+  seen.length=0;await assert.rejects(researchExtract({question:'invalid',schema:{type:'object',properties:{field:{type:'string',pattern:'.*'}}}},{call}),/UNSUPPORTED_KEYWORD/);assert.equal(seen.length,0);
+ }finally{discovery.close();evidenceStore.close();rmSync(dataDir,{recursive:true,force:true});}
+});
+
+test('research Actor confines its authenticated API to loopback and cancellation stops after planning',async()=>{
+ assert.equal(loopbackActorService('http://127.0.0.1:4311/'),'http://127.0.0.1:4311');
+ for(const endpoint of ['https://127.0.0.1','http://outside.example','http://127.0.0.1.evil.example','http://user:secret@127.0.0.1','http://127.0.0.1/v1','http://127.0.0.1/?redirect=outside'])assert.throws(()=>loopbackActorService(endpoint),/LOOPBACK/);
+ const controller=new AbortController();let settled=false,calls=0;
+ const pending=researchExtract({question:'Find a record',schema:{type:'object',properties:{name:{type:'string'}}},routeId:'selected-route'},{signal:controller.signal,call:async(name,args,{signal})=>{calls++;assert.equal(name,'model_generate');await new Promise((resolve,reject)=>signal.addEventListener('abort',()=>{settled=true;reject(signal.reason);},{once:true}));}});
+ controller.abort(Error('operator cancelled'));
+ await assert.rejects(pending,/operator cancelled/);assert.equal(settled,true);assert.equal(calls,1);
+});
 
 test('related sources exclude their seed, retain acquired leads and distinguish blocked snippets from evidence',async()=>{
  const dataDir=mkdtempSync(join(tmpdir(),'siftwing-related-')),evidenceStore=createEvidenceStore(dataDir),queries=[];
