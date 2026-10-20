@@ -1,6 +1,6 @@
 # Operation reference
 
-Generated from `apps/operations.mjs` for Siftwing 0.1.0-dev.27. Do not edit by hand; run `npm run docs:operations`.
+Generated from `apps/operations.mjs` for Siftwing 0.1.0-dev.28. Do not edit by hand; run `npm run docs:operations`.
 
 Every operation is the same in every interface:
 
@@ -596,7 +596,7 @@ Read the latest hash-bound review for one exact OCR range. uncertain or rejected
 
 ### `synthesis_create`
 
-Start a cited draft from retained research through an explicit frozen route, optionally with 1–4 distinct completed document jobs bound to the research originals. Unverified OCR facts are withheld; page linkage does not prove accuracy. No automatic route, load or fallback. Hosted routes may incur charges. Without a route and document attachments, the default is the approved Codex OAuth gateway with M4.1 sentence, quote and admission rules.
+Start a cited draft from retained research through an explicit frozen route. Settled research deadlines may supply retained passages with explicit incomplete-acquisition gaps; cancelled or unfinished runs cannot. Calls may attach 1–4 distinct completed document jobs bound to the research originals. Unverified OCR facts are withheld; page linkage does not prove accuracy. No automatic route, load or fallback. Hosted routes may incur charges. Without a route and document attachments, the default is the approved Codex OAuth gateway with M4.1 sentence, quote and admission rules.
 
 | Argument | Type | Required | Limits |
 |---|---|---|---|
