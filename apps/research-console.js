@@ -48,7 +48,7 @@ async function inspectResearch() {
   for (const [id, allowed] of [['researchPause', run.status === 'RUNNING'], ['researchResume', run.status === 'PAUSED'], ['researchCancel', ['READY', 'RUNNING', 'PAUSED'].includes(run.status)]]) { $(id).dataset.stateDisabled = String(!allowed); $(id).disabled = !allowed; }
   researchPacket = await call('research_result', { runId: researchSelected });
   const panel = document.createElement('div');
-  message(panel, `Result: ${researchPacket.outcome === 'COMPLETE' ? 'all requested sources found' : researchPacket.outcome === 'PARTIAL' ? 'some sources found, with gaps' : researchPacket.outcome || 'not finished yet'}. Siftwing has not checked whether the sources prove the answer.`);
+  message(panel, `Collection: ${researchPacket.outcome === 'COMPLETE' ? 'candidate evidence found for each collection requirement' : researchPacket.outcome === 'PARTIAL' ? 'some sources found, with gaps' : researchPacket.outcome || 'not finished yet'}. This does not establish that the question is answered. Write an answer to assess the retained evidence.`);
   if (researchPacket.browser) {
     const browser = researchPacket.browser;
     message(panel, `Browser sources: ${browser.attempts.length}/${browser.plan.urls.length} attempted. Charged response-byte allowance: ${browser.chargedResponseBytes}/${browser.plan.maxTotalBytes}. Known actual bytes: ${browser.actualKnownResponseBytes ?? 'unknown after interruption or failure'}.`);
@@ -234,6 +234,11 @@ function answerCheck(result) {
 }
 function leftOutClaims(result) {
   const div = document.createElement('div');
+  const questionCoverage=result.questionCoverage||result.admission?.questionCoverage;
+  if(questionCoverage?.parts?.length){
+    message(div,'Question coverage — bounded model assessment:');
+    for(const part of questionCoverage.parts)message(div,`${part.part}: ${part.status.replaceAll('-',' ')}. ${part.reason}`);
+  }
 
   if (result.policy === 'M4.1') {
     message(div, 'Quote, number and name filters ran.');
@@ -330,7 +335,7 @@ action('m4Synthesize',async()=>{
     if(projected.length!==admitted.claims.length||projected.some(claim=>claim.index>=12))throw Error('Admitted claims did not match the assessed draft');
     const withheld=[...(draft.withheld||[]),...admitted.withheld],m4=draft.policy==='M4.1',text=projected.map(claim=>claim.text.trim()).join(' '),wordCount=m4?text.split(/\s+/u).filter(Boolean).length:null;
     if(m4&&wordCount>150)throw Error('Admitted answer exceeds 150 words; nothing was truncated');
-    const cached={...draft,status:admitted.status==='PARTIAL'?'PARTIAL':draft.status,ok:true,claims:projected.map(claim=>({...claim,admitted:true})),answer:projected.length?text:null,wordCount,withheld,admission:{...admitted,modelJudgement:true,semanticSupportVerified:false,certifiedTruth:false},assessment:{...answer.assessment,modelJudgement:true},modelJudgement:true,semanticSupportVerified:false,certifiedTruth:false};
+    const cached={...draft,questionCoverage:admitted.questionCoverage,status:admitted.status==='PARTIAL'?'PARTIAL':draft.status,ok:true,claims:projected.map(claim=>({...claim,admitted:true})),answer:projected.length?text:null,wordCount,withheld,admission:{...admitted,modelJudgement:true,semanticSupportVerified:false,certifiedTruth:false},assessment:{...answer.assessment,modelJudgement:true},modelJudgement:true,semanticSupportVerified:false,certifiedTruth:false};
     m4Assessed.set(m4JobId,cached);m4RenderedId=null;progressSet('m4Synthesize',{state:'Done',stage:'Model judgement recorded; not certified truth',terminalNotified:true});
   }catch(error){if(m4Owned(action)){m4RenderedId=m4JobId;m4Assessed.delete(m4JobId);$('m4Answer').replaceChildren();$('m4Withheld').textContent='No assessed answer is available; the unassessed draft is not shown.';$('m4Progress').textContent=error.message;}throw error;}
   finally{if(child&&!m4Owned(action))await cancelLate({kind:'synthesis',id:child.id});const owned=m4Active===action;clearTimeout(action.timer);if(owned){m4Active=null;}const currentselection=selected;if(researchSelected===currentselection){m4Button('m4Synthesize',false);m4Button('m4Cancel',true);m4Button('m4Export',!m4Assessed.has(m4JobId));}if(researchSelected===currentselection){const fresh=await call('research_get',{runId:currentselection});if(researchSelected===currentselection)await refreshM4Answer(fresh);}}

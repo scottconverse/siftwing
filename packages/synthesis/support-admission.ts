@@ -3,6 +3,7 @@
 import {z} from 'zod';
 import {validateClaims} from './vendor/wagalo/claims.ts';
 import {digest,retainedSupportPassage,supportCitationBinding} from './support-snapshot.ts';
+import {projectQuestionCoverage,questionScope,validateQuestionCoverage} from './question-coverage.ts';
 const id=z.string().trim().min(1).max(200),unique=(v:any[])=>new Set(v).size===v.length;
 export const supportAdmissionSchema=z.object({synthesisRunId:id,assessmentRunIds:z.array(id).min(1).max(8).refine(unique)}).strict();
 const dimensions=['support','entity','date','conditionalWording','attribution','contradictions'];
@@ -31,7 +32,9 @@ export function createSupportAdmission(options:any){
     a.references.forEach(checkRef);for(const name of dimensions){const f=a.dimensions[name];if(!f||!['consistent','inconsistent','not-established','not-applicable'].includes(f.status)||typeof f.reason!=='string'||!f.reason.length||f.reason.length>1000||!Array.isArray(f.references)||f.references.length>8)fail();f.references.forEach(checkRef);}
     if(a.outcome==='supported'&&(!a.references.length||a.dimensions.support.status!=='consistent'||dimensions.some(name=>!['consistent','not-applicable'].includes(a.dimensions[name].status))))fail();
     return {assessmentRunId,receiptId:output.receiptId,scopeHash,claim:current,assessment:a};});
-   selected.push({assessmentRunId,receiptId:output.receiptId,scopeHash,reviewedScope:currentScope,entries});
+   const questionCoverage=output.questionCoverage?validateQuestionCoverage(output.questionCoverage,questionScope(draft),output.claims,output.assessments):null;
+   if(questionCoverage&&run.questionHash!==questionCoverage.questionHash)fail();
+   selected.push({assessmentRunId,receiptId:output.receiptId,scopeHash,reviewedScope:currentScope,questionCoverage,entries});
   }catch{issues.push({assessmentRunId,reason:'ASSESSMENT_STALE_OR_INVALID'});}}
   const admitted:any[]=[],withheld:any[]=[];
   for(const claim of claims){const entries=selected.flatMap(s=>s.entries).filter(e=>e.claim.claimId===claim.claimId),reasons:string[]=[];
@@ -41,7 +44,7 @@ export function createSupportAdmission(options:any){
    if(reasons.length){withheld.push({claimId:claim.claimId,index:claim.index,claimHash:claim.claimHash,claimText:claim.text,reasons:[...new Set(reasons)],judgements:entries.map(e=>({assessmentRunId:e.assessmentRunId,receiptId:e.receiptId,scopeHash:e.scopeHash,outcome:e.assessment.outcome,reason:e.assessment.reason}))});continue;}
    const e=entries[0],passageIds=[...new Set(e.assessment.references.map((r:any)=>r.passageId))],citations=passageIds.map(pId=>sources.get(pId));if(citations.some((p:any)=>!p))fail();admitted.push({claimId:claim.claimId,index:claim.index,claimHash:claim.claimHash,text:claim.text,evidenceIds:[...new Set(citations.map(p=>p.evidenceId))],citations,contextualReferences:e.assessment.references.map((r:any)=>({...r})),contextualDimensionReferences:Object.fromEntries(Object.entries(e.assessment.dimensions).map(([name,f]:any)=>[name,f.references.map((r:any)=>({...r}))])),assessmentRunId:e.assessmentRunId,receiptId:e.receiptId,scopeHash:e.scopeHash,assessment:e.assessment,support:'model-assessed-supported-candidate',modelJudgement:true,semanticSupportVerified:false,certifiedTruth:false});
   }
-  return {ok:true,status:'PARTIAL',outcomeScope:'model-assessed-supported-candidates',synthesisRunId:input.synthesisRunId,assessmentRunIds:input.assessmentRunIds,policy:'exactly-one-current-supported-selected-judgement-per-claim; withhold-all-on-invalid-selected-assessment',answer:admitted.length?admitted.map(c=>c.text+' '+c.evidenceIds.map((id:string)=>'['+id+']').join(' ')).join('\n\n'):null,claims:admitted,withheld,assessmentIssues:issues,reviewedScopes:selected.map(({entries,...s})=>s),coverage:{totalClaims:claims.length,admittedClaims:admitted.length,withheldClaims:withheld.length,globalComplete:false},originalDraft:{status:draft.status??null,omissions:draft.omissions??[],accessGaps:draft.accessGaps??[],requirements:draft.requirements??[],contradictions:draft.contradictions??[]},modelJudgement:true,semanticSupportVerified:false,certifiedTruth:false,qualityGatePassed:false,warnings:['OFFLINE_PROJECTION_NO_NEW_MODEL_CALL','MODEL_JUDGEMENT_NOT_CERTIFIED_TRUTH','ONLY_EXPLICIT_SELECTED_REVIEWED_SCOPES','PARTIAL_SCOPE_NEVER_GLOBAL_COMPLETE']};
+  return {ok:true,status:'PARTIAL',outcomeScope:'model-assessed-supported-candidates',synthesisRunId:input.synthesisRunId,assessmentRunIds:input.assessmentRunIds,policy:'exactly-one-current-supported-selected-judgement-per-claim; withhold-all-on-invalid-selected-assessment',answer:admitted.length?admitted.map(c=>c.text+' '+c.evidenceIds.map((id:string)=>'['+id+']').join(' ')).join('\n\n'):null,claims:admitted,withheld,questionCoverage:projectQuestionCoverage(draft,selected,admitted),assessmentIssues:issues,reviewedScopes:selected.map(({entries,...s})=>s),coverage:{totalClaims:claims.length,admittedClaims:admitted.length,withheldClaims:withheld.length,globalComplete:false},originalDraft:{status:draft.status??null,omissions:draft.omissions??[],accessGaps:draft.accessGaps??[],requirements:draft.requirements??[],contradictions:draft.contradictions??[]},modelJudgement:true,semanticSupportVerified:false,certifiedTruth:false,qualityGatePassed:false,warnings:['OFFLINE_PROJECTION_NO_NEW_MODEL_CALL','MODEL_JUDGEMENT_NOT_CERTIFIED_TRUTH','ONLY_EXPLICIT_SELECTED_REVIEWED_SCOPES','PARTIAL_SCOPE_NEVER_GLOBAL_COMPLETE']};
  }
  return {read};
 }

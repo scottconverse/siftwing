@@ -7,6 +7,25 @@ import {Platform} from '../packages/platform/index.mjs';
 import {createEvidenceStore} from '../packages/evidence/index.ts';
 import {createSupportAssessmentJobs} from '../packages/synthesis/support-jobs.ts';
 import {fixture} from './helpers/synthesis-documents.mjs';
+import {validateQuestionCoverage,projectQuestionCoverage} from '../packages/synthesis/question-coverage.ts';
+import {digest} from '../packages/synthesis/support-snapshot.ts';
+
+test('coverage rejects foreign question and claim identities and keeps missing parts and conflict evidence visible',()=>{
+ const scope={question:'When is the hearing and what was the final vote?',requirements:[]},hash=digest(JSON.stringify(scope)),claim={claimId:'C1'},reference={passageId:'P1',start:0,end:19,quote:'Hearing is planned.'};
+ const parts=[{part:'When is the hearing?',status:'answered',reason:'A scheduled date is stated.',claimIds:['C1']},{part:'What was the final vote?',status:'not-established',reason:'No vote is in the retained record.',claimIds:[]}],raw={questionHash:hash,parts};
+ assert.throws(()=>validateQuestionCoverage({...raw,questionHash:'0'.repeat(64)},scope,[claim]),{code:'ASSESSMENT_QUESTION_MISMATCH'});
+ assert.throws(()=>validateQuestionCoverage({...raw,parts:[{...parts[0],claimIds:['FOREIGN']}]},scope,[claim]),{code:'ASSESSMENT_COVERAGE_MISMATCH'});
+ const conflict={...parts[0],status:'conflicting'};
+ assert.throws(()=>validateQuestionCoverage({...raw,parts:[conflict]},scope,[claim]),{code:'ASSESSMENT_COVERAGE_MISMATCH'});
+ const coverage=validateQuestionCoverage(raw,scope,[claim]);
+ const entries=[{assessmentRunId:'A1',claim,assessment:{references:[reference]}}];
+ const partial=projectQuestionCoverage(scope,[{questionCoverage:coverage,entries}],[claim]);
+ assert.equal(partial.status,'partly-answered');assert.equal(partial.parts[1].status,'not-established');assert.equal(partial.parts[0].evidence[0].passageId,'P1');
+ const contradicted={claimId:'C1',outcome:'contradicted',references:[reference]};
+ const checked=validateQuestionCoverage({...raw,parts:[conflict]},scope,[claim],[contradicted]);
+ const result=projectQuestionCoverage(scope,[{questionCoverage:checked,entries:[{...entries[0],assessment:contradicted}]}],[]);
+ assert.equal(result.status,'conflicting');assert.deepEqual(result.parts[0].claimIds,[]);assert.deepEqual(result.parts[0].assessedClaimIds,['C1']);assert.equal(result.parts[0].evidence[0].quote,reference.quote);
+});
 
 test('automatic OCR completes assessment and revokes it if a manual rejection arrives during judgment',async()=>{
  const dir=mkdtempSync(join(tmpdir(),'siftwing-support-ocr-')),platform=new Platform({dataDir:dir,actorRoot:resolve('fixtures/actors')});

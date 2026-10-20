@@ -32,6 +32,12 @@ test('M4.1 all-withheld output is empty with an explicit reason',async t=>{
  assert.equal(result.ok,true);assert.equal(result.status,'EMPTY');assert.equal(result.answer,'');assert.deepEqual(result.claims,[]);
  assert.equal(result.withheld[0].reason,'FACTS_NOT_IN_QUOTE');assert.match(result.emptyReason,/answer is empty/i);
 });
+test('an empty model claim list is not misreported as failed citation admission',async t=>{
+ const f=fixture([]);t.after(()=>f.service.close());
+ const result=await f.service.synthesize(f.input);
+ assert.equal(result.status,'EMPTY');assert.deepEqual(result.withheld,[]);
+ assert.match(result.emptyReason,/model returned no claims/i);
+});
 test('government decision answers require retained official evidence, not a secondary summary',async t=>{
  const text='Riverton council scheduled budget adoption for November 9.';
  const f=fixture([{text,quote:text,passageId:'P1'}],{text,question:'What did Riverton council decide about its budget?'});

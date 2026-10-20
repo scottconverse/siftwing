@@ -28,6 +28,8 @@ test('real bundled XERJ filters collections before ranking and preserves citatio
   await search.retrieve({question:'bridge council budget',collectionId:b.id},{signal});
   const packet=await search.retrieve({question:'What did council approve for the bridge?',collectionId:a.id},{signal});
   assert.ok(packet.passages.length);assert.deepEqual(packet.evidenceIds,[first.id]);assert.equal(packet.retrieval.engine,'xerj');assert.equal(platform.listRuns().length,0,'Local retrieval must not fabricate a research run');
+  const missing=await search.retrieve({question:'zzqnotawordxyz',collectionId:a.id},{signal});
+  assert.equal(missing.passages.length,0,'An unmatched query must not return constant-score copies of every indexed passage');
   const broker={getRoute:id=>({id,family:'openai-compatible',endpoint:M4_ENDPOINT,modelId:M4_MODEL}),async generate(){return {text:JSON.stringify({claims:[{text:'Council approved the bridge repair on June 8, 2026.',quote:'Council approved the bridge repair on June 8, 2026.',passageId:'P1'}]}),receipt:{id:'test-receipt',routeId:'gateway',status:'SUCCEEDED',requested:{modelId:M4_MODEL},actual:{modelId:'gpt-6.1-sol'}}};}};
   synthesis=createSynthesisService({localSearch:search,evidenceStore:store,broker,m4:true});
   const answer=await synthesis.synthesize({evidencePacketId:packet.id,routeId:'gateway'});

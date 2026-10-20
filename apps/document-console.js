@@ -222,7 +222,9 @@ async function renderAskResult(run, result) {
   if ($('askCheckNote')) $('askCheckNote').textContent = answerCheck(result).note;
   const gaps = document.createElement('div'),shownGaps=new Set();
   for (const gap of [...(result.gaps || []), ...[...new Set((result.omissions || []).map(item=>item.reason))].map(code=>({code})), ...(result.warning ? [{ code: result.warning }] : [])]) { if(shownGaps.has(gap.code))continue;shownGaps.add(gap.code);const p = document.createElement('p'); p.textContent = askGapWords[gap.code] || `${gap.stage ? `${gap.stage}: ` : ''}${String(gap.code || gap.message || JSON.stringify(gap)).replace(/[_-]+/g, ' ').toLowerCase()}`; gaps.append(p); }
-  if (!gaps.children.length) message(gaps, 'Nothing. Every step finished.');
+  const questionCoverage=result.questionCoverage||result.admission?.questionCoverage;
+  for(const part of questionCoverage?.parts||[])if(part.status!=='answered')message(gaps,`${part.part}: ${part.status.replaceAll('-',' ')}. ${part.reason}`);
+  if (!gaps.children.length) message(gaps, 'No collection or reading failures were reported. Question coverage is shown with the answer assessment.');
   $('askGaps').replaceChildren(gaps);
   if (askRenderedSources !== run.id) { askRenderedSources = run.id; const panel = document.createElement('div'); const ids = [...new Set([...(result.packet?.evidenceIds || []),...(result.documents || []).map(d=>d.evidenceId)])]; if (ids.length) await renderSources(panel, ids); else message(panel, 'No sources were saved.'); $('askSources').replaceChildren(panel); }
 }
