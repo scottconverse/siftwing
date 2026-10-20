@@ -66,6 +66,8 @@ Siftwing never loads or swaps a model by itself. You choose the model in Setting
 
 ## Install on Windows
 
+Current source candidate: **0.1.0-dev.26**. It contains evidence-backed question coverage, corrected local passage ranking, related-source discovery and website collection/watch/diffs through existing Actors/Tasks, plus current exact DeepSeek1017 LOW and native Claude answer corrections. The required source suite passed167 checks with0 failures and1 existing environment skip. Dev26 installation and independent first-time gateway setup are still under acceptance; dev25 remains the previous verified local delivery until that finishes.
+
 Siftwing installs for your Windows user only. It does not need administrator rights.
 
 **Before you start.** Use the supplied local `Siftwing-Setup-0.1.0-dev.25.exe`. It bundles XERJ, Node, Python, PDF extraction, CPU OCR and their app-local C++ runtime dependencies. Human OCR review is optional; eligible machine-read passages still pass the same admission and assessment checks. There is no public signed download. Smart App Control may block the unsigned installer; the clean-Windows qualification used an owner-approved change only inside its disposable guest, and did not change host security. The answer gateway is separate: the installer does not provide a model or sign you into an account. See [Answer models and checks](#24-answer-models-and-checks).
