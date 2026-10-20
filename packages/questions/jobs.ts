@@ -40,6 +40,10 @@ export function createQuestionJobs({platform,research,localSearch,documentJobs,s
   const state:any={controller:new AbortController(),reason:null,child:null,cancelPending:null};active.set(id,state);const expires=Date.now()+input.deadlineMs;
   const timer=setTimeout(()=>{state.reason??='TIMED-OUT';state.controller.abort(Error('Question deadline exceeded'));},input.deadlineMs);
   const remaining=()=>{state.controller.signal.throwIfAborted();const ms=expires-Date.now();if(ms<=0){state.reason??='TIMED-OUT';state.controller.abort(Error('Question deadline exceeded'));state.controller.signal.throwIfAborted();}return ms;};
+  // Generation and assessment are mandatory; optional PDF work must not spend
+  // their entire remaining window. All documents share one pre-answer deadline.
+  const answerReserve=Math.min(input.deadlineMs/2,input.synthesisTimeoutMs+45000);
+  const documentSeconds=()=>Math.min(input.documentTimeoutSecs,(expires-answerReserve-Date.now())/1000);
   state.done=Promise.resolve().then(async()=>{
    let packet:any=null,synthesis:any=null,assessment:any=null,documents:any[]=[],gaps:any[]=[],receiptId:any=null;
    const assessmentReceipts:any[]=[];
@@ -88,7 +92,7 @@ export function createQuestionJobs({platform,research,localSearch,documentJobs,s
      for(const evidenceId of pdfs){
       remaining();if(get(id).documentRunIds.length>=input.maxDocuments){gaps.push({stage:'documents',evidenceId,code:'DOCUMENT_BUDGET_OMITTED'});continue;}
       try{
-       const timeoutSecs=Math.min(input.documentTimeoutSecs,remaining()/1000);if(timeoutSecs<1)throw Error('INSUFFICIENT_DOCUMENT_BUDGET');
+       const timeoutSecs=documentSeconds();if(timeoutSecs<1)throw Object.assign(Error('Document reading would consume the generation and assessment window'),{code:'DOCUMENT_BUDGET_OMITTED'});
        const reused=documentJobs.list().find((r:any)=>r.evidenceId===evidenceId&&r.status==='SUCCEEDED'&&r.input.ocr===input.ocr&&r.input.maxPages===input.maxPages);
        const child=reused??documentJobs.create({evidenceId,ocr:input.ocr,maxPages:input.maxPages,timeoutSecs});patch(id,{documentRunIds:[...get(id).documentRunIds,child.id],progress:{stage:'documents',documentRunId:child.id},gaps});
        const run=await waitChild(state,documentJobs,child.id);remaining();
@@ -116,7 +120,7 @@ export function createQuestionJobs({platform,research,localSearch,documentJobs,s
     for(const evidenceId of pdfs){
      remaining();if(get(id).documentRunIds.length>=input.maxDocuments){gaps.push({stage:'documents',evidenceId,code:'DOCUMENT_BUDGET_OMITTED'});continue;}
      try{
-      const timeoutSecs=Math.min(input.documentTimeoutSecs,remaining()/1000);if(timeoutSecs<1)throw Error('INSUFFICIENT_DOCUMENT_BUDGET');
+      const timeoutSecs=documentSeconds();if(timeoutSecs<1)throw Object.assign(Error('Document reading would consume the generation and assessment window'),{code:'DOCUMENT_BUDGET_OMITTED'});
       const child=documentJobs.create({evidenceId,ocr:input.ocr,maxPages:input.maxPages,timeoutSecs});patch(id,{documentRunIds:[...get(id).documentRunIds,child.id],progress:{stage:'documents',documentRunId:child.id},gaps});
       const run=await waitChild(state,documentJobs,child.id);remaining();
       if(run.status==='SUCCEEDED'){const doc=documentJobs.result(child.id);documents.push({runId:child.id,evidenceId,documentId:doc.documentId,status:doc.status,totalPages:doc.ledger?.totalPages??null});if(doc.status!=='COMPLETE')gaps.push({stage:'documents',evidenceId,runId:child.id,code:'DOCUMENT_PARTIAL'});if(!input.ocr&&doc.ledger?.pages?.some((p:any)=>p.kind==='scanned'||p.kind==='mixed'||p.warnings?.includes('OCR_DISABLED')))gaps.push({stage:'documents',evidenceId,runId:child.id,code:'OCR_DISABLED'});}
