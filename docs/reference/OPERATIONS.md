@@ -48,7 +48,7 @@ Start a bounded question-to-evidence-and-cited-answer workflow through an explic
 | `maxPages` | integer | no | min 1, max 50 |
 | `ocr` | boolean | no | default false |
 | `documentTimeoutSecs` | integer | no | min 1, max 150 |
-| `maxTokens` | integer | no | min 1, max 8192 |
+| `maxTokens` | integer | no | min 1, max 32768 |
 | `synthesisTimeoutMs` | integer | no | min 1, max 45000 |
 
 ### `ask_list`
@@ -607,7 +607,7 @@ Start a cited draft from retained research through an explicit frozen route, opt
 | `maxSources` | integer | no | min 1, max 8 |
 | `maxCharsPerSource` | integer | no | min 100, max 12000 |
 | `maxPromptChars` | integer | no | min 100, max 100000 |
-| `maxTokens` | integer | no | min 1, max 8192 |
+| `maxTokens` | integer | no | min 1, max 32768 |
 | `timeoutMs` | integer | no | min 1, max 300000 |
 
 ### `synthesis_list`
@@ -661,7 +661,7 @@ Assess selected retained cited claims against an explicit reviewed passage scope
 | `routeId` | string | yes | pattern `^[A-Za-z0-9_-]+$` |
 | `reviewedScope` | object | yes |  |
 | `claimIndexes` | array of integer | no | min items 1, max items 12 |
-| `maxTokens` | integer | no | min 1, max 8192 |
+| `maxTokens` | integer | no | min 1, max 32768 |
 | `timeoutMs` | integer | no | min 1, max 150000 |
 | `maxPromptChars` | integer | no | min 100, max 100000 |
 
@@ -822,7 +822,7 @@ Generate through an explicit frozen route and retain a durable receipt. Hosted A
 |---|---|---|---|
 | `routeId` | string | yes | pattern `^[A-Za-z0-9_-]+$` |
 | `prompt` | string | yes | max length 200000 |
-| `maxTokens` | integer | yes | min 1, max 8192 |
+| `maxTokens` | integer | yes | min 1, max 32768 |
 | `timeoutMs` | integer | yes | min 1, max 300000 |
 | `evidenceIds` | array of string | no | max items 1000 |
 

@@ -1327,6 +1327,56 @@
       "destination": "packages/research/vendor/wigolo/entity-extractor.ts",
       "license": "AGPL-3.0-only",
       "adaptation": "Copied unchanged; used to expose named entities omitted from bounded question coverage."
+    },
+    {
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "destination": "packages/research/vendor/wigolo/cache/diff-engine.ts",
+      "adaptation": "Redirect logger to existing no-global-log shim and native TS sibling import; retain upstream diff algorithms and resource caps.",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "sourceSha256": "771e07b8afeafd76f526980481923a8796e56dc25116e8ae9227e0a72f93255b",
+      "license": "AGPL-3.0-only",
+      "source": "src/cache/diff-engine.ts",
+      "project": "wigolo"
+    },
+    {
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "destination": "packages/research/vendor/wigolo/cache/lcs.ts",
+      "adaptation": "Retain upstream algorithm unchanged; native TS import.",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "sourceSha256": "b3d49504b20a72a90760fda91f715d895b20b0deba2bcf19d38f63d108a101ef",
+      "license": "AGPL-3.0-only",
+      "source": "src/cache/lcs.ts",
+      "project": "wigolo"
+    },
+    {
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "destination": "packages/research/vendor/wigolo/crawl/url-utils.ts",
+      "adaptation": "Retain upstream algorithm unchanged; native TS import.",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "sourceSha256": "86a8e3b43157504fcbea02281c193c5ace531bbd178b1a57828af9ed18c9a4b5",
+      "license": "AGPL-3.0-only",
+      "source": "src/crawl/url-utils.ts",
+      "project": "wigolo"
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/embedding/key-terms.ts",
+      "sourceSha256": "ebffb1ed618f26852eab9dc1093f580aa99560a149179d13ee02099b74731a34",
+      "destination": "packages/research/vendor/wigolo/embedding/key-terms.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Redirect logger to existing no-global-log shim; algorithm unchanged."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/search/find-similar.ts",
+      "sourceSha256": "68d2c4689833effccc2a9f05f039b5da842f195497b876a6520cef4477a67d48",
+      "destination": "packages/research/vendor/wigolo/search/related-queries.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Extract unchanged generateSearchQueries and constants only; reuse existing guarded search/evidence and ranking instead of upstream cache/embedding owner."
     }
   ],
   "schemaVersion": 1

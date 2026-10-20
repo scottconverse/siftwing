@@ -15,7 +15,7 @@ export function subscriptionReadiness(family:string,executable?:string){
 }
 function streamGuard(){
  let init:any,result:any;
- const diagnostic=(event?:any)=>protocolDiagnostic(result?'after-result':init?'stream':'before-init',event?.type);
+ const diagnostic=(event?:any)=>protocolDiagnostic(result?'after-result':init?'stream':'before-init',event?.type,event?.subtype);
  return {accept(event:any){try{
   // SDKRateLimitEvent: @anthropic-ai/claude-agent-sdk 0.3.185 sdk.d.ts.
   // Quota updates can arrive after the final result; they never replace it.
@@ -31,6 +31,12 @@ function streamGuard(){
    init=event;return;
   }
   if(!init)throw subscriptionError('INCOMPLETE_OUTPUT');
+  // SDKThinkingTokensMessage is progress accounting, not a tool event.
+  // Accept only its documented shape after the empty-tool-roster init.
+  if(event.type==='system'&&event.subtype==='thinking_tokens'){
+   if(Object.keys(event).some(key=>!['type','subtype','estimated_tokens','estimated_tokens_delta','uuid','session_id'].includes(key))||!Number.isFinite(event.estimated_tokens)||event.estimated_tokens<0||!Number.isFinite(event.estimated_tokens_delta)||event.estimated_tokens_delta<0)throw subscriptionError('MALFORMED_OUTPUT');
+   return;
+  }
   if(event.type==='assistant'){
    if(!Array.isArray(event.message?.content))throw subscriptionError('MALFORMED_OUTPUT');
    for(const part of event.message.content)if(part.type==='tool_use'||part.type==='tool_result')throw subscriptionError('TOOLS_NOT_DISABLED');else if(!['text','thinking','redacted_thinking'].includes(part.type))throw subscriptionError('MALFORMED_OUTPUT');

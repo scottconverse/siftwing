@@ -92,12 +92,21 @@ export async function createHttpService({ platform, token, discovery, research, 
   platform.onRunComplete = async (run, rows) => {
     const prior = previousHook ? await previousHook(run, rows) : [];
     const ids = [];
+    // A trusted collector may reference evidence it already acquired through
+    // the same guarded store. Bind IDs to exact retained identity, not a row's
+    // assertion that arbitrary text is evidence.
+    for (const row of rows) if (typeof row?.evidenceId === 'string' && typeof row?.textHash === 'string' && typeof row?.url === 'string') {
+      const retained = platform.evidenceStore.get(row.evidenceId);
+      platform.evidenceStore.readBytes(retained.id);
+      if (retained.textHash !== row.textHash || retained.sourceUrl !== (row.sourceUrl ?? row.url) || retained.finalUrl !== row.finalUrl) throw new Error('ACTOR_EVIDENCE_MISMATCH');
+      ids.push(retained.id);
+    }
     // Ordinary arbitrary Actor data is NOT silently converted into source evidence.
     for (const row of rows) if (typeof row?.sourceUrl === 'string' && typeof row?.bytesBase64 === 'string' && typeof row?.text === 'string') {
       const result = await executeOperation(platform, 'evidence_import', { sourceUrl: row.sourceUrl, ...(row.finalUrl ? { finalUrl: row.finalUrl } : {}), ...(row.contentType ? { contentType: row.contentType } : {}), text: row.text, bytesBase64: row.bytesBase64, runId: run.id, completeness: row.completeness ?? 'partial', ...(row.retrievedAt ? { retrievedAt: row.retrievedAt } : {}) });
       ids.push(result.id);
     }
-    return [...(Array.isArray(prior) ? prior : []), ...ids];
+    return [...new Set([...(Array.isArray(prior) ? prior : []), ...ids])];
   };
   const mcp = createMcpHttp(platform);
   const server = http.createServer(async (req, res) => {

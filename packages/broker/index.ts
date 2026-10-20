@@ -1,3 +1,4 @@
+import {isDeepSeek1017Route} from './limits.ts';
 import {randomUUID} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {z} from 'zod';
@@ -15,12 +16,12 @@ const owners=new WeakMap();
 const hosted=c=>Object.hasOwn(hostedOrigins,c.family);
 const subscription=c=>['claude-cli','codex-cli','gemini-cli'].includes(c.family);
 const gateway=c=>c.family==='openai-compatible';
-const remoteInference=c=>hosted(c)||subscription(c)||gateway(c);
+const remoteInference=c=>hosted(c)||subscription(c)||gateway(c)||c.ollamaCloud===true;
 const connectionSchema=z.object({family:z.enum(['ollama','lmstudio','openai','anthropic','gemini','claude-cli','codex-cli','gemini-cli','openai-compatible']),endpoint:z.string().url().optional(),executablePath:z.string().min(1).max(2000).optional(),cliEntryPath:z.string().min(1).max(2000).optional(),label:z.string().min(1).max(200),secretRef:z.string().min(1).max(200).optional(),gpuId:z.string().min(1).max(100).optional(),queueResourceId:z.string().min(1).max(100).optional()}).strict();
 const num=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0?value:null;
 const error=(code,message)=>Object.assign(new Error(message),{code});
 const routeSchema=z.object({connectionId:z.string().min(1),modelId:z.string().min(1),instanceId:z.string().min(1).optional(),effort:z.union([z.string(),z.boolean()]).optional(),requireResidency:z.enum(['atomic','preflight-only']).optional()}).strict();
-const generationSchema=z.object({routeId:z.string().min(1),prompt:z.string().min(1).max(200000),maxTokens:z.number().int().min(1).max(8192),timeoutMs:z.number().int().min(1).max(300000),evidenceIds:z.array(z.string().min(1)).max(1000).optional()}).strict();
+const generationSchema=z.object({routeId:z.string().min(1),prompt:z.string().min(1).max(200000),maxTokens:z.number().int().min(1).max(32768),timeoutMs:z.number().int().min(1).max(300000),evidenceIds:z.array(z.string().min(1)).max(1000).optional()}).strict();
 const loadSchema=z.object({connectionId:z.string().min(1),modelId:z.string().min(1),contextLength:z.number().int().min(1).max(2000000).optional(),timeoutMs:z.number().int().min(1).max(300000).optional(),runtimeOverheadBytes:z.number().int().nonnegative().safe().optional(),kvCacheBytes:z.number().int().nonnegative().safe().optional()}).strict();
 const unloadSchema=z.object({connectionId:z.string().min(1),instanceId:z.string().min(1),timeoutMs:z.number().int().min(1).max(300000).optional()}).strict();
 function frozen(value){for(const item of Object.values(value))if(item&&typeof item==='object')frozen(item);return Object.freeze(value);}
@@ -92,7 +93,8 @@ export function createModelBroker({platform,fetchImpl=fetch,secretResolver=async
    models=[];for(const m of tags.models){const id=m.name??m.model;let meta={},metadataError=null;try{meta=await request(c,'/api/show',{model:id},signal);}catch(e){if(signal?.aborted)throw e;metadataError=e.code;}
     const context=Object.entries(meta.model_info??{}).find(([k,v])=>/(?:^|\.)context_length$/.test(k)&&num(v)!==null)?.[1];
     const instances=ps.models.filter(i=>(i.name??i.model)===id).map(i=>({id:i.name??i.model,digest:i.digest??null,contextLength:num(i.context_length),expiresAt:i.expires_at??null,sizeVram:num(i.size_vram)}));
-    models.push({id,label:id,sizeBytes:num(m.size),digest:m.digest??null,loaded:instances.length>0,generation:Array.isArray(meta.capabilities)?meta.capabilities.includes('completion'):null,maxContextLength:num(context),instances,effort:effort(meta.thinking,'think'),vision:Array.isArray(meta.capabilities)?meta.capabilities.includes('vision'):null,remoteModel:meta.remote_model??null,metadataError,capabilitiesSource:'api-show'});
+    const remoteModel=typeof m.remote_model==='string'&&m.remote_model?m.remote_model:null,remoteHost=typeof m.remote_host==='string'&&m.remote_host?m.remote_host:null;
+    models.push({id,label:id,sizeBytes:num(m.size),digest:m.digest??null,loaded:instances.length>0,generation:Array.isArray(meta.capabilities)?meta.capabilities.includes('completion'):null,maxContextLength:num(context),instances,effort:effort(meta.thinking,'think'),vision:Array.isArray(meta.capabilities)?meta.capabilities.includes('vision'):null,remoteModel,remoteHost,execution:remoteModel&&remoteHost?'remote':'local',metadataError,capabilitiesSource:'api-show-and-tags'});
    }
   }
   return {connectionId:id,checkedAt,models,residencyGuarantee:'preflight-only',nativeTools:false,locality:c.locality,billing:c.billing};
@@ -138,7 +140,12 @@ export function createModelBroker({platform,fetchImpl=fetch,secretResolver=async
    return frozen(platform.save('modelRoute',{id:randomUUID(),kind:gateway(c)?'gateway':'hosted',connectionId:c.id,family:c.family,endpoint:c.endpoint,secretRef:c.secretRef,queueResourceId:c.queueResourceId??null,modelId:model.id,instanceId:null,digest:null,contextLength:null,instanceConfig:null,effort:v.effort??null,effortParameter:model.effort?.parameter??null,effortCapabilities:model.effort,requireResidency:null,residencyGuarantee:'not-applicable',generationCapability:model.generation,createdAt:catalog.checkedAt}));
   }
   if(!model||model.generation!==true)throw error('MODEL_UNAVAILABLE','Selected model is unavailable for text generation');
+  if(isDeepSeek1017Route({family:c.family,modelId:model.id})&&v.effort===undefined)v.effort='low';
   if(v.effort!==undefined&&!model.effort?.values.includes(v.effort))throw error('UNSUPPORTED_EFFORT','Selected model did not advertise this exact reasoning value');
+  if(c.family==='ollama'&&model.execution==='remote'){
+   if(v.instanceId!==undefined||v.requireResidency!==undefined)throw error('RESIDENCY_NOT_APPLICABLE','Ollama cloud models have no local resident instance');
+   return frozen(platform.save('modelRoute',{id:randomUUID(),kind:'ollama-cloud',connectionId:c.id,family:c.family,endpoint:c.endpoint,modelId:model.id,remoteModel:model.remoteModel,remoteHost:model.remoteHost,digest:model.digest,instanceId:null,contextLength:null,advertisedContextLength:model.maxContextLength,instanceConfig:null,effort:v.effort??null,effortParameter:model.effort?.parameter??null,effortCapabilities:model.effort,requireResidency:null,residencyGuarantee:'not-applicable',locality:'remote',createdAt:catalog.checkedAt}));
+  }
   if(!model.instances.length)throw error('MODEL_NOT_RESIDENT','Selected model is not resident; load it explicitly before choosing a route');
   if(!v.instanceId&&model.instances.length!==1)throw error('INSTANCE_REQUIRED','Choose an exact loaded instance');
   const instance=model.instances.find(i=>i.id===(v.instanceId??model.instances[0].id));
@@ -147,7 +154,8 @@ export function createModelBroker({platform,fetchImpl=fetch,secretResolver=async
  }
  async function generate(args,{signal}={}){
   if(closed)throw error('BROKER_CLOSED','Model broker is closed');
-  const v=generationSchema.parse(args),route=platform.get('modelRoute',v.routeId),c=connection(route.connectionId);
+  const v=generationSchema.parse(args),route=platform.get('modelRoute',v.routeId),baseConnection=connection(route.connectionId),c=route.kind==='ollama-cloud'?{...baseConnection,ollamaCloud:true}:baseConnection;
+  if(v.maxTokens>8192&&!isDeepSeek1017Route(route))throw error('MODEL_TOKEN_LIMIT','This route supports at most8192 requested output tokens');
   const receipt={id:randomUUID(),routeId:route.id,connectionId:c.id,family:c.family,requested:{modelId:route.modelId,instanceId:route.instanceId,effort:route.effort,maxTokens:v.maxTokens,timeoutMs:v.timeoutMs,contextLength:route.contextLength},actual:{modelId:null,instanceId:null,effort:null,contextLength:null},usage:{inputTokens:null,outputTokens:null,cacheTokens:null,reasoningTokens:null},evidenceIds:v.evidenceIds??[],status:'RUNNING',createdAt:new Date().toISOString(),residencyGuarantee:route.residencyGuarantee,hardware:null,error:null};
   platform.save('modelInvocation',receipt);const started=Date.now(),expires=performance.now()+v.timeoutMs,controller=new AbortController();let done;const operation={controller,done:new Promise(r=>done=r)};active.add(operation);const deadline=AbortSignal.any([controller.signal,AbortSignal.timeout(v.timeoutMs),...(signal?[signal]:[])]);
   function checkDeadline(){deadline.throwIfAborted();if(performance.now()>=expires)throw error('TIMEOUT','Model operation timed out');}
@@ -155,7 +163,7 @@ export function createModelBroker({platform,fetchImpl=fetch,secretResolver=async
   const assignCoordinator=value=>{if(!localHardware(c)){receipt.coordinator=value;receipt.hardware=null;receipt.providerExecution={locality:gateway(c)?'unknown':'remote',hardware:null,gpuPathVerified:false,modelRouteMatch:'not-verified'};}else receipt.hardware=value;};
   try{
    if(route.endpoint!==c.endpoint||route.family!==c.family||(hosted(c)||gateway(c))&&(route.secretRef!==c.secretRef||route.queueResourceId!==(c.queueResourceId??null))||subscription(c)&&(route.executablePath!==c.executablePath||route.queueResourceId!==(c.queueResourceId??null)))throw error('ROUTE_CHANGED','Frozen connection route changed; choose a new route');
-   const queued=await coordinator.run({gpuId:gateway(c)?'gateway:'+(c.queueResourceId??c.endpoint):subscription(c)?'subscription:'+(c.queueResourceId??c.family):hosted(c)?'hosted:'+(c.queueResourceId??c.family):c.gpuId??(c.locality==='local'?'local-gpu':c.endpoint),modelId:route.modelId,operation:'inference',signal:deadline,timeoutMs:v.timeoutMs,hardwareReceipt:operationHardware(c)},async({signal:workSignal})=>{
+   const queued=await coordinator.run({gpuId:c.ollamaCloud?'ollama-cloud:'+route.remoteHost:gateway(c)?'gateway:'+(c.queueResourceId??c.endpoint):subscription(c)?'subscription:'+(c.queueResourceId??c.family):hosted(c)?'hosted:'+(c.queueResourceId??c.family):c.gpuId??(c.locality==='local'?'local-gpu':c.endpoint),modelId:route.modelId,operation:'inference',signal:deadline,timeoutMs:v.timeoutMs,hardwareReceipt:operationHardware(c)},async({signal:workSignal})=>{
     checkDeadline();
     receipt.startedAt=new Date().toISOString();const catalog=await inventory(c.id,{signal:workSignal}),model=catalog.models.find(m=>m.id===route.modelId),instance=model?.instances.find(i=>i.id===route.instanceId);
     checkDeadline();workSignal.throwIfAborted();
@@ -188,18 +196,20 @@ export function createModelBroker({platform,fetchImpl=fetch,secretResolver=async
      const result=await hostedAdapter.generate({provider:c.family,model:c.family==='gemini'?route.modelId.slice('models/'.length):route.modelId,prompt:v.prompt,maxTokens:v.maxTokens,timeoutMs:Math.max(1,Math.ceil(expires-performance.now())),...(route.effort!==null?{reasoning:{value:route.effort,supportedValues:model.effort.values}}:{})},{apiKey:token,signal:workSignal});
      checkDeadline();workSignal.throwIfAborted();receipt.actual=result.receipt.actual;receipt.usage=result.receipt.usage;receipt.providerMetrics={responseId:result.receipt.responseId,finishReason:result.receipt.finishReason};receipt.capabilities={nativeTools:false,reasoningSource:route.effort!==null?'native-model-catalog':null,reasoningVerified:route.effort!==null,checkedAt:catalog.checkedAt,generationVerified:true};return result.text;
     }
-    if(!instance||instance.contextLength!==route.contextLength||(route.digest!==null&&(instance.digest??model.digest)!==route.digest)||!isDeepStrictEqual(instance.config??null,route.instanceConfig))throw error('RESIDENT_CHANGED','Selected resident instance changed or disappeared; choose a new route');
+    if(c.ollamaCloud){
+     if(!model||model.execution!=='remote'||model.remoteModel!==route.remoteModel||model.remoteHost!==route.remoteHost||model.digest!==route.digest)throw error('ROUTE_CHANGED','Ollama cloud model mapping changed; choose a new route');
+    }else if(model?.execution==='remote'||!instance||instance.contextLength!==route.contextLength||(route.digest!==null&&(instance.digest??model.digest)!==route.digest)||!isDeepStrictEqual(instance.config??null,route.instanceConfig))throw error('RESIDENT_CHANGED','Selected resident instance changed or disappeared; choose a new route');
     if(route.effort!==null&&!model.effort?.values.includes(route.effort))throw error('UNSUPPORTED_EFFORT','Selected reasoning capability changed; choose a new route');
     const {text,payload}=await invokeText({connection:c,route,prompt:v.prompt,maxTokens:v.maxTokens,request,signal:workSignal,timeoutMs:v.timeoutMs});workSignal.throwIfAborted();
     receipt.actual={modelId:c.family==='ollama'?payload.model??null:null,instanceId:c.family==='lmstudio'?payload.model_instance_id??null:null,effort:null,contextLength:null};
-    if(c.family==='lmstudio'&&payload.model_instance_id!==route.instanceId||c.family==='ollama'&&payload.model!==route.modelId)throw error('MODEL_ROUTE_MISMATCH','Provider reported a different model or loaded instance');
+    if(c.family==='lmstudio'&&payload.model_instance_id!==route.instanceId||c.family==='ollama'&&payload.model!==route.modelId&&!(c.ollamaCloud&&payload.model===route.remoteModel))throw error('MODEL_ROUTE_MISMATCH','Provider reported a different model or loaded instance');
     if(c.family==='lmstudio'&&payload.stats?.model_load_time_seconds!==undefined)throw error('RESIDENCY_CHANGED_DURING_GENERATION','Provider reports this invocation loaded a model despite residency preflight');
     receipt.usage=c.family==='lmstudio'?{inputTokens:num(payload.stats?.input_tokens),outputTokens:num(payload.stats?.total_output_tokens),reasoningTokens:num(payload.stats?.reasoning_output_tokens),cacheTokens:null}:{inputTokens:num(payload.prompt_eval_count),outputTokens:num(payload.eval_count),reasoningTokens:null,cacheTokens:num(payload.prompt_eval_cached_count)};
     receipt.providerMetrics=c.family==='lmstudio'?{tokensPerSecond:num(payload.stats?.tokens_per_second),timeToFirstTokenSeconds:num(payload.stats?.time_to_first_token_seconds)}:{totalDurationNs:num(payload.total_duration),loadDurationNs:num(payload.load_duration)};
     return text;
    });
    checkDeadline();assignCoordinator(queued.receipt);receipt.status='SUCCEEDED';receipt.finishedAt=new Date().toISOString();receipt.durationMs=Date.now()-started;platform.save('modelInvocation',receipt);return {text:queued.result,receipt};
-  }catch(e){const cancelled=signal?.aborted||controller.signal.aborted,cause=e.cause??e,timedOut=!cancelled&&(deadline.aborted||performance.now()>=expires||cause.code==='TIMEOUT');receipt.status=cancelled?'ABORTED':timedOut?'TIMED-OUT':'FAILED';receipt.finishedAt=new Date().toISOString();receipt.durationMs=Date.now()-started;assignCoordinator(e.receipt??null);const code=cancelled?'ABORTED':timedOut?'TIMEOUT':(cause.code??'MODEL_ERROR');if(subscription(c))receipt.worker=cause.workerReceipt??receipt.worker??null;receipt.error={code,message:cancelled?'Model operation cancelled':timedOut?'Model operation timed out':cause.message};platform.save('modelInvocation',receipt);throw Object.assign(error(code,receipt.error.message),{receiptId:receipt.id});}
+  }catch(e){const cancelled=signal?.aborted||controller.signal.aborted,cause=e.cause??e,timedOut=!cancelled&&(deadline.aborted||performance.now()>=expires||cause.code==='TIMEOUT');receipt.status=cancelled?'ABORTED':timedOut?'TIMED-OUT':'FAILED';receipt.finishedAt=new Date().toISOString();receipt.durationMs=Date.now()-started;assignCoordinator(e.receipt??null);const code=cancelled?'ABORTED':timedOut?'TIMEOUT':(cause.code??'MODEL_ERROR');if(cause.providerMetrics)receipt.providerMetrics=cause.providerMetrics;if(subscription(c))receipt.worker=cause.workerReceipt??receipt.worker??null;receipt.error={code,message:cancelled?'Model operation cancelled':timedOut?'Model operation timed out':cause.message};platform.save('modelInvocation',receipt);throw Object.assign(error(code,receipt.error.message),{receiptId:receipt.id});}
   finally{active.delete(operation);done();}
  }
  // These methods are explicit owner operations. Nothing in inventory, routing,

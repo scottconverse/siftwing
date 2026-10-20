@@ -112,6 +112,8 @@ Keep the access key private. Anyone with the key can use your Siftwing.
 
 Siftwing needs a model to write answers. You choose it once; Siftwing restores the saved route when you reopen the same browser. The only end-to-end qualified answer route is the separate OAuth gateway at `http://127.0.0.1:8317/v1`, model alias `codex-oauth-gpt-6.1-sol` (the provider reported `gpt-6.1-sol`). Other adapters are experimental, not qualified answer routes. A populated model list or successful short model test is not complete answer qualification.
 
+Current source development has additionally demonstrated real assessed answers through native Claude `claude-sonnet-5-5` and Ollama `deepseek-v4.1-flash:1017-cloud`. The latter is remote cloud inference reached through your local Ollama server, not a locally resident model. Its native catalog advertises a1M context window; the actual inference context is not reported. Siftwing requests LOW reasoning and records the returned model separately (`deepseek-v4.1-flash:1017`). When no output limit is supplied, only this exact reasoning model receives a16,384-token default, covering thinking and answer together; explicit limits are preserved. Its maximum request is32,768, while other routes retain8,192. These additions are not yet in the dev25 installer and do not qualify other Ollama tags or providers.
+
 1. Go to **Settings**, then **Answer model**.
 2. **1. Choose a connection.** Pick a connection from the list. If the list is empty, open **Add a connection**, fill in the form, and press **Add connection**.
 3. **2. Choose the model.** Press **Check available models**, then pick a model.
@@ -271,6 +273,10 @@ Tools has ten parts. Use the buttons at the top of the Tools page to switch.
 | **Actor runs** | See every Actor run. **Data**, **Records** and **Logs** show its results. **Stop run** stops it. |
 
 Most tools also list earlier jobs, with **Show**, **Refresh list** and **Cancel**.
+
+The current source candidate includes `website-monitor.mjs` in the trusted Actor folder. In **Actors**, enter that program file and add it. Use input such as `{"url":"https://example.org/","monitorKey":"my-source","maxPages":5,"maxDepth":1,"expectedIntervalSecs":3600}` and a time limit of75 seconds or more. Save it as a Task to repeat it with the existing schedule controls. The first run saves a baseline; later runs report changed or unchanged text with before/after evidence IDs and a readable diff in **Actor runs → Records**. **Data** lists each acquired page. A failed or partial page preserves its earlier baseline, and missed observation intervals are reported. Set expectedIntervalSecs to your intended schedule interval. Collection respects robots and source protections; page, depth, byte and time limits remain visible. This development addition is not in the previous dev25 installer.
+
+**Find related sources.** Add an Actor with program `related-sources.mjs`. Input accepts `url`, `evidenceId` or `concept`, for example `{"concept":"Node.js command line options","maxSearches":3,"maxFetches":3,"maxResults":5}`. Use a time limit of75 seconds or more. Data lists related retained sources and discovery leads; Records shows searches, limits and omissions. A candidate-only result has no retained evidence and cannot support an answer. Set `includeWeb:false` to search retained evidence only, optionally within `collectionId`. This reuses Wigolo's lexical/web expansion; it does not claim embedding similarity.
 
 ## 11. Settings
 

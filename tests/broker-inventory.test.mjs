@@ -1,9 +1,33 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createModelBroker} from '../packages/broker/index.ts';
+import {reasoningBudgetDefaults} from '../packages/broker/limits.ts';
 export function fakePlatform(){const rows=new Map();return {save(kind,item){rows.set(kind+item.id,structuredClone(item));return item;},get(kind,id){if(!rows.has(kind+id))throw Error('not found');return structuredClone(rows.get(kind+id));},all(kind){return [...rows.entries()].filter(([key])=>key.startsWith(kind)).map(([,v])=>structuredClone(v));}};}
 export function fixtureFetch(routes,calls=[]){return async(url,opts={})=>{const path=new URL(url).pathname;calls.push({path,...opts,body:opts.body?JSON.parse(opts.body):undefined});const value=routes[path];return new Response(JSON.stringify(typeof value==='function'?await value(opts):value),{status:200,headers:{'content-type':'application/json'}});};}
 const testHardware=async()=>({logicalCores:4,availableRamBytes:128*1024**3,availableVirtualBytes:128*1024**3,gpus:[{id:'fixture-gpu',vendor:'amd',name:'Radeon8060S',usableMemoryBytes:128*1024**3,freeMemoryBytes:100*1024**3}]});
+test('reasoning budget defaults apply only to exact1017 and preserve explicit caller caps',()=>{
+ const broker={getRoute:id=>({family:'ollama',modelId:id==='exact'?'deepseek-v4.1-flash:1017-cloud':'other'})};
+ assert.equal(reasoningBudgetDefaults({routeId:'exact'},broker).maxTokens,16384);
+ assert.equal(reasoningBudgetDefaults({routeId:'other'},broker).maxTokens,undefined);
+ assert.equal(reasoningBudgetDefaults({routeId:'exact',maxTokens:800},broker).maxTokens,800);
+});
+
+test('Ollama cloud freezes native remote mapping without residency and rejects changed mappings or returned models',async()=>{
+ const tag={name:'deepseek-v4.1-flash:1017-cloud',remote_model:'deepseek-v4.1-flash:1017',remote_host:'https://ollama.com',digest:'remote-pin'},calls=[],routes={'/api/tags':{models:[tag]},'/api/ps':{models:[]},'/api/show':{capabilities:['completion','thinking'],model_info:{'x.context_length':1048576},thinking:{values:[false,'low','high'],default:'high'}},'/api/chat':{model:tag.remote_model,message:{content:'A cited candidate.'},done:true,prompt_eval_count:10,eval_count:5}};
+ const broker=createModelBroker({platform:fakePlatform(),hardwareProbe:()=>{throw Error('Cloud inference must not probe local GPU memory');},fetchImpl:fixtureFetch(routes,calls)}),c=broker.addConnection({family:'ollama',endpoint:'http://127.0.0.1:11434',label:'Cloud'});
+ const route=await broker.freezeRoute({connectionId:c.id,modelId:tag.name});assert.equal(route.effort,'low');assert.equal(route.kind,'ollama-cloud');assert.equal(route.contextLength,null);assert.equal(route.advertisedContextLength,1048576);
+ const result=await broker.generate({routeId:route.id,prompt:'Use retained evidence',maxTokens:200,timeoutMs:1000});
+ assert.equal(result.receipt.actual.modelId,tag.remote_model);assert.equal(result.receipt.requested.effort,'low');assert.equal(result.receipt.providerExecution.locality,'remote');assert.equal(result.receipt.hardware,null);assert.equal(calls.find(call=>call.path==='/api/chat').body.think,'low');
+ assert.deepEqual(calls.find(call=>call.path==='/api/chat').body.options,{temperature:1,top_p:1,num_predict:200});
+ routes['/api/chat']={model:tag.remote_model,message:{content:'',thinking:'private reasoning'},done:true,done_reason:'length',prompt_eval_count:10,eval_count:200};
+ await assert.rejects(broker.generate({routeId:route.id,prompt:'limited response',maxTokens:200,timeoutMs:1000}),{code:'MODEL_OUTPUT_LIMIT'});
+ assert.deepEqual(broker.listReceipts().at(-1).providerMetrics,{finishReason:'length',inputTokens:10,outputTokens:200,thinkingCharacters:17});
+ routes['/api/chat'].message.content='{"claims":[';
+ await assert.rejects(broker.generate({routeId:route.id,prompt:'truncated response',maxTokens:200,timeoutMs:1000}),{code:'MODEL_OUTPUT_LIMIT'});
+ assert.ok(!JSON.stringify(broker.listReceipts()).includes('private reasoning'));
+ const count=calls.filter(call=>call.path==='/api/chat').length;tag.remote_model='changed-model';await assert.rejects(broker.generate({routeId:route.id,prompt:'changed mapping',maxTokens:100,timeoutMs:1000}),{code:'ROUTE_CHANGED'});assert.equal(calls.filter(call=>call.path==='/api/chat').length,count);
+ tag.remote_model=route.remoteModel;routes['/api/chat']={model:'other-model',message:{content:'Wrong route'},done:true};await assert.rejects(broker.generate({routeId:route.id,prompt:'wrong response',maxTokens:100,timeoutMs:1000}),{code:'MODEL_ROUTE_MISMATCH'});await broker.close();
+});
 test('Ollama inventory separates empty residency from downloaded capacity and preserves unknown effort',async()=>{
  const p=fakePlatform(),calls=[];const broker=createModelBroker({platform:p,fetchImpl:fixtureFetch({'/api/tags':{models:[{name:'reasoning-name:latest',digest:'d1'}]},'/api/ps':{models:[]},'/api/show':{capabilities:['completion'],model_info:{'x.context_length':32768}}},calls)});
  const connection=broker.addConnection({family:'ollama',endpoint:'http://127.0.0.1:11434',label:'My Ollama'});
@@ -44,7 +68,7 @@ test('native adapter refuses malformed text instead of coercing objects into an 
  await assert.rejects(broker.generate({routeId:route.id,prompt:'hello',maxTokens:10,timeoutMs:1000}),{code:'MODEL_PROTOCOL_ERROR'});
 });
 test('Ollama adapter refuses incomplete nonstreamed output and sends exact advertised boolean effort',async()=>{
- const calls=[];const p=fakePlatform();const broker=createModelBroker({platform:p,fetchImpl:fixtureFetch({'/api/tags':{models:[{name:'q:latest',digest:'d'}]},'/api/ps':{models:[{name:'q:latest',digest:'d',context_length:4096}]},'/api/show':{capabilities:['completion'],thinking:{values:[true,false],default:true}},'/api/chat':{model:'q:latest',done:false,message:{content:'unfinished answer'}}},calls)});const c=broker.addConnection({family:'ollama',endpoint:'http://127.0.0.1:11434',label:'ollama'});const route=await broker.freezeRoute({connectionId:c.id,modelId:'q:latest',effort:false});
+ const calls=[];const p=fakePlatform();const broker=createModelBroker({platform:p,hardwareProbe:testHardware,fetchImpl:fixtureFetch({'/api/tags':{models:[{name:'q:latest',digest:'d'}]},'/api/ps':{models:[{name:'q:latest',digest:'d',context_length:4096}]},'/api/show':{capabilities:['completion'],thinking:{values:[true,false],default:true}},'/api/chat':{model:'q:latest',done:false,message:{content:'unfinished answer'}}},calls)});const c=broker.addConnection({family:'ollama',endpoint:'http://127.0.0.1:11434',label:'ollama'});const route=await broker.freezeRoute({connectionId:c.id,modelId:'q:latest',effort:false});
  await assert.rejects(broker.generate({routeId:route.id,prompt:'hello',maxTokens:16,timeoutMs:1000}),{code:'MODEL_INCOMPLETE_RESPONSE'});assert.equal(calls.at(-1).body.think,false);assert.equal(calls.at(-1).body.options.num_predict,16);assert.equal(calls.at(-1).body.options.num_ctx,undefined);assert.equal(calls.at(-1).body.keep_alive,undefined);
 });
 test('explicit LM Studio load/unload calls use documented native endpoints and cannot occur through inventory or freeze',async()=>{
