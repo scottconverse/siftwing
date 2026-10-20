@@ -29,6 +29,17 @@ test('no retained research preserves its source-gap cause instead of reporting u
  }finally{await jobs.close();await platform.close();rmSync(dir,{recursive:true});}
 });
 import {fixture} from './helpers/synthesis-documents.mjs';
+
+test('Ask uses settled deadline evidence through the real synthesis jobs and keeps the research omission',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'siftwing-partial-research-')),platform=new Platform({dataDir:dir}),evidenceStore=createEvidenceStore(dir);let generations=0;
+ const text='The retained document describes a Transformer.',source=evidenceStore.acquire({sourceUrl:'https://fixture.example/original',text,bytes:Buffer.from(text),completeness:'full'});
+ const run={id:'partial-research',kind:'research',status:'TIMED-OUT',outcome:'PARTIAL',finishedAt:'2026-10-20T09:00:00Z'},packet={runId:run.id,jobId:run.id,executionStatus:run.status,outcome:run.outcome,question:'What does the retained document describe?',evidenceIds:[source.id],passages:[{evidenceId:source.id,text,start:0,end:text.length}],accessGaps:[],requirements:[],contradictions:[]};
+ const research={create:()=>run,get:()=>run,result:()=>packet},broker={getRoute:id=>({id,family:'openai-compatible',endpoint:'http://127.0.0.1:8317',modelId:'codex-oauth-gpt-6.1-sol'}),generate:async({routeId})=>{generations++;return {text:JSON.stringify({claims:[]}),receipt:{id:'partial-invocation',routeId,status:'SUCCEEDED',requested:{modelId:'codex-oauth-gpt-6.1-sol'}}};}};
+ const synthesis=createSynthesisService({m4:true,research,evidenceStore,broker}),synthesisJobs=createSynthesisJobs({platform,synthesis,research,broker}),jobs=createQuestionJobs({platform,research,evidenceStore,broker,synthesisJobs,documentJobs:{}});
+ try{const result=await terminal(jobs,jobs.create({question:packet.question,routeId:'fixture'}).id);assert.equal(generations,1);assert.equal(result.status,'EMPTY');assert.ok(result.gaps.some(g=>g.code==='RESEARCH_DEADLINE_PARTIAL'));assert.equal(run.status,'TIMED-OUT');assert.equal(packet.accessGaps.length,0,'derived synthesis omissions must not mutate the research packet');
+  run.activeBudgetStartedAt=Date.now();const unfinished=await terminal(jobs,jobs.create({question:packet.question,routeId:'fixture'}).id);assert.equal(unfinished.error.code,'RESEARCH_INCOMPLETE');assert.equal(generations,1);
+ }finally{await jobs.close();await synthesisJobs.close();await synthesis.close();await platform.close();evidenceStore.close();rmSync(dir,{recursive:true});}
+});
 test('official PDF relevance uses its validated extracted passages, not empty raw PDF text',async()=>{
  const f=fixture({change:state=>{
   state.source.text='';state.source.sourceUrl=state.source.finalUrl='https://fixture.gov/report.pdf';

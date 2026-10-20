@@ -150,7 +150,8 @@ async function refreshM4Answer(researchRun) {
   let job=m4JobId?await call('synthesis_get',{runId:m4JobId}):null;
   if(researchSelected!==incomingId)return;
   if(m4Active){m4Button('m4Synthesize',true);m4Button('m4Cancel',m4Active.cancelled);m4Button('m4Export',true);return;}
-  m4Button('m4Synthesize',researchRun.status!=='SUCCEEDED'||job?.status==='RUNNING');
+  const retainedAfterDeadline=researchRun.status==='TIMED-OUT'&&researchRun.outcome==='PARTIAL'&&researchPacket?.executionStatus==='TIMED-OUT'&&researchPacket?.evidenceIds?.length&&researchPacket?.passages?.length;
+  m4Button('m4Synthesize',researchRun.status!=='SUCCEEDED'&&!retainedAfterDeadline||job?.status==='RUNNING');
   m4Button('m4Cancel',true);m4Button('m4Export',!m4Assessed.has(m4JobId));
   if(!job)return;
   progressFromRun('m4Synthesize',job);
@@ -311,7 +312,7 @@ action('m4Synthesize',async()=>{
     const run=await waitOwned('synthesis',child.id,60000);if(!run)return;child=null;
     if(run.status!=='SUCCEEDED')throw Error(`Synthesis ${run.status}; no answer is shown`);
     const draft=await call('synthesis_result',{runId:m4JobId});if(!m4Owned(action))return;
-    if(draft.ok!==true||!Array.isArray(draft.claims)||draft.claims.length>30||!Array.isArray(draft.sources)||!Array.isArray(draft.withheld))throw Error('The retained draft is unavailable');
+    if(draft.ok!==true||!Array.isArray(draft.claims)||draft.claims.length>30||!Array.isArray(draft.sources)||(draft.policy==='M4.1'? !Array.isArray(draft.withheld):draft.withheld!==undefined&&!Array.isArray(draft.withheld)))throw Error('The retained draft is unavailable');
     const selectedClaims=draft.claims.slice(0,12),passageIds=[...new Set(selectedClaims.flatMap(claim=>(claim.citations||[]).map(citation=>citation.passageId)))],evidenceIds=[...new Set(selectedClaims.flatMap(claim=>(claim.citations||[]).map(citation=>citation.evidenceId)))];
     if(selectedClaims.length===0){m4Assessed.set(m4JobId,{...draft,answer:null,claims:[],wordCount:0,modelJudgement:false});m4RenderedId=null;return;}
     if(!passageIds.length)throw Error('Draft claims have no citations');
@@ -333,7 +334,7 @@ action('m4Synthesize',async()=>{
     const byIndex=new Map(admitted.claims.map(claim=>[claim.index,claim])),projected=draft.claims.map((claim,index)=>{const current=byIndex.get(index);if(!current)return null;if(current.text!==claim.text)throw Error('Admitted claim text differs from the draft');const citations=(current.citations||[]).map(canonical=>{const original=(claim.citations||[]).find(citation=>citation.passageId===canonical.passageId);return original&&m4CitationBinding(original,canonical)?original:canonical;});
       if(!citations.length)throw Error('Admitted claim has no validated citations');const {claimHash,...rest}=current;return {...claim,...rest,citations,support:'model_assessed_supported',modelJudgement:true,semanticSupportVerified:false,certifiedTruth:false};}).filter(Boolean);
     if(projected.length!==admitted.claims.length||projected.some(claim=>claim.index>=12))throw Error('Admitted claims did not match the assessed draft');
-    const withheld=[...(draft.withheld||[]),...admitted.withheld],m4=draft.policy==='M4.1',text=projected.map(claim=>claim.text.trim()).join(' '),wordCount=m4?text.split(/\s+/u).filter(Boolean).length:null;
+    const withheld=[...(draft.withheld||[]),...admitted.withheld],m4=draft.policy==='M4.1',text=projected.map(claim=>claim.text.trim()).join(' '),wordCount=text.split(/\s+/u).filter(Boolean).length;
     if(m4&&wordCount>150)throw Error('Admitted answer exceeds 150 words; nothing was truncated');
     const cached={...draft,questionCoverage:admitted.questionCoverage,status:admitted.status==='PARTIAL'?'PARTIAL':draft.status,ok:true,claims:projected.map(claim=>({...claim,admitted:true})),answer:projected.length?text:null,wordCount,withheld,admission:{...admitted,modelJudgement:true,semanticSupportVerified:false,certifiedTruth:false},assessment:{...answer.assessment,modelJudgement:true},modelJudgement:true,semanticSupportVerified:false,certifiedTruth:false};
     m4Assessed.set(m4JobId,cached);m4RenderedId=null;progressSet('m4Synthesize',{state:'Done',stage:'Model judgement recorded; not certified truth',terminalNotified:true});

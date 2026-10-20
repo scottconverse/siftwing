@@ -3,13 +3,20 @@ import assert from 'node:assert/strict';
 import {createSynthesisService} from '../packages/synthesis/service.ts';
 import {M4_MODEL,M4_ENDPOINT,normalizeM4Fact,m4FactTokens,isM4Request} from '../packages/synthesis/m4.ts';
 
-function fixture(claims,{text='Council 😊 meets on Tuesdays at 7pm. Agendas are published online.',question='When does council meet?'}={}) {
+function fixture(claims,{text='Council 😊 meets on Tuesdays at 7pm. Agendas are published online.',question='When does council meet?',researchStatus='SUCCEEDED'}={}) {
  const source={id:'E1',text,sourceUrl:'https://example.org/council',finalUrl:'https://example.org/council',textHash:'fixture-text-hash',bytesHash:'fixture-bytes-hash',sourceCompleteness:'full',title:'Longmont City Council Meetings'};
- const packet={executionStatus:'SUCCEEDED',question,outcome:'COMPLETE',evidenceIds:['E1'],passages:[{evidenceId:'E1',start:0,end:text.length,text}],accessGaps:[],contradictions:[],requirements:[]};
+ const packet={runId:'R1',jobId:'R1',executionStatus:researchStatus,question,outcome:researchStatus==='SUCCEEDED'?'COMPLETE':'PARTIAL',evidenceIds:['E1'],passages:[{evidenceId:'E1',start:0,end:text.length,text}],accessGaps:[],contradictions:[],requirements:[]};
  const broker={getRoute:id=>({id,family:'openai-compatible',endpoint:M4_ENDPOINT,modelId:M4_MODEL,secretRef:'M4_GATEWAY'}),async generate({routeId}){return {text:JSON.stringify({claims}),receipt:{id:'I1',routeId,status:'SUCCEEDED',requested:{modelId:M4_MODEL},actual:{modelId:'gpt-6.1-sol'}}};}};
- const service=createSynthesisService({m4:true,broker,evidenceStore:{get:()=>source},research:{get:id=>({id,kind:'research',status:'SUCCEEDED'}),result:()=>packet}});
+ const service=createSynthesisService({m4:true,broker,evidenceStore:{get:()=>source},research:{get:id=>({id,kind:'research',status:researchStatus,outcome:packet.outcome,finishedAt:'2026-10-20T09:00:00Z'}),result:()=>packet}});
  return {source,service,input:{researchRunId:'R1',routeId:'M4'}};
 }
+
+test('settled research deadline retains citation proof without admitting cancelled or unfinished research',async()=>{
+ const text='Agendas are published online.',claim={text,quote:text,passageId:'P1'};
+ const partial=fixture([claim],{text,researchStatus:'TIMED-OUT'});
+ try{const result=await partial.service.synthesize(partial.input);assert.equal(result.ok,true,JSON.stringify(result.error));assert.equal(result.status,'PARTIAL');assert.equal(result.claims.length,1);const citation=result.claims[0].citations[0];assert.equal(text.slice(citation.start,citation.end),text);assert.ok(result.accessGaps.some(g=>g.code==='RESEARCH_DEADLINE_PARTIAL'));}finally{await partial.service.close();}
+ for(const researchStatus of ['RUNNING','CANCELLED','PAUSED','FAILED']){const f=fixture([claim],{text,researchStatus});try{const result=await f.service.synthesize(f.input);assert.equal(result.ok,false);assert.equal(result.error.code,'RESEARCH_NOT_COMPLETE');}finally{await f.service.close();}}
+});
 
 test('M4.1 admits a plain sentence with an exact quote and withholds failed rules',async t=>{
  const quote='Council 😊 meets on Tuesdays at 7pm.';

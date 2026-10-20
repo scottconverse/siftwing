@@ -249,11 +249,13 @@ function effortNoteText(name) {
 }
 function currentEffort() { return document.querySelector('input[name="effort"]:checked')?.value; }
 let askDocumentDeadlineEdited = false;
+let askTokensEdited = false;
+function reasoningAnswerRoute(route) { return route?.family === 'ollama' && route.modelId === 'deepseek-v4.1-flash:1017-cloud'; }
 function syncAskDocumentDeadline() {
   const name=currentEffort(),preset=effortPresets[name];
   if(preset&&!askDocumentDeadlineEdited)$('askDocumentDeadline').value=$('askSourceMode').value==='collection'&&name==='normal'?120:preset.askDocumentDeadline;
 }
-function applyEffort(name) { const preset = effortPresets[name]; if (!preset) return; askDocumentDeadlineEdited=false; for (const [id, value] of Object.entries(preset)) $(id).value = value; syncAskDocumentDeadline(); $('effortNote').textContent = effortNoteText(name); mirrorResearchFields(); }
+function applyEffort(name) { const preset = effortPresets[name]; if (!preset) return; askDocumentDeadlineEdited=false; askTokensEdited=false; for (const [id, value] of Object.entries(preset)) $(id).value = id === 'askTokens' && typeof modelFrozenRoute !== 'undefined' && reasoningAnswerRoute(modelFrozenRoute) ? '' : value; syncAskDocumentDeadline(); $('effortNote').textContent = effortNoteText(name); mirrorResearchFields(); }
 // "Only collect sources" runs the research job; its fields follow the Ask fields.
 function mirrorResearchFields() {
   for (const [from, to] of [['askQuestion', 'researchQuestion'], ['askRequirements', 'researchRequirements'], ['askSeeds', 'researchSeeds'], ['askBrowserUrls', 'researchBrowserUrls'], ['askBrowserRequests', 'researchBrowserRequests'], ['askBrowserBytes', 'researchBrowserBytes'], ['askBrowserResponseBytes', 'researchBrowserResponseBytes'], ['askBrowserDeadline', 'researchBrowserDeadline'], ['askDownloadBytes', 'researchDownloadBytes'], ['askSearches', 'researchSearches'], ['askFetches', 'researchFetches'], ['askResearchDeadline', 'researchDeadline']]) $(to).value = $(from).value;
@@ -261,7 +263,9 @@ function mirrorResearchFields() {
 function showAnswerModel(route) {
   const name = route ? (typeof answerModelName === 'function' ? answerModelName(route) : route.modelId) : 'None chosen yet';
   for (const id of ['answerModelName', 'answerModelInUse']) if ($(id)) $(id).textContent = name;
+  if (!askTokensEdited && $('askTokens')) $('askTokens').value = reasoningAnswerRoute(route) ? '' : effortPresets[document.querySelector?.('input[name="effort"]:checked')?.value]?.askTokens ?? 800;
 }
+$('askTokens')?.addEventListener('input', () => { askTokensEdited = true; });
 const historyKinds = {
   question: { list: 'ask_list', label: 'Question', title: run => run.question || run.input?.question || 'Question' },
   sources: { list: 'research_list', label: 'Sources only', title: run => run.question || run.input?.question || 'Collected sources' },

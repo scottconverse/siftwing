@@ -365,6 +365,24 @@ def run(request):
         emit(type='progress', stage='classified', page=number, totalPages=total, pid=os.getpid())
     renderer.close()
 
+    # Keep the completed, page-bound embedded channel even when a cold native
+    # layout/OCR import consumes the remaining enrichment allowance. This is
+    # never an OCR result or a complete-conversion claim.
+    checkpoint = finalize_ledger(json.loads(json.dumps(pages)))
+    checkpoint.update(ok=True, status='PARTIAL', checkpoint='embedded-v1',
+                      originalBytesHash=hashlib.sha256(Path(request['inputPath']).read_bytes()).hexdigest(),
+                      tables=[], warnings=['DOCUMENT_ENRICHMENT_TIMEOUT'],
+                      receipt=dict(engines=['pypdf', 'pypdfium2'], device='cpu',
+                                   retainedChannels=['embedded'], interpretation=None,
+                                   elapsedMs=round((time.monotonic() - started) * 1000),
+                                   conversionError='DOCUMENT_ENRICHMENT_TIMEOUT',
+                                   enrichment=dict(status='TIMED-OUT', scope='layout, tables and requested OCR'),
+                                   nativePlatform=sys.platform))
+    checkpoint_file = target / 'embedded-checkpoint.json'
+    checkpoint_file.with_suffix('.tmp').write_text(json.dumps(checkpoint, ensure_ascii=True), encoding='utf-8')
+    os.replace(checkpoint_file.with_suffix('.tmp'), checkpoint_file)
+    emit(type='progress', stage='embedded-ready', totalPages=total, pid=os.getpid())
+
     emit(type='progress', stage='import-docling', pid=os.getpid())
     import onnxruntime
     native_receipts = NativeInferenceReceipts(target)

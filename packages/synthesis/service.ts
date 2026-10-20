@@ -1,4 +1,5 @@
 import {reasoningBudgetDefaults} from '../broker/limits.ts';
+import {usableResearchPacket} from '../research/usable-packet.ts';
 import {z} from 'zod';
 import {createHash} from 'node:crypto';
 import {retainedDocumentPassages} from '../documents/retained-passages.ts';
@@ -38,12 +39,12 @@ export function createSynthesisService({research,localSearch,evidenceStore,broke
    if(!provider)throw failure("LOCAL_SEARCH_UNAVAILABLE","Local evidence packets are unavailable");
    const packetId=args.evidencePacketId??args.researchRunId,run=provider.get(packetId);
    m4=m4Enabled&&isM4Request(args,broker);if(m4)assertM4Route(broker.getRoute(args.routeId));
-   if(run.kind!==(args.evidencePacketId?'retrieval':'research')||run.status!=='SUCCEEDED')throw failure('RESEARCH_NOT_COMPLETE','An existing completed research packet is required');
    packet=provider.result(packetId);
-   if(packet.executionStatus!=='SUCCEEDED'||packet.outcome==='FAILED')throw failure('RESEARCH_NOT_COMPLETE','Research has no completed usable evidence packet');
+   if(args.evidencePacketId?run.kind!=='retrieval'||run.status!=='SUCCEEDED'||packet.executionStatus!=='SUCCEEDED'||packet.outcome==='FAILED':!usableResearchPacket(run,packet))throw failure('RESEARCH_NOT_COMPLETE','A settled usable evidence packet is required; cancelled or unfinished research cannot supply an answer');
    if(typeof packet.question!=='string'||!packet.question.trim()||packet.question.length>10000)throw failure('INVALID_PACKET','Packet question is missing or exceeds its bound');
    if(!Array.isArray(packet.passages)||packet.passages.length>500||!Array.isArray(packet.evidenceIds)||packet.evidenceIds.length>1000)throw failure('INVALID_PACKET','Packet evidence/passage ledger is malformed or exceeds its bound');
    metadata=packetMetadata(packet);
+   if(run.status==='TIMED-OUT')metadata.accessGaps=[...metadata.accessGaps,{code:'RESEARCH_DEADLINE_PARTIAL',message:'Acquisition reached its deadline. Only already-retained passages are available; discovery is incomplete.'}];
    const allowed=new Set(packet.evidenceIds),bySource=new Map<string,number>();let chars=0;
    const passages=packet.passages.filter((p:any)=>!args.evidencePacketId||!p.documentLocator).map(({documentProvenance,...passage}:any)=>passage),images=new Map<string,any>();let imageBytesUsed=0;
    const documentMismatch=()=>{throw failure('DOCUMENT_LINK_MISMATCH','Retained document job, evidence, page or channel provenance does not match');};
@@ -148,7 +149,7 @@ export function createSynthesisService({research,localSearch,evidenceStore,broke
    const candidateSupport=buildCitationGraph(cited.map(claim=>claim.text).join('\n'),graphSources).map(entry=>({claim:entry.claim,evidenceIds:entry.source_indices.map(index=>[...bySource.keys()][index]),support:entry.source_indices.length?'lexical_candidate_support':'unmatched',semanticSupportVerified:false,heuristic:'wigolo-marker-or-jaccard'}));
    // The research contract has no independently verified contradiction resolution.
    // Every retained contradiction therefore prevents a complete cited draft.
-   const gaps=packet.accessGaps??[],incomplete=packet.outcome!=='COMPLETE'||gaps.length>0||(packet.contradictions??[]).length>0||omissions.length>0||documentCoverage.some(d=>d.status!=='COMPLETE')||selected.some(p=>p.sourceCompleteness!=='full')||packet.requirements?.some((r:any)=>r.status!=='candidate_supported');
+   const gaps=metadata.accessGaps,incomplete=packet.outcome!=='COMPLETE'||gaps.length>0||(packet.contradictions??[]).length>0||omissions.length>0||documentCoverage.some(d=>d.status!=='COMPLETE')||selected.some(p=>p.sourceCompleteness!=='full')||packet.requirements?.some((r:any)=>r.status!=='candidate_supported');
    return {ok:true,status:m4&&!cited.length?'EMPTY':incomplete||admission?.withheld.length?'PARTIAL':'COMPLETE',outcomeScope:'cited_draft',question:packet.question,researchRunId:args.researchRunId??null,evidencePacketId:args.evidencePacketId??null,retrieval:packet.retrieval??null,routeId:route.id,receiptId:invocation.id,invocation,requestedRoute:route,promptHash,answer,claims:cited,...(admission?{policy:'M4.1',withheld:admission.withheld,wordCount:admission.wordCount,emptyReason:cited.length?null:output.data.claims.length?'No model claims passed quote, fact and name admission; the answer is empty.':'The model returned no claims from the selected evidence; the answer is empty.'}:{}),sources:selected,documentRunIds:args.documentRunIds??[],enhancementRunIds:args.enhancementRunIds??[],documentCoverage,omissions,accessGaps:gaps,requirements:packet.requirements??[],contradictions:packet.contradictions??[],candidateSupport,semanticSupportVerified:false,warnings:['MODEL_GENERATED_SYNTHESIS','REFERENCES_VALIDATED_NOT_FACT_CHECKED','UNTRUSTED_SOURCE_INPUT'],limits:{maxSources:args.maxSources,maxCharsPerSource:args.maxCharsPerSource,maxPromptChars:args.maxPromptChars,maxTokens:args.maxTokens,timeoutMs:args.timeoutMs}};
   }catch(error:any){return {ok:false,status:'FAILED',outcomeScope:'cited_draft',answer:null,claims:[],semanticSupportVerified:false,receiptId:error.receiptId??invocation?.id??null,invocation,requestedRoute:route,promptHash,accessGaps:metadata.accessGaps,documentCoverage,omissions,error:m4?(signal.aborted?{code:'CANCELLED',message:'Synthesis cancelled'}:m4Failure(error)):{code:signal.aborted?'CANCELLED':error.code??'SYNTHESIS_FAILED',message:error.message}};}
  }

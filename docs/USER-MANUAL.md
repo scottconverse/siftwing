@@ -53,12 +53,13 @@ The complete list of operations is in the [operation reference](reference/OPERAT
 
 ## 1. What Siftwing does
 
-You type a question, for example "How many building permits did Longmont issue in 2025?". Siftwing then works in four steps:
+You type a question, for example "How many building permits did Longmont issue in 2025?". Siftwing then works in five steps:
 
 1. **Find sources.** It searches the web, or starts from links you give it. It saves each page and PDF on your computer.
 2. **Read PDFs.** It reads the text in each PDF, page by page.
 3. **Write the answer.** The model you chose writes a short answer from the saved passages. Each sentence must cite a passage.
-4. **Done.** You see the answer, the numbered citations, what was left out, and what Siftwing could not do.
+4. **Check the answer.** The same selected model assesses each draft claim against its retained passages. Unsupported claims are withheld with reasons. This is model judgement, not certified truth.
+5. **Done.** You see the answer, the numbered citations, what was left out, and what Siftwing could not do.
 
 ![The Answer screen with a cited answer](../site/assets/screens/answer.png)
 
@@ -66,7 +67,7 @@ Siftwing never loads or swaps a model by itself. You choose the model in Setting
 
 ## Install on Windows
 
-Current source candidate: **0.1.0-dev.27**, not delivered. It adds evidence-backed question coverage, corrected local passage ranking, related-source discovery and website collection/watch/diffs through existing Actors/Tasks, exact DeepSeek1017 LOW and native Claude answer corrections. It also preserves explicitly retained development releases and reserves time for generation and assessment within the existing question deadline. Dev26 exposed a release-retention defect and a Normal question timeout; it is not accepted. The required source suite previously passed167 checks with0 failures and1 existing environment skip; affected installer, cloud-picker and question checks passed after these corrections. Corrected installed acceptance and independent first-time gateway authentication remain incomplete. Dev25 is the previous verified local delivery.
+Current source builds on **0.1.0-dev.27**, the installed development candidate. Newer source corrections preserve completed PDF text after enrichment timeouts, assess retained evidence after a settled research deadline, and repair the research-page answer flow for non-M4 models. Exact DeepSeek1017 uses LOW reasoning and an automatic generation limit unless you set one. Real source and installed answers cite the original paper; native PDF and OCR checks pass. These corrections still need a matching installer and installed acceptance. Independent first-time gateway authentication, remaining model-route qualification and declared Wigolo parity gaps remain incomplete. Siftwing is not finished.
 
 Siftwing installs for your Windows user only. It does not need administrator rights.
 
@@ -155,7 +156,7 @@ The other parts of this page:
 5. Choose **How hard to look**: **Quick**, **Normal** or **Thorough**.
 6. Press **Find the answer**.
 
-Siftwing opens the Answer screen and shows the four steps as they happen. You can leave the page. The job keeps running, and the top bar shows it.
+Siftwing opens the Answer screen and shows finding sources, reading PDFs, writing, checking the answer and finishing as they happen. You can leave the page. The job keeps running, and the top bar shows it.
 
 **How hard to look** sets these limits. Each number is the most Siftwing will do, not a target.
 
@@ -165,7 +166,7 @@ Siftwing opens the Answer screen and shows the four steps as they happen. You ca
 | Pages to open | 4 | 8 | 16 |
 | PDFs to read | 1 | 2 | 4 |
 | Pages per PDF | 2 | 3 | 10 |
-| Answer length, tokens | 600 | 800 | 1200 |
+| Generation tokens, other models | 600 | 800 | 1200 |
 | Whole job | 2 minutes | 3 minutes | 5 minutes |
 | Finding sources | 40 seconds | 60 seconds | 120 seconds |
 | Reading PDFs | 60 seconds | 90 seconds | 150 seconds |
@@ -174,7 +175,13 @@ Siftwing opens the Answer screen and shows the four steps as they happen. You ca
 
 To change one limit, open **Advanced limits**. The note under the choices then says "Custom limits."
 
+For the exact Ollama model `deepseek-v4.1-flash:1017-cloud`, each preset leaves **Generation token limit** blank so the server uses its16,384-token default for reasoning plus answer. Other models keep the preset limits above. Entering a number sets an explicit cap; changing or restoring the model does not replace a cap you edited. The existing cited-draft screen also accepts a blank limit for the server default. A token allowance is a ceiling, not a requested answer length.
+
 These are ceilings within the whole-job deadline, not additive time allowances. PDF reading shares a cutoff that reserves time for both writing and checking the answer: at Normal limits, up to90 seconds is reserved for those two required stages. A slow PDF may therefore stop earlier with a visible omission, while retained web passages can still support an assessed answer. Multiple PDFs share the reading window.
+
+If native layout, table or OCR processing times out after embedded PDF text has been read, Siftwing keeps the completed text-layer passages and their page citations as a partial result. It explicitly reports `DOCUMENT_ENRICHMENT_TIMEOUT`; unfinished OCR and tables are not supplied as evidence. Cancellation still cancels the job rather than accepting that partial result.
+
+When source acquisition reaches its own deadline after retaining usable passages, Ask can still write and assess an answer from those passages within the unchanged whole-job limit. **Write answer** also accepts that settled partial research. The result reports `RESEARCH_DEADLINE_PARTIAL` and preserves the research timeout; this does not mean discovery was complete. Cancelled, paused, interrupted and failed research cannot use this exception.
 
 **Other choices on the Ask screen:**
 
@@ -686,11 +693,11 @@ sequenceDiagram
 | `maxDocuments` | 2 | 0 to 4 |
 | `maxPages` | 3 | 1 to 50 |
 | `documentTimeoutSecs` | 90 for web research; 120 for a saved collection when omitted | 1 to 150 |
-| `maxTokens` | 800 | 1 to 8,192 |
+| `maxTokens` | 800; 16,384 for exact DeepSeek `deepseek-v4.1-flash:1017-cloud` when omitted | 1 to 8,192; exact DeepSeek allows up to 32,768 |
 | `synthesisTimeoutMs` | 45,000 | 1 to 45,000 |
 | `ocr` | `false` | |
 
-**Outcomes.** A job with any gap ends `PARTIAL`, even when the answer is complete. If research found sources but no passage could support an answer, the job ends `PARTIAL` with `answer: null`. A deadline gives `TIMED-OUT`; cancel gives `ABORTED`.
+**Outcomes.** A job with any gap ends `PARTIAL`, even when the answer is complete. If research found sources but no passage could support an answer, the job ends `PARTIAL` with `answer: null`. A settled research timeout may still supply retained passages for generation and assessment; its timeout remains visible as a gap. The whole question deadline ends the question as `TIMEDOUT`; cancellation ends it as `CANCELLED`. Neither permits a late answer to replace the terminal result.
 
 **Gap codes:**
 

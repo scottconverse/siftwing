@@ -3,6 +3,7 @@ import {isM4Request} from './m4.ts';
 // Adapted from Siftwing documents/jobs.ts: shared Platform rows, INPUT/OUTPUT,
 // detached cancellation settlement, interrupted recovery and repeated close.
 import {randomUUID} from 'node:crypto';
+import {usableResearchPacket} from '../research/usable-packet.ts';
 import {mkdirSync,writeFileSync,readFileSync,existsSync,renameSync} from 'node:fs';
 import {join} from 'node:path';
 import {synthesisRequestSchema} from './service.ts';
@@ -14,7 +15,7 @@ export function createSynthesisJobs({platform,synthesis,research,localSearch,bro
  const saveOutput=(run:any,output:any)=>{const file=join(run.storage,'key_value_stores','default','OUTPUT.json');writeFileSync(file+'.tmp',JSON.stringify(output));renameSync(file+'.tmp',file);};
  function create(raw:any){
   if(closed)throw Error('SYNTHESIS_JOBS_CLOSED');const input=synthesisRequestSchema.parse(reasoningBudgetDefaults(raw,broker)),source=(input.evidencePacketId?localSearch:research).get(input.evidencePacketId??input.researchRunId),route=broker.getRoute(input.routeId);
-  if(source.kind!==(input.evidencePacketId?'retrieval':'research')||source.status!=='SUCCEEDED')throw Error('RESEARCH_NOT_COMPLETE');if(!route||route.id!==input.routeId)throw Error('ROUTE_NOT_FOUND');
+  if(input.evidencePacketId?source.kind!=='retrieval'||source.status!=='SUCCEEDED':!usableResearchPacket(source,research.result(input.researchRunId)))throw Error('RESEARCH_NOT_COMPLETE');if(!route||route.id!==input.routeId)throw Error('ROUTE_NOT_FOUND');
   const id=randomUUID(),storage=join(platform.dataDir,'runs',id),records=join(storage,'key_value_stores','default');mkdirSync(records,{recursive:true});writeFileSync(join(records,'INPUT.json'),JSON.stringify(input));
   platform.save('run',{id,kind:'synthesis',input,researchRunId:input.researchRunId??null,evidencePacketId:input.evidencePacketId??null,routeId:input.routeId,status:'RUNNING',outcome:null,createdAt:new Date().toISOString(),startedAt:new Date().toISOString(),storage,progress:{stage:'synthesis'},semanticSupportVerified:false});
   const controller=new AbortController(),state:any={controller,reason:null};active.set(id,state);

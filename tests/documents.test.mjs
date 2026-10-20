@@ -16,6 +16,21 @@ test('document worker preserves a physical memory reserve before inference',()=>
  assert.equal(preflightDocumentMemory(undefined,20*1024**3).maxRssBytes,4*1024**3);
 });
 
+test('settled enrichment timeout keeps only bound embedded passages; cancellation and altered checkpoints fail closed',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'siftwing-embedded-checkpoint-')),evidence=createEvidenceStore(dir),controller=new AbortController();let mode='valid';
+ const source=evidence.acquire({sourceUrl:'https://fixture.example/original.pdf',contentType:'application/pdf',bytes:Buffer.from('%PDF-1.7\nretained fixture'),text:''});
+ const documents=createDocuments({dataDir:dir,evidenceStore:evidence,hardwareProbe:async()=>({logicalCores:4,availableRamBytes:64*1024**3,gpus:[]}),runWorker:async(_python,_script,file,options)=>{
+  assert.ok(options.timeoutMs>50000&&options.timeoutMs<=57000);const request=JSON.parse(await readFile(file,'utf8')),body='The original record says the application remains pending.',text='\n\n[Page 1 — embedded]\n'+body,start=text.length-body.length;
+  const checkpoint={checkpoint:'embedded-v1',ok:true,status:'PARTIAL',originalBytesHash:mode==='bad-hash'?'0'.repeat(64):source.bytesHash,text,passages:[{page:1,method:mode==='ocr'?'ocr':'embedded',start,end:text.length,text:body,eligibleForSupportedFacts:true,coordinateAccuracy:'page'}],ledger:{totalPages:1,pages:[{page:1,outcome:'extracted',embeddedText:body,ocrText:'',ocrCells:[]}]},warnings:['DOCUMENT_ENRICHMENT_TIMEOUT'],receipt:{engines:['pypdf'],retainedChannels:['embedded']}};
+  await writeFile(join(request.outputDir,'embedded-checkpoint.json'),JSON.stringify(checkpoint));if(mode==='cancel')controller.abort(Error('operator cancelled'));throw Object.assign(Error('native enrichment stopped after physical exit'),{code:'TIMEOUT'});
+ }});
+ try{
+  const result=await documents.process({evidenceId:source.id,maxPages:1,timeoutSecs:60});assert.equal(result.status,'PARTIAL');assert.equal(result.originalBytesHash,source.bytesHash);assert.equal(result.text.slice(result.passages[0].start,result.passages[0].end),result.passages[0].text);assert.equal(result.passages[0].method,'embedded');assert.equal(result.receipt.enrichment.status,'TIMED-OUT');assert.ok(result.warnings.includes('DOCUMENT_ENRICHMENT_TIMEOUT'));
+  for(mode of ['bad-hash','ocr'])await assert.rejects(documents.process({evidenceId:source.id,maxPages:1,timeoutSecs:60}),{code:'TIMEOUT'});
+  mode='cancel';await assert.rejects(documents.process({evidenceId:source.id,maxPages:1,timeoutSecs:60},{signal:controller.signal}),/operator cancelled/);
+ }finally{await documents.close();evidence.close();await rm(dir,{recursive:true,force:true});}
+});
+
 test('completed document search retains late-page offsets, collection scope and OCR safety without altering evidence',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'siftwing-document-search-'));
  const run={id:'job',kind:'document',status:'SUCCEEDED',documentId:'Dfixture',evidenceId:'Efixture',storage:join(dir,'job')};
