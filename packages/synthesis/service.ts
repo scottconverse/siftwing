@@ -1,4 +1,5 @@
 import {reasoningBudgetDefaults} from '../broker/limits.ts';
+import {selectPassages} from '../research/passage.ts';
 import {usableResearchPacket} from '../research/usable-packet.ts';
 import {z} from 'zod';
 import {createHash} from 'node:crypto';
@@ -81,7 +82,19 @@ export function createSynthesisService({research,localSearch,evidenceStore,broke
    if(!args.evidencePacketId&&passages.length){
     const requirementLabels=(packet.requirements??[]).map((r:any)=>r.label??'').join(' ');
     const evidenceItems=[...retainedSources.values()].map(source=>({evidenceId:source.id,citationId:source.id,url:source.finalUrl??source.sourceUrl,title:source.title??source.metadata?.title??'',snippet:passages.filter((passage:any)=>passage.evidenceId===source.id).map((passage:any)=>passage.text).join("\n").slice(0,1800),text:source.text,rank:0,rrf:0,engines:[]}));
-    const originalSourceIds=selectOriginalSourceIds(packet.question,requirementLabels,evidenceItems);
+    // PDF acquisition often has only a URL/filename title. Reuse the existing
+    // scholarly publisher/title gate with headings from the already validated
+    // first embedded page. Never infer identity from later body mentions or
+    // unreviewed OCR, and never mutate retained evidence titles/hashes/offsets.
+    const originalCandidates=evidenceItems.flatMap(source=>{
+     const first=passages.find((p:any)=>p.evidenceId===source.evidenceId&&p.documentProvenance?.page===1&&p.documentProvenance?.channel==='embedded');
+     if(!first)return [source];
+     const header=first.text.slice(0,2400).split(/(?:^|\n)\s*(?:abstract|(?:1[.\s]+)?introduction)\s*(?:\n|$)/i)[0];
+     const lines=header.split(/\r?\n/).map((line:string)=>line.trim()).filter(Boolean).slice(0,24);
+     const headings=lines.flatMap((line:string,i:number)=>[line,...(lines[i+1]?[line+' '+lines[i+1]]:[])]).filter((line:string)=>line.length<=240);
+     return [source,...headings.map((title:string)=>({...source,title}))];
+    });
+    const originalSourceIds=selectOriginalSourceIds(packet.question,requirementLabels,originalCandidates);
     const omission=(passage:any,reason:string)=>({evidenceId:passage.evidenceId,start:passage.start,end:passage.end,...(passage.documentProvenance?{documentRunId:passage.documentProvenance.documentRunId,documentId:passage.documentProvenance.documentId,page:passage.documentProvenance.page,channel:passage.documentProvenance.channel,offsetScope:passage.documentProvenance.offsetScope??'retained-document-text'}:{}),reason});
     if(originalSourceIds){
      if(!originalSourceIds.size)throw failure('ORIGINAL_SOURCE_NOT_RETAINED','The retained title-matching original scholarly source is not available');
@@ -103,6 +116,24 @@ export function createSynthesisService({research,localSearch,evidenceStore,broke
      const ranked=rankResearchCandidates(packet.question,requirementLabels,evidenceItems);
      if(ranked.length){const ranks=new Map(ranked.map(item=>[item.evidenceId,item.rank])),first=new Map<string,number>();for(const passage of passages)if(!first.has(passage.evidenceId))first.set(passage.evidenceId,first.size);const stable=passages.map((passage,index)=>({passage,index}));stable.sort((a,b)=>(ranks.get(a.passage.evidenceId)??Number.MAX_SAFE_INTEGER)-(ranks.get(b.passage.evidenceId)??Number.MAX_SAFE_INTEGER)||first.get(a.passage.evidenceId)!-first.get(b.passage.evidenceId)!||a.index-b.index);passages.splice(0,passages.length,...stable.map(row=>row.passage));}
     }
+   }
+   if(!args.evidencePacketId){
+    // Reuse Wagalo/Wigolo's bounded exact-offset selector after page validation.
+    // Whole embedded pages can exceed the normal source budget. Rank windows
+    // across those pages rather than dropping the entire relevant page. OCR
+    // admission/revocation spans remain unchanged.
+    const totals=new Map<string,number>();
+    for(const p of passages)if(p.documentProvenance?.channel==='embedded')totals.set(p.evidenceId,(totals.get(p.evidenceId)??0)+p.text.length);
+    const ranked=passages.flatMap((p:any,index:number)=>{
+     if(p.documentProvenance?.channel!=='embedded'||(totals.get(p.evidenceId)??0)<=args.maxCharsPerSource)return [{passage:p,index,score:0,window:false}];
+     const windows=selectPassages(p.text,packet.question,[],{maxPassages:8,maxChars:args.maxCharsPerSource,chunkChars:1000});
+     omissions.push({evidenceId:p.evidenceId,documentRunId:p.documentProvenance.documentRunId,documentId:p.documentProvenance.documentId,page:p.documentProvenance.page,start:p.start,end:p.end,reason:'DOCUMENT_CONTEXT_WINDOW_SELECTION',message:'Only question-ranked exact spans of this retained page are considered within the source budget.'});
+     return windows.map(w=>({passage:{...p,start:p.start+w.start,end:p.start+w.end,text:w.text},index,score:w.score,window:true}));
+    });
+    const queues=new Map<string,typeof ranked>();
+    for(const row of ranked)if(row.window){const queue=queues.get(row.passage.evidenceId)??[];queue.push(row);queues.set(row.passage.evidenceId,queue);}
+    for(const queue of queues.values())queue.sort((a,b)=>b.score-a.score||a.index-b.index);
+    passages.splice(0,passages.length,...ranked.map(row=>(row.window?queues.get(row.passage.evidenceId)!.shift()!:row).passage));
    }
    for(const passage of passages){
     const source=retainedSources.get(passage.evidenceId);

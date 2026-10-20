@@ -1,9 +1,9 @@
 import {createHash} from 'node:crypto';
 import {createSynthesisService} from '../../packages/synthesis/service.ts';
 const hash=value=>createHash('sha256').update(value).digest('hex');
-export function fixture({channel='embedded',outcome='extracted',change=()=>{},nativeOcr=false,afterGenerate=()=>{}}={}){
+export function fixture({channel='embedded',outcome='extracted',change=()=>{},nativeOcr=false,afterGenerate=()=>{},content='Council 😊 budget amount $500 is recorded.'}={}){
  const bytes=Buffer.from('%PDF retained fixture original'),imageBytes=Buffer.from('retained fixture image');
- const content='Council 😊 budget amount $500 is recorded.';const text=`\n\n[Page 1 — ${channel}]\n${content}`,start=text.indexOf(content);
+ const text=`\n\n[Page 1 — ${channel}]\n${content}`,start=text.indexOf(content);
  const source={id:'Epdf',text:'PDF metadata is not OCR text',bytesHash:hash(bytes),textHash:hash('PDF metadata is not OCR text'),retrievedAt:'2020-01-01T00:00:00.000Z',sourceUrl:'https://fixture.example/record.pdf',finalUrl:'https://fixture.example/record.pdf',sourceCompleteness:'full'};
  const passage={page:1,method:channel,start,end:text.length,text:content,eligibleForSupportedFacts:channel==='embedded',coordinateAccuracy:channel==='embedded'?'page':'cell'};
  const entry={page:1,kind:channel==='embedded'?'text':'scanned',outcome,embeddedText:channel==='embedded'?content:'',ocrText:channel==='ocr'?content:'',interpretation:null,warnings:[],ocrCells:[],image:{file:'page-1.png',sha256:hash(imageBytes),width:10,height:10,dpi:72}};

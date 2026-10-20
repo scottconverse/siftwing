@@ -19,7 +19,7 @@ test('passage indexing preserves long blocks, Unicode offsets and all non-whites
 test('real bundled XERJ filters collections before ranking and preserves citations outside its index',{skip:process.platform!=='win32'||process.arch!=='x64'},async()=>{
  const parent=resolve('work/m4-data');await mkdir(parent,{recursive:true});const dataDir=await mkdtemp(join(parent,'xerj-regression-'));
  const platform=new Platform({dataDir}),store=createEvidenceStore(dataDir),runtime=createSearchRuntime({dataDir});
- const search=createLocalSearch({platform,evidenceStore:store,runtime});let synthesis;
+ const search=createLocalSearch({platform,evidenceStore:store,runtime,similarity:null});let synthesis;
  try{
   const first=store.acquire({sourceUrl:'https://example.org/retained',title:'Council record',bytes:Buffer.from('original file'),text:'Council approved the bridge repair on June 8, 2026. The cost is $400.',completeness:'full'});
   const other=store.acquire({sourceUrl:'https://example.org/other',title:'Bridge council budget',bytes:Buffer.from('other original'),text:'Bridge council budget bridge council budget secret outside collection.',completeness:'full'});
@@ -72,7 +72,7 @@ test('local PDF retrieval preserves page identity and excludes stale revoked OCR
  const dir=join(dataDir,'documents',docId);await mkdir(dir,{recursive:true});
  await writeFile(join(dir,'document.json'),JSON.stringify(f.canonical));await writeFile(join(dir,'original.pdf'),f.bytes);await writeFile(join(dir,'page-1.png'),f.imageBytes);
  const evidenceStore={get:()=>f.source,readBytes:()=>f.bytes,getCollection:()=>({evidenceIds:['Epdf']})},documents=createDocuments({dataDir,platform,evidenceStore}),documentJobs={get:()=>f.job,result:()=>f.output};
- const search=createLocalSearch({platform,evidenceStore,documents,documentJobs});let service;
+ const search=createLocalSearch({platform,evidenceStore,documents,documentJobs,similarity:null});let service;
  const signal=new AbortController().signal,input={question:'Council budget amount',collectionId:'Cfixture',documentRunIds:['Jdoc']},p=f.canonical.passages[0],hash=v=>createHash('sha256').update(v).digest('hex');
  const review={page:1,start:p.start,end:p.end,textHash:hash(f.canonical.text),pageImageHash:hash(f.imageBytes),originalBytesHash:f.source.bytesHash,decision:'verified-exact',reviewer:'synthetic fixture',reviewerKind:'agent',method:'visual-comparison',criticalValuesChecked:true,notes:'Synthetic fixture only.'};
  try{
@@ -89,4 +89,27 @@ test('local PDF retrieval preserves page identity and excludes stale revoked OCR
   assert.equal((await search.retrieve(input,{signal})).passages.length,0,'Previously indexed OCR must not rank after revocation');
   assert.equal((await service.synthesize(args)).error.code,'DOCUMENT_LINK_MISMATCH','Old packets must revalidate eligibility');assert.equal(calls,1);
  }finally{await service?.close();await search.close();await documents.close();await f.service.close();await platform.close();}
+});
+
+
+test('local semantic recall reads later exact text spans instead of only source prefixes',{skip:process.platform!=='win32'||process.arch!=='x64'},async()=>{
+ const dataDir=await mkdtemp(resolve('work/m4-data/xerj-fulltext-')),similarity=createLocalSimilarity({dataDir});
+ const medical={id:'late',title:'Long retained record',textHash:'late-hash',text:('Orchids bloom in a garden. '.repeat(140))+'\nA physician treats patients at the hospital.'};
+ const gardening={id:'garden',title:'Garden',textHash:'garden-hash',text:'Orchids bloom in a garden.'};
+ try{const result=await similarity.rank('A doctor provides medical care.',[medical,gardening],{signal:new AbortController().signal});assert.equal(result[0].evidenceId,'late');assert.ok(result[0].start>1600);assert.match(result[0].text,/physician/);assert.equal(medical.text.slice(result[0].start,result[0].end),result[0].text);console.log(JSON.stringify({fullTextSemantic:result.map(({evidenceId,score,start,end})=>({evidenceId,score,start,end}))}));}finally{await similarity.close();}
+});
+
+
+test('ordinary collection retrieval combines lexical and local semantic PDF spans with exact page citations',{skip:process.platform!=='win32'||process.arch!=='x64'},async()=>{
+ const dataDir=await mkdtemp(resolve('work/m4-data/xerj-hybrid-pdf-')),platform=new Platform({dataDir}),f=documentFixture({content:('Orchids bloom in a garden. '.repeat(140))+'\nA physician treats patients at the hospital.'});
+ const docId='D00000000-0000-0000-0000-000000000021';f.canonical.documentId=docId;f.job.documentId=docId;f.output.documentId=docId;f.source.contentType='application/pdf';platform.save('run',f.job);
+ const dir=join(dataDir,'documents',docId);await mkdir(dir,{recursive:true});await writeFile(join(dir,'document.json'),JSON.stringify(f.canonical));await writeFile(join(dir,'original.pdf'),f.bytes);await writeFile(join(dir,'page-1.png'),f.imageBytes);
+ const evidenceStore={get:()=>f.source,readBytes:()=>f.bytes,getCollection:()=>({evidenceIds:['Epdf']})},documents=createDocuments({dataDir,platform,evidenceStore}),documentJobs={get:()=>f.job,result:()=>f.output},search=createLocalSearch({platform,evidenceStore,documents,documentJobs});
+ try{const packet=await search.retrieve({question:'A doctor provides medical care.',collectionId:'Cfixture',documentRunIds:['Jdoc']},{signal:new AbortController().signal});assert.equal(packet.retrieval.mode,'hybrid');const p=packet.passages.find(p=>p.text.includes('physician'));assert.ok(p);assert.equal(p.documentLocator.page,1);assert.ok(p.start>1600);assert.equal(f.canonical.text.slice(p.start,p.end),p.text);assert.deepEqual(packet.evidenceIds,['Epdf']);assert.equal(packet.semanticSupportVerified,false);console.log(JSON.stringify({mode:packet.retrieval.mode,page:p.documentLocator.page,start:p.start,end:p.end,exact:true}));}finally{await search.close();await documents.close();await f.service.close();await platform.close();}
+});
+
+
+test('collection retrieval retains exact lexical results and a named gap when local semantic ranking fails',{skip:process.platform!=='win32'||process.arch!=='x64'},async()=>{
+ const dataDir=await mkdtemp(resolve('work/m4-data/xerj-hybrid-fallback-')),platform=new Platform({dataDir}),store=createEvidenceStore(dataDir),source=store.acquire({sourceUrl:'https://source.example/medical',title:'Medical record',contentType:'text/plain',bytes:Buffer.from('retained original'),text:'A physician treats patients at the hospital.'}),collection=store.createCollection({name:'Allowed',evidenceIds:[source.id]}),similarity={async rank(){throw Object.assign(Error('bounded semantic failure'),{code:'SIMILARITY_BUDGET'});},async close(){}},search=createLocalSearch({platform,evidenceStore:store,similarity});
+ try{const result=await search.retrieve({question:'physician hospital',collectionId:collection.id},{signal:new AbortController().signal});assert.equal(result.retrieval.mode,'lexical');assert.deepEqual(result.evidenceIds,[source.id]);assert.ok(result.accessGaps.some(g=>g.code==='SIMILARITY_BUDGET'));assert.equal(source.text.slice(result.passages[0].start,result.passages[0].end),result.passages[0].text);assert.equal(result.semanticSupportVerified,false);}finally{await search.close();store.close();await platform.close();}
 });

@@ -2,6 +2,18 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createSynthesisService} from '../packages/synthesis/service.ts';
 import {M4_MODEL,M4_ENDPOINT,normalizeM4Fact,m4FactTokens,isM4Request} from '../packages/synthesis/m4.ts';
+import {fixture as documentFixture} from './helpers/synthesis-documents.mjs';
+
+test('original scholarly PDF uses its validated first-page heading without a filename title',async()=>{
+ for(const [url,heading,admitted] of [
+  ['https://arxiv.org/pdf/1234.56789','Council Budget Research',true],
+  ['https://example.org/1234.56789.pdf','Council Budget Research',false],
+  ['https://arxiv.org/pdf/1234.56789','Different Scholarly Work',false],
+ ]){
+  const f=documentFixture({content:heading+'\nA. Researcher\nAbstract\nCouncil budget amount $500 is recorded.',change:s=>{s.source.sourceUrl=url;s.source.finalUrl=url;s.source.title='1234.56789.pdf';s.packet.question='What amount is recorded in the original Council Budget Research paper?';}});
+  try{const result=await f.service.synthesize({researchRunId:'R',routeId:'M1',documentRunIds:['Jdoc']});assert.equal(result.ok,admitted,JSON.stringify(result.error));if(admitted){assert.equal(result.claims[0].citations[0].page,1);assert.equal(result.claims[0].citations[0].documentRunId,'Jdoc');assert.ok(!result.omissions.some(o=>o.reason==='ORIGINAL_SOURCE_REQUIRED'));}else{assert.equal(result.error.code,'ORIGINAL_SOURCE_NOT_RETAINED');assert.equal(f.state.dispatched,0);}}finally{await f.service.close();}
+ }
+});
 
 function fixture(claims,{text='Council 😊 meets on Tuesdays at 7pm. Agendas are published online.',question='When does council meet?',researchStatus='SUCCEEDED'}={}) {
  const source={id:'E1',text,sourceUrl:'https://example.org/council',finalUrl:'https://example.org/council',textHash:'fixture-text-hash',bytesHash:'fixture-bytes-hash',sourceCompleteness:'full',title:'Longmont City Council Meetings'};
@@ -112,4 +124,11 @@ test('exact quotes cannot admit reversed decisions or silently stripped qualific
   const result=admitM4Claims([{text:bad,quote,passageId:'P1'},{text:good,quote,passageId:'P1'}],[passage]);
   assert.equal(result.withheld.length,1);assert.equal(result.withheld[0].reason,'CONTEXT_QUALIFIER_MISMATCH');assert.equal(result.cited.length,1);assert.equal(result.cited[0].text,good);
  }
+});
+
+
+test('normal PDF synthesis selects relevant spans from a page larger than the source budget',async()=>{
+ const content='Council Budget Research\nAuthor\nAbstract\n'+('Unrelated background material. '.repeat(220))+'\n\nThe requested council budget amount $500 is recorded.\n\n'+('Further unrelated material. '.repeat(120));
+ const f=documentFixture({content});
+ try{const result=await f.service.synthesize({researchRunId:'R',routeId:'M1',documentRunIds:['Jdoc']});assert.equal(result.ok,true,JSON.stringify(result.error));assert.ok(result.sources.some(p=>p.text.includes('amount $500')));assert.ok(result.sources.reduce((n,p)=>n+p.text.length,0)<=4000);for(const p of result.sources){assert.equal(p.page,1);assert.equal(p.pageVerification,true);assert.equal(f.canonical.text.slice(p.start,p.end),p.text);}assert.ok(result.omissions.some(o=>o.reason==='DOCUMENT_CONTEXT_WINDOW_SELECTION'));}finally{await f.service.close();}
 });

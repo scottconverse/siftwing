@@ -1,5 +1,37 @@
 # Siftwing completion acceptance — October 20, 2026
 
+## Active correction — whole-app completion not established
+
+The previous dev31 completion claim is retracted. The underlying historical evidence is preserved below, but its PASS labels do not override these open requirements. Gemini and API-key routes remain owner-deferred. Existing DeepSeek1017 stays LOW. The original budget remains in force.
+
+Current source: redesign, dev32 candidate; delivered installer dev31 uses f2e2083. PDF and hybrid corrections are not yet delivered. Owned jobs: none after source acceptance; no desktop/Sandbox reservation or computer use in this continuation. Next: validate PDF source identity and bounded question-relevant retained page spans, then real generation and final installed acceptance. Consult Townlight before computer use.
+
+| Remaining requirement | Evidence / next action |
+|---|---|
+| Normal PDF original-source and page citations | dev30 normal-answer proof cites HTML abstract only; PDF rejected ORIGINAL_SOURCE_REQUIRED. First-page heading correction has focused regression evidence; real PDF-body answer and installation pending. |
+| Final console fresh generation and changed display | dev31 checked installed bytes, headless rendering and an old saved answer; fresh installed console generation pending. |
+| Installed website workflows | Collection/watch/diff and crawl-rank source proofs exist; final installed workflow checks pending. Wider adaptive/crawl parity remains unestablished. |
+| Retained semantic retrieval scope | Ordinary collection Ask now combines lexical and local semantic results from full retained text/eligible PDF spans. Native late-text and PDF locator checks pass. Source/page-span1000 and chunk10000 bounds degrade explicitly to lexical; installed acceptance pending. |
+| Source/answer quality | Council final decision unestablished; DMV robots403 explicit. Preserve omissions and support checks; no universal completeness or truth claim. |
+| Final Windows lifecycle | dev30 independent OAuth/answer plus older lifecycle evidence; coherent final candidate lifecycle qualification pending. Unsigned/SAC exception remains explicit. |
+| Nondeferred model evidence | Real answers exist; distinguish preflight negatives from remote failures and unknown returned model identity. |
+| Documentation and local delivery | Reconcile false complete/version/proof references; final candidate must include runtime fixes and match installed evidence. |
+| Skipped fixture | 176PASS/0FAIL/1SKIP; execute missing ledger fixture using available pinned runtime if supported, without repeating unaffected suite. |
+
+### PDF correction evidence — October20 11:58 Mountain
+
+Normal source Ask4ab8be26-ced6-4163-b2b2-6363d317869d SUCCEEDED through the real approved gateway at unchanged Normal settings. Answer: “The Introduction reports that the Transformer can reach a new state of the art in translation quality after training for as little as twelve hours on eight P100 GPUs (page 2).” One admitted claim, no withheld claims. Exact retained PDF page2 quote resolves at4633–4837; evidence E27b489dd-40bf-41c3-8b29-88fb6c746aa7, document run fd05eb8f-8496-40a9-94cb-0303b205ab80. Requested codex-oauth-gpt-6.1-sol, reported gpt-6.1-sol. Research deadline, partial3-page reading, enrichment timeout and OCR_DISABLED remain explicit; no full15-page claim. Proof: approved-finish/pdf-correction-normal/{result.json,citation-proof.json}, relative to work/m4-data/finish-app.
+
+Two source defects fixed: filename-only PDFs now use their validated first embedded-page heading with the unchanged scholarly publisher/title gate; oversized embedded pages reuse the existing Wagalo/Wigolo selector for exact ranked spans within the unchanged4000-character source budget. No stored evidence/hash/offset, OCR eligibility, model prompt wording or admission rule was loosened. New regressions reproduced NO_ELIGIBLE_PASSAGES and original-source exclusion before correction. Both corrected regressions pass; exact document-offset/image-mutation checks pass. The previously skipped source-ledger check now uses the existing configured/current document Python instead of a removed packaging path and PASSes; no full-suite rerun. Helper49632 is physically absent. Source server15924 on4311/continuation-data physically exited, as did all three native XERJ engines started for the new checks (41608/35772/46648). Proof: approved-finish/pdf-hybrid-process-exits.json. Final installed PDF generation/highlight and successor installer remain pending.
+
+### Hybrid retrieval correction — October20 12:03 Mountain
+
+Existing XERJ Candle/MiniLM semantic API now ranks overlapping1200-character chunks throughout retained text instead of only prefixes. Existing saved-collection retrieval combines exact lexical and semantic PDF/text spans with the Wigolo reciprocal-rank convention. Immutable evidence, collection confinement and fresh document/OCR eligibility validation remain authoritative; nearest neighbours are not factual support. Request limits1000source/page spans and10000chunks, unavailable assets or native errors retain lexical results with a named omission. No external reranker, new interface, provider or model default. The Related sources Actor retains its explicitly bounded latest100 non-PDF source selection but now searches full text of those sources.
+
+Native new regression finds a medical synonym after character3000 instead of only the first1600; native ordinary collection retrieval resolves an exact eligible PDF page1 span3022–3847 in hybrid mode. Both checks PASS; all engines physically absent. The earlier lexical-only constant-score and OCR-revocation fixtures explicitly keep lexical mode; their semantics were not changed to permit ungrounded claims. Named semantic-budget failure regression PASS: exact lexical evidence remains and SIMILARITY_BUDGET is visible. Generated109-operation reference and affected installer asset check PASS; public-tree634files/0credential-pattern findings/syntax PASS. No full-suite rerun; prior unaffected required-suite evidence retained. Candidate dev32 source preparation is active; no installed/delivery claim. Townlight owns guest1ed7141b-dfbd-4b67-86a7-a76993c203e5 since11:56MDT; no Siftwing computer or Sandbox use/reservation.
+
+## Historical dev31 claim — superseded by active correction
+
 ## Final local delivery — dev31, October20 2026
 
 **The approved OAuth/local delivery is complete.** The owner explicitly deferred Gemini setup and API-key routes; neither is counted as qualified. No additional provider or interface was added. The original budget was retained.
