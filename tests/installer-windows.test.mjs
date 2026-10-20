@@ -14,6 +14,18 @@ test('standalone install and upgrade activate only verified complete releases; u
   assert.equal((await manageWindowsInstall({mode:'rollback',installRoot:root})).currentVersion,'fixture-v1');assert.equal((await manageWindowsInstall({mode:'rollback',installRoot:root})).currentVersion,'fixture-v2');
   await manageWindowsInstall({mode:'upgrade',manifest:{...manifest,version:'fixture-v3'},installRoot:root,offline:true});assert.equal(existsSync(join(root,'releases','fixture-v1')),false,'third version prunes oldest');assert.equal(existsSync(join(root,'releases','fixture-v2')),true);assert.equal(existsSync(join(root,'releases','fixture-v3')),true);
   assert.equal((await manageWindowsInstall({mode:'rollback',installRoot:root})).currentVersion,'fixture-v2');assert.equal((await manageWindowsInstall({mode:'rollback',installRoot:root})).currentVersion,'fixture-v3');
+  // Explicitly retained development dependencies must survive subsequent cleanup.
+  writeFileSync(join(root,'retained-releases.json'),JSON.stringify({owner:'siftwing',schemaVersion:1,versions:['../escape']}));
+  await assert.rejects(manageWindowsInstall({mode:'uninstall',installRoot:root}),error=>error.code==='INVALID_RETAINED_RELEASES');
+  assert.equal(existsSync(join(root,'current.json')),true,'invalid retention fails before deactivation');
+  writeFileSync(join(root,'retained-releases.json'),JSON.stringify({owner:'siftwing',schemaVersion:1,versions:['fixture-v2']}));
+  await manageWindowsInstall({mode:'upgrade',manifest:{...manifest,version:'fixture-v4'},installRoot:root,offline:true});
+  assert.equal(existsSync(join(root,'releases','fixture-v2')),true,'development dependency is retained beyond rollback pair');
+  const pinnedRemoval=await manageWindowsInstall({mode:'uninstall',installRoot:root});
+  assert.equal(pinnedRemoval.binaryFilesRetained,true);assert.deepEqual(pinnedRemoval.retainedReleases,['fixture-v2']);
+  assert.equal(existsSync(join(root,'releases','fixture-v2','application','apps','server.mjs')),true);
+  assert.equal(existsSync(join(root,'releases','fixture-v3')),false);assert.equal(existsSync(join(root,'releases','fixture-v4')),false);
+  rmSync(join(root,'retained-releases.json'));
   const removed=await manageWindowsInstall({mode:'uninstall',installRoot:root});assert.equal(removed.status,'DEACTIVATED');assert.equal(removed.processesStopped,false);assert.equal(removed.binaryFilesRetained,false);assert.equal(removed.cachePreserved,false);assert.equal(existsSync(join(root,'current.json')),false);assert.equal(existsSync(join(root,'bin')),false);assert.equal(existsSync(join(root,'cache')),false);assert.equal(existsSync(join(root,'releases')),false);assert.equal(readFileSync(join(root,'data','evidence.txt'),'utf8'),'retained evidence');assert.equal(readFileSync(join(root,'config.json'),'utf8'),'custom config preserved');assert.equal(existsSync(join(root,'receipts')),true);
  }finally{rmSync(temp,{recursive:true});}
 });
