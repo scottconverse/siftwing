@@ -47,7 +47,10 @@ export function createLocalSearch({platform,evidenceStore,documentJobs,documents
   for(const source of all)if(!sources.some(s=>s.id===source.id))gaps.push({evidenceId:source.id,code:'NO_ELIGIBLE_PASSAGES',message:'No eligible retained text. Scanned text must pass automatic confidence and reading-order checks, or have an accepted exact review.'});
   // Serial writes; queries retain their own cancellation and collection filter.
   const pending=queue.then(()=>sync(sources,signal));queue=pending.catch(()=>{});await pending;signal.throwIfAborted();
-  const result=sources.length?await request('/'+index+'/_search',{size:12,query:{bool:{must:[{multi_match:{query:question,fields:['body','title']}}],filter:[{terms:{recordKey:sources.map((s:any)=>s.key)}}]}}},'POST',signal):{hits:{hits:[]}};
+  // The pinned Windows engine returns constant-score, unfiltered hits for
+  // multi_match. Match the retained body explicitly: a title alone cannot
+  // supply evidence, and actual BM25 order must reach the source budget.
+  const result=sources.length?await request('/'+index+'/_search',{size:12,query:{bool:{must:[{match:{body:question}}],filter:[{terms:{recordKey:sources.map((s:any)=>s.key)}}]}}},'POST',signal):{hits:{hits:[]}};
   const allowed=new Map(sources.map((s:any)=>[s.key,s]));
   const passages=(result.hits?.hits??[]).map((hit:any)=>{
    const p=hit._source,source:any=allowed.get(p.recordKey);

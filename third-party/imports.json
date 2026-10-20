@@ -1317,6 +1317,16 @@
       "destination": "packages/discovery/vendor/wigolo-core/types.ts",
       "license": "AGPL-3.0-only",
       "adaptation": "Type contracts retained; no upstream config/store owner imported."
+    },
+    {
+      "project": "wigolo",
+      "repository": "https://github.com/KnockOutEZ/wigolo",
+      "commit": "e82007e69100ebd4c9e8e406de86848f4b664f20",
+      "source": "src/research/entity-extractor.ts",
+      "sourceSha256": "69e59cd6df891f469ceb0b8914522b48bfde04a1b4f43ee0b63430617451cc78",
+      "destination": "packages/research/vendor/wigolo/entity-extractor.ts",
+      "license": "AGPL-3.0-only",
+      "adaptation": "Copied unchanged; used to expose named entities omitted from bounded question coverage."
     }
   ],
   "schemaVersion": 1
