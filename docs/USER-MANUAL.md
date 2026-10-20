@@ -67,7 +67,7 @@ Siftwing never loads or swaps a model by itself. You choose the model in Setting
 
 ## Install on Windows
 
-Current source candidate: **0.1.0-dev.29**, awaiting packaging and installed acceptance. It adds evidence-backed question coverage, faithful Ask and Write answer assessment, completed-PDF timeout recovery, actual Wigolo crawl and structured research, and bundled local semantic ranking. Gateway, exact DeepSeek1017 at LOW, native Claude and the pinned native Codex profile have real assessed cited-answer evidence. Other model routes and independent clean-Windows first-user authentication remain incomplete. Dev27 is still the installed development candidate; prepared dev28 predates these source additions. Siftwing is not finished.
+Current source candidate: **0.1.0-dev.30**, awaiting packaging and installed acceptance. It adds evidence-backed question coverage, faithful Ask and Write answer assessment, completed-PDF timeout recovery, actual Wigolo crawl and structured research, and bundled local semantic ranking. Gateway, exact DeepSeek1017 at LOW, native Claude, pinned native Codex and one explicit LM Studio instance have real assessed cited-answer evidence. Gemini, other hosted routes and independent clean-Windows first-user authentication remain incomplete. Dev27 is still the installed development candidate; prepared dev28 predates these source additions. Siftwing is not finished.
 
 Follow-up source changes add one-hop same-origin link discovery, local semantic ranking to the existing Related sources Actor, and a bundled structured-research Actor using Wigolo's actual planner. Semantic ranking uses XERJ's in-process MiniLM with bundled, checksum-pinned files; it sends no text to an embedding service or external reranker. Scores rank related sources and do not certify factual support. Structured research accepts a question and schema, returns retained field locators and missing-field reasons, and uses model planning only through an explicit frozen route. These changes and the updated manual are ahead of the prepared dev28 installer; packaging and installed acceptance remain pending.
 
@@ -130,8 +130,9 @@ The Ask screen now shows the model name next to **Answer model**.
 
 | Provider in the list | Notes |
 |---|---|
-| LM Studio, Ollama | A model server on this computer. The model must already be loaded. Answers are not yet proven with these. |
+| Ollama | Local models must already be loaded. Current source also has assessed answers through exact `deepseek-v4.1-flash:1017-cloud` at LOW; that tag uses remote cloud inference through the local server. Other tags are not qualified by this result. |
 | OpenAI-compatible gateway | A gateway on this computer or your network that speaks the OpenAI API. Needs the name of a key (see below). |
+| LM Studio | Current source has an assessed cited answer through native0.4.21 and the already-downloaded halo/qwen3.8-27b-q4km model, explicit16,384-token resident instance. Cancellation and missing-credential/model gates pass; installed successor acceptance and other local models remain unqualified. |
 | OpenAI API, Anthropic API, Gemini API | Hosted services. The provider bills you. Not yet tested. |
 | Claude subscription app | Current source has real assessed answers and native failure/cancellation checks. Requires the separately installed native CLI and its account sign-in; final installed-candidate qualification is pending. |
 | Codex subscription app | Current source supports the qualified native CLI `0.162.0-alpha.2`, exact `gpt-6.1-sol` at medium, using ChatGPT account sign-in. Each invocation verifies an empty tool roster. Real assessed citations, cancellation and missing-login behavior pass in source; final installed acceptance is pending. The provider-returned model ID is not exposed by this CLI and remains unknown. |
