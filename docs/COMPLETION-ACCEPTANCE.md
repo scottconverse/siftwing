@@ -2,7 +2,7 @@
 
 ## Active source and answer-quality correction — October 20, 16:42 MDT
 
-Whole-plan completion remains unproven. The earlier blanket PASS decision below is retracted. Dev37 is a changed source candidate, not yet delivered. Dev36 remains installed.
+Whole-plan completion remains unproven. The earlier blanket PASS decision below is retracted. Dev38 is the changed source candidate. Dev37 installer failed before activation: a STOPPED lifecycle record had a PID recycled by an unrelated Node process, but status incorrectly tried its missing pipe. The exact failure was reproduced; the lifecycle guard now ignores STOPPED PIDs without stopping their new owner. Dev36 remains installed pending dev38.
 
 Actual regressions were reproduced before fixing: matching secondary summaries suppressed official search; policy requirement matching admitted secondary-only material; queued secondary guides exhausted acquisitions before further official searches; omitted explicit question parts could still yield answered. Existing Wigolo search/ranking, Wagalo collection/requirements and retained assessment services are reused. Exact quote/fact/name/context admission is unchanged. The generic model instruction now preserves literal qualification words to avoid discarding otherwise supported paraphrases.
 

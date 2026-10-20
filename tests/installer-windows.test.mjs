@@ -1,6 +1,14 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {mkdirSync,mkdtempSync,writeFileSync,readFileSync,existsSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {join,resolve,sep} from 'node:path';import {execFileSync} from 'node:child_process';import {createHash} from 'node:crypto';
 import {manageWindowsInstall,releaseReadiness} from '../packages/installer/windows.mjs';
+import {manageInstalledLifecycle} from '../packages/installer/lifecycle.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
+
+test('stopped lifecycle ignores its recycled PID without contacting or stopping the new owner',async()=>{
+ const root=mkdtempSync(join(tmpdir(),'siftwing-stopped-pid-'));
+ try{writeFileSync(join(root,'siftwing-install.json'),JSON.stringify({owner:'siftwing',schemaVersion:1}));writeFileSync(join(root,'lifecycle-state.json'),JSON.stringify({owner:'siftwing-lifecycle',state:'STOPPED',pid:process.pid,generation:'00000000-0000-4000-8000-000000000001',nonce:'a'.repeat(64),version:'prior'}));
+ for(const mode of ['status','stop']){const result=await manageInstalledLifecycle({mode,root});assert.equal(result.state,'STOPPED');assert.equal(result.pid,null);}assert.equal(process.kill(process.pid,0),true);
+ }finally{rmSync(root,{recursive:true});}
+});
 test('standalone install and upgrade activate only verified complete releases; uninstall preserves user work',async()=>{
  const temp=mkdtempSync(join(tmpdir(),'siftwing-installer-transaction-')),root=join(temp,'owned-install'),zip=join(temp,'tiny.zip'),artifact='fixture document asset',ledger=JSON.stringify({files:[{path:'models/model.dat',bytes:Buffer.byteLength(artifact),sha256:sha(artifact)}]});
  execFileSync('python',['-c','import zipfile,json,sys\nwith zipfile.ZipFile(sys.argv[1],"w") as z:\n for name,text in json.loads(sys.argv[2]).items(): z.writestr(name,text)',zip,JSON.stringify({'node.exe':'never executed','python.exe':'never executed','apps/server.mjs':'never executed','manifest.json':ledger,'models/model.dat':artifact})]);
