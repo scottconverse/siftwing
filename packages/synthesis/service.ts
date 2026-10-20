@@ -135,6 +135,19 @@ export function createSynthesisService({research,localSearch,evidenceStore,broke
     for(const queue of queues.values())queue.sort((a,b)=>b.score-a.score||a.index-b.index);
     passages.splice(0,passages.length,...ranked.map(row=>(row.window?queues.get(row.passage.evidenceId)!.shift()!:row).passage));
    }
+   if(args.evidencePacketId){
+    // Lexical and semantic hits can describe the same retained PDF context.
+    // Pack bounded windows breadth-first across ranked hits instead of letting
+    // overlapping leading chunks consume the entire unchanged source budget.
+    // OCR/review spans are indivisible and retain their original admission proof.
+    const totals=new Map<string,number>();for(const p of passages)totals.set(p.evidenceId,(totals.get(p.evidenceId)??0)+p.text.length);
+    const rows=passages.map((p:any)=>{
+     if(p.documentProvenance?.channel!=='embedded'||(totals.get(p.evidenceId)??0)<=args.maxCharsPerSource)return [p];
+     const windows=[];for(let offset=0;offset<p.text.length;offset+=820){const text=p.text.slice(offset,offset+1000);windows.push({...p,start:p.start+offset,end:p.start+offset+text.length,text});if(offset+1000>=p.text.length)break;}return windows;
+    });
+    const packed:any[]=[];for(let depth=0;rows.some(row=>row.length>depth);depth++)for(const row of rows){const p=row[depth];if(!p)continue;const d=p.documentProvenance;if(d?.channel==='embedded'&&packed.some(previous=>{const pd=previous.documentProvenance;return previous.evidenceId===p.evidenceId&&pd?.documentRunId===d.documentRunId&&pd?.page===d.page&&pd?.channel===d.channel&&previous.start<=p.start&&previous.end>=p.end;}))continue;packed.push(p);}
+    passages.splice(0,passages.length,...packed);
+   }
    for(const passage of passages){
     const source=retainedSources.get(passage.evidenceId);
     // Wigolo synthesis-local source limits adapted to whole retained passages.

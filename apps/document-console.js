@@ -166,7 +166,7 @@ function askInteger(id, min, max, multiplier = 1) {
   return value;
 }
 async function refreshAskCollections() {
- const prior=$('askCollection').value,collections=await call('collection_list');
+ const collections=await call('collection_list'),prior=$('askCollection').value;
  $('askCollection').replaceChildren(...collections.map(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name+' ('+c.evidenceIds.length+' sources)';return o;}));
  if(collections.some(c=>c.id===prior))$('askCollection').value=prior;
 }

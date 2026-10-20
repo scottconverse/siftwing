@@ -4,7 +4,7 @@ import {randomUUID} from 'node:crypto';
 import {createSearchRuntime} from './runtime.mjs';
 export function createLocalSimilarity({dataDir,runtime=createSearchRuntime({dataDir,mode:'neural'})}:any){
  return {
-  async rank(query:string,sources:any[],{signal}:any){
+  async rank(query:string,sources:any[],{signal,maxPassagesPerSource=1}:any){
    signal.throwIfAborted();
    if(!sources.length)return [];
    if(sources.length>1000)throw Object.assign(Error('Similarity candidate limit exceeded'),{code:'SIMILARITY_BUDGET'});
@@ -23,13 +23,13 @@ export function createLocalSimilarity({dataDir,runtime=createSearchRuntime({data
     await request('/'+index,{mappings:{properties:{body:{type:'semantic_text'},evidenceId:{type:'keyword'},textHash:{type:'keyword'}}}},'PUT');created=true;
     for(let offset=0;offset<chunks.length;offset+=100){signal.throwIfAborted();const batch=chunks.slice(offset,offset+100),lines=batch.flatMap(chunk=>[JSON.stringify({index:{_index:index,_id:chunk.id}}),JSON.stringify({body:chunk.body,evidenceId:chunk.id,textHash:chunk.source.textHash})]);const stored=await request('/_bulk?refresh=true',lines.join('\n')+'\n');if(stored.errors)throw Object.assign(Error('Semantic chunk indexing failed'),{code:'SIMILARITY_INDEX_INCOMPLETE'});}
     const result=await request('/'+index+'/_search',{size:Math.min(chunks.length,10000),query:{semantic:{field:'body',query:query.slice(0,1600)}}});
-    const best=new Map<string,any>();
+    const best=new Map<string,any[]>(),perSource=Math.max(1,Math.min(12,Number.isSafeInteger(maxPassagesPerSource)?maxPassagesPerSource:1));
     for(const hit of result.hits?.hits??[]){
      const chunk:any=allowed.get(hit._source?.evidenceId),source=chunk?.source;
      if(!source||hit._source.textHash!==source.textHash||hit._source.body!==chunk.body||!Number.isFinite(hit._score))throw Object.assign(Error('Similarity identity mismatch'),{code:'SIMILARITY_IDENTITY_MISMATCH'});
-     if(!best.has(source.id)||best.get(source.id).score<hit._score)best.set(source.id,{evidenceId:source.id,textHash:source.textHash,score:hit._score,start:chunk.start,end:chunk.end,text:chunk.body});
+     const rows=best.get(source.id)??[];rows.push({evidenceId:source.id,textHash:source.textHash,score:hit._score,start:chunk.start,end:chunk.end,text:chunk.body});rows.sort((a,b)=>b.score-a.score);best.set(source.id,rows.slice(0,perSource));
     }
-    return [...best.values()].sort((a,b)=>b.score-a.score);
+    return [...best.values()].flat().sort((a,b)=>b.score-a.score);
    }finally{
     // Cleanup must complete even when the caller cancels. Only this random
     // request's index is removed; no unrelated saved index is touched.

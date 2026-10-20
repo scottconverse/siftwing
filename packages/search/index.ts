@@ -62,7 +62,7 @@ export function createLocalSearch({platform,evidenceStore,documentJobs,documents
   if(similarity&&sources.length){
    try{
     const candidates=sources.map((source:any)=>({...source,id:source.key}));
-    const semantic=await similarity.rank(question,candidates,{signal});signal.throwIfAborted();
+    const semantic=await similarity.rank(question,candidates,{signal,maxPassagesPerSource:3});signal.throwIfAborted();
     const semanticPassages=semantic.map((hit:any)=>{
      const source:any=allowed.get(hit.evidenceId);
      if(!source||hit.textHash!==source.textHash||!Number.isSafeInteger(hit.start)||!Number.isSafeInteger(hit.end)||hit.start<0||hit.end>source.text.length||hit.end<=hit.start||source.text.slice(hit.start,hit.end)!==hit.text)throw fault('LOCAL_PASSAGE_MISMATCH','Semantic passage no longer matches retained evidence');
