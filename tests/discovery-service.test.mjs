@@ -195,3 +195,16 @@ test('DuckDuckGo binds snippets to organic result rows despite ad help links and
  const modules=await Promise.all([import('../packages/discovery/vendor/wigolo-core/search/engines/duckduckgo.ts'),import('../packages/discovery/vendor/wigolo/search/engines/duckduckgo.ts')]);
  for(const {DuckDuckGoEngine}of modules){const results=new DuckDuckGoEngine().parseResults(html,3);assert.deepEqual(results.map(r=>[r.url,r.snippet]),[['https://agency.example.gov/documents','Official document requirements.'],['https://agency.example.gov/contact',''],['https://agency.example.gov/offices','Applicants requiring an office visit.']]);}
 });
+
+
+test('authority fallback preserves alternative site scopes instead of intersecting them',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'siftwing-alternative-scopes-')),evidence=createEvidenceStore(dir),queries=[];
+ const d=createDiscovery({dataDir:dir,evidenceStore:evidence,minIntervalMs:0,testResolveHost:async()=>['8.8.8.8'],testTransport:async(url)=>{
+  if(url.hostname.includes('wikipedia'))return new Response(JSON.stringify(['',[],[],[]]));
+  if(!url.hostname.includes('bing'))return new Response('<html><body></body></html>');
+  const query=url.searchParams.get('q');queries.push(query);if(query.includes('"'))return new Response('<ol></ol>');
+  if(!query.includes('(site:agency.example.gov OR site:rules.example.gov)'))return new Response('<ol></ol>');
+  return new Response('<ol><li class="b_algo"><h2><a href="https://rules.example.gov/renew">Driver license renewal documents</a></h2><div class="b_caption"><p>Required driver license renewal documents and eligibility</p></div></li><li class="b_algo"><h2><a href="https://outside.example.gov/renew">Driver license renewal documents</a></h2><div class="b_caption"><p>Required driver license renewal documents and eligibility</p></div></li></ol>');
+ }});
+ try{const found=await d.search({query:'(site:agency.example.gov OR site:rules.example.gov) driver license renewal "documents"'});assert.deepEqual(found.items.map(x=>x.url),['https://rules.example.gov/renew']);assert.equal(found.searchMeta.queryRewrites.length,1);assert.ok(found.searchMeta.engineRequests<=16);}finally{d.close();evidence.close();await rm(dir,{recursive:true,force:true});}
+});
