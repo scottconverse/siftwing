@@ -41,7 +41,9 @@ export function createResearchService({platform,discovery,evidenceStore}: any) {
       const latest=get(id),prefix=latest.executionPlan.searches.slice(0,context.searchesUsed);
       const suffix=[...new Set<string>((refined?.searches??[]).filter((q:any)=>typeof q==='string'&&q.trim()&&q.length<=250))].filter(q=>!prefix.includes(q)).slice(0,context.remainingSearches);
       const searches=suffix.length?[...prefix,...suffix]:latest.executionPlan.searches;
-      platform.save('run',{...latest,executionPlan:{...latest.executionPlan,searches,refinement:{...latest.executionPlan.refinement,...refined,searches:suffix,status:suffix.length?'SUCCEEDED':'FALLBACK'}}});
+      const leads=(refined?.urls??[]).filter((value:any)=>{try{const u=new URL(value);return typeof value==='string'&&['http:','https:'].includes(u.protocol)&&!u.username&&!u.password;}catch{return false;}});
+      const urls=[...new Set<string>([...leads,...latest.executionPlan.urls])].slice(0,20);
+      platform.save('run',{...latest,executionPlan:{...latest.executionPlan,searches,urls,refinement:{...latest.executionPlan.refinement,...refined,searches:suffix,status:suffix.length||leads.length?'SUCCEEDED':'FALLBACK'}}});
       return searches;
      }:undefined,
      search:async(query)=>{
@@ -52,7 +54,7 @@ export function createResearchService({platform,discovery,evidenceStore}: any) {
       const seeds=(current.seedUrls??[]).filter((url:string)=>!(current.recordsRoute&&isLongmontRecordsPortal(url))).map((url:string,index:number)=>({citationId:`seed:${index}`,url,title:`Seed source: ${current.question}`,snippet:current.question,rrf:1,rank:index+1,engines:['seed-input']}));
       // Planned URLs are untrusted leads, not explicit seeds. The existing
       // relevance/authority ranking and guarded fetch still decide acquisition.
-      const planned=(current.executionPlan?.urls??[]).map((url:string)=>{const retained=current.executionPlan?.retainedLeads?.find((s:any)=>s.url===url),entry=current.executionPlan?.authorityEntryPoints?.find((s:any)=>s.url===url);return {url,title:retained?.title??new URL(url).pathname.replace(/[-_/]+/g,' '),snippet:retained?.snippet??entry?.query??'',rrf:0,engines:[retained?'retained-source-lead':entry?'planned-authority-entry':'wigolo-planner']};});
+      const planned=(current.executionPlan?.urls??[]).map((url:string)=>{const retained=current.executionPlan?.retainedLeads?.find((s:any)=>s.url===url),entry=current.executionPlan?.authorityEntryPoints?.find((s:any)=>s.url===url),refined=current.executionPlan?.refinement?.urls?.includes(url);return {url,title:retained?.title??new URL(url).pathname.replace(/[-_/]+/g,' '),snippet:retained?.snippet??entry?.query??(refined?current.question:''),rrf:0,engines:[retained?'retained-source-lead':entry?'planned-authority-entry':'wigolo-planner']};});
       const items=[...seeds,...(response.items??response.results??[]),...planned];
       return {...response,ok:seeds.length||planned.length?true:(response.ok??true),items,evidenceId:response.evidenceId??response.snapshotId??response.id??`search:${id}:${current.searchReceipts.length}`};
      },

@@ -203,7 +203,13 @@ export async function deepResearch(
     // while an unresolved official-source search is still executable.
     const eligible = asksForGovernmentPolicyAuthority(`${question} ${unresolved.label}`) ? ranked.filter(item => isGovernmentPolicySource(item.url)) : ranked;
     if (eligible.length < ranked.length) warnings.add(`SECONDARY_POLICY_SOURCES_NOT_ACQUIRED:${ranked.length-eligible.length}`);
-    const candidates = [...new Map([...seeds, ...eligible].map(item => [item.url, item])).values()];
+    // One final citation bridge can recover an original rule omitted by search.
+    // It shares the existing fetch allowance, reserves room for the original,
+    // and secondary content remains ineligible for policy answer admission.
+    const bridge = !eligible.length && asksForGovernmentPolicyAuthority(question) && run.searchesUsed === run.maxSearches-1 && run.maxFetches-run.fetchesUsed>=2 && !sourceRecords.some(s=>!isGovernmentPolicySource(s.url))
+      ? ranked.filter(item=>/\b(?:rule|regulation|statute|code)\b/i.test(`${item.title} ${item.snippet}`)).slice(0,1) : [];
+    if(bridge.length)warnings.add('SECONDARY_POLICY_CITATION_BRIDGE');
+    const candidates = [...new Map([...seeds, ...eligible, ...bridge].map(item => [item.url, item])).values()];
     const skipped = search.items.length - new Set([...seeds,...ranked].map(item=>item.url)).size;
     if (skipped > 0) warnings.add(`IRRELEVANT_RESULTS_SKIPPED:${skipped}`);
     for (const item of candidates) searchItems.set(item.url, item);

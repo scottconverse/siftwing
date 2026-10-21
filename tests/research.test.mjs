@@ -153,3 +153,11 @@ test('legacy state rule publishers reach policy evidence while wrong-state and l
  assert.deepEqual(rankResearchCandidates(question,question,rows).map(r=>r.url).filter(url=>url.includes('state.co.us')),[]);
  assert.equal(assessRequirements([question],[{evidenceId:'lookalike',url:rows[2].url,text}],question)[0].status,'unresolved');
 });
+
+
+test('final policy citation bridge follows original authority without admitting secondary policy',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'siftwing-policy-bridge-')),evidence=createEvidenceStore(dir),platform=new Platform({dataDir:dir,actorRoot:resolve('fixtures/actors')}),fetched=[];
+ const question='What documents are required for driver license renewal?',secondary='https://laws.example/rules/123',primary='https://agency.example.gov/view?id=123';
+ const service=createResearchService({platform,evidenceStore:evidence,discovery:{async search(){return{ok:true,items:[{url:secondary,title:'Driver license renewal administrative rule',snippet:question,rrf:1,engines:['fixture']}]};},async fetch({url},{runId}){fetched.push(url);const text=url===secondary?`Driver license renewal administrative rule. [Original source](${primary})`:'Required documents for driver license renewal include proof of identity.';const row=evidence.acquire({sourceUrl:url,bytes:Buffer.from(text),text,runId});return{ok:true,evidenceId:row.id};}}});
+ try{const run=service.create({question,maxSearches:1,maxFetches:2});await settle(service,run.id);const packet=service.result(run.id);assert.deepEqual(fetched,[secondary,primary]);assert.ok(packet.warnings.includes('SECONDARY_POLICY_CITATION_BRIDGE'));assert.equal(packet.budget.fetchesUsed,2);assert.ok(packet.documentGraph.edges.some(e=>e.toUrl===primary));assert.equal(assessRequirements([question],[{evidenceId:'secondary',url:secondary,text:'Required documents for driver license renewal include proof of identity.'}],question)[0].status,'unresolved');}finally{await service.close();await platform.close();evidence.close();rmSync(dir,{recursive:true});}
+});

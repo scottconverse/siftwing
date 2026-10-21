@@ -1,7 +1,7 @@
 import {runV1Search} from './vendor/wigolo-core/search/core/orchestrator.ts';
 import {lexicalAlignment} from './vendor/wigolo-core/search/core/lexical-alignment.ts';
 import {withSearchRequest} from './vendor/wigolo-core/request.ts';
-import {asksForGovernmentPolicyAuthority,isGovernmentPolicySource,isSponsoredSearchResult,rankResearchCandidates,researchQuery} from '../research/requirements.ts';
+import {asksForGovernmentPolicyAuthority,isGovernmentPolicySource,policyAuthoritySites,isSponsoredSearchResult,rankResearchCandidates,researchQuery} from '../research/requirements.ts';
 // Reuse Wigolo's vertical search and general fallback. Siftwing requires a
 // subject match before a result can consume its small acquisition budget.
 export async function searchWeb(query: string, request: any, parent: AbortSignal, disabledEngines: string[] = []) {
@@ -25,7 +25,7 @@ export async function searchWeb(query: string, request: any, parent: AbortSignal
    // requested authority, and never accept an engine ignoring that authority.
    const needsFallback=policy&&!subjectMatches.some(row=>isGovernmentPolicySource(row.url))||scopes.length&&!subjectMatches.length;
    const terms=query.replace(/(?:^|\s)site:[^\s]+/gi,' ').replace(/["]/g,'');
-   const authorityQuery=needsFallback?`${researchQuery(terms,terms,0,64)} ${scopes.length?scopes.map(s=>'site:'+s.host+s.path).join(' '):'site:gov'}`:null;
+   const authorityQuery=needsFallback?`${researchQuery(terms,terms,0,64)} ${scopes.length?scopes.map(s=>'site:'+s.host+s.path).join(' '):'('+policyAuthoritySites(query).join(' OR ')+')'}`:null;
    const authority=authorityQuery?await runV1Search({query:authorityQuery,category:'general',maxResults:30,timeoutMs:7000,disabledEngines}):null;
    const unique=new Map<string,any>();
    for(const row of relevant([...initial,...(authority?.results??[])])){

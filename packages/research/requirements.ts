@@ -248,6 +248,11 @@ export function asksForGovernmentPolicyAuthority(query: string): boolean {
   return GOVERNMENT_POLICY_TOPIC.test(query) && GOVERNMENT_POLICY_ASK.test(query) && !SOFTWARE_LICENSING.test(query);
 }
 
+export function policyAuthoritySites(query:string):string[] {
+ const legacy=STATE_NAMES.filter(state=>new RegExp('\\b'+state.replace(/ /g,'\\s+')+'\\b','i').test(query)).map(state=>'site:state.'+STATE_POSTAL[state]+'.us');
+ return ['site:gov','site:mil',...legacy];
+}
+
 export function isGovernmentPolicySource(url: string): boolean {
   try {
     const parsed = new URL(url);
@@ -311,11 +316,12 @@ export function researchEvidenceLinks(
         const primary = isLikelyPrimarySource(url.href);
         const samePrimaryHost = isLikelyPrimarySource(baseUrl) && url.hostname === baseHost;
         if (!primary && !samePrimaryHost) return [];
+        const primaryCitation=primary && asksForGovernmentPolicyAuthority(query) && /\b(?:original source|official source|source of (?:this|the) (?:rule|law|regulation)|original (?:rule|law|regulation))\b/i.test(label);
         const overlap = queryTerms.filter((term) => haystack.includes(term)).length;
         let score = Math.min(overlap, 4) * 2;
         const recentDay = samePrimaryHost ? recentPublicationDay(label, new Date()) : null;
         const legalIntent=/\b(?:settlement|consent|order|judgment|decision|complaint|docket|decree|agreement|statute|law|case|motion)\b/i.test(query);
-        if(!overlap&&recentDay===null&&!(legal&&legalIntent))return [];
+        if(!overlap&&recentDay===null&&!(legal&&legalIntent)&&!primaryCitation)return [];
         if (genericTemporal && recentDay !== null) score += 20 - recentDay * 2;
         if (legal && legalIntent) score += 8;
         if (/\.pdf$/i.test(url.pathname)) score += 5;
@@ -326,6 +332,7 @@ export function researchEvidenceLinks(
           score += 12;
         if (/\/press-releases?\//i.test(url.pathname)) score -= 8;
         if (/\b(?:faq|library|publications?|report|about)\b/i.test(url.pathname)) score -= 6;
+        if (primaryCitation) score += 12;
         if (primary) score += 4;
         if (samePrimaryHost) score += 2;
         if (url.href === baseUrl || score < 10) return [];
