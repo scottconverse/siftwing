@@ -1,5 +1,17 @@
 # Siftwing completion acceptance — October 20, 2026
 
+## Current installed state — dev48; full answer completeness still FAIL
+
+Dev48 is actually installed in the real C:\Users\scott\AppData\Local\Siftwing and launched from the actual real-user Start Menu. Runtime source7a2c2470b5258b1c2eb780ad17e6cad815715e42, branch redesign. Installer in outputs/Siftwing-Completion-2026-10-20: Siftwing-Setup-0.1.0-dev.48.exe,1169739660bytes,SHA256487d650fe53a8299bce1fd1d5cac90268afce2a406b59d013354e619110465dc. Settings, all3250preexisting data files and pinned dev16 dependency preserved.34critical installed identities and saved route/answer pass.
+
+Normal installed console Ask:11admitted claims,0withheld,11exactAPI references and11exact Source highlights. Coverage remains partly-answered; answerQualityMet=false. Office mandates still incomplete. No full completion is declared. Runtime46872 physically absent; native05:10:14Z proof apps/server.mjs=[],installedRuntime=[],ownedLive=[],documentWorkers=[],xerj=[]. Browser closed, completed task unregistered, Townlight notified of release. No sign-in or Sandbox. Existing passing suite/model/OCR/guest/interface evidence reused by its recorded version.
+
+Named new source defect: actual DDG Lite sponsored rows include extra result-link utility anchors. Imported core and explicit-engine parsers paired all links with all snippets by global index, attaching descriptions to different URLs and losing organic results under the result limit. Reproduced before correction in an existing test; corrected both imported parsers with per-result row pairing, sponsored-row omission and empty missing snippets. One affected regression passes. Re-parsing the exact retained live HTML returns8correct organic results; original official homepage description is restored, ad/help URLs absent, no network replay. A short DDG diagnostic returns useful candidates, so earlier empty queries do not establish a blanket engine outage. Initial actual Wigolo sampling now requests concise complementary topic queries; original model route/500tokens/search/fetch/deadline and admission checks stay unchanged. No new engine/provider, credentials or external reranker.
+
+Current single prepared candidate is dev49, containing the diagnosed DDG correction. Next: one committed build, cleared real-user upgrade/Start Menu and changed installed Normal Ask, then physical closure. Check Townlight again first. No passing-suite replay or sign-in. Full source/answer acceptance must actually pass; a build/task exit cannot replace it. Preserve all mixed outputs/M3 scratch. All new scratch remains under work/m4-data.
+
+## Historical dev47/dev48 preparation below
+
 ## Current installed state — dev47; complete-answer acceptance still FAIL
 
 Dev47 is actually installed at C:\Users\scott\AppData\Local\Siftwing and was launched from the actual real-user Start Menu. Immutable runtime source: 3d298934148a0c66ad4e5ef8964ce6dbd3bb3103, branch redesign. Installer: C:\Users\scott\Documents\Codex\2026-10-11\lo\outputs\Siftwing-Completion-2026-10-20\Siftwing-Setup-0.1.0-dev.47.exe, 1169737169bytes, SHA256 3c0ed588e84cf6cb5622574d1bd603d3584857b7780b64e5272aeb9a9c053e22. This post-build evidence record does not modify that runtime.

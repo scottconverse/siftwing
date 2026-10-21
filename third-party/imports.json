@@ -283,7 +283,8 @@
       "source": "src/search/engines/duckduckgo.ts",
       "sourceSha256": "c5c02355bc2d421d94edc087cf7bb16e1575ad6410f9ba184cb9a613f75c6cd1",
       "destination": "packages/discovery/vendor/wigolo/search/engines/duckduckgo.ts",
-      "adaptation": "ES module import extensions use Node-native .ts Instance request injection binds engine to Wagalo guarded HTTP; stable agent, removed fingerprint rotation and auto retries."
+      "adaptation": "ES module import extensions use Node-native .ts Instance request injection binds engine to Wagalo guarded HTTP; stable agent, removed fingerprint rotation and auto retries. Pair DDG Lite organic links with their own result rows; skip sponsored rows and their utility links. A missing snippet stays empty rather than taking another result snippet. Existing flat-fixture support and URL normalization remain.",
+      "targetSha256": "bb622773bc3fdbcfab06f25f8e7fbc3aae9be9383c9ed8cbf63d1e1e2634aa40"
     },
     {
       "project": "wigolo",
@@ -1036,7 +1037,8 @@
       "sourceSha256": "c5c02355bc2d421d94edc087cf7bb16e1575ad6410f9ba184cb9a613f75c6cd1",
       "destination": "packages/discovery/vendor/wigolo-core/search/engines/duckduckgo.ts",
       "license": "AGPL-3.0-only",
-      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner."
+      "adaptation": "Relative .ts imports; engines use request-context guarded HTTP; news RSS persistence omitted to retain Siftwing storage owner. Pair DDG Lite organic links with their own result rows; skip sponsored rows and their utility links. A missing snippet stays empty rather than taking another result snippet. Existing flat-fixture support and URL normalization remain.",
+      "targetSha256": "04ca6f8d7c6be6b9bcf0a368907ebcb89a160c530055e10c821c936fa35f8519"
     },
     {
       "project": "wigolo",
