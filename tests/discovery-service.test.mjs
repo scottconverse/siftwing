@@ -188,3 +188,10 @@ test('policy authority fallback includes the requested legacy state rule publish
  }});
  try{const found=await d.search({query:'What documents does Oregon require for driver license renewal?'});assert.equal(found.items[0].url,'https://secure.sos.state.or.us/oard/rules');assert.ok(queries.some(q=>q.includes('(site:gov OR site:mil OR site:state.or.us)')));assert.equal(found.searchMeta.queryRewrites.length,1);assert.ok(found.searchMeta.engineRequests<=16);}finally{d.close();evidence.close();await rm(dir,{recursive:true,force:true});}
 });
+
+
+test('DuckDuckGo binds snippets to organic result rows despite ad help links and missing snippets',async()=>{
+ const html='<table><tr class="result-sponsored"><td><a class="result-link" href="https://duckduckgo.com/y.js?ad_provider=example">Ad</a><a class="result-link" href="https://duckduckgo.com/help/ads">more info</a></td></tr><tr class="result-sponsored"><td class="result-snippet">Advertisement.</td></tr><tr><td><a class="result-link" href="https://agency.example.gov/documents">Required documents</a></td></tr><tr><td class="result-snippet">Official document requirements.</td></tr><tr><td><a class="result-link" href="https://agency.example.gov/contact">Contact</a></td></tr><tr><td>No snippet here.</td></tr><tr><td><a class="result-link" href="https://agency.example.gov/offices">Office visits</a></td></tr><tr><td class="result-snippet">Applicants requiring an office visit.</td></tr></table>';
+ const modules=await Promise.all([import('../packages/discovery/vendor/wigolo-core/search/engines/duckduckgo.ts'),import('../packages/discovery/vendor/wigolo/search/engines/duckduckgo.ts')]);
+ for(const {DuckDuckGoEngine}of modules){const results=new DuckDuckGoEngine().parseResults(html,3);assert.deepEqual(results.map(r=>[r.url,r.snippet]),[['https://agency.example.gov/documents','Official document requirements.'],['https://agency.example.gov/contact',''],['https://agency.example.gov/offices','Applicants requiring an office visit.']]);}
+});

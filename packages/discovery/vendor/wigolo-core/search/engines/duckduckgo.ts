@@ -53,14 +53,25 @@ export class DuckDuckGoEngine implements SearchEngine {
     const { document } = parseHTML(html);
     const results: RawSearchResult[] = [];
 
-    const links = document.querySelectorAll('a.result-link');
+    const links = Array.from(document.querySelectorAll('a.result-link')).filter(link => !link.closest('tr')?.classList.contains('result-sponsored'));
     const snippets = document.querySelectorAll('.result-snippet');
 
     const total = Math.min(links.length, maxResults);
 
     for (let i = 0; i < total; i++) {
       const link = links[i];
-      const snippet = snippets[i];
+      // DDG Lite uses several rows per result. Ad utility links are not
+      // result entries and missing snippets must not borrow the next result.
+      const row = link.closest('tr');
+      let snippet = row ? row.querySelector('.result-snippet') : snippets[i];
+      if (row && !snippet) {
+        let sibling = row.nextElementSibling;
+        while (sibling && !sibling.querySelector('a.result-link')) {
+          snippet = sibling.querySelector('.result-snippet');
+          if (snippet) break;
+          sibling = sibling.nextElementSibling;
+        }
+      }
       const href = link?.getAttribute('href');
       const title = link?.textContent?.trim();
 
