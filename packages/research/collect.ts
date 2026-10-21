@@ -217,7 +217,13 @@ export async function deepResearch(
     const plannedOrder=new Map(search.items.filter(item=>item.engines?.includes('wigolo-planner')).map((item,index)=>[item.url,index]));
     const plannedEligible=eligible.filter(item=>plannedOrder.has(item.url)).sort((a,b)=>plannedOrder.get(a.url)!-plannedOrder.get(b.url)!);
     const discoveredEligible=eligible.filter(item=>!plannedOrder.has(item.url));
-    const candidates = [...new Map([...seeds, ...plannedEligible.slice(0,1), ...discoveredEligible.slice(0,1), ...plannedEligible.slice(1), ...discoveredEligible.slice(1), ...bridge].map(item => [item.url, item])).values()];
+    // Plan-first acquisition is an initial phase, not a priority reset on
+    // every search. Later searches need their own discoveries to fill the
+    // requested evidence gaps before old planned leads consume more slots.
+    const ordered=run.searchesUsed===0
+      ? [...plannedEligible.slice(0,1),...discoveredEligible.slice(0,1),...plannedEligible.slice(1),...discoveredEligible.slice(1)]
+      : [...discoveredEligible,...plannedEligible];
+    const candidates = [...new Map([...seeds,...ordered,...bridge].map(item => [item.url, item])).values()];
     const skipped = search.items.length - new Set([...seeds,...ranked].map(item=>item.url)).size;
     if (skipped > 0) warnings.add(`IRRELEVANT_RESULTS_SKIPPED:${skipped}`);
     for (const item of candidates) searchItems.set(item.url, item);
