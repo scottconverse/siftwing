@@ -111,9 +111,10 @@ export async function deepResearch(
 
   while (run.fetchesUsed < run.maxFetches && Date.now() - started < deadlineMs) {
     // Retained candidates are acquisition work already admitted by a bounded
-    // search. Drain them before spending another search, but never reopen a
-    // completed fetch budget or exceed the elapsed deadline.
-    while (remainingCandidateGroups.some((group) => group.items.length) && run.fetchesUsed < run.maxFetches && Date.now() - started < deadlineMs) {
+    // search. Refined searches get their bounded acquisition turn before
+    // queued navigation drains the remaining budget. Once searches stop,
+    // resume the durable queue without reopening any limit.
+    while ((run.stopRecommended || run.searchesUsed >= run.maxSearches || !nextResearchTrack(run)) && remainingCandidateGroups.some((group) => group.items.length) && run.fetchesUsed < run.maxFetches && Date.now() - started < deadlineMs) {
       const group = remainingCandidateGroups.find((candidate) => candidate.items.length && researchTrackFetchAllowance(run!,candidate.trackId,1)>0);
       if (!group) break;
       const queuedTrack = run.tracks.find((candidate) => candidate.id === group.trackId);
