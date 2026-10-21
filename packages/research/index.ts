@@ -41,7 +41,7 @@ export function createResearchService({platform,discovery,evidenceStore}: any) {
       const seeds=(current.seedUrls??[]).filter((url:string)=>!(current.recordsRoute&&isLongmontRecordsPortal(url))).map((url:string,index:number)=>({citationId:`seed:${index}`,url,title:`Seed source: ${current.question}`,snippet:current.question,rrf:1,rank:index+1,engines:['seed-input']}));
       // Planned URLs are untrusted leads, not explicit seeds. The existing
       // relevance/authority ranking and guarded fetch still decide acquisition.
-      const planned=(current.executionPlan?.urls??[]).map((url:string)=>{const retained=current.executionPlan?.retainedLeads?.find((s:any)=>s.url===url);return {url,title:retained?.title??new URL(url).pathname.replace(/[-_/]+/g,' '),snippet:retained?.snippet??'',rrf:0,engines:[retained?'retained-source-lead':'wigolo-planner']};});
+      const planned=(current.executionPlan?.urls??[]).map((url:string)=>{const retained=current.executionPlan?.retainedLeads?.find((s:any)=>s.url===url),entry=current.executionPlan?.authorityEntryPoints?.find((s:any)=>s.url===url);return {url,title:retained?.title??new URL(url).pathname.replace(/[-_/]+/g,' '),snippet:retained?.snippet??entry?.query??'',rrf:0,engines:[retained?'retained-source-lead':entry?'planned-authority-entry':'wigolo-planner']};});
       const items=[...seeds,...(response.items??response.results??[]),...planned];
       return {...response,ok:seeds.length||planned.length?true:(response.ok??true),items,evidenceId:response.evidenceId??response.snapshotId??response.id??`search:${id}:${current.searchReceipts.length}`};
      },
