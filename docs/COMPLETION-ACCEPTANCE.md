@@ -1,4 +1,15 @@
 # Siftwing completion acceptance — October 21, 2026
+
+## Dev57 public release record
+
+Scott authorized pushing the final source, tagging dev57, publishing the existing installer, completing public documentation and the landing page, and making the repository public. He explicitly prohibited a rebuild or test rerun. The publication changes are documentation and static website files only; the installer is unchanged. The final source uses a skip-CI marker, reuses required CI 39647240556, and deploys only the static Pages workflow.
+
+Current release documentation: [dev57 notes](releases/0.1.0-dev.57.md), [documentation index](README.md), [user manual](USER-MANUAL.md), [public release](https://github.com/scottconverse/siftwing/releases/tag/v0.1.0-dev.57) and [landing page](https://scottconverse.github.io/siftwing/). The release's provenance receipt identifies the final publication/tag commit separately from immutable application build source `032fbb59e5410e5c470cde14f2125e1f671db494`. Public delivery is established by the attached delivery receipt, not this source-preparation entry.
+
+The final independent clean-Windows lifecycle remains **OWNER-SKIPPED / NOT VERIFIED**, as Scott instructed: “skip the sandbox, finish.” Gemini setup and API-key routes remain **OWNER-DEFERRED**. Publication does not turn either outcome into a pass. Existing host upgrade, Start Menu, 3,977-file preservation, native PDF/OCR, source/citation, model, workflow and recovery evidence is reused. The unsigned-installer disclosure remains on all entry surfaces.
+
+The local-only closeout below is historical. Its statements about dev56 being the published release and there being no authorized publication describe that earlier state; the public release links and attached delivery receipt define the subsequent delivery.
+
 ## Final local delivery — owner skipped Sandbox verification
 
 Scott's latest instruction is: "skip the sandbox, finish." Local dev57 delivery is CLOSED using the existing installer and passing evidence, with the outstanding independent clean-Windows lifecycle explicitly OWNER-SKIPPED / NOT VERIFIED. It is not a passing lifecycle, and all-ten-slices verification is not claimed. This supersedes the earlier Sandbox hold/resume instructions; no retry, service, build, test, guest or watcher is queued. Historical entries below remain evidence of what happened, not active work orders.

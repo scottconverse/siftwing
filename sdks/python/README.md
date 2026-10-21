@@ -1,5 +1,7 @@
 # Siftwing Python SDK
 
+Application release: **dev57**; SDK package version remains independently versioned. See the [documentation index](../../docs/README.md) and [dev57 release notes](../../docs/releases/0.1.0-dev.57.md), including the owner-skipped clean-Windows verification.
+
 This synchronous, standard-library client calls an existing Siftwing HTTP service. It does not start a daemon, maintain a second job store, load models, retry requests, or run background threads. Job records and retained evidence belong to the shared service.
 
 Requires Python 3.10 or later. Package version `0.1.0.dev2`. It works with the current development server; each operation it calls is listed in the [operation reference](../../docs/reference/OPERATIONS.md). License: AGPL-3.0-only. Adapted from Wigolo's actual Python client and error transport; see `source-origins.json`.

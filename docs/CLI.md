@@ -1,5 +1,7 @@
 # Siftwing CLI
 
+> Current application: **dev57**. [Release notes](releases/0.1.0-dev.57.md) identify the unchanged unsigned installer, reused evidence and owner-skipped final clean-Windows lifecycle. Older M4/M5 milestone sections below describe versioned contracts; the [current manual](USER-MANUAL.md) governs setup and qualified routes.
+
 For the full user and developer guide, see the [user manual](USER-MANUAL.md#22-cli).
 
 Run `npm run cli -- <command> '<JSON arguments>'` from the checkout. An installed copy runs the same commands through `%LOCALAPPDATA%\Siftwing\bin\siftwing.ps1 <command> '<JSON>'`. Commands use the existing authenticated application service; `serve` starts that service, and `mcp` starts the existing stdio proxy.
@@ -199,7 +201,7 @@ operation names with `siftwing_`; it calls the same service as the console and C
 
 ## Windows install � current local build
 
-Run `Siftwing-Setup-0.1.0-dev.20.exe` from Windows Explorer. This single-file, unsigned
+Run `Siftwing-Setup-0.1.0-dev.57.exe` from Windows Explorer. This single-file, unsigned
 local installer bundles XERJ and the existing application, Node, Python and CPU
 document runtime archives. It installs into the real `%LOCALAPPDATA%\Siftwing`
 folder and refuses to install from a packaged-app context such as Codex. The

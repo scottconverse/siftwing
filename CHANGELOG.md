@@ -2,7 +2,11 @@
 
 ## [Unreleased]
 
-### 0.1.0-dev.57 (October 21, 2026)
+No application changes after the dev57 installer build are included in this publication.
+
+## [0.1.0-dev.57] — October 21, 2026
+
+Existing installer published without rebuilding or rerunning tests. **Scott instructed that final Sandbox verification be skipped; the independent clean-Windows lifecycle remains unverified.** See [release notes](docs/releases/0.1.0-dev.57.md).
 
 - Ship the existing console help corrections for optional OCR review, pinned Codex support and exact subscription model names.
 - Preserve explicit planner site scopes when acquiring proposed URL leads, and derive public-service modifiers from natural question context rather than keyword adjacency. Prompts, budgets and evidence admission are unchanged.
