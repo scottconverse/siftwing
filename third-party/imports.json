@@ -663,7 +663,7 @@
       "repository": "https://github.com/KnockOutEZ/wigolo",
       "destination": "packages/installer/windows.mjs",
       "adaptation": "Adapted per-user private runtime, fail-before-success and retain-user-data lifecycle; actual ensureAsset and verified ZIP extractor reused directly. Excluded automatic warmup, PATH/global package writes, scheduled tasks and automatic app shutdown; staged immutable versions and explicit readiness are new glue. Provision new owned lifecycle glue that invokes existing service.close and platform.close; require explicit managed stop before upgrade/uninstall and retain data/config. Extend same verified ZIP/staging/layout lifecycle with strict optional browser role, exact executable bytes/hash, process-scoped managed path or inherited-path clearing, and exact legacy launcher migration; no default browser download or launch.",
-      "targetSha256": "ec54cf85617c603d8702c55f7842c11ed59c28826ac0a22e38c8b26bd4ceaca8"
+      "targetSha256": "14e45d527466cb8347a206d0c7562333b3f25d883a4b5bcaa234998d61b0023a"
     },
     {
       "project": "wagalo",
@@ -684,7 +684,7 @@
       "repository": "https://github.com/scottconverse/wagalo",
       "destination": "packages/installer/windows.mjs",
       "adaptation": "Adapted per-user private runtime, fail-before-success and retain-user-data lifecycle; actual ensureAsset and verified ZIP extractor reused directly. Excluded automatic warmup, PATH/global package writes, scheduled tasks and automatic app shutdown; staged immutable versions and explicit readiness are new glue. Provision new owned lifecycle glue that invokes existing service.close and platform.close; require explicit managed stop before upgrade/uninstall and retain data/config. Extend same verified ZIP/staging/layout lifecycle with strict optional browser role, exact executable bytes/hash, process-scoped managed path or inherited-path clearing, and exact legacy launcher migration; no default browser download or launch.",
-      "targetSha256": "ec54cf85617c603d8702c55f7842c11ed59c28826ac0a22e38c8b26bd4ceaca8"
+      "targetSha256": "14e45d527466cb8347a206d0c7562333b3f25d883a4b5bcaa234998d61b0023a"
     },
     {
       "project": "wigolo",
