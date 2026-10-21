@@ -57,7 +57,7 @@ export async function createHttpService({ platform, token, discovery, research, 
   const { createQuestionJobs, quarantineInterruptedQuestionChildren } = await import('../packages/questions/jobs.ts');
   quarantineInterruptedQuestionChildren(platform);
   const ownsResearch = !research && !platform.research;
-  platform.research = research ?? platform.research ?? (await import('../packages/research/index.ts')).createResearchService({ platform, discovery: platform.discovery, evidenceStore: platform.evidenceStore });
+  platform.research = research ?? platform.research ?? (await import('../packages/research/index.ts')).createResearchService({ platform, discovery: platform.discovery, evidenceStore: platform.evidenceStore, candidateSimilarity: (await import('../packages/search/similarity.ts')).createLocalSimilarity({ dataDir: join(platform.dataDir, 'research-ranking') }) });
   const ownsBroker = !broker && !platform.broker;
   // Registering the broker performs no inventory, model load, hardware probe or generation.
   platform.broker = broker ?? platform.broker ?? (await import('../packages/broker/index.ts')).createModelBroker({ platform, hardwareProbe, hardwareOverrides: policyOverrides, secretResolver: async ref => /^[A-Za-z0-9_]{1,100}$/.test(ref) ? process.env[`SIFTWING_SECRET_${ref}`] : undefined });

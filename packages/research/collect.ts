@@ -6,7 +6,7 @@ import { loadSnapshot } from './store.ts';
 import { passageText, selectEvidencePassages } from './passage.ts';
 import type { EvidenceItem, FetchEnvelope, SearchResult } from './types.ts';
 export type DeepResearchRequest = { question?:string;runId?:string;plannedQueries?:string[];requirements?:string[];maxSearches?:number;maxFetches?:number;deadlineMs?:number;forceRefresh?:boolean; synthesize?:boolean };
-type ResearchDeps = {refinePlan?:(context:any)=>Promise<string[]|undefined>;search:(query:string)=>Promise<SearchResult>;fetch:(url:string)=>Promise<any>};
+type ResearchDeps = {rankCandidates?:(items:EvidenceItem[])=>Promise<EvidenceItem[]>;refinePlan?:(context:any)=>Promise<string[]|undefined>;search:(query:string)=>Promise<SearchResult>;fetch:(url:string)=>Promise<any>};
 export async function deepResearch(
   input: string | DeepResearchRequest,
   legacySynthesisOrDeps: boolean | ResearchDeps = false,
@@ -202,8 +202,9 @@ export async function deepResearch(
     // Policy summaries remain in the retained search receipt as leads. They
     // cannot satisfy policy admission, so do not drain the fetch budget on them
     // while an unresolved official-source search is still executable.
-    const eligible = asksForGovernmentPolicyAuthority(`${question} ${unresolved.label}`) ? ranked.filter(item => isGovernmentPolicySource(item.url)) : ranked;
+    let eligible = asksForGovernmentPolicyAuthority(`${question} ${unresolved.label}`) ? ranked.filter(item => isGovernmentPolicySource(item.url)) : ranked;
     if (eligible.length < ranked.length) warnings.add(`SECONDARY_POLICY_SOURCES_NOT_ACQUIRED:${ranked.length-eligible.length}`);
+    if(deps.rankCandidates&&eligible.length>1)eligible=await deps.rankCandidates(eligible);
     // One final citation bridge can recover an original rule omitted by search.
     // It shares the existing fetch allowance, reserves room for the original,
     // and secondary content remains ineligible for policy answer admission.
