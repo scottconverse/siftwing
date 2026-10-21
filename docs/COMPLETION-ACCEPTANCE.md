@@ -1,5 +1,12 @@
 # Siftwing completion acceptance — October 20, 2026
 
+## Dev43 observed normal-PDF timer correction — October20,20:50MDT
+
+Dev42 is actually installed and Start Menu/console-verified:31critical source hashes were checked, configuration and all3128preexisting data files preserved. The actual Normal20MB acquisition used4searches/8fetches, leaving34267ms. Four admitted sentences/78words, zero withheld, every exact API reference and display-normalized console quote verified. Coverage remains partly-answered and the helper complete-answer criterion false; no whole-plan PASS. Runtime39868 stopped with physical absence in its receipt; browser56264 closure recorded; final native process verification follows. No further question-specific prompt changes.
+
+The same actual run exposed two normal PDF jobs failing before worker dispatch. Read-only SQLite inspection gives ERR_OUT_OF_RANGE: timeoutSecs64.249 becomes64248.99999999999ms (second64.133 becomes64132.99999999999). The exact regression reproduced before correction. The document service now floors remaining seconds to integer milliseconds for its deadline, never increasing its allowance. Two affected checks pass: exact fractional case plus embedded-checkpoint timeout/cancellation/hash safety. This is an observed document bug, not a reclassified limitation. Dev43 adds the changed document service to candidate/installed critical hashes. Next: one committed build, real-user upgrade/Start Menu, one normal console check, physical process closure.21:14MDT remains the ceiling; no full-suite rerun, sign-in or Sandbox.
+
+
 ## Dev42 acquisition correction — October20,20:36MDT
 
 One changed-code headless Ask completed:4of4searches and8fetches within the unchanged60-second acquisition deadline, versus2searches/8fetches before correction. All eight retained sources are official; four admitted sentences, zero withheld, exact citations. The known supported address-proof/age65/REAL ID instructions are present. Coverage remains partly-answered: the sources do not explicitly establish an office requirement for every other online-excluded category. The complete-answer gate remains false; it is not reclassified as passed. The source helper uses API defaults (2MB acquisition), while the forthcoming actual console Normal acceptance uses its own20MB preset. Evidence:source-answer-refined.json.30affected research checks pass after reproducing the queued-navigation defect. No further prompt change or admission relaxation.

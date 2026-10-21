@@ -143,3 +143,11 @@ test('service close rejects queued work and settles after active native worker t
  try{execFileSync('work/documents-venv/Scripts/python.exe',['packages/documents/generate_corpus.py',dir]);const original=evidence.acquire({sourceUrl:'https://fixture.example/scan.pdf',contentType:'application/pdf',bytes:await readFile(join(dir,'scan.pdf')),text:''});const pending=[documents.process({evidenceId:original.id}),documents.process({evidenceId:original.id})];const result=await Promise.allSettled(pending);await closePending;assert.ok(pid);assert.throws(()=>process.kill(pid,0));assert.ok(result.every(entry=>entry.status==='rejected'));assert.match(result[0].reason.message,/closed/i);assert.match(result[1].reason.message,/closed/i);assert.equal(documents.get(result[0].reason.documentId).error.code,'CANCELLED');assert.equal(result[1].reason.documentId,undefined);}finally{await documents.close();evidence.close();await rm(dir,{recursive:true,force:true});}
 });
 
+
+
+test('fractional remaining document seconds reach the worker within an integer millisecond deadline',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'siftwing-fractional-document-')),evidence=createEvidenceStore(dir);let dispatched=false;
+ const source=evidence.acquire({sourceUrl:'https://fixture.example/timer.pdf',contentType:'application/pdf',bytes:Buffer.from('%PDF-1.7 retained timer fixture'),text:''});
+ const documents=createDocuments({dataDir:dir,evidenceStore:evidence,hardwareProbe:async()=>({logicalCores:4,availableRamBytes:64*1024**3,gpus:[]}),runWorker:async(_python,_script,_file,options)=>{dispatched=true;assert.ok(options.timeoutMs>0&&options.timeoutMs<=64249);throw Object.assign(Error('bounded worker reached'),{code:'WORKER_PROBE'});}});
+ try{await assert.rejects(documents.process({evidenceId:source.id,maxPages:3,timeoutSecs:64.249}),{code:'WORKER_PROBE'});assert.equal(dispatched,true);}finally{await documents.close();evidence.close();await rm(dir,{recursive:true,force:true});}
+});
