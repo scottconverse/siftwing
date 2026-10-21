@@ -21,7 +21,7 @@ test('stronger console requires explicit route/pages and reviews exact native ha
  element('synthesisMaxTokens').value='16384';await element('synthesisStart').click();assert.equal(requests.filter(r=>r.name==='synthesis_create').at(-1).args.maxTokens,16384);
  vm.runInContext('researchBrowserPlan=()=>undefined;refreshAskWorkflow=async()=>{};inspectAskWorkflow=async()=>{};',context);
  vm.runInContext("showAnswerModel({family:'ollama',modelId:'deepseek-v4.1-flash:1017-cloud'})",context);assert.equal(element('askTokens').value,'');
- vm.runInContext("showAnswerModel({family:'openai-compatible',modelId:'other'})",context);assert.equal(element('askTokens').value,800);
+ vm.runInContext("showAnswerModel({family:'openai-compatible',modelId:'other'})",context);assert.equal(element('askTokens').value,1800);
  element('askTokens').value='600';element('askTokens').dispatch('input');vm.runInContext("showAnswerModel({family:'ollama',modelId:'deepseek-v4.1-flash:1017-cloud'})",context);assert.equal(element('askTokens').value,'600','route restoration must preserve an explicitly edited token cap');
  for(const [id,value]of Object.entries({askQuestion:'What does the retained source say?',askRouteId:'frozen',askSearches:'4',askFetches:'8',askDownloadBytes:'20000000',askDeadline:'180',askResearchDeadline:'60',askDocuments:'2',askPages:'3',askDocumentDeadline:'90',askSynthesisDeadline:'45',askTokens:''}))element(id).value=value;
  await element('askStart').click();assert.equal(Object.hasOwn(requests.find(r=>r.name==='ask_create').args,'maxTokens'),false);

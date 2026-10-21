@@ -121,6 +121,14 @@ test('M5 gateway document calls use cited-sentence admission; other routes and e
 });
 
 
+test('a conditional prerequisite cannot become an unconditional required route',async()=>{
+ const {admitM4Claims}=await import('../packages/synthesis/m4.ts');
+ const quote='To submit electronically, you need to upload proof of residence.';
+ const passage={passageId:'P1',evidenceId:'E1',text:quote,start:0,end:quote.length,title:'Submission guidance'};
+ const result=admitM4Claims([{text:'You must submit electronically and upload proof of residence.',quote,passageId:'P1'},{text:'For electronic submission, upload proof of residence.',quote,passageId:'P1'}],[passage]);
+ assert.equal(result.withheld[0]?.reason,'CONTEXT_QUALIFIER_MISMATCH');assert.equal(result.cited.length,1);
+});
+
 test('exact quotes cannot admit reversed decisions or silently stripped qualifications',async()=>{
  const {admitM4Claims}=await import('../packages/synthesis/m4.ts');
  for(const [quote,bad,good] of [

@@ -66,7 +66,7 @@ test('local PDF jobs allow cold reader startup within the unchanged total deadli
  try {
   const input={question:'Read this PDF',routeId:'gateway',collectionId:'collection'};
   const normal=jobs.create(input);await terminal(jobs,normal.id);
-  assert.equal(normal.input.deadlineMs,180000);assert.equal(requests[0].maxPages,3);assert.equal(normal.input.documentTimeoutSecs,120);assert.ok(requests[0].timeoutSecs<=90&&requests[0].timeoutSecs>89,'a cold reader receives up to90 seconds while preserving generation and assessment within180 seconds');
+  assert.equal(normal.input.deadlineMs,180000);assert.equal(normal.input.maxTokens,1800);assert.equal(requests[0].maxPages,3);assert.equal(normal.input.documentTimeoutSecs,120);assert.ok(requests[0].timeoutSecs<=90&&requests[0].timeoutSecs>89,'a cold reader receives up to90 seconds while preserving generation and assessment within180 seconds');
   await terminal(jobs,jobs.create({...input,documentTimeoutSecs:12}).id);assert.equal(requests[1].timeoutSecs,12);
   await terminal(jobs,jobs.create({...input,deadlineMs:5000}).id);assert.ok(requests[2].timeoutSecs<=2.5,'document child leaves time for the answer within the total question budget');
   await terminal(jobs,jobs.create({question:'Read this PDF',routeId:'gateway'}).id);assert.ok(requests[3].timeoutSecs<=90,'web Ask uses the same reserved answer window rather than letting PDF work exhaust the deadline');

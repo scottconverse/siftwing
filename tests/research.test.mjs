@@ -68,6 +68,16 @@ test('queued official HTML links outside extracted text use remaining fetch allo
   const parent=result.sources.find(s=>s.finalUrl===home);assert.equal(evidence.get(parent.evidenceId).text,'General agency information.');assert.ok(result.documentGraph.edges.some(e=>e.fromEvidenceId===parent.evidenceId&&e.toUrl===target));
  }finally{await service.close();await platform.close();evidence.close();rmSync(dir,{recursive:true});}
 });
+
+test('publisher-declared case aliases do not consume the remaining research allowance',async()=>{
+ for(const canonicalHref of ['/driver/renew',null,'https://other.example.gov/driver/renew']){
+ const dir=mkdtempSync(join(tmpdir(),'siftwing-canonical-budget-')),evidence=createEvidenceStore(dir),platform=new Platform({dataDir:dir,actorRoot:resolve('fixtures/actors')}),fetched=[];
+ const first='https://agency.example.gov/Driver/Renew',alias='https://agency.example.gov/DRIVER/RENEW',target='https://agency.example.gov/driver/documents';
+ const question='Driver license renewal documents';
+ const discovery={async search(){return{ok:true,items:[first,alias,target].map(url=>({url,title:question,snippet:question,rrf:1,engines:['fixture']}))};},async fetch({url},{runId}){fetched.push(url);const text=url===target?'Driver license renewal documents include proof of residence.':'Agency guidance.';const bytes=Buffer.from(url===first?'<html><head>'+(canonicalHref?`<link rel="canonical" href="${canonicalHref}">`:'')+'</head><main>'+text+'</main></html>':text);const row=evidence.acquire({sourceUrl:url,bytes,text,contentType:'text/html',runId});return{ok:true,evidenceId:row.id};}};
+ const service=createResearchService({platform,evidenceStore:evidence,discovery});try{const run=service.create({question,maxSearches:1,maxFetches:2});await settle(service,run.id);assert.deepEqual(fetched,[first,canonicalHref==='/driver/renew'?target:alias]);assert.equal(service.result(run.id).budget.fetchesUsed,2);assert.equal(evidence.get(service.result(run.id).sources[0].evidenceId).text,'Agency guidance.');}finally{await service.close();await platform.close();evidence.close();rmSync(dir,{recursive:true});}
+ }
+});
 test('research surface tokens prevent substring navigation from consuming the only acquisition', async () => {
  const question='Which annual museum collection report documents its provenance?';
  const direct={citationId:'S1',title:'Annual museum collection report',url:'https://museum.gov/report',snippet:'Documents provenance for the museum collection.',rrf:0.02,rank:1,engines:['fixture']};
