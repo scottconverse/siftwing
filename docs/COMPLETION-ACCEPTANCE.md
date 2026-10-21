@@ -1,5 +1,19 @@
 # Siftwing completion acceptance — October 21, 2026
 
+## Delivered dev56 — installed source-answer case PASS
+
+Actual real-user install: C:\Users\scott\AppData\Local\Siftwing, version0.1.0-dev.56, runtime source71cc39ce25d61aedb0418fe9bb3bcec2f23725cb on redesign. Installer in outputs/Siftwing-Completion-2026-10-20/Siftwing-Setup-0.1.0-dev.56.exe:1169752149bytes, SHA25601fd1181c1f7cbf4f45c94d3fa961e500b1b48a6fc7a137407c32cf6e90a48ae. Upgrade from dev55 preserved configuration, all3882preexisting data files and retained dev16 dependencies; real Start Menu launch and installed critical-source identity passed. This later state-only documentation commit does not replace the immutable runtime identity.
+
+Normal console Ask, no seed URLs, existing OAuth route, unchanged prompts/default limits: run3fb93854-b756-4120-a8af-a813fcb01ab5 finished2026-10-21T13:11:28.933Z. Actual answer129words,9admitted claims,9exact evidence_page citations and9working console quote highlights. Both question parts have unchanged model-assessed coverage answered; answerQualityMet=true. The omitted checklist now supplies the address-proof upload requirement. One limited-term eligibility claim was WITHHELD with CONTEXT_QUALIFIER_MISMATCH; it was not added to the answer. Exact retained-source support remains mandatory. This is the requested installed case passing, not a claim of exhaustive discovery or all-question reliability.
+
+No test suites, separate source-only generation or additional diagnostics were run after Scott stopped them. Native2026-10-21T13:12:26.2508287Z physical proof: apps/server.mjs=[], installedRuntime=[], ownedLive=[], documentWorkers=[], xerj=[]. Runtime37276 absent, delivery task removed, Townlight notified of release. No Sandbox/shared profile/control reservation. Scratch work/m4-data:129987000343bytes,61639files,121.06GiB, measured13:13:09Z; junctions/symlinks skipped, no errors, nothing deleted. Source/answer delivery case is closed. Historical clean-guest/authentication, unsigned release and deferred-route qualifications below retain their actual evidence/status; none was rerun or relabelled by this result.
+
+Answer:
+
+> Applicants 65 years or older are not able to renew online and must visit a DMV office for vision testing. Switching to REAL ID requires an appointment or a DMV office visit for standby service. Online renewal requires uploading current residence address proof if your address changed in the last nine (9) years. Online eligibility conditions include a DMV photo less than nine years old and keeping your photo, height and weight. You must not have a farm or hazmat endorsement for online eligibility. You must not want restrictions or endorsements changed for online eligibility. Online eligibility requires not being suspended, cancelled or revoked in Oregon or another state. Online applicants must be able to pay by debit or credit card. You may renew an existing REAL ID online.
+
+Evidence: work/m4-data/finish-app/approved-finish/dev56-candidate.json, dev56-host-install.json, dev56-host-retention.json, dev56-host-start-menu.json, dev56-installed-acceptance.json, dev56-installed-source-answer/result.json, answer.png, citation.png, dev56-host-stop.json, dev56-final-processes.json and dev56-scratch-size.json.
+
 ## Active source selection correction after installed dev55
 
 Dev55 source02c31f454a7869c7ebb60e42d657d853407b2906 installed into the real user root, started through the real Start Menu, preserved configuration and all3756preexisting data files. Buffered checksum verification completed before extraction. The actual Normal Ask returned10admitted claims, zero withheld, with working exact citations/highlights, but both document and office parts remained partly-answered. This is FAIL. No further test or diagnostic runs were launched after Scott stopped those loops.
