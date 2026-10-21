@@ -106,6 +106,12 @@ export function contentAppearsEmpty(html: string): boolean {
   const visibleText = extractVisibleText(html);
   if (visibleText.length < VISIBLE_TEXT_THRESHOLD) return true;
 
+  // Script payload size and a secondary empty app root do not make an
+  // already-delivered main/article require rendering. Exclude navigation and
+  // defensive noscript text before using the existing substantive threshold.
+  const semanticBlocks=[...html.matchAll(/<(main|article)\b[^>]*>([\s\S]*?)<\/\1>/gi)];
+  if(semanticBlocks.some(match=>extractVisibleTextExcludingNoscript(match[2].replace(/<!--[\s\S]*?-->/g,'').replace(/<(nav|header|footer)\b[^>]*>[\s\S]*?<\/\1>/gi,'')).length>=SUBSTANTIVE_BODY_THRESHOLD))return false;
+
   if (hasSpaShellIndicator(html)) return true;
   if (hasNextData(html)) return true;
   if (hasNoscriptRequired(html)) return true;

@@ -156,9 +156,9 @@ test('policy discovery rejects a different state authority despite matching proc
 test('legacy state rule publishers reach policy evidence while wrong-state and lookalike hosts do not',()=>{
  const question='What documents does Oregon require for driver license renewal?',text='Required documents for driver license renewal include proof of current address.',legacy='https://secure.sos.state.or.us/oard/rules';
  assert.equal(assessRequirements([question],[{evidenceId:'official-rule',url:legacy,text}],question)[0].status,'satisfied');
- const rows=[legacy,'https://secure.sos.state.co.us/oard/rules','https://state.or.us.attacker.example/rules'].map(url=>({url,title:question,snippet:text,rrf:1}));
- assert.deepEqual(rankResearchCandidates(question,question,rows).map(r=>r.url).filter(url=>url.includes('state.co.us')),[]);
- assert.equal(assessRequirements([question],[{evidenceId:'lookalike',url:rows[2].url,text}],question)[0].status,'unresolved');
+ const rows=[legacy,'https://secure.sos.state.co.us/oard/rules','https://dmv.colorado.gov/driver/license','https://state.or.us.attacker.example/rules'].map(url=>({url,title:question,snippet:text,rrf:1}));
+ assert.deepEqual(rankResearchCandidates(question,question,rows).map(r=>r.url).filter(url=>url.includes('state.co.us')||url.includes('colorado.gov')),[]);
+ assert.equal(assessRequirements([question],[{evidenceId:'lookalike',url:rows[3].url,text}],question)[0].status,'unresolved');
 });
 
 
@@ -193,6 +193,7 @@ test('ordinary planned research ranks acquisition leads locally after authority 
 test('policy service modifiers reject unrelated licensing and permit categories before semantic ranking',()=>{
  for(const [question,good,bad] of [
   ['What documents are required to renew a driver license online in Oregon?','Driver license renewal requirements','Health licensing office license renewal requirements'],
+  ['What documents are required to renew a driver license online in Oregon?','Driver license renewal requirements','Vehicle registration renewal : Oregon Driver & Motor Services : License plates and fees'],
   ['What documents are required for a nursing license renewal in Oregon?','Nursing license renewal requirements','Building license renewal requirements'],
   ['What documents are required for a building permit renewal in Oregon?','Building permit renewal requirements','Parking permit renewal requirements']
  ]){const rows=rankResearchCandidates(question,question,[{url:'https://agency.example.gov/unrelated',title:bad,snippet:'Oregon online renewal application documents and office requirements',rrf:100},{url:'https://agency.example.gov/relevant',title:good,snippet:'Oregon online renewal application documents and office requirements',rrf:1}]);assert.deepEqual(rows.map(r=>r.url),['https://agency.example.gov/relevant']);}
@@ -202,4 +203,41 @@ test('short planner queries cannot drop the original public-service subject duri
  const dir=mkdtempSync(join(tmpdir(),'siftwing-original-subject-')),evidence=createEvidenceStore(dir),platform=new Platform({dataDir:dir,actorRoot:resolve('fixtures/actors')}),fetched=[];
  const question='What documents are required to renew a driver license online in Oregon, and which applicants must visit an office?';const service=createResearchService({platform,evidenceStore:evidence,discovery:{async search(){return{ok:true,items:[{url:'https://agency.example.gov/health',title:'Health license renewal',snippet:'Oregon online license renewal application and documents',rrf:100},{url:'https://agency.example.gov/driver',title:'Driver license renewal',snippet:'Oregon online renewal application and documents',rrf:1}]};},async fetch({url},{runId}){fetched.push(url);const text='Driver license renewal requires address proof.';return{ok:true,evidenceId:evidence.acquire({sourceUrl:url,bytes:Buffer.from(text),text,runId}).id};}}});
  try{const run=service.create({question,requirements:['Which applicants must visit an office?'],maxSearches:1,maxFetches:1,executionPlan:{searches:['Oregon online license renewal'],urls:[],samplingUsed:true}});await settle(service,run.id);assert.deepEqual(fetched,['https://agency.example.gov/driver']);}finally{await service.close();await platform.close();evidence.close();rmSync(dir,{recursive:true});}
+});
+
+
+test('ordinary planned research ranks retained link descriptions before spending its child fetch',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'siftwing-child-ranking-')),evidence=createEvidenceStore(dir),platform=new Platform({dataDir:dir,actorRoot:resolve('fixtures/actors')}),fetched=[];
+ const question='What documents are required for driver license renewal?';
+ const parent='https://agency.example.gov/renewal',brochure='https://agency.example.gov/driver-license-renewal-brochure.pdf',requirements='https://agency.example.gov/driver-license-renewal-proof';
+ let rankedLinks=false;
+ const service=createResearchService({platform,evidenceStore:evidence,candidateSimilarity:{async rank(query,sources){assert.equal(query,question);rankedLinks=true;assert.ok(sources.some(s=>s.text.includes('Proof of identity and address')),'rank the actual retained anchor description');assert.ok(sources.every(s=>!s.text.includes(question)),'do not synthesize query self-matches');return sources.map(s=>({evidenceId:s.id,score:s.text.includes('Proof of identity and address')?0.9:0.1}));},async close(){}},discovery:{async search(){return{ok:true,items:[{url:parent,title:'Driver license renewal',snippet:'Required documents for driver license renewal',rrf:1}]};},async fetch({url},{runId}){fetched.push(url);const text=url===parent?'# Driver license renewal\n\n[Driver license renewal background brochure]('+brochure+')\n\n[Proof of identity and address for driver license renewal]('+requirements+')':'Driver license renewal requires current address proof.';return{ok:true,evidenceId:evidence.acquire({sourceUrl:url,title:'Driver license renewal',bytes:Buffer.from(text),text,runId}).id};}}});
+ try{const run=service.create({question,maxSearches:1,maxFetches:2,executionPlan:{searches:[question],urls:[],samplingUsed:true}});await settle(service,run.id);assert.deepEqual(fetched,[parent,requirements]);assert.equal(rankedLinks,true);assert.equal(service.result(run.id).budget.fetchesUsed,2);}finally{await service.close();await platform.close();evidence.close();rmSync(dir,{recursive:true});}
+});
+
+
+test('planned searches overlap in pairs and retain responses without replaying the budget',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'siftwing-search-pairs-')),evidence=createEvidenceStore(dir),platform=new Platform({dataDir:dir}),queries=[];
+ const plan=['driver license documents','driver license eligibility','driver license renewal office','driver license governing rules'];
+ let firstPairReady;const firstPair=new Promise(r=>firstPairReady=r);let inflight=0,peak=0;
+ const service=createResearchService({platform,evidenceStore:evidence,discovery:{async search({query}){queries.push(query);inflight++;peak=Math.max(peak,inflight);if(queries.length===2)firstPairReady();if(queries.length<=2)await firstPair;await delay(5);inflight--;return {ok:true,items:[]};}}});
+ try{const run=service.create({question:'What documents are required for driver license renewal?',maxSearches:4,maxFetches:4,executionPlan:{searches:plan,urls:[],samplingUsed:true}});await settle(service,run.id);const packet=service.result(run.id);assert.equal(peak,2);assert.deepEqual(queries,plan);assert.equal(packet.searchReceipts.length,4);assert.equal(packet.budget.searchesUsed,4);assert.equal(service.get(run.id).searchDispatches.length,4);assert.ok(service.get(run.id).searchDispatches.every(r=>r.status==='SETTLED'));}finally{await service.close();await platform.close();evidence.close();rmSync(dir,{recursive:true});}
+});
+
+test('interrupted paired search reservations survive resume without replay and cancel all owned requests',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'siftwing-search-resume-')),evidence=createEvidenceStore(dir),platform=new Platform({dataDir:dir}),queries=[];
+ const plan=['driver license documents','driver license eligibility','driver license office','driver license rule'];let ready;const started=new Promise(r=>ready=r);let aborted=0;
+ const discovery={async search({query},{signal}){queries.push(query);if(queries.length===2)ready();await new Promise((resolve,reject)=>signal.addEventListener('abort',()=>{aborted++;reject(signal.reason);},{once:true}));}};
+ let service=createResearchService({platform,evidenceStore:evidence,discovery});
+ try{const run=service.create({question:'What documents are required for driver license renewal?',maxSearches:4,maxFetches:4,executionPlan:{searches:plan,urls:[],samplingUsed:true}});await started;await service.close();assert.equal(aborted,2);assert.equal(service.get(run.id).searchDispatches.length,2);
+ service=createResearchService({platform,evidenceStore:evidence,discovery:{async search({query}){queries.push(query);return {ok:true,items:[]};}}});await settle(service,run.id);const packet=service.result(run.id);assert.deepEqual(queries,plan,'interrupted first pair must not dispatch again');assert.equal(packet.budget.searchesUsed,4);assert.equal(packet.searchReceipts.length,4);assert.equal(packet.searchReceipts.filter(r=>r.code==='SEARCH_INTERRUPTED').length,2);assert.ok(packet.warnings.includes('SEARCH_INTERRUPTED'));assert.equal(packet.executionStatus,'SUCCEEDED');
+ }finally{await service.close();await platform.close();evidence.close();rmSync(dir,{recursive:true});}
+});
+
+
+test('new retained-context planner URLs receive their acquisition turn before old navigation',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'siftwing-refined-lead-')),evidence=createEvidenceStore(dir),platform=new Platform({dataDir:dir}),fetched=[];
+ const question='What documents are required for driver license renewal?',old='https://agency.example.gov/driver-overview',index='https://agency.example.gov/driver-index',target='https://agency.example.gov/driver-renewal-documents';
+ let searches=0;const service=createResearchService({platform,evidenceStore:evidence,discovery:{async search(){searches++;return {ok:true,items:[{url:searches===1?index:'https://agency.example.gov/driver-navigation',title:'Driver license renewal information',snippet:question,rrf:1}]};},async fetch({url}){fetched.push(url);const text='General agency navigation.';return{ok:true,evidenceId:evidence.acquire({sourceUrl:url,title:'Driver license renewal',bytes:Buffer.from(text),text}).id};}}});
+ try{const run=service.create({question,maxSearches:2,maxFetches:4,executionPlan:{searches:['driver license renewal','driver license office'],urls:[old],samplingUsed:true}},{refinePlan:async()=>({searches:['driver license governing documents'],urls:[target]})});await settle(service,run.id);assert.deepEqual(fetched,[old,index,target,'https://agency.example.gov/driver-navigation']);assert.equal(service.result(run.id).budget.fetchesUsed,4);}finally{await service.close();await platform.close();evidence.close();rmSync(dir,{recursive:true});}
 });

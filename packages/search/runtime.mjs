@@ -32,7 +32,8 @@ export function createSearchRuntime({dataDir,mode='lexical'}){
   if(child){let alive=false;try{process.kill(child.pid,0);alive=true;}catch(error){if(error.code!=='ESRCH')throw error;}if(alive)throw fail('Owned search PID remains alive');await journal({event:'exited',pid:child.pid,verifiedAbsent:true});child=null;}
   await log?.close();log=null;await lock?.release();lock=null;
  }
- async function start(){
+ async function start(signal){
+  signal?.throwIfAborted();
   if(closed)throw fail('Local search is closed');
   const pin=JSON.parse(await readFile(join(here,'xerj-release.json'),'utf8'));
   if(process.platform!==pin.platform||process.arch!==pin.arch)throw fail('Bundled local search currently requires Windows x64');
@@ -55,15 +56,16 @@ export function createSearchRuntime({dataDir,mode='lexical'}){
    let spawnError;child.once('error',error=>{spawnError=error;});exit=new Promise(ok=>child.once('exit',ok));
    await journal({event:'started',pid:child.pid,ports:[port,port+1,port+2],executable:exe,dataDir:join(root,'index'),version:pin.version,mode});
    for(let i=0;i<100;i++){
+    signal?.throwIfAborted();
     if(spawnError||child.exitCode!==null)throw fail('Bundled search failed to start; see local-search/server.log');
-    try{const response=await fetch(endpoint+'/_cluster/health',{signal:AbortSignal.timeout(300)});if(response.ok){const settings=await fetch(endpoint+'/_xerj/rerank').then(r=>r.json());if(settings.enabled===true)throw fail('External reranking must remain disabled');return endpoint;}}catch(error){if(error.code==='LOCAL_SEARCH_UNAVAILABLE')throw error;}
-    await delay(100);
+    try{const response=await fetch(endpoint+'/_cluster/health',{signal:signal?AbortSignal.any([signal,AbortSignal.timeout(300)]):AbortSignal.timeout(300)});if(response.ok){const settings=await fetch(endpoint+'/_xerj/rerank').then(r=>r.json());if(settings.enabled===true)throw fail('External reranking must remain disabled');return endpoint;}}catch(error){signal?.throwIfAborted();if(error.code==='LOCAL_SEARCH_UNAVAILABLE')throw error;}
+    await delay(100,undefined,{signal});
    }
    throw fail('Bundled search startup timed out');
   }catch(error){await stop();throw error;}
  }
  return {
-  async ready(){if(closed)throw fail('Local search is closed');return starting??=start().catch(error=>{starting=null;throw error;});},
+  async ready({signal}={}){signal?.throwIfAborted();if(closed)throw fail('Local search is closed');return starting??=start(signal).catch(error=>{starting=null;throw error;});},
   async close(){closed=true;await starting?.catch(()=>{});await stop();},
  };
 }
