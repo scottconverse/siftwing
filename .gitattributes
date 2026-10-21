@@ -3,5 +3,3 @@
 *.jpg binary
 # Assertion output intentionally retains its original indentation/blank lines.
 docs/*verification.md whitespace=-blank-at-eol
-packages/search/vendor/xerj.exe filter=lfs diff=lfs merge=lfs -text
-packages/search/vendor/minilm/model.safetensors filter=lfs diff=lfs merge=lfs -text

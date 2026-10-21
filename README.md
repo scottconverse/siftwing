@@ -36,6 +36,17 @@ Open `http://127.0.0.1:4310`. Paste the access key from `.siftwing/api-token` in
 
 Source installs need the Python document environment for PDF reading. The local Windows installer includes it and creates Start Menu shortcuts. See [CLI notes](docs/CLI.md) for the current installer and lifecycle details.
 
+Windows source checkouts also need the two large search assets attached to the [dev56 release](https://github.com/scottconverse/siftwing/releases/tag/v0.1.0-dev.56). They are release downloads rather than Git files; the Windows installer already includes them. From the repository root, use the signed-in GitHub CLI:
+
+```powershell
+gh release download v0.1.0-dev.56 --repo scottconverse/siftwing --pattern xerj.exe --dir packages/search/vendor
+gh release download v0.1.0-dev.56 --repo scottconverse/siftwing --pattern model.safetensors --dir packages/search/vendor/minilm
+Get-FileHash packages/search/vendor/xerj.exe -Algorithm SHA256
+Get-FileHash packages/search/vendor/minilm/model.safetensors -Algorithm SHA256
+```
+
+The XERJ hash must be `69b3fd6b50da7c6dc6b05139c368a966cd866c8264777139fbc37af92d61abd6`; the MiniLM hash must be `53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db`. The same pins remain in `packages/search/xerj-release.json` and `packages/search/minilm-release.json`. Source use does not require Git LFS. Linux source checkouts do not include a qualified native XERJ build.
+
 ## Documentation
 
 - [User manual](docs/USER-MANUAL.md): using every screen, then the technical reference (architecture, HTTP API, MCP, CLI, Python SDK, configuration, installer).

@@ -20,6 +20,25 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
+      - name: Restore pinned Windows search assets
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $xerj = Get-Content packages/search/xerj-release.json -Raw | ConvertFrom-Json
+          $zip = Join-Path $env:RUNNER_TEMP 'xerj.zip'
+          Invoke-WebRequest $xerj.archiveUrl -OutFile $zip
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne $xerj.archiveSha256) { throw 'XERJ archive checksum mismatch' }
+          $expanded = Join-Path $env:RUNNER_TEMP 'xerj-expanded'
+          Expand-Archive $zip -DestinationPath $expanded
+          $exe = @(Get-ChildItem $expanded -Filter xerj.exe -File -Recurse)
+          if ($exe.Count -ne 1) { throw 'Expected one XERJ executable' }
+          Copy-Item $exe[0].FullName packages/search/vendor/xerj.exe
+          if ((Get-FileHash packages/search/vendor/xerj.exe -Algorithm SHA256).Hash.ToLowerInvariant() -ne $xerj.sha256) { throw 'XERJ executable checksum mismatch' }
+          $model = Get-Content packages/search/minilm-release.json -Raw | ConvertFrom-Json
+          $weights = $model.files | Where-Object name -eq 'model.safetensors'
+          Invoke-WebRequest "https://huggingface.co/$($model.model)/resolve/$($model.revision)/model.safetensors" -OutFile packages/search/vendor/minilm/model.safetensors
+          if ((Get-FileHash packages/search/vendor/minilm/model.safetensors -Algorithm SHA256).Hash.ToLowerInvariant() -ne $weights.sha256) { throw 'MiniLM checksum mismatch' }
       - run: npm ci
       - run: npm test
       - run: npm run check

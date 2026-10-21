@@ -24,3 +24,5 @@ work/
 .venv/
 __pycache__/
 *.pyc
+packages/search/vendor/xerj.exe
+packages/search/vendor/minilm/model.safetensors
