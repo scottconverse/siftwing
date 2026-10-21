@@ -198,7 +198,10 @@ export async function deepResearch(
     // An explicitly selected source is acquisition intent, not a relevance
     // guess. Preserve its priority while still recording general discovery.
     const seeds = search.items.filter(item => item.engines?.includes('seed-input'));
-    const ranked = rankResearchCandidates(query, unresolved.label, search.items.filter(item => !item.engines?.includes('seed-input')));
+    // A refined query and a later requirement may both omit the service's
+    // defining subject. Keep the original question in relevance filtering;
+    // the actual planner query dispatched above remains unchanged.
+    const ranked = rankResearchCandidates(query, `${question}\n${unresolved.label}`, search.items.filter(item => !item.engines?.includes('seed-input')));
     // Policy summaries remain in the retained search receipt as leads. They
     // cannot satisfy policy admission, so do not drain the fetch budget on them
     // while an unresolved official-source search is still executable.
