@@ -161,7 +161,7 @@
       "license": "AGPL-3.0-or-later",
       "adaptation": "Source implementation imported; explicit Siftwing storage seam and extensionful imports. Correct passage offsets; generic planning default; retained evidence validation. Bounded Markdown-link passage boundaries retain destinations and original offsets; consume selected original candidates once to prevent duplicate context budget use. Preserve existing window ranking/selection and repair selected clipped context using bounded Wigolo paragraphs, original offsets and existing total limits. Reuse exact paragraph offsets for bounded topic-specific heading/checklist sections; downrank overlap so duplicate eligibility context cannot displace the following required steps. Existing source/page/character limits and literal evidence remain unchanged. Requested mandatory actions reuse the exact-offset paragraph candidates, with one paragraph slot per requested action so repeated boilerplate cannot displace the separate checklist.",
       "destination": "packages/research/passage.ts",
-      "targetSha256": "c1a7694d79d32a340459cb55561af612aa816c82850e84aa4f3143ac905dd176"
+      "targetSha256": "716b6d29a60c8f8b57b498f5d5ea8a7a0c239441b4b0cd237a61565c35dc9404"
     },
     {
       "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
@@ -193,7 +193,7 @@
       "license": "AGPL-3.0-or-later",
       "adaptation": "Lifecycle/checkpoint/pause/resume/recovery pattern adapted as shared platform run driver; original shallow top-three job loop is not imported. Native Longmont acquisition adapter uses existing collector budget seams and durable route/query/download provenance; interrupted native dispatch charged without retry. Durable explicit attachment byte budget forwarded to native and ordinary acquisitions with per-source admission receipts. Explicit browser-plan integration reuses owned renderer and persisted collector fetch ledger, with conservative interrupted-attempt quotas and separate DOM/original source receipts. Preserve explicit partial discovery outcomes; contextual institutional ranking boost prevents unrelated court results outranking council questions.",
       "destination": "packages/research/index.ts",
-      "targetSha256": "05b911239a4797b9367ac09a82790a3b1d710aa1b2e6d65115c8a7e0296727fa"
+      "targetSha256": "ea353b1d1a22f9c56e57876d470d8c008b9e2f6d10476761a91525650e7a8a9a"
     },
     {
       "project": "wagalo",
@@ -576,7 +576,7 @@
       "repository": "https://github.com/scottconverse/wagalo",
       "destination": "packages/documents/worker.py",
       "adaptation": "Bounded render scale formula and document/text limits retained; different required Docling/RapidOCR Python backend adds page ledger, source channels and CPU provenance. Preserve raw OCR cells and original coordinates; qualify horizontal ordering against native body traversal only with unique nonoverlapping matches; warn and retain uncertain output when orientation or alignment is unqualified. Integrate single-inference directional metadata adapter while preserving raw cells, original geometry and explicit uncertainty.",
-      "targetSha256": "ba74b658aa5765277803899d88e2de75f9486f04a5b3702e6d8c80e0bedecf73"
+      "targetSha256": "1b155fbcbdb65e5757a40f2b7832f96b941447b4949900abfcbd8dddabdeb550"
     },
     {
       "project": "wigolo",
@@ -587,7 +587,7 @@
       "sourceSha256": "51f97144d7a6531ffb40e2e54bdf1203e95b1247653b6ec312c4a275904756f0",
       "destination": "packages/installer/assets.mjs",
       "adaptation": "Translate pinned runtime download and complete SHA256 verification flow to Windows-compatible Node file operations. Add bounded streaming, exclusive cache ownership, verified cache reuse, and interrupted-download recovery with exact HTTP Range and validator checks. Require caller-supplied reviewed pins; no automatic runtime installation or executable launch. Explicit local archive streaming into the same verified cache is new offline integration glue; local sources forbid URL ambiguity and direct UNC paths.",
-      "targetSha256": "968203f047997adecb5d74fc5c4867d33da365c74b4aa0b6ad80146638930d2c"
+      "targetSha256": "ae9040bb2555f64e1f74332a56c01790770fe1ec084a1bd9d008b6c4cad71194"
     },
     {
       "project": "wigolo",
@@ -660,7 +660,7 @@
       "repository": "https://github.com/KnockOutEZ/wigolo",
       "destination": "packages/installer/windows.mjs",
       "adaptation": "Adapted per-user private runtime, fail-before-success and retain-user-data lifecycle; actual ensureAsset and verified ZIP extractor reused directly. Excluded automatic warmup, PATH/global package writes, scheduled tasks and automatic app shutdown; staged immutable versions and explicit readiness are new glue. Provision new owned lifecycle glue that invokes existing service.close and platform.close; require explicit managed stop before upgrade/uninstall and retain data/config. Extend same verified ZIP/staging/layout lifecycle with strict optional browser role, exact executable bytes/hash, process-scoped managed path or inherited-path clearing, and exact legacy launcher migration; no default browser download or launch.",
-      "targetSha256": "31d31c5936e857d62e10a56fdde8f244b86f89d742b64afcbe7a512cf9795388"
+      "targetSha256": "ec54cf85617c603d8702c55f7842c11ed59c28826ac0a22e38c8b26bd4ceaca8"
     },
     {
       "project": "wagalo",
@@ -681,7 +681,7 @@
       "repository": "https://github.com/scottconverse/wagalo",
       "destination": "packages/installer/windows.mjs",
       "adaptation": "Adapted per-user private runtime, fail-before-success and retain-user-data lifecycle; actual ensureAsset and verified ZIP extractor reused directly. Excluded automatic warmup, PATH/global package writes, scheduled tasks and automatic app shutdown; staged immutable versions and explicit readiness are new glue. Provision new owned lifecycle glue that invokes existing service.close and platform.close; require explicit managed stop before upgrade/uninstall and retain data/config. Extend same verified ZIP/staging/layout lifecycle with strict optional browser role, exact executable bytes/hash, process-scoped managed path or inherited-path clearing, and exact legacy launcher migration; no default browser download or launch.",
-      "targetSha256": "31d31c5936e857d62e10a56fdde8f244b86f89d742b64afcbe7a512cf9795388"
+      "targetSha256": "ec54cf85617c603d8702c55f7842c11ed59c28826ac0a22e38c8b26bd4ceaca8"
     },
     {
       "project": "wigolo",
@@ -748,7 +748,7 @@
       "source": "src/lib/wagalo/browser-worker.ts",
       "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
       "sourceGitBlobSha256": "07bf4256558575bc8c8d4cf3ab9026a28b11a2d06a72b4aa221bc02e4d323484",
-      "targetSha256": "00f7375c6193a64e829de93f932a4e2cf266a273f9c15bcce069b17472d064d4",
+      "targetSha256": "946b7bd0b483993a1c06b92c45bb3edab9fb3ffaad5b30f8cdce1fe4d09d226b",
       "repository": "https://github.com/scottconverse/wagalo",
       "license": "AGPL-3.0-or-later",
       "destination": "packages/browser/index.ts"
@@ -785,7 +785,7 @@
       "source": "src/cli/tui/config-writer-toml.ts",
       "sourceSha256": "de325a7b35ba1bbb171fe724cf934832d9170d32bfdfaf0a40c9a345e33442af",
       "destination": "packages/config/index.mjs",
-      "targetSha256": "9634e5863ceb810911fd2343fb59616dc3f09bb608556201bc7b5b8b5b40caf9",
+      "targetSha256": "5d3b36049f5e018e26856cd4924ef3876ee63aa9b5669f116acd3649fb5a49d6",
       "adaptation": "Adapted only writeTomlConfig's @iarna/toml parse import, empty-object initialization and raw.trim() nonempty parse guard; no writer, backup, default-path lookup or mutations imported. New Siftwing glue bounds reads to 64 KiB, validates strict hardware/discovery policy with existing Zod, normalizes keys and emits safe hashed receipt."
     },
     {
@@ -1435,7 +1435,7 @@
       "source": "src/crawl/crawler.ts",
       "sourceSha256": "13175a4ce19cb6e5074ab700c4c2df23a3258a0fc3642ae9244a62e3ba4fceb2",
       "destination": "packages/research/web-collection.ts",
-      "targetSha256": "5dfc7c5749f7ab41430f667ba09a4a3bfed89844bfebd17280239074b7d95bf1",
+      "targetSha256": "d4715e74f01482ce80affe238560a2bec293e552bf6d7c164f0204b7d2c61366",
       "license": "AGPL-3.0-only",
       "adaptation": "Strategy glue only: retain existing guarded Siftwing acquisition/evidence/watch baseline; reuse already imported original Wigolo canonicalForCrawl and sitemap parser/index/robots/lastmod sort. Add DFS queue selection, ordered sitemap acquisition, auto fallback, explicit same-origin URLs and discovered-URL map to existing Actor input. At most4 metadata reads, max20 content pages, shared20MB/deadline. Read retained Wagalo specialty.ts collector and actual Crawlee Cloud scheduler/schedule schema; neither replaces these crawler primitives. No new interface, daemon, cache server or provider."
     },

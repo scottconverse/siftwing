@@ -50,7 +50,7 @@
     "license": "AGPL-3.0-or-later",
     "adaptation": "Source implementation imported; explicit Siftwing storage seam and extensionful imports. Correct passage offsets; generic planning default; retained evidence validation. Bounded Markdown-link passage boundaries retain destinations and original offsets; consume selected original candidates once to prevent duplicate context budget use. Preserve existing window ranking/selection and repair selected clipped context using bounded Wigolo paragraphs, original offsets and existing total limits. Reuse exact paragraph offsets for bounded topic-specific heading/checklist sections; downrank overlap so duplicate eligibility context cannot displace the following required steps. Existing source/page/character limits and literal evidence remain unchanged. Requested mandatory actions reuse the exact-offset paragraph candidates, with one paragraph slot per requested action so repeated boilerplate cannot displace the separate checklist.",
     "destination": "packages/research/passage.ts",
-    "targetSha256": "c1a7694d79d32a340459cb55561af612aa816c82850e84aa4f3143ac905dd176"
+    "targetSha256": "716b6d29a60c8f8b57b498f5d5ea8a7a0c239441b4b0cd237a61565c35dc9404"
   },
   {
     "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
@@ -82,7 +82,7 @@
     "license": "AGPL-3.0-or-later",
     "adaptation": "Lifecycle/checkpoint/pause/resume/recovery pattern adapted as shared platform run driver; original shallow top-three job loop is not imported. Native Longmont acquisition adapter uses existing collector budget seams and durable route/query/download provenance; interrupted native dispatch charged without retry. Durable explicit attachment byte budget forwarded to native and ordinary acquisitions with per-source admission receipts. Explicit browser-plan integration reuses owned renderer and persisted collector fetch ledger, with conservative interrupted-attempt quotas and separate DOM/original source receipts. Preserve explicit partial discovery outcomes; contextual institutional ranking boost prevents unrelated court results outranking council questions.",
     "destination": "packages/research/index.ts",
-    "targetSha256": "05b911239a4797b9367ac09a82790a3b1d710aa1b2e6d65115c8a7e0296727fa"
+    "targetSha256": "ea353b1d1a22f9c56e57876d470d8c008b9e2f6d10476761a91525650e7a8a9a"
   },
   {
     "project": "wigolo",
