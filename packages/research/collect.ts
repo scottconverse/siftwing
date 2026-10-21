@@ -6,7 +6,7 @@ import { loadSnapshot } from './store.ts';
 import { passageText, selectEvidencePassages } from './passage.ts';
 import type { EvidenceItem, FetchEnvelope, SearchResult } from './types.ts';
 export type DeepResearchRequest = { question?:string;runId?:string;plannedQueries?:string[];requirements?:string[];maxSearches?:number;maxFetches?:number;deadlineMs?:number;forceRefresh?:boolean; synthesize?:boolean };
-type ResearchDeps = {search:(query:string)=>Promise<SearchResult>;fetch:(url:string)=>Promise<any>};
+type ResearchDeps = {refinePlan?:(context:any)=>Promise<string[]|undefined>;search:(query:string)=>Promise<SearchResult>;fetch:(url:string)=>Promise<any>};
 export async function deepResearch(
   input: string | DeepResearchRequest,
   legacySynthesisOrDeps: boolean | ResearchDeps = false,
@@ -66,6 +66,7 @@ export async function deepResearch(
   const sourceRecords: { evidenceId: string; url: string; title: string; text: string }[] = [];
   const searchItems = new Map<string, EvidenceItem>();
   const warnings = new Set<string>(["DEEP_RESEARCH", "FINITE_RESEARCH_RUN", "UNTRUSTED_EVIDENCE"]);
+  let refinementChecked=false;
   const attempts = new Map<string, number>(Object.entries(checkpoint?.attempts ?? {}));
   const pendingAnchorQueries: string[] = [...(checkpoint?.pendingAnchorQueries ?? [])];
   const documentEdges: { fromEvidenceId: string; toUrl: string; relation: string }[] = [...(checkpoint?.documentEdges ?? [])];
@@ -154,6 +155,14 @@ export async function deepResearch(
     const track = nextResearchTrack(run);
     const unresolved = track ? run.requirements[track.requirementIndex] : undefined;
     if (!track || !unresolved) break;
+    // One evidence-informed Wigolo refinement spends only unused search slots.
+    // The service records dispatch before sampling so restarts cannot replay it.
+    if(!refinementChecked&&deps.refinePlan&&run.searchesUsed>=Math.min(2,run.maxSearches-1)&&sourceRecords.length&&run.fetchesUsed<run.maxFetches){
+      refinementChecked=true;
+      const queries=await deps.refinePlan({question,requirements:run.requirements,sourceRecords,searchesUsed:run.searchesUsed,remainingSearches:run.maxSearches-run.searchesUsed,remainingMs:Math.max(0,deadlineMs-(Date.now()-started))});
+      if(queries?.length)request.plannedQueries=queries;
+      run=getResearchRun(run.id)!;
+    }
     const attempt = attempts.get(track.id) ?? 0;
     const query = request.plannedQueries?.[run.searchesUsed] ?? (track.kind !== 'evidence' ? pendingAnchorQueries.shift() : undefined) ?? (attempt === 0
       ? track.query
