@@ -1,6 +1,6 @@
 # Operation reference
 
-Generated from `apps/operations.mjs` for Siftwing 0.1.0-dev.41. Do not edit by hand; run `npm run docs:operations`.
+Generated from `apps/operations.mjs` for Siftwing 0.1.0-dev.42. Do not edit by hand; run `npm run docs:operations`.
 
 Every operation is the same in every interface:
 
