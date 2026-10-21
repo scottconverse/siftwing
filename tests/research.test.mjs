@@ -144,3 +144,12 @@ test('policy discovery rejects a different state authority despite matching proc
  const rows=[{url:'https://www.illinois.gov/services/renew-license',title:'Driver license online renewal documents',snippet:'Required documents and eligibility for renewal',rrf:100},{url:'https://www.oregon.gov/odot/dmv/renew',title:'Oregon driver license renewal documents',snippet:'Required documents and eligibility for renewal',rrf:1}];
  assert.deepEqual(rankResearchCandidates(question,question,rows).map(x=>x.url),['https://www.oregon.gov/odot/dmv/renew']);
 });
+
+
+test('legacy state rule publishers reach policy evidence while wrong-state and lookalike hosts do not',()=>{
+ const question='What documents does Oregon require for driver license renewal?',text='Required documents for driver license renewal include proof of current address.',legacy='https://secure.sos.state.or.us/oard/rules';
+ assert.equal(assessRequirements([question],[{evidenceId:'official-rule',url:legacy,text}],question)[0].status,'satisfied');
+ const rows=[legacy,'https://secure.sos.state.co.us/oard/rules','https://state.or.us.attacker.example/rules'].map(url=>({url,title:question,snippet:text,rrf:1}));
+ assert.deepEqual(rankResearchCandidates(question,question,rows).map(r=>r.url).filter(url=>url.includes('state.co.us')),[]);
+ assert.equal(assessRequirements([question],[{evidenceId:'lookalike',url:rows[2].url,text}],question)[0].status,'unresolved');
+});

@@ -167,3 +167,10 @@ test('multipart answer plan prioritizes explicit requested actions without chang
  const service=createSynthesisService({m4:true,broker,evidenceStore:{get:id=>rows.find(r=>r.id===id)},research:{get:()=>({kind:'research',status:'SUCCEEDED',finishedAt:'2026-10-20T09:00:00Z'}),result:()=>packet}});
  try{const result=await service.synthesize({researchRunId:'R',routeId:'M4'});assert.equal(result.ok,true,JSON.stringify(result.error));assert.equal(captured.answerPlan.length,2);assert.equal(captured.answerPlan[1].targetWords,75);const first=captured.sources.find(p=>p.passageId===captured.answerPlan[1].priorityPassageIds[0]);assert.equal(first.evidenceId,'E1');assert.equal(first.text,texts[1]);assert.ok(captured.answerPlan.every(part=>part.priorityPassageIds.every(id=>captured.sources.some(p=>p.passageId===id))));}finally{await service.close();}
 });
+
+
+test('M4 capability is preserved instead of strengthened into a mandatory action',async()=>{
+ const quote='Can pay your renewal fee with a debit or credit card.';
+ const f=fixture([{text:'Online applicants must pay by debit or credit card.',quote,passageId:'P1'},{text:'Online applicants must be able to pay by debit or credit card.',quote,passageId:'P1'}],{text:quote});
+ try{const result=await f.service.synthesize(f.input);assert.equal(result.claims.length,1);assert.equal(result.claims[0].text,'Online applicants must be able to pay by debit or credit card.');assert.ok(result.withheld.some(c=>c.reason==='CONTEXT_QUALIFIER_MISMATCH'));}finally{await f.service.close();}
+});

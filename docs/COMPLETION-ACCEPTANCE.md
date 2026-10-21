@@ -1,5 +1,15 @@
 # Siftwing completion acceptance — October 20, 2026
 
+## Active source/answer correction — retained-context planning
+
+Dev46 remains the installed candidate and its complete-answer criterion remains FAIL. Unbuilt dev47 adds one retained-context call to actual Wigolo planExecution after the initial search/acquisition batch; only unused search slots are replaced. The same route, deadline, search/fetch limits and guarded acquisition remain. Keyword recovery remains in the Normal plan. Three affected checks pass: retained-context dispatch and budget preservation, cancellation during refinement, and capability admission without strengthening can into must.
+
+First source-level run source-answer-adaptive.json retained exact citations but was PARTIAL because the age/office sentence dropped a literal negation and was mechanically withheld. The corrected draft reused that retained research (adaptive-draft-correction.json): 11 claims, zero mechanically withheld. Unchanged support assessment admitted all11, but coverage remained partly-answered because other online exclusions lacked explicit office obligations (adaptive-assessment-result.json). That is still a failed complete-answer criterion, not a renamed limit.
+
+The batch-context run source-answer-context-batch.json completed acquisition and a faithful 9-claim draft with no mechanical withholdings. Its support model returned an incorrect question hash (one changed digit), correctly causing ASSESSMENT_QUESTION_MISMATCH; no unassessed answer was admitted. Its returned coverage was still partial; neither failure is counted as PASS. Source changes additionally fix a diagnosed policy-authority exclusion: the collector rejected official legacy state.xx.us rule publishers despite the existing primary-source classifier recognizing them. The shared policy check now recognizes that namespace and extends the jurisdiction registry; the affected test confirms policy evidence eligibility, other-state rejection and lookalike exclusion.
+
+Preparing one dev47 candidate with actual retained-context planning, preserved recovery, faithful modal drafting and legacy official authority recognition. Exact installed acceptance remains pending, not complete. Four affected checks passed; unchanged suites/model/guest/OCR evidence are reused. All source-level services are settled. Townlight explicitly cleared the next desktop/browser/Start Menu slice; no Sandbox or sign-in. Next action: package, verify actual host upgrade/Start Menu and one ordinary console Ask, retaining any remaining failed criterion.
+
 ## Current delivered state — dev46; full source/answer acceptance remains incomplete
 
 **Do not call this whole-plan completion.** Scott authorized actual Wigolo planning in ordinary Ask and installed verification without new sign-ins or rerunning passing tests. Dev46 is actually installed and locally delivered, but the complete-answer criterion remains **FAIL: questionCoverage=partly-answered; answerQualityMet=false**. This criterion was not changed or relabelled. The remaining office-visit evidence gap is unfinished work, not a renamed product limit.
