@@ -1,5 +1,15 @@
 # Siftwing completion acceptance — October 20, 2026
 
+## Dev39 source correction — October 20, 19:34 MDT
+
+Scott authorized two more hours; execution ceiling21:14MDT. Source candidate dev39; installed dev38. Whole-plan completion is unproven pending actual dev39 delivery and normal installed answer.
+
+Changes: actual Wigolo mapper anchor traversal over retained HTML; guarded breadth-first checkpoint/track queues; relevant legal-link filtering; complete heading/checklist and requested-action context at exact offsets; existing official relevance ranking before unchanged prompt trimming; lossless JSON escaping of invisible whitespace. Exact quote/fact/name/context admission, model choice and DeepSeek LOW unchanged.
+
+Queued-HTML and late-official-prompt regressions reproduced before fixes. html-balanced-affected.txt:62PASS; final changed-selector/Ask/M4/PDF checks answer-final-affected.txt:33PASS; generated reference1PASS. No full-suite rerun. Initial live misses and prompt-source loss remain failures in their receipts. Final selection/generation/assessment reused retained research with zero new acquisition: eight admitted claims, zero withheld, exact citations, original research unchanged. Residence-proof/nine-year condition, online steps/eligibility, age65 office vision test and REAL ID office requirement now survive selection and admission. Coverage still says partly-answered: the reviewed sources do not explicitly establish office visits for every excluded online category. No coverage status was overridden. Proof:retained-answer-final.json.
+
+Next: build one committed candidate, verify actual real-root upgrade/Start Menu and normal installed Ask, inspect every rendered citation, then close owned jobs. Townlight cleared host controls and owns its separate guest; Siftwing uses no Sandbox or new sign-in. Owned retained-packet PID62608/port4311 closed in receipt; physical absence verification pending. Original scratch, outputs and recovery preserved. No push.
+
 ## Authorized correction — October 20, 19:14 MDT
 
 Scott authorized two additional hours; current execution ceiling is 21:14 MDT. Fix retained-HTML link acquisition, affected verification, then one rebuilt real installed answer. Whole-plan completion remains unproven. The queued-HTML regression reproduced the old defect and now passes; 35 affected research checks pass. Live default Ask is running as recorded PID35676, port4311, data work/m4-data/finish-app/approved-finish/source-answer-html-data, owned by Scheduled Task Siftwing-SourceAnswer-Html; expected terminal result is one cited answer followed by service close, bounded to five minutes. Townlight cleared the forthcoming brief real Start Menu/headless browser check; no Sandbox requested. Next action: inspect live source/answer result before packaging. No sign-in, provider change or admission-rule weakening.
