@@ -1,5 +1,5 @@
 // Selected bounded collector from Wagalo specialty.ts; AGPL-3.0-or-later.
-import { assessRequirements, asksForGovernmentPolicyAuthority, isGovernmentPolicySource, deriveRequirements, findPotentialContradictions, isLikelyPrimarySource, rankResearchCandidates, relevantExcerpt, researchEvidenceLinks, type RequirementEvidence } from './requirements.ts';
+import { assessRequirements, asksForGovernmentPolicyAuthority, isGovernmentPolicySource, deriveRequirements, findPotentialContradictions, isLikelyPrimarySource, rankResearchCandidates, relevantExcerpt, researchEvidenceCandidates, type RequirementEvidence } from './requirements.ts';
 import { canonicalUrl, closeUnresolvedRequirements, createResearchRun, getResearchRun, inspectResearchFetch, inspectResearchSearch, markRequirement, recordResearchFetch, recordResearchSearch, researchPacket, nextResearchTrack, persist, researchTrackFetchAllowance, type ResearchRun } from './research-state.ts';
 import { anchorQueries, classifySourceAuthority, clusterResearchMatters, extractLegalAnchors, extractDocumentRelations, fallbackQuery } from './research-planner.ts';
 import { loadSnapshot } from './store.ts';
@@ -82,14 +82,18 @@ export async function deepResearch(
     if(canonical&&canonicalUrl(canonical)!==canonicalUrl(snapshot.url)&&caseAliasKey(canonical)===caseAliasKey(snapshot.url))declaredCaseAliases.add(caseAliasKey(canonical));
   };
   const declaredAliasSeen=(url:string)=>!request.forceRefresh&&declaredCaseAliases.has(caseAliasKey(url));
-  const retainedLinks = (page:any, label:string) => {
+  const retainedLinks = async (page:any, label:string) => {
     const id=page.evidenceId??page.citationId, acquired=loadSnapshot(id);
     rememberCanonical(acquired);
     const text=acquired?.kind==='page'?acquired.body:page.text;
     const relations=extractDocumentRelations(text,page.url);
     const legalIntent=/\b(?:settlement|consent|order|judgment|decision|complaint|docket|decree|agreement|statute|law|case|motion)\b/i.test(`${question} ${label}`);
     const relevantRelations=relations.filter(r=>legalIntent||!['complaint','final-order','disposition','docket'].includes(r.relation));
-    const links=[...new Set([...researchEvidenceLinks(`${text}\n${acquired?.extra?.discoveryLinks??''}`,page.url,`${question}\n${label}`,Math.min(run!.maxFetches,20)),...relevantRelations.map(r=>r.url)])];
+    const candidates=researchEvidenceCandidates(`${text}\n${acquired?.extra?.discoveryLinks??''}`,page.url,`${question}\n${label}`,deps.rankCandidates?32:Math.min(run!.maxFetches,20)).filter(candidate=>!declaredAliasSeen(candidate.url)&&!run!.fetches.some(f=>f.canonicalUrl===canonicalUrl(candidate.url)||f.requestedUrl===canonicalUrl(candidate.url))).map(candidate=>({...candidate,citationId:id,engines:['retained-source-link'],rrf:0,rank:0}));
+    // Rank actual retained anchor descriptions, not the research question
+    // copied into a synthetic lead. Guarded acquisition still owns every fetch.
+    const ranked=deps.rankCandidates&&candidates.length>1?await deps.rankCandidates(candidates):candidates;
+    const links=[...new Set([...ranked.slice(0,Math.min(run!.maxFetches,20)).map(candidate=>candidate.url),...relevantRelations.map(r=>r.url)])];
     for(const url of links)if(!documentEdges.some(e=>e.fromEvidenceId===id&&e.toUrl===url))documentEdges.push({fromEvidenceId:id,toUrl:url,relation:relations.find(r=>r.url===url)?.relation??'related'});
     return links;
   };
@@ -148,7 +152,7 @@ export async function deepResearch(
       for (const relation of extractDocumentRelations(acquiredText, page.url))
         if (!documentEdges.some((edge) => edge.fromEvidenceId === (page.evidenceId ?? page.citationId) && edge.toUrl === relation.url)) documentEdges.push({ fromEvidenceId: page.evidenceId ?? page.citationId, toUrl: relation.url, relation: relation.relation });
       run = getResearchRun(run.id)!;
-      queueLinks(retainedLinks(page,requirement.label),queuedTrack.id,page.evidenceId??page.citationId);
+      queueLinks(await retainedLinks(page,requirement.label),queuedTrack.id,page.evidenceId??page.citationId);
       checkpointCollector();
     }
     if (run.searchesUsed >= run.maxSearches) break;
@@ -221,12 +225,15 @@ export async function deepResearch(
     const plannedOrder=new Map(search.items.filter(item=>item.engines?.includes('wigolo-planner')).map((item,index)=>[item.url,index]));
     const plannedEligible=eligible.filter(item=>plannedOrder.has(item.url)).sort((a,b)=>plannedOrder.get(a.url)!-plannedOrder.get(b.url)!);
     const discoveredEligible=eligible.filter(item=>!plannedOrder.has(item.url));
+    const refinedEligible=plannedEligible.filter(item=>item.engines?.includes('wigolo-refinement'));
+    const oldPlannedEligible=plannedEligible.filter(item=>!item.engines?.includes('wigolo-refinement'));
     // Plan-first acquisition is an initial phase, not a priority reset on
-    // every search. Later searches need their own discoveries to fill the
+    // every search. Newly refined URLs get their one acquisition phase;
+    // old planned navigation cannot reset priority. Later searches need discoveries to fill the
     // requested evidence gaps before old planned leads consume more slots.
     const ordered=run.searchesUsed===0
       ? [...plannedEligible.slice(0,1),...discoveredEligible.slice(0,1),...plannedEligible.slice(1),...discoveredEligible.slice(1)]
-      : [...discoveredEligible,...plannedEligible];
+      : [...refinedEligible,...discoveredEligible,...oldPlannedEligible];
     const candidates = [...new Map([...seeds,...ordered,...bridge].map(item => [item.url, item])).values()];
     const skipped = search.items.length - new Set([...seeds,...ranked].map(item=>item.url)).size;
     if (skipped > 0) warnings.add(`IRRELEVANT_RESULTS_SKIPPED:${skipped}`);
@@ -346,7 +353,7 @@ export async function deepResearch(
       for (const relation of relations)
         if (!documentEdges.some((edge) => edge.fromEvidenceId === (page.evidenceId ?? page.citationId) && edge.toUrl === relation.url))
           documentEdges.push({ fromEvidenceId: page.evidenceId ?? page.citationId, toUrl: relation.url, relation: relation.relation });
-      const linkedEvidence = retainedLinks(page,unresolved.label);
+      const linkedEvidence = await retainedLinks(page,unresolved.label);
       // Selection establishes a source relation even if acquisition later
       // fails. Keep the exact current parent version and any specific type.
       for (const linkedUrl of linkedEvidence)
@@ -413,7 +420,7 @@ export async function deepResearch(
           if (!documentEdges.some(edge => edge.fromEvidenceId === (linkedPage.evidenceId ?? linkedPage.citationId) && edge.toUrl === relation.url))
             documentEdges.push({fromEvidenceId: linkedPage.evidenceId ?? linkedPage.citationId, toUrl: relation.url, relation: relation.relation});
         }
-        const childLinks=retainedLinks(linkedPage,unresolved.label);
+        const childLinks=await retainedLinks(linkedPage,unresolved.label);
         for(const url of childLinks)if(!linkedEvidence.includes(url))linkedEvidence.push(url);
         queueLinks(childLinks,track.id,linkedPage.evidenceId??linkedPage.citationId);
         pages.push({

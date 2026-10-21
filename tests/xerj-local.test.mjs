@@ -113,3 +113,10 @@ test('collection retrieval retains exact lexical results and a named gap when lo
  const dataDir=await mkdtemp(resolve('work/m4-data/xerj-hybrid-fallback-')),platform=new Platform({dataDir}),store=createEvidenceStore(dataDir),source=store.acquire({sourceUrl:'https://source.example/medical',title:'Medical record',contentType:'text/plain',bytes:Buffer.from('retained original'),text:'A physician treats patients at the hospital.'}),collection=store.createCollection({name:'Allowed',evidenceIds:[source.id]}),similarity={async rank(){throw Object.assign(Error('bounded semantic failure'),{code:'SIMILARITY_BUDGET'});},async close(){}},search=createLocalSearch({platform,evidenceStore:store,similarity});
  try{const result=await search.retrieve({question:'physician hospital',collectionId:collection.id},{signal:new AbortController().signal});assert.equal(result.retrieval.mode,'lexical');assert.deepEqual(result.evidenceIds,[source.id]);assert.ok(result.accessGaps.some(g=>g.code==='SIMILARITY_BUDGET'));assert.equal(source.text.slice(result.passages[0].start,result.passages[0].end),result.passages[0].text);assert.equal(result.semanticSupportVerified,false);}finally{await search.close();store.close();await platform.close();}
 });
+
+
+test('local search cold startup obeys caller cancellation and closes its recorded process',{skip:process.platform!=='win32'||process.arch!=='x64'},async()=>{
+ const dataDir=await mkdtemp(resolve('work/m4-data/xerj-startup-cancel-')),runtime=createSearchRuntime({dataDir,mode:'neural'}),controller=new AbortController(),started=Date.now();
+ const timer=setTimeout(()=>controller.abort(Error('COLD_START_CANCELLED')),1000);
+ try{await assert.rejects(()=>runtime.ready({signal:controller.signal}),error=>error===controller.signal.reason||error.cause===controller.signal.reason);assert.ok(Date.now()-started<8000,'cancelled startup must not consume the 30-second readiness loop');}finally{clearTimeout(timer);await runtime.close();}
+});

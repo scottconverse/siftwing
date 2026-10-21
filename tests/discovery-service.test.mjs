@@ -208,3 +208,12 @@ test('authority fallback preserves alternative site scopes instead of intersecti
  }});
  try{const found=await d.search({query:'(site:agency.example.gov OR site:rules.example.gov) driver license renewal "documents"'});assert.deepEqual(found.items.map(x=>x.url),['https://rules.example.gov/renew']);assert.equal(found.searchMeta.queryRewrites.length,1);assert.ok(found.searchMeta.engineRequests<=16);}finally{d.close();evidence.close();await rm(dir,{recursive:true,force:true});}
 });
+
+
+test('substantive server-rendered main content is not a JavaScript shell because scripts dominate bytes',async()=>{
+ const {contentAppearsEmpty}=await import('../packages/discovery/vendor/wigolo/fetch/content-check.ts');
+ const article='<main><h1>Renew a driver license</h1><p>'+('Use the online renewal service with your current address proof. '.repeat(15))+'</p></main>';
+ const scripts='<script>'+('framework();'.repeat(5000))+'</script>';
+ assert.equal(contentAppearsEmpty('<html><body><div id="root"></div>'+article+scripts+'</body></html>'),false);
+ assert.equal(contentAppearsEmpty('<html><body><nav>'+('Navigation entry '.repeat(100))+'</nav><main><div id="root"></div></main>'+scripts+'</body></html>'),true,'navigation outside the empty main must not mask a real shell');
+});

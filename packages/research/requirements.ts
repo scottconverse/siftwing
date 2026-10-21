@@ -278,12 +278,12 @@ export function isLikelyPrimarySource(url: string): boolean {
   }
 }
 
-export function researchEvidenceLinks(
+export function researchEvidenceCandidates(
   text: string,
   baseUrl: string,
   query: string,
   limit = 2,
-): string[] {
+): {url:string;title:string;snippet:string}[] {
   let baseHost = "";
   try {
     baseHost = new URL(baseUrl).hostname.toLowerCase();
@@ -336,7 +336,10 @@ export function researchEvidenceLinks(
         if (primary) score += 4;
         if (samePrimaryHost) score += 2;
         if (url.href === baseUrl || score < 10) return [];
-        return [{ url: url.href, score, index }];
+        const blockStart=linkView.lastIndexOf('\n\n',match.index!);
+        const blockEnd=linkView.indexOf('\n\n',match.index!+match[0].length);
+        const context=linkView.slice(Math.max(blockStart+2,match.index!-220),Math.min(blockEnd<0?linkView.length:blockEnd,match.index!+match[0].length+220));
+        return [{ url: url.href, title:label.trim(), snippet:context.slice(0,600), score, index }];
       } catch {
         return [];
       }
@@ -350,7 +353,11 @@ export function researchEvidenceLinks(
     ).values(),
   ]
     .slice(0, Math.max(0, limit))
-    .map((candidate) => candidate.url);
+    .map(({url,title,snippet}) => ({url,title,snippet}));
+}
+
+export function researchEvidenceLinks(text:string,baseUrl:string,query:string,limit=2):string[]{
+  return researchEvidenceCandidates(text,baseUrl,query,limit).map(candidate=>candidate.url);
 }
 
 const ORIGINAL_SOURCE_HOSTS = /^(?:export\.)?arxiv\.org$|^(?:www\.)?aclanthology\.org$|^(?:www\.)?biorxiv\.org$|^(?:www\.)?medrxiv\.org$|^(?:www\.)?pubmed\.ncbi\.nlm\.nih\.gov$|^(?:www\.)?europepmc\.org$|^(?:www\.)?nature\.com$|^(?:www\.)?science\.org$|^(?:www\.)?ieee\.org$|^(?:www\.)?acm\.org$|^(?:www\.)?springer\.com$|^(?:www\.)?link\.springer\.com$|^(?:www\.)?sciencedirect\.com$|^(?:www\.)?plos\.org$|^(?:www\.)?openreview\.net$|^(?:www\.)?papers\.ssrn\.com$|^(?:www\.)?ssrn\.com$/;
@@ -445,7 +452,7 @@ function researchCandidateScore(query: string, requirement: string, item: Eviden
     // authority for the requested state merely because procedure words match.
     const requested=STATE_NAMES.filter(state=>new RegExp(`\\b${state.replace(/ /g,'\\s+')}\\b`,'i').test(`${query} ${requirement}`));
     let host='';try{host=new URL(item.url).hostname.toLowerCase();}catch{}
-    const owner=STATE_NAMES.find(state=>STATE_DOMAINS[state].some(domain=>host===domain||host.endsWith('.'+domain)));
+    const owner=STATE_NAMES.find(state=>[...STATE_DOMAINS[state],state.toLowerCase().replaceAll(' ','')+'.gov'].some(domain=>host===domain||host.endsWith('.'+domain)));
     if(requested.length&&owner&&!requested.includes(owner))return Number.NEGATIVE_INFINITY;
     const jurisdictionTerms=new Set(requested.flatMap(state=>tokenize(state)));
     const subject = terms.filter(term => !jurisdictionTerms.has(term)&&!/^(?:documents?|requirements?|required|require|eligibility|eligible|standard|online|apply|application|obtain|statutes?|laws?|regulations?|rules?|code|governing|administrative)$/.test(term));
@@ -453,7 +460,7 @@ function researchCandidateScore(query: string, requirement: string, item: Eviden
     // Keep the explicit modifier from e.g. a nursing licence, building permit
     // or property tax, rather than letting renewal/office words stand in for it.
     const serviceModifiers=[...`${query} ${requirement}`.toLowerCase().matchAll(/\b([a-z]+)\s+(?:licen[cs](?:e|es|ing)|permits?|tax(?:es)?|benefits?)\b/g)].map(m=>m[1]).filter(term=>!tokenize(term).length?false:!/^(?:renew|renewal|replace|replacement|online|standard|current|existing|new|original|required|government|state|federal|apply|application|obtain|get|a|the)$/.test(term));
-    if(serviceModifiers.length&&!serviceModifiers.some(term=>surfaceTerms.has(term)))return Number.NEGATIVE_INFINITY;
+    if(serviceModifiers.length&&!serviceModifiers.some(term=>new RegExp('\\b'+term+"(?:s|['’]s)?\\s+(?:licen[cs](?:e|es|ing)|permits?|tax(?:es)?|benefits?)\\b",'i').test(`${item.title} ${item.snippet}`)))return Number.NEGATIVE_INFINITY;
     const matched = subject.filter(term => surfaceTerms.has(term)).length;
     if (matched < Math.min(2, subject.length)) return Number.NEGATIVE_INFINITY;
   }

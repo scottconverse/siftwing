@@ -13,7 +13,8 @@ export function createLocalSimilarity({dataDir,runtime=createSearchRuntime({data
     if(chunks.length>=10000)throw Object.assign(Error('Similarity text exceeds the 10000-chunk request budget'),{code:'SIMILARITY_BUDGET'});
     const end=Math.min(source.text.length,start+1200);chunks.push({id:source.id+':'+start,source,start,end,body:source.text.slice(start,end)});if(end===source.text.length)break;
    }
-   const endpoint=await runtime.ready(),index='siftwing-related-'+randomUUID(),allowed=new Map(chunks.map(chunk=>[chunk.id,chunk]));
+   const endpoint=await runtime.ready({signal});signal.throwIfAborted();
+   const index='siftwing-related-'+randomUUID(),allowed=new Map(chunks.map(chunk=>[chunk.id,chunk]));
    const request=async(path:string,body:any,method='POST')=>{
     const response=await fetch(endpoint+path,{method,headers:{'content-type':typeof body==='string'?'application/x-ndjson':'application/json'},...(body?{body:typeof body==='string'?body:JSON.stringify(body)}:{}),signal:AbortSignal.any([signal,AbortSignal.timeout(15000)])});
     const value=await response.json();if(!response.ok)throw Object.assign(Error('Local similarity request failed'),{code:'SIMILARITY_FAILED'});return value;
