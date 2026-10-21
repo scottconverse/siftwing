@@ -47,7 +47,7 @@ export type ResearchRun = {
     failureCode?: string;
     at: string;
   }[];
-  fetches: { canonicalUrl: string; evidenceId: string; contentHash?: string; at: string; trackId?: string }[];
+  fetches: { canonicalUrl: string; requestedUrl?: string; evidenceId: string; contentHash?: string; at: string; trackId?: string }[];
   maxSearches: number;
   maxFetches: number;
   searchesUsed: number;
@@ -337,7 +337,7 @@ export function recordResearchSearch(
 export function inspectResearchFetch(id: string, url: string, forceRefresh = false) {
   const run = requireRun(id);
   const normalized = canonicalUrl(url);
-  const prior = [...run.fetches].reverse().find((f) => f.canonicalUrl === normalized);
+  const prior = [...run.fetches].reverse().find((f) => f.canonicalUrl === normalized || f.requestedUrl === normalized);
   if (prior && !forceRefresh) {
     run.duplicateFetches += 1;
     persist(run);
@@ -358,7 +358,7 @@ export function recordResearchFetch(
   contentHash?: string,
   forceRefresh = false,
   responseCharacters = 0,
-  detail: { trackId?: string } = {},
+  detail: { trackId?: string; requestedUrl?: string } = {},
 ) {
   const run = requireRun(id);
   const normalized = canonicalUrl(url);
@@ -377,6 +377,7 @@ export function recordResearchFetch(
   }
   run.fetches.push({
     canonicalUrl: normalized,
+    ...(detail.requestedUrl?{requestedUrl:canonicalUrl(detail.requestedUrl)}:{}),
     evidenceId,
     contentHash,
     trackId: detail.trackId,

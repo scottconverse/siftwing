@@ -44,3 +44,10 @@ test('queued candidates drain through persisted search closure',async()=>{
  });
  }finally{await platform.close();evidenceStore.close();rmSync(dir,{recursive:true});}
 });
+
+test('a redirected planned URL is not downloaded again when the next search returns its original address',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'siftwing-research-redirect-')),platform=new Platform({dataDir:dir,actorRoot:resolve('fixtures/actors')}),evidenceStore=createEvidenceStore(dir),fetched=[];
+ const original='https://example.gov/lookup?id=123',final='https://example.gov/current?id=123',other='https://example.gov/other';let searches=0;
+ const service=createResearchService({platform,evidenceStore,discovery:{async search(){searches++;return {ok:true,items:[{url:original,title:'Alpha beta renewal original facts',snippet:'Alpha beta renewal original facts',rrf:1,engines:['fixture']},...(searches>1?[{url:other,title:'Alpha beta renewal original facts',snippet:'Alpha beta renewal original facts',rrf:1,engines:['fixture']}]:[])]};},async fetch({url},{runId}){fetched.push(url);const text='Preview only. No substantive findings.';const row=evidenceStore.acquire({sourceUrl:url,finalUrl:url===original?final:url,bytes:Buffer.from(text),text,runId});return {ok:true,evidenceId:row.id};}}});
+ try{const run=service.create({question:'Alpha beta renewal original facts',requirements:['Alpha beta renewal original facts'],executionPlan:{searches:['alpha beta renewal original','alpha beta original facts'],urls:[original]},maxSearches:2,maxFetches:2});const until=Date.now()+5000;while(service.get(run.id).status==='RUNNING'){if(Date.now()>until)throw Error('redirect fixture did not settle');await new Promise(r=>setTimeout(r,10));}assert.deepEqual(fetched,[original,other]);assert.equal(service.result(run.id).budget.fetchesUsed,2);assert.ok(service.result(run.id).sources.some(s=>s.sourceUrl===original&&s.finalUrl===final));}finally{await service.close();await platform.close();evidenceStore.close();rmSync(dir,{recursive:true});}
+});

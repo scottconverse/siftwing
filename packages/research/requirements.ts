@@ -425,7 +425,7 @@ function researchCandidateScore(query: string, requirement: string, item: Eviden
   const haystack = `${item.title} ${item.snippet} ${item.url}`.toLowerCase();
   const terms = [
     ...new Set(
-      tokenize(`${query} ${requirement}`).filter(
+      tokenize(`${query} ${requirement}`.replace(/(?:^|[\s(])site:[^\s)]+/gi,' ')).filter(
         (term) => !QUERY_GENERIC.has(term) && !term.startsWith("site"),
       ),
     ),
@@ -447,15 +447,11 @@ function researchCandidateScore(query: string, requirement: string, item: Eviden
     let host='';try{host=new URL(item.url).hostname.toLowerCase();}catch{}
     const owner=STATE_NAMES.find(state=>STATE_DOMAINS[state].some(domain=>host===domain||host.endsWith('.'+domain)));
     if(requested.length&&owner&&!requested.includes(owner))return Number.NEGATIVE_INFINITY;
-    const subject = terms.filter(term => !/^(?:documents?|requirements?|required|require|eligibility|eligible|standard|online|apply|application|obtain)$/.test(term));
+    const jurisdictionTerms=new Set(requested.flatMap(state=>tokenize(state)));
+    const subject = terms.filter(term => !jurisdictionTerms.has(term)&&!/^(?:documents?|requirements?|required|require|eligibility|eligible|standard|online|apply|application|obtain|statutes?|laws?|regulations?|rules?|code|governing|administrative)$/.test(term));
     const matched = subject.filter(term => surfaceTerms.has(term)).length;
     if (matched < Math.min(2, subject.length)) return Number.NEGATIVE_INFINITY;
   }
-  const legal = /right[- ]to[- ]repair|settlement|consent order|judgment|statute|docket/i.test(
-    `${query} ${requirement}`,
-  );
-  const topical = /\brepair\w*\b/i.test(haystack);
-  if (legal && !topical) return Number.NEGATIVE_INFINITY;
   let score = overlap * 2 + item.rrf;
   score += titleOverlap * 3;
   // Result titles are the strongest portable identity signal. Favor an
