@@ -137,3 +137,10 @@ test('queued navigation cannot exhaust acquisition before an available refined s
  const discovery={async search(){searches++;return{ok:true,items:[{url:searches===1?home:target,title:'Permit renewal applicants office requirements',snippet:question,rrf:1,engines:['fixture']}]};},async fetch({url},{runId}){fetched.push(url);const text=url===target?'Applicants must visit an office for permit renewal if a new photograph is required.':'Permit renewal office service information.';const bytes=Buffer.from(url===home?'<html><nav>'+[1,2,3,4].map(i=>'<a href="/permit/information-'+i+'">Permit renewal office information</a>').join('')+'</nav>'+text+'</html>':text);const row=evidence.acquire({sourceUrl:url,bytes,text,contentType:url===home?'text/html':'text/plain',runId});return{ok:true,evidenceId:row.id};}};
  const service=createResearchService({platform,evidenceStore:evidence,discovery});try{const run=service.create({question,maxSearches:2,maxFetches:4});await settle(service,run.id);const result=service.result(run.id);assert.equal(searches,2,'refined search must execute within existing allowance');assert.ok(fetched.includes(target),'refined official result needs acquisition before navigation drains the budget');assert.ok(result.budget.fetchesUsed<=4);}finally{await service.close();await platform.close();evidence.close();rmSync(dir,{recursive:true});}
 });
+
+
+test('policy discovery rejects a different state authority despite matching procedural words',()=>{
+ const question='What documents does Oregon require to renew a driver license online?';
+ const rows=[{url:'https://www.illinois.gov/services/renew-license',title:'Driver license online renewal documents',snippet:'Required documents and eligibility for renewal',rrf:100},{url:'https://www.oregon.gov/odot/dmv/renew',title:'Oregon driver license renewal documents',snippet:'Required documents and eligibility for renewal',rrf:1}];
+ assert.deepEqual(rankResearchCandidates(question,question,rows).map(x=>x.url),['https://www.oregon.gov/odot/dmv/renew']);
+});

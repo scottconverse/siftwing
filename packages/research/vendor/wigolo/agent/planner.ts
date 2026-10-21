@@ -101,6 +101,8 @@ Return a JSON object with:
 - "urls": array of specific URLs to visit (if any are obvious from the prompt)
 - "notes": brief string with any relevant observations
 
+Cover each distinct question part with focused searches, including material eligibility, exceptions and required actions. Prefer original authoritative sources and precise topic pages rather than broad homepages or secondary summaries. Use valid search syntax (for example site:example.org), and do not invent specific URLs. Use several complementary queries when one query cannot cover the requested parts.
+
 Prompt: ${prompt}
 
 Respond with ONLY valid JSON: {"searches": [...], "urls": [...], "notes": "..."}`;
@@ -138,7 +140,7 @@ Respond with ONLY valid JSON: {"searches": [...], "urls": [...], "notes": "..."}
 
     const obj = parsed as Record<string, unknown>;
     const searches = Array.isArray(obj.searches)
-      ? obj.searches.filter((s): s is string => typeof s === 'string' && s.trim().length > 0).map((s) => s.trim())
+      ? obj.searches.filter((s): s is string => typeof s === 'string' && s.trim().length > 0).map((s) => s.trim().replace(/\bsite[.：]\s*([a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/[^\s"]*)?)/gi, 'site:$1'))
       : [];
     const extractedUrls = Array.isArray(obj.urls)
       ? obj.urls.filter((u): u is string => typeof u === 'string' && isValidUrl(u))

@@ -430,6 +430,12 @@ function researchCandidateScore(query: string, requirement: string, item: Eviden
   // result must match a subject term before authority can boost its rank.
   if (terms.length && overlap === 0) return Number.NEGATIVE_INFINITY;
   if (asksForGovernmentPolicyAuthority(`${query} ${requirement}`)) {
+    // Reuse Wagalo's jurisdiction registry: another state's government is not
+    // authority for the requested state merely because procedure words match.
+    const requested=STATE_NAMES.filter(state=>new RegExp(`\\b${state.replace(/ /g,'\\s+')}\\b`,'i').test(`${query} ${requirement}`));
+    let host='';try{host=new URL(item.url).hostname.toLowerCase();}catch{}
+    const owner=STATE_NAMES.find(state=>STATE_DOMAINS[state].some(domain=>host===domain||host.endsWith('.'+domain)));
+    if(requested.length&&owner&&!requested.includes(owner))return Number.NEGATIVE_INFINITY;
     const subject = terms.filter(term => !/^(?:documents?|requirements?|required|require|eligibility|eligible|standard|online|apply|application|obtain)$/.test(term));
     const matched = subject.filter(term => surfaceTerms.has(term)).length;
     if (matched < Math.min(2, subject.length)) return Number.NEGATIVE_INFINITY;

@@ -36,8 +36,8 @@ test('Ask uses settled deadline evidence through the real synthesis jobs and kee
  const run={id:'partial-research',kind:'research',status:'TIMED-OUT',outcome:'PARTIAL',finishedAt:'2026-10-20T09:00:00Z'},packet={runId:run.id,jobId:run.id,executionStatus:run.status,outcome:run.outcome,question:'What does the retained document describe?',evidenceIds:[source.id],passages:[{evidenceId:source.id,text,start:0,end:text.length}],accessGaps:[],requirements:[],contradictions:[]};
  const research={create:()=>run,get:()=>run,result:()=>packet},broker={getRoute:id=>({id,family:'openai-compatible',endpoint:'http://127.0.0.1:8317',modelId:'codex-oauth-gpt-6.1-sol'}),generate:async({routeId})=>{generations++;return {text:JSON.stringify({claims:[]}),receipt:{id:'partial-invocation',routeId,status:'SUCCEEDED',requested:{modelId:'codex-oauth-gpt-6.1-sol'}}};}};
  const synthesis=createSynthesisService({m4:true,research,evidenceStore,broker}),synthesisJobs=createSynthesisJobs({platform,synthesis,research,broker}),jobs=createQuestionJobs({platform,research,evidenceStore,broker,synthesisJobs,documentJobs:{}});
- try{const result=await terminal(jobs,jobs.create({question:packet.question,routeId:'fixture'}).id);assert.equal(generations,1);assert.equal(result.status,'EMPTY');assert.ok(result.gaps.some(g=>g.code==='RESEARCH_DEADLINE_PARTIAL'));assert.equal(run.status,'TIMED-OUT');assert.equal(packet.accessGaps.length,0,'derived synthesis omissions must not mutate the research packet');
-  run.activeBudgetStartedAt=Date.now();const unfinished=await terminal(jobs,jobs.create({question:packet.question,routeId:'fixture'}).id);assert.equal(unfinished.error.code,'RESEARCH_INCOMPLETE');assert.equal(generations,1);
+ try{const result=await terminal(jobs,jobs.create({question:packet.question,routeId:'fixture'}).id);assert.equal(generations,2);assert.equal(result.status,'EMPTY');assert.ok(result.gaps.some(g=>g.code==='RESEARCH_DEADLINE_PARTIAL'));assert.equal(run.status,'TIMED-OUT');assert.equal(packet.accessGaps.length,0,'derived synthesis omissions must not mutate the research packet');
+  run.activeBudgetStartedAt=Date.now();const unfinished=await terminal(jobs,jobs.create({question:packet.question,routeId:'fixture'}).id);assert.equal(unfinished.error.code,'RESEARCH_INCOMPLETE');assert.equal(generations,3);
  }finally{await jobs.close();await synthesisJobs.close();await synthesis.close();await platform.close();evidenceStore.close();rmSync(dir,{recursive:true});}
 });
 test('official PDF relevance uses its validated extracted passages, not empty raw PDF text',async()=>{
@@ -80,7 +80,7 @@ test('one question links retained PDF extraction and cited synthesis, withholds 
  const research=createResearchService({platform,discovery,evidenceStore});
  const documents={async process(args,{runId,signal}){if(block){started();await blocked;signal.throwIfAborted();}const f=fixture({channel});canonical={...f.canonical,documentId:'D00000000-0000-0000-0000-000000000003',runId,evidenceId:source.id,originalBytesHash:source.bytesHash};await f.service.close();return canonical;},get:()=>canonical,readPageImage:()=>Buffer.from('retained fixture image'),catalog:()=>({})};
  const documentJobs=createDocumentJobs({platform,documents,evidenceStore});
- const broker={getRoute:()=>({id:'M1',modelId:'fixture'}),generate:async()=>{calls++;return {text:JSON.stringify({claims:[{text:'A $500 amount is recorded.',evidenceIds:[source.id],passageIds:['P1']}]}),receipt:{id:'I1',routeId:'M1',status:'SUCCEEDED',requested:{modelId:'fixture'}}};}};
+ const broker={getRoute:()=>({id:'M1',modelId:'fixture'}),generate:async(args)=>{if(args.prompt.includes('data gathering assistant'))return {text:JSON.stringify({searches:['budget amount'],urls:[],notes:''})};calls++;return {text:JSON.stringify({claims:[{text:'A $500 amount is recorded.',evidenceIds:[source.id],passageIds:['P1']}]}),receipt:{id:'I1',routeId:'M1',status:'SUCCEEDED',requested:{modelId:'fixture'}}};}};
  const synthesis=createSynthesisService({research,evidenceStore,broker,documentJobs,documents});
  const synthesisJobs=createSynthesisJobs({platform,synthesis,research,broker});
  const jobs=createQuestionJobs({platform,research,documentJobs,synthesisJobs,evidenceStore,broker});
@@ -123,6 +123,7 @@ test('real M4.1 short quotes bind through assessment and question admission with
  const packet={id:'m4-packet',question:'What did the council decide about the waterfront plan?',executionStatus:'SUCCEEDED',outcome:'COMPLETE',evidenceIds:[evidenceId],passages:[{evidenceId,start:0,end:fullText.length,text:fullText}],accessGaps:[],requirements:[],contradictions:[]};
  const route={id:'m4-gateway',family:'openai-compatible',endpoint:'http://127.0.0.1:8317',modelId:'codex-oauth-gpt-6.1-sol',secretRef:'M4_GATEWAY'},calls={synthesis:0,assessment:0};let assessmentPrompt;
  const broker={getRoute:id=>id===route.id?route:null,async generate(args){
+  if(args.prompt.includes('data gathering assistant'))return {text:JSON.stringify({searches:['council waterfront plan decision'],urls:[],notes:''})};
   if(args.prompt.includes('UNTRUSTED_EVIDENCE_DATA')){calls.synthesis++;const prompt=JSON.parse(args.prompt.split('UNTRUSTED_EVIDENCE_DATA\n')[1]),passage=prompt.sources[0],first='The council may approve the waterfront plan if financing is secured.',second='The council scheduled a second hearing for October 20, 2026.';
    if(!passage.text.includes(first)||!passage.text.includes(second))throw Error('fixture quote is not in canonical retained context');
    return {text:JSON.stringify({claims:[{text:first,quote:first,passageId:passage.passageId},{text:second,quote:second,passageId:passage.passageId}]}),receipt:{id:'m4-synthesis-receipt',routeId:route.id,status:'SUCCEEDED',requested:{modelId:route.modelId}}};
@@ -142,4 +143,37 @@ test('real M4.1 short quotes bind through assessment and question admission with
   assert.ok(result.withheld.some(row=>row.index===0&&row.reasons.includes('VERDICT_CONTRADICTED')&&row.judgementReason?.includes('proposal')));assert.equal(result.answer,draft.claims[1].text);assert.ok(!/\[[^\]]+\]/.test(result.answer),'M4 answer must not append raw evidence IDs');assert.equal(result.wordCount,draft.claims[1].text.trim().split(/\s+/u).length);assert.equal(result.originalDraft.claims.length,2);
   assert.equal(draft.sources[0].text,fullText);assert.equal(evidenceStore.get(evidenceId).text,fullText);assert.equal(source.text,fullText);assert.equal(draft.sources[0].start,0);assert.equal(draft.sources[0].end,fullText.length);assert.ok(assessmentPrompt.claims[0].evidenceIds.includes(evidenceId));
  }finally{await jobs.close();await supportJobs.close();await synthesisJobs.close();await synthesis.close();evidenceStore.close();await platform.close();rmSync(dir,{recursive:true});}
+});
+
+
+test('ordinary Ask dispatches actual Wigolo model queries through the frozen route within existing budgets',async()=>{
+ const dir=mkdtempSync(join(process.cwd(),'work/m4-data/ask-planner-')),platform=new Platform({dataDir:dir}),evidenceStore=createEvidenceStore(dir),queries=[],calls=[],fetched=[];
+ const broker={getRoute:id=>({id}),async generate(args,{signal}){calls.push(args);assert.ok(signal);return {text:JSON.stringify({searches:['site.agency.example.gov online license required documents','site:agency.example.gov license office eligibility'],urls:['https://unrelated.example.gov/parks'],notes:'Separate required documents and office eligibility.'}),receipt:{id:'plan-receipt',actual:{modelId:'fixture'}}};}};
+ const research=createResearchService({platform,evidenceStore,discovery:{async search({query}){queries.push(query);return {ok:true,items:[]};},async fetch({url}){fetched.push(url);throw Error('Unrelated planned URL must not be treated as a seed');}}});
+ const jobs=createQuestionJobs({platform,broker,research});
+ try{const job=jobs.create({question:'What documents are needed to renew a driver license online, and which applicants must visit an office?',routeId:'frozen-choice',maxSearches:2,maxFetches:2,researchDeadlineMs:5000});const output=await terminal(jobs,job.id),saved=jobs.get(job.id),packet=research.result(saved.researchRunId);
+ assert.equal(calls.length,1);assert.equal(calls[0].routeId,'frozen-choice');assert.equal(calls[0].maxTokens,500);assert.ok(calls[0].timeoutMs<=1250);assert.match(calls[0].prompt,/data gathering assistant/);assert.equal(queries[0],'site:agency.example.gov online license required documents');assert.ok(queries[1].includes('driver license online'));assert.doesNotMatch(queries[1],/site:/);assert.equal(saved.planning.modelSearches[1],'site:agency.example.gov license office eligibility');assert.deepEqual(queries,saved.planning.searches);assert.equal(saved.planning.samplingUsed,true);assert.equal(saved.planning.receiptId,'plan-receipt');assert.equal(packet.planning.receiptId,'plan-receipt');assert.equal(packet.budget.maxSearches,2);assert.equal(packet.budget.maxFetches,2);assert.ok(packet.budget.deadlineMs<=5000-saved.planning.durationMs+1);assert.deepEqual(fetched,[]);assert.equal(output.error.code,'NO_RETAINED_EVIDENCE');
+ }finally{await jobs.close();await research.close();evidenceStore.close();await platform.close();rmSync(dir,{recursive:true});}
+});
+
+test('ordinary Ask reports planner fallback and cancellation prevents late research dispatch',async()=>{
+ for(const mode of ['malformed','unavailable','cancel']){
+ const dir=mkdtempSync(join(process.cwd(),'work/m4-data/ask-plan-control-')),platform=new Platform({dataDir:dir});let called,started;const ready=new Promise(r=>started=r),researchCalls=[];
+ const broker={getRoute:id=>({id}),async generate(args,{signal}){called=args;started();if(mode==='cancel')await new Promise((resolve,reject)=>signal.addEventListener('abort',()=>reject(signal.reason),{once:true}));if(mode==='unavailable')throw Object.assign(Error('unavailable'),{code:'GATEWAY_DOWN'});return {text:'not valid JSON',receipt:{id:'malformed'}};}};
+ const research={create:args=>{researchCalls.push(args);return {id:'empty'};},get:()=>({status:'SUCCEEDED'}),result:()=>({evidenceIds:[],accessGaps:[]})},jobs=createQuestionJobs({platform,research,broker});
+ try{const run=jobs.create({question:'Driver license renewal documents',routeId:'unchanged'});await ready;if(mode==='cancel'){await jobs.cancel(run.id);assert.equal(jobs.get(run.id).status,'ABORTED');assert.equal(researchCalls.length,0);}else{const result=await terminal(jobs,run.id);assert.equal(researchCalls.length,1);assert.equal(jobs.get(run.id).planning.samplingUsed,false);assert.ok(result.gaps.some(g=>g.code===(mode==='unavailable'?'GATEWAY_DOWN':'MODEL_PLAN_FALLBACK')));assert.ok(researchCalls[0].executionPlan.searches.length);}
+ assert.equal(called.routeId,'unchanged');
+ }finally{await jobs.close();await platform.close();rmSync(dir,{recursive:true});}
+ }
+});
+
+
+test('ordinary Ask rechecks relevant retained URL leads when engines fail without treating old text as new evidence',async()=>{
+ const dir=mkdtempSync(join(process.cwd(),'work/m4-data/ask-retained-leads-')),platform=new Platform({dataDir:dir}),evidenceStore=createEvidenceStore(dir),fetched=[];
+ const url='https://www.oregon.gov/driver/renew',old=evidenceStore.acquire({sourceUrl:url,title:'Oregon driver license renewal documents',text:'Required documents for Oregon driver license renewal: old guidance.',bytes:Buffer.from('old'),contentType:'text/plain'});
+ const question='What documents does Oregon require for driver license renewal?';
+ const research=createResearchService({platform,evidenceStore,discovery:{async search(){return {ok:false,code:'SEARCH_EMPTY',items:[]};},async fetch(args){fetched.push(args.url);const current=evidenceStore.acquire({sourceUrl:args.url,title:'Oregon driver license renewal documents',text:'Current required documents for Oregon driver license renewal.',bytes:Buffer.from('current'),contentType:'text/plain'});return {ok:true,evidenceId:current.id};}}});
+ const broker={getRoute:id=>({id}),generate:async()=>({text:JSON.stringify({searches:['Oregon license renewal documents'],urls:[],notes:''}),receipt:{id:'plan'}})};
+ const synthesisJobs={create:()=>({id:'empty'}),get:()=>({status:'SUCCEEDED'}),result:()=>({ok:true,claims:[],withheld:[],answer:''})},jobs=createQuestionJobs({platform,research,evidenceStore,broker,synthesisJobs,documentJobs:{}});
+ try{const job=jobs.create({question,routeId:'same-route',maxSearches:1,maxFetches:1}),output=await terminal(jobs,job.id),run=jobs.get(job.id),packet=research.result(run.researchRunId);assert.deepEqual(fetched,[url]);assert.equal(run.planning.retainedLeads[0].evidenceId,old.id);assert.equal(packet.budget.fetchesUsed,1);assert.equal(packet.searchReceipts[0].ok,false);assert.equal(evidenceStore.get(old.id).text,'Required documents for Oregon driver license renewal: old guidance.');assert.equal(evidenceStore.get(packet.evidenceIds[0]).text,'Current required documents for Oregon driver license renewal.');assert.notEqual(packet.evidenceIds[0],old.id);assert.equal(output.status,'EMPTY');}finally{await jobs.close();await research.close();evidenceStore.close();await platform.close();rmSync(dir,{recursive:true});}
 });

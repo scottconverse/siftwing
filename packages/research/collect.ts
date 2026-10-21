@@ -5,7 +5,7 @@ import { anchorQueries, classifySourceAuthority, clusterResearchMatters, extract
 import { loadSnapshot } from './store.ts';
 import { passageText, selectEvidencePassages } from './passage.ts';
 import type { EvidenceItem, FetchEnvelope, SearchResult } from './types.ts';
-export type DeepResearchRequest = { question?:string;runId?:string;requirements?:string[];maxSearches?:number;maxFetches?:number;deadlineMs?:number;forceRefresh?:boolean; synthesize?:boolean };
+export type DeepResearchRequest = { question?:string;runId?:string;plannedQueries?:string[];requirements?:string[];maxSearches?:number;maxFetches?:number;deadlineMs?:number;forceRefresh?:boolean; synthesize?:boolean };
 type ResearchDeps = {search:(query:string)=>Promise<SearchResult>;fetch:(url:string)=>Promise<any>};
 export async function deepResearch(
   input: string | DeepResearchRequest,
@@ -155,7 +155,7 @@ export async function deepResearch(
     const unresolved = track ? run.requirements[track.requirementIndex] : undefined;
     if (!track || !unresolved) break;
     const attempt = attempts.get(track.id) ?? 0;
-    const query = (track.kind !== 'evidence' ? pendingAnchorQueries.shift() : undefined) ?? (attempt === 0
+    const query = request.plannedQueries?.[run.searchesUsed] ?? (track.kind !== 'evidence' ? pendingAnchorQueries.shift() : undefined) ?? (attempt === 0
       ? track.query
       : fallbackQuery(
           track.query,
