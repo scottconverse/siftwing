@@ -176,3 +176,15 @@ test('planned site queries reject engines ignoring the domain and relax quoted t
  }});
  try{const found=await d.search({query:'site:agency.example.gov/driver "renew" "online" driver license documents eligibility'});assert.deepEqual(found.items.map(x=>x.url),['https://agency.example.gov/driver/renew']);assert.ok(queries.some(q=>!q.includes('"')&&q.includes('site:agency.example.gov/driver')));assert.ok(found.searchMeta.engineRequests<=16);}finally{d.close();evidence.close();await rm(dir,{recursive:true,force:true});}
 });
+
+
+test('policy authority fallback includes the requested legacy state rule publisher in the same wave',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'siftwing-legacy-policy-')),evidence=createEvidenceStore(dir),queries=[];
+ const d=createDiscovery({dataDir:dir,evidenceStore:evidence,minIntervalMs:0,testResolveHost:async()=>['8.8.8.8'],testTransport:async(url)=>{
+  if(url.hostname.includes('wikipedia'))return new Response(JSON.stringify(['',[],[],[]]));
+  if(!url.hostname.includes('bing'))return new Response('<html><body></body></html>');
+  const query=url.searchParams.get('q');queries.push(query);const official=query?.includes('site:state.or.us');
+  return new Response(`<ol><li class="b_algo"><h2><a href="${official?'https://secure.sos.state.or.us/oard/rules':'https://guide.example/renew'}">Oregon driver license renewal documents</a></h2><div class="b_caption"><p>Required documents and eligibility for Oregon driver license renewal</p></div></li></ol>`);
+ }});
+ try{const found=await d.search({query:'What documents does Oregon require for driver license renewal?'});assert.equal(found.items[0].url,'https://secure.sos.state.or.us/oard/rules');assert.ok(queries.some(q=>q.includes('(site:gov OR site:mil OR site:state.or.us)')));assert.equal(found.searchMeta.queryRewrites.length,1);assert.ok(found.searchMeta.engineRequests<=16);}finally{d.close();evidence.close();await rm(dir,{recursive:true,force:true});}
+});
