@@ -1,5 +1,11 @@
 # Siftwing completion acceptance — October 21, 2026
 
+## Active dev55 correction; installed answer still unverified
+
+Dev54 timed out before activation. All eight recorded installer/helper PIDs are physically absent; current remains dev52. No dev54 Start Menu or answer ran. The 1.16 GB Python archive checksum stalled with default 4 KB reads; one existing native Node diagnostic verified its exact pinned SHA256 in seven seconds with 1 MB reads. The extractor now opens its stream with a 1 MB buffer and sequential access, preserving complete SHA256 and every ZIP guard. No additional timeout expansion.
+
+Passage selection also suppressed every later conditional paragraph once any paragraph covered the same requested action. It now deduplicates identical visible paragraph content, preserving distinct applicant conditions and original offsets within the existing passage/character caps. Planner and synthesis prompts remain frozen. Scott explicitly stopped diagnostic/test loops: no additional diagnostic scripts, test runs or source-only model retries. Next authorized delivery: build this single candidate, real-root upgrade, real Start Menu and the actual complete answer with highlighted citations. Completion remains unverified until that actual outcome.
+
 ## Dev53 native install failure; dev54 correction in preparation
 
 Dev53 source a16aa7ff55062d0cdfcdcd1cd32cf1b34f8b4d12 built and copied locally, SHA256019fa012caeec4775ede573925ab3c2e40f3cbfde811a5f0bf734f2a29c148f7,1169750104bytes. Real unpackaged installer started05:55:54Mountain; failed before activation at06:03:07. Real current pointer remains dev52; no dev53 Ask ran. Python extraction started05:57:30 and ended at its hard-coded300000ms limit. Installer exposed generic WRONG_ACTIVATED_VERSION; this is FAIL, not installed delivery. The unchanged source fixes remain committed. Townlight cleared isolated host verification; no Sandbox or shared profiles were used.

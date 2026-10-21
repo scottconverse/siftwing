@@ -13,7 +13,7 @@ try {
  if(Test-Path -LiteralPath $destinationPath){throw 'RUNTIME_DESTINATION_EXISTS'}
  $archiveItem=Get-Item -Force -LiteralPath $archivePath
  if($archiveItem.PSIsContainer -or ($archiveItem.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'INVALID_RUNTIME_ARCHIVE'}
- $stream=[IO.File]::Open((Get-IOPath $archivePath),[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+ $stream=[IO.FileStream]::new((Get-IOPath $archivePath),[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read,1048576,[IO.FileOptions]::SequentialScan)
  $hasher=[Security.Cryptography.SHA256]::Create()
  try {$actual=([BitConverter]::ToString($hasher.ComputeHash($stream))).Replace('-','').ToLowerInvariant()} finally {$hasher.Dispose()}
  if($actual -cne $Sha256){throw 'RUNTIME_CHECKSUM_MISMATCH'}

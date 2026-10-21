@@ -162,7 +162,7 @@
       "license": "AGPL-3.0-or-later",
       "adaptation": "Source implementation imported; explicit Siftwing storage seam and extensionful imports. Correct passage offsets; generic planning default; retained evidence validation. Bounded Markdown-link passage boundaries retain destinations and original offsets; consume selected original candidates once to prevent duplicate context budget use. Preserve existing window ranking/selection and repair selected clipped context using bounded Wigolo paragraphs, original offsets and existing total limits. Reuse exact paragraph offsets for bounded topic-specific heading/checklist sections; downrank overlap so duplicate eligibility context cannot displace the following required steps. Existing source/page/character limits and literal evidence remain unchanged. Requested mandatory actions reuse the exact-offset paragraph candidates, with one paragraph slot per requested action so repeated boilerplate cannot displace the separate checklist.",
       "destination": "packages/research/passage.ts",
-      "targetSha256": "3891e0da4ad96300546fcd99a421dba5346dcee402b7dc18369b3580f497aca9"
+      "targetSha256": "90556d31e449f254b46807b3d8f44aa9887aa8c0c71a5155e26d8e7da683a23f"
     },
     {
       "commit": "3e69fe8e9cd51acb47e88906526e7b783fa2fe51",
@@ -600,7 +600,8 @@
       "source": "packaging/install.sh#install_runtime",
       "sourceSha256": "51f97144d7a6531ffb40e2e54bdf1203e95b1247653b6ec312c4a275904756f0",
       "destination": "packages/installer/Expand-VerifiedRuntime.ps1",
-      "adaptation": "Adapt checksum-before-runtime-extraction and private runtime scope from the upstream shell installer. Replace platform tar extraction with Windows ZIP validation and bounded copying to an owned staging directory, followed by atomic new-version publication. Reject traversal, reparse parents, symbolic links, filename collisions and existing destinations; never execute extracted files."
+      "adaptation": "Adapt checksum-before-runtime-extraction and private runtime scope from the upstream shell installer. Replace platform tar extraction with Windows ZIP validation and bounded copying to an owned staging directory, followed by atomic new-version publication. Reject traversal, reparse parents, symbolic links, filename collisions and existing destinations; never execute extracted files.",
+      "targetSha256": "f09e9a7bf7dc7c40194cc540e71e59b55778f048749c53ae1c123c80eabea07f"
     },
     {
       "license": "AGPL-3.0-or-later",
