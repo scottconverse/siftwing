@@ -240,8 +240,8 @@ setInterval(() => { if (connected && document.visibilityState === 'visible') ref
 // Every control keeps its id; the router only shows one place at a time.
 const effortPresets = {
   quick: { askSearches: 2, askFetches: 4, askDocuments: 1, askPages: 2, askTokens: 600, askDeadline: 120, askResearchDeadline: 40, askDocumentDeadline: 60, askSynthesisDeadline: 45 },
-  normal: { askSearches: 4, askFetches: 8, askDocuments: 2, askPages: 3, askTokens: 800, askDeadline: 180, askResearchDeadline: 60, askDocumentDeadline: 90, askSynthesisDeadline: 45 },
-  thorough: { askSearches: 8, askFetches: 16, askDocuments: 4, askPages: 10, askTokens: 1200, askDeadline: 300, askResearchDeadline: 120, askDocumentDeadline: 150, askSynthesisDeadline: 45 }
+  normal: { askSearches: 4, askFetches: 8, askDocuments: 2, askPages: 3, askTokens: 1800, askDeadline: 180, askResearchDeadline: 60, askDocumentDeadline: 90, askSynthesisDeadline: 45 },
+  thorough: { askSearches: 8, askFetches: 16, askDocuments: 4, askPages: 10, askTokens: 1800, askDeadline: 300, askResearchDeadline: 120, askDocumentDeadline: 150, askSynthesisDeadline: 45 }
 };
 function effortNoteText(name) {
   const p = effortPresets[name]; if (!p) return 'Custom limits. See Advanced limits.';
@@ -263,7 +263,7 @@ function mirrorResearchFields() {
 function showAnswerModel(route) {
   const name = route ? (typeof answerModelName === 'function' ? answerModelName(route) : route.modelId) : 'None chosen yet';
   for (const id of ['answerModelName', 'answerModelInUse']) if ($(id)) $(id).textContent = name;
-  if (!askTokensEdited && $('askTokens')) $('askTokens').value = reasoningAnswerRoute(route) ? '' : effortPresets[document.querySelector?.('input[name="effort"]:checked')?.value]?.askTokens ?? 800;
+  if (!askTokensEdited && $('askTokens')) $('askTokens').value = reasoningAnswerRoute(route) ? '' : effortPresets[document.querySelector?.('input[name="effort"]:checked')?.value]?.askTokens ?? 1800;
 }
 $('askTokens')?.addEventListener('input', () => { askTokensEdited = true; });
 const historyKinds = {

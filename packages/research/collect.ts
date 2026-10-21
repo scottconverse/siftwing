@@ -71,8 +71,19 @@ export async function deepResearch(
   const documentEdges: { fromEvidenceId: string; toUrl: string; relation: string }[] = [...(checkpoint?.documentEdges ?? [])];
   const remainingCandidateGroups: NonNullable<NonNullable<ResearchRun['collectorCheckpoint']>['remainingCandidates']> = [...(checkpoint?.remainingCandidates ?? [])];
   const checkpointCollector = () => { const latest = getResearchRun(run!.id)!; (latest as any).collectorCheckpoint = {attempts:Object.fromEntries(attempts),pendingAnchorQueries:[...pendingAnchorQueries],documentEdges:[...documentEdges],remainingCandidates:remainingCandidateGroups}; persist(latest); run = latest; };
+  const declaredCaseAliases=new Set<string>();
+  const caseAliasKey=(raw:string)=>{try{const u=new URL(raw);return `${u.origin}${u.pathname.toLowerCase()}${u.search}`;}catch{return raw;}};
+  const rememberCanonical=(snapshot:any)=>{
+    const canonical=snapshot?.extra?.canonicalUrl;
+    // Only infer case aliases after this publisher has declared a canonical
+    // spelling different from the URL actually served. Arbitrary URL paths
+    // remain case-sensitive; evidence identities/bytes are never rewritten.
+    if(canonical&&canonicalUrl(canonical)!==canonicalUrl(snapshot.url)&&caseAliasKey(canonical)===caseAliasKey(snapshot.url))declaredCaseAliases.add(caseAliasKey(canonical));
+  };
+  const declaredAliasSeen=(url:string)=>!request.forceRefresh&&declaredCaseAliases.has(caseAliasKey(url));
   const retainedLinks = (page:any, label:string) => {
     const id=page.evidenceId??page.citationId, acquired=loadSnapshot(id);
+    rememberCanonical(acquired);
     const text=acquired?.kind==='page'?acquired.body:page.text;
     const relations=extractDocumentRelations(text,page.url);
     const legalIntent=/\b(?:settlement|consent|order|judgment|decision|complaint|docket|decree|agreement|statute|law|case|motion)\b/i.test(`${question} ${label}`);
@@ -82,7 +93,7 @@ export async function deepResearch(
     return links;
   };
   const queueLinks = (links:string[],trackId:string,parentId:string) => {
-    const items=links.filter(url=>!run!.fetches.some(f=>f.canonicalUrl===canonicalUrl(url))&&!remainingCandidateGroups.some(g=>g.items.some(i=>canonicalUrl(i.url)===canonicalUrl(url)))).map(url=>({url,title:'Retained source link',snippet:question,citationId:parentId,source:'retained-html',engines:['retained-source-link'],rrf:0,rank:0}));
+    const items=links.filter(url=>!declaredAliasSeen(url)&&!run!.fetches.some(f=>f.canonicalUrl===canonicalUrl(url))&&!remainingCandidateGroups.some(g=>g.items.some(i=>canonicalUrl(i.url)===canonicalUrl(url)))).map(url=>({url,title:'Retained source link',snippet:question,citationId:parentId,source:'retained-html',engines:['retained-source-link'],rrf:0,rank:0}));
     // Wigolo's breadth-first queue: siblings get a turn before a specialized
     // child's descendants can consume the remaining acquisition allowance.
     if(items.length)remainingCandidateGroups.push({query:`retained-links:${parentId}`,trackId,items});
@@ -92,6 +103,7 @@ export async function deepResearch(
     if (entry.evidenceId.startsWith('ERROR:')) continue;
     const snapshot = loadSnapshot(entry.evidenceId);
     if (!snapshot || snapshot.kind !== 'page') throw new Error('RESEARCH_EVIDENCE_MISSING');
+    rememberCanonical(snapshot);
     const passages = selectEvidencePassages(entry.evidenceId, question, snapshot.body, {maxChars:1200});
     evidence.push({evidenceId:entry.evidenceId,url:snapshot.url??entry.canonicalUrl,text:passageText(passages)||snapshot.body});
     sourceRecords.push({evidenceId:entry.evidenceId,url:snapshot.url??entry.canonicalUrl,title:snapshot.title??'',text:snapshot.body});
@@ -111,7 +123,7 @@ export async function deepResearch(
       if (!fetchLimit) break;
       const item = group.items.shift()!;
       checkpointCollector();
-      if (inspectResearchFetch(run.id, item.url, request.forceRefresh).duplicate) {
+      if (inspectResearchFetch(run.id, item.url, request.forceRefresh).duplicate || declaredAliasSeen(item.url)) {
         warnings.add('DUPLICATE_FETCH_REUSED');
         continue;
       }
@@ -229,7 +241,7 @@ export async function deepResearch(
       if (group) group.items = group.items.filter((candidate) => candidate.url !== item.url);
       checkpointCollector();
       const existing = inspectResearchFetch(run.id, item.url, request.forceRefresh);
-      if (existing.duplicate) {
+      if (existing.duplicate || declaredAliasSeen(item.url)) {
         warnings.add("DUPLICATE_FETCH_REUSED");
         continue;
       }
@@ -311,7 +323,7 @@ export async function deepResearch(
       for (const linkedUrl of linkedEvidence) {
         if (run.fetchesUsed >= run.maxFetches || fetchedThisSearch >= fetchLimit) break;
         const priorLinked = inspectResearchFetch(run.id, linkedUrl, request.forceRefresh);
-        if (priorLinked.duplicate) {
+        if (priorLinked.duplicate || declaredAliasSeen(linkedUrl)) {
           attemptedLinks.add(linkedUrl);
           warnings.add("DUPLICATE_FETCH_REUSED");
           continue;

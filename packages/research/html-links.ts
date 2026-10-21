@@ -3,6 +3,16 @@
 // never evidence text; stored bytes, extraction, hashes and offsets are unchanged.
 import { parseHTML } from 'linkedom';
 const IGNORED_PROTOCOLS = ['javascript:', 'mailto:', 'tel:', 'data:', 'blob:', 'ftp:'];
+export function retainedHtmlCanonical(html: string, origin: string): string | null {
+ try {
+  const {document:doc}=parseHTML(html),base=new URL(origin);
+  const href=doc.querySelector('link[rel~="canonical"][href]')?.getAttribute('href');
+  if(!href)return null;
+  const url=new URL(href,base);
+  if(url.origin!==base.origin||url.username||url.password||!['http:','https:'].includes(url.protocol))return null;
+  url.hash='';return url.href;
+ }catch{return null;}
+}
 export function retainedHtmlLinks(html: string, origin: string): string {
  if (!html?.trim()) return '';
  try {
