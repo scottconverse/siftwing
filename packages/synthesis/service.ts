@@ -110,7 +110,8 @@ export function createSynthesisService({research,localSearch,evidenceStore,broke
      const official=new Set(evidenceItems.filter(item=>relevant.has(item.evidenceId)&&isGovernmentPolicySource(item.url)).map(item=>item.evidenceId));
      if(!official.size)throw failure('OFFICIAL_SOURCE_NOT_RETAINED','No relevant retained official government-domain source is available for this government-policy question');
      for(const passage of passages)if(!official.has(passage.evidenceId))omissions.push(omission(passage,'OFFICIAL_SOURCE_REQUIRED'));
-     const eligible=passages.filter((passage:any)=>official.has(passage.evidenceId));
+     const sourceRanks=new Map(ranked.map(item=>[item.evidenceId,item.rank]));
+     const eligible=passages.filter((passage:any)=>official.has(passage.evidenceId)).sort((a:any,b:any)=>(sourceRanks.get(a.evidenceId)??Infinity)-(sourceRanks.get(b.evidenceId)??Infinity));
      passages.splice(0,passages.length,...eligible);
     }else{
      const ranked=rankResearchCandidates(packet.question,requirementLabels,evidenceItems);
@@ -159,7 +160,9 @@ export function createSynthesisService({research,localSearch,evidenceStore,broke
    }
    if(!selected.length)throw failure('NO_ELIGIBLE_PASSAGES','No retained passages fit the explicit source budget');
    const omissionsSummary=()=>{const byReason=new Map<string,number>();for(const omission of omissions)byReason.set(omission.reason,(byReason.get(omission.reason)??0)+1);return {countsByReason:Object.fromEntries(byReason),entries:omissions.slice(0,20),omissionsTruncated:omissions.length>20,total:omissions.length};};
-   const buildPrompt=()=>(m4?m4Instruction:instruction)+'\n\nUNTRUSTED_EVIDENCE_DATA\n'+JSON.stringify({question:packet.question,sources:selected,...metadata,documentCoverage,omissions:omissionsSummary()});
+   // JSON escapes expose invisible whitespace to the model without changing
+   // decoded evidence or literal quote validation (NBSP/zero-width mismatch).
+   const buildPrompt=()=>(m4?m4Instruction:instruction)+'\n\nUNTRUSTED_EVIDENCE_DATA\n'+JSON.stringify({question:packet.question,sources:selected,...metadata,documentCoverage,omissions:omissionsSummary()}).replace(/\u00a0/g,'\\u00a0').replace(/\u200b/g,'\\u200b');
    let prompt=buildPrompt();
    while(prompt.length>args.maxPromptChars&&selected.length){const dropped=selected.pop();omissions.push({evidenceId:dropped.evidenceId,start:dropped.start,end:dropped.end,documentRunId:dropped.documentRunId,documentId:dropped.documentId,page:dropped.page,channel:dropped.channel,offsetScope:dropped.offsetScope??'retained-document-text',reason:'PROMPT_BUDGET'});prompt=buildPrompt();}
    if(!selected.length)throw failure('PROMPT_BUDGET','Prompt budget cannot fit the required evidence envelope');

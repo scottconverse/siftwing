@@ -23,6 +23,26 @@ test('research passage offsets match retained source after trimming whitespace',
  const text='   widget battery capacity 80 Wh\n';
  for(const passage of selectPassages(text,'widget battery capacity'))assert.equal(text.slice(passage.start,passage.end),passage.text);
 });
+test('specific online procedure keeps its whole checklist instead of overlapping eligibility and receipt boilerplate',()=>{
+ const eligibility='**You may renew online if you:**\n\n'+Array.from({length:8},(_,i)=>`* Your driver license record meets renewal condition ${i}.`).join('\n\n');
+ const checklist='**To renew online, you need to:**\n\n* Answer security questions.\n\n* Upload proof of your current residence address if it changed.\n\n* Pay the renewal fee.';
+ const receipt='**After you meet all the requirements:**\n\nThe online receipt proves driving privileges. Other agencies decide what documents they accept. Your license is mailed to your current address.';
+ const body='# Driver license services\n\n'+eligibility+'\n\n'+checklist+'\n\n'+receipt+'\n\n'+Array.from({length:12},()=>receipt+'\n\n').join('');
+ const selected=selectPassages(body,'What documents are required to renew a driver license online and which applicants must visit an office?');
+ assert.ok(selected.some(p=>p.text.includes(checklist)),'heading and complete required steps must travel together');
+ for(const p of selected)assert.equal(body.slice(p.start,p.end),p.text);
+ assert.ok(selected.reduce((sum,p)=>sum+p.text.length,Math.max(0,selected.length-1)*2)<=3600);
+});
+test('requested mandatory action retains conditional guidance without displacing a separate checklist',()=>{
+ const general='**You may renew online if you:**\n\n'+Array.from({length:7},(_,i)=>`* Your driver license meets online renewal condition ${i}.`).join('\n\n');
+ const action='To switch to an enhanced driver license, you need to make an appointment or visit an office.';
+ const steps='**To renew online, you need to:**\n\nUpload proof of your current address if it changed, answer security questions and pay the renewal fee.';
+ const noise='**After the requirements:**\n\nYour driver license renewal receipt may be accepted as a document. '+('Background details. '.repeat(20));
+ const body=general+'\n\n**Special credentials**\n\n'+action+'\n\n'+steps+'\n\n'+Array.from({length:8},(_,i)=>'**Receipt '+i+'**\n\n'+noise+'\n\n'+action).join('\n\n');
+ const ps=selectPassages(body,'What documents are required to renew a driver license online, and which applicants must visit an office?');
+ assert.ok(ps.some(p=>p.text.includes(action)));assert.ok(ps.some(p=>p.text.includes('Upload proof of your current address')));
+ for(const p of ps)assert.equal(body.slice(p.start,p.end),p.text);
+});
 test('research uses generic planning unless legal mode is explicitly requested',()=>{
  const generic=buildResearchPlan('Which laptop case is best?',['laptop case fit'],{maxSearches:5,maxFetches:5});
  assert.deepEqual(generic.tracks.map(t=>t.kind),['evidence']);

@@ -42,12 +42,44 @@ export function selectPassages(
   const chunkChars = Math.min(Math.max(options.chunkChars ?? 550, 400), 2_000);
   const overlap = Math.min(180, Math.floor(chunkChars / 4));
   const queryTerms = terms(query);
+  const requestedActions=[...query.matchAll(/\b(?:must|required to|need to|have to)\s+([a-z]+)(?:\s+(?:a|an|the))?\s+([a-z]+)/gi)].map(m=>[m[1].toLowerCase(),m[2].toLowerCase()]);
+  const paragraphs = splitIntoPassages(body);
   // Keep bounded, complete inline links together without changing source offsets.
   // Long or nested Markdown is left to the existing fixed-size chunk behavior.
   const links = [...body.matchAll(/!?\[(?:\\.|[^\[\]\\]){0,2000}\]\((?:\\.|[^)\\\s]){1,2000}\)/g)]
     .map((match) => ({ start: match.index!, end: match.index! + match[0].length }))
     .filter((link) => link.end - link.start <= chunkChars);
   const chunks: EvidencePassage[] = [];
+  const actionCandidateKeys=new Map<EvidencePassage,string[]>(),coveredActions=new Set<string>();
+  // A requested required action can be answered in a paragraph beneath an
+  // unexpected heading. Keep the whole conditional paragraph, not just the
+  // familiar eligibility list that happens to repeat the question's nouns.
+  for(const p of paragraphs){
+    if(p.text.length>800)continue; // longer lists already have section/window candidates
+    const visible=p.text.replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').toLowerCase();
+    if(!requestedActions.some(action=>action.every(term=>visible.includes(term)))||!/\b(?:must|need to|required|have to|will need)\b/i.test(visible))continue;
+    const matchedTerms=queryTerms.filter(term=>visible.includes(term));
+    if(matchedTerms.length<2)continue;
+    const candidate={start:p.charStart,end:p.charEnd,page:pageAt(p.charStart,p.charEnd,pageReferences),text:p.text,matchedTerms,score:matchedTerms.length*5+55};
+    chunks.push(candidate);actionCandidateKeys.set(candidate,requestedActions.filter(action=>action.every(term=>visible.includes(term))).map(action=>action.join(' ')));
+  }
+  // Reuse exact paragraph boundaries for complete heading/checklist sections.
+  // Fixed windows can rank a heading but cut off the answers immediately below
+  // it, while overlapping copies of an earlier list consume the source budget.
+  const headings=[...body.matchAll(/^(?:#{1,6}[^\n]+|\*\*[^\n]{3,240}\*\*)[ \t]*$/gm)];
+  for(let index=0;index<headings.length;index++){
+    const heading=headings[index],start=heading.index!,rawEnd=headings[index+1]?.index??body.length;
+    const text=body.slice(start,rawEnd).trimEnd(),headingText=heading[0].replace(/\[[^\]]*\]\([^)]*\)/g,' ').toLowerCase();
+    const headingTerms=queryTerms.filter(term=>headingText.includes(term));
+    // A generic one-word heading (for example "requirements") must not
+    // promote unrelated receipt boilerplate above a specific answer section.
+    if(headingTerms.length<2||text.length<80||text.length>2000)continue;
+    const visible=text.replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').toLowerCase();
+    const matchedTerms=queryTerms.filter(term=>visible.includes(term));
+    const linkCount=(text.match(/\[[^\]]*\]\([^)]*\)/g)??[]).length;
+    const score=matchedTerms.length*5+headingTerms.length*8+50-Math.min(30,linkCount*8);
+    if(score>0)chunks.push({start,end:start+text.length,page:pageAt(start,start+text.length,pageReferences),text,matchedTerms,score});
+  }
   for (let start = 0; start < body.length; start += chunkChars - overlap) {
     const rawEnd = Math.min(body.length, start + chunkChars);
     const nextBreak = rawEnd < body.length ? body.lastIndexOf("\n", rawEnd) : rawEnd;
@@ -90,10 +122,11 @@ export function selectPassages(
   let used = 0;
   while (selected.length < maxPassages) {
     const candidate = chunks
-      .filter((chunk) => !consumed.has(chunk))
+      .filter((chunk) => !consumed.has(chunk)&&!(actionCandidateKeys.get(chunk)?.every(key=>coveredActions.has(key))))
       .map((chunk) => ({
         chunk,
-        adjusted: chunk.score + chunk.matchedTerms.filter((term) => !covered.has(term)).length * 7,
+        adjusted: chunk.score + chunk.matchedTerms.filter((term) => !covered.has(term)).length * 7
+          - Math.max(0,...selected.map(p=>Math.max(0,Math.min(p.end,chunk.end)-Math.max(p.start,chunk.start))/Math.min(p.text.length,chunk.text.length)))*chunk.score,
       }))
       .filter(({ chunk }) => used === 0 || chunk.text.length <= maxChars - used || maxChars - used >= 180)
       .sort((left, right) => right.adjusted - left.adjusted || left.chunk.start - right.chunk.start)[0]?.chunk;
@@ -109,12 +142,12 @@ export function selectPassages(
     const clipped = body.slice(candidate.start, clippedEnd).trimEnd();
     if (!clipped || (clippedLink && clipped.length < 180)) continue;
     selected.push({ ...candidate, end: candidate.start + clipped.length, text: clipped });
+    for(const key of actionCandidateKeys.get(candidate)??[])coveredActions.add(key);
     for (const term of candidate.matchedTerms) covered.add(term);
     used += clipped.length + (selected.length > 1 ? 2 : 0);
   }
   // Preserve Wagalo's original window ranking. Repair only the selected
   // context using Wigolo's exact paragraph offsets and remaining character budget.
-  const paragraphs = splitIntoPassages(body);
   let retainedChars = selected.reduce((sum, passage) => sum + passage.text.length, Math.max(0, selected.length - 1) * 2);
   for (let index = 0; index < selected.length; index++) {
     const passage = selected[index];

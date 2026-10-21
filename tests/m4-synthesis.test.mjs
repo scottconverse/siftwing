@@ -69,6 +69,14 @@ test('government decision answers require retained official evidence, not a seco
  assert.equal(official.ok,true);assert.equal(official.claims.length,1);
  assert.equal(official.claims[0].quote,text);
 });
+test('late relevant official guidance is ranked before prompt trimming rather than discarded by acquisition order',async()=>{
+ const question='What documents are required to renew a driver license online?';
+ const rows=Array.from({length:8},(_,i)=>({id:'E'+i,title:i===7?'Driver license online renewal required documents':'Agency driver license services',sourceUrl:`https://agency.gov/source/${i}`,finalUrl:`https://agency.gov/source/${i}`,text:i===7?'Driver license online renewal required documents: upload proof of address.':('Driver license services and general agency background. '.repeat(18)),textHash:'h'+i,bytesHash:'b'+i,sourceCompleteness:'full'}));
+ const packet={question,executionStatus:'SUCCEEDED',outcome:'PARTIAL',evidenceIds:rows.map(r=>r.id),passages:rows.map(r=>({evidenceId:r.id,start:0,end:r.text.length,text:r.text})),requirements:[],accessGaps:[],contradictions:[]};let included=false;
+ const broker={getRoute:id=>({id,family:'openai-compatible',endpoint:M4_ENDPOINT,modelId:M4_MODEL}),async generate({routeId,prompt}){const data=JSON.parse(prompt.split('UNTRUSTED_EVIDENCE_DATA\n')[1]);included=data.sources.some(s=>s.evidenceId==='E7');const p=data.sources.find(s=>s.evidenceId==='E7');return{text:JSON.stringify({claims:p?[{text:'Upload proof of address.',quote:'upload proof of address.',passageId:p.passageId}]:[]}),receipt:{id:'I',routeId,status:'SUCCEEDED',requested:{modelId:M4_MODEL}}};}};
+ const service=createSynthesisService({m4:true,broker,evidenceStore:{get:id=>rows.find(r=>r.id===id)},research:{get:()=>({kind:'research',status:'SUCCEEDED',outcome:'PARTIAL',finishedAt:'2026-10-20T09:00:00Z'}),result:()=>packet}});
+ try{const result=await service.synthesize({researchRunId:'R',routeId:'M4',maxPromptChars:9000});assert.equal(result.ok,true,JSON.stringify(result.error));assert.equal(included,true,'best official answer source must survive unchanged prompt cap');assert.equal(result.claims.length,1);}finally{await service.close();}
+});
 
 test('M4.1 does not shorten a claim to evade the 150-word answer limit',async t=>{
  const first='First '+('word '.repeat(90)).trim()+'.',second='Second '+('word '.repeat(90)).trim()+'.';
