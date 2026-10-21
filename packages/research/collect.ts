@@ -136,7 +136,7 @@ export async function deepResearch(
         run = getResearchRun(run.id)!;
         continue;
       }
-      recordResearchFetch(run.id, page.url, page.evidenceId ?? page.citationId, page.contentHash, request.forceRefresh, JSON.stringify(page).length, { trackId: queuedTrack.id });
+      recordResearchFetch(run.id, page.url, page.evidenceId ?? page.citationId, page.contentHash, request.forceRefresh, JSON.stringify(page).length, { trackId: queuedTrack.id, requestedUrl:item.url });
       const passageQuery = `${question}\n${requirement.label}`;
       const passages = selectEvidencePassages(page.evidenceId ?? page.citationId, passageQuery, page.text, { maxChars: 1200 });
       const excerpt = passages.length ? passageText(passages) : relevantExcerpt(page.text, passageQuery, 1200);
@@ -159,7 +159,8 @@ export async function deepResearch(
     // The service records dispatch before sampling so restarts cannot replay it.
     if(!refinementChecked&&deps.refinePlan&&run.searchesUsed>=Math.min(2,run.maxSearches-1)&&sourceRecords.length&&run.fetchesUsed<run.maxFetches){
       refinementChecked=true;
-      const queries=await deps.refinePlan({question,requirements:run.requirements,sourceRecords,searchesUsed:run.searchesUsed,remainingSearches:run.maxSearches-run.searchesUsed,remainingMs:Math.max(0,deadlineMs-(Date.now()-started))});
+      const candidateLeads=[...new Map(remainingCandidateGroups.flatMap(group=>group.items).filter(item=>!run!.fetches.some(f=>f.canonicalUrl===canonicalUrl(item.url)||f.requestedUrl===canonicalUrl(item.url))).map(item=>[item.url,{url:item.url,title:item.title,snippet:(item.snippet??'').slice(0,400)}])).values()].slice(0,16);
+      const queries=await deps.refinePlan({question,requirements:run.requirements,sourceRecords,candidateLeads,searchesUsed:run.searchesUsed,remainingSearches:run.maxSearches-run.searchesUsed,remainingMs:Math.max(0,deadlineMs-(Date.now()-started))});
       if(queries?.length)request.plannedQueries=queries;
       run=getResearchRun(run.id)!;
     }
@@ -206,10 +207,17 @@ export async function deepResearch(
     // One final citation bridge can recover an original rule omitted by search.
     // It shares the existing fetch allowance, reserves room for the original,
     // and secondary content remains ineligible for policy answer admission.
-    const bridge = !eligible.length && asksForGovernmentPolicyAuthority(question) && run.searchesUsed === run.maxSearches-1 && run.maxFetches-run.fetchesUsed>=2 && !sourceRecords.some(s=>!isGovernmentPolicySource(s.url))
+    const novelEligible=eligible.filter(item=>request.forceRefresh||!run!.fetches.some(f=>f.canonicalUrl===canonicalUrl(item.url)||f.requestedUrl===canonicalUrl(item.url))&&!declaredAliasSeen(item.url));
+    const bridge = !novelEligible.length && asksForGovernmentPolicyAuthority(question) && run.searchesUsed === run.maxSearches-1 && run.maxFetches-run.fetchesUsed>=2 && !sourceRecords.some(s=>!isGovernmentPolicySource(s.url))
       ? ranked.filter(item=>/\b(?:rule|regulation|statute|code)\b/i.test(`${item.title} ${item.snippet}`)).slice(0,1) : [];
     if(bridge.length)warnings.add('SECONDARY_POLICY_CITATION_BRIDGE');
-    const candidates = [...new Map([...seeds, ...eligible, ...bridge].map(item => [item.url, item])).values()];
+    // Wigolo executor Phase 1 keeps plan.urls ahead of discovered URLs. These
+    // remain untrusted acquisition intents, subject to authority/jurisdiction,
+    // guarded fetch and all existing evidence/admission checks.
+    const plannedOrder=new Map(search.items.filter(item=>item.engines?.includes('wigolo-planner')).map((item,index)=>[item.url,index]));
+    const plannedEligible=eligible.filter(item=>plannedOrder.has(item.url)).sort((a,b)=>plannedOrder.get(a.url)!-plannedOrder.get(b.url)!);
+    const discoveredEligible=eligible.filter(item=>!plannedOrder.has(item.url));
+    const candidates = [...new Map([...seeds, ...plannedEligible.slice(0,1), ...discoveredEligible.slice(0,1), ...plannedEligible.slice(1), ...discoveredEligible.slice(1), ...bridge].map(item => [item.url, item])).values()];
     const skipped = search.items.length - new Set([...seeds,...ranked].map(item=>item.url)).size;
     if (skipped > 0) warnings.add(`IRRELEVANT_RESULTS_SKIPPED:${skipped}`);
     for (const item of candidates) searchItems.set(item.url, item);
@@ -285,7 +293,7 @@ export async function deepResearch(
         page.contentHash,
         request.forceRefresh,
         JSON.stringify(page).length,
-        { trackId: track.id },
+        { trackId: track.id, requestedUrl:item.url },
       );
       const passageQuery = `${question}\n${unresolved.label}`;
       const passages = selectEvidencePassages(
@@ -336,7 +344,10 @@ export async function deepResearch(
           documentEdges.push({fromEvidenceId: page.evidenceId ?? page.citationId, toUrl: linkedUrl, relation: 'related'});
       checkpointCollector();
       const attemptedLinks = new Set<string>();
-      for (const linkedUrl of linkedEvidence) {
+      // Breadth first: another candidate from this search gets its existing
+      // acquisition turn before a fetched page's children consume the slot.
+      const pendingCandidate=candidates.some(candidate=>candidate.url!==item.url&&!declaredAliasSeen(candidate.url)&&!run!.fetches.some(f=>f.canonicalUrl===canonicalUrl(candidate.url)||f.requestedUrl===canonicalUrl(candidate.url)));
+      for (const linkedUrl of pendingCandidate?[]:linkedEvidence) {
         if (run.fetchesUsed >= run.maxFetches || fetchedThisSearch >= fetchLimit) break;
         const priorLinked = inspectResearchFetch(run.id, linkedUrl, request.forceRefresh);
         if (priorLinked.duplicate || declaredAliasSeen(linkedUrl)) {
@@ -368,7 +379,7 @@ export async function deepResearch(
           linkedPage.contentHash,
           request.forceRefresh,
           JSON.stringify(linkedPage).length,
-          { trackId: track.id },
+          { trackId: track.id, requestedUrl:linkedUrl },
         );
         const linkedQuery = `${question}\n${unresolved.label}`;
         const linkedPassages = selectEvidencePassages(
