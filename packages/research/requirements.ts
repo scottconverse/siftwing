@@ -461,7 +461,8 @@ function researchCandidateScore(query: string, requirement: string, item: Eviden
     // Service-category words alone collide across unrelated public services.
     // Keep the explicit modifier from e.g. a nursing licence, building permit
     // or property tax, rather than letting renewal/office words stand in for it.
-    const serviceModifiers=[...`${query} ${requirement}`.toLowerCase().matchAll(/\b([a-z]+)\s+(?:licen[cs](?:e|es|ing)|permits?|tax(?:es)?|benefits?)\b/g)].map(m=>m[1]).filter(term=>!tokenize(term).length?false:!/^(?:renew|renewal|replace|replacement|online|standard|current|existing|new|original|required|government|state|federal|apply|application|obtain|get|a|the)$/.test(term));
+    // Use the natural question context: a keyword fallback can turn "office for permit" into "office permit".
+    const serviceModifiers=[...requirement.toLowerCase().matchAll(/\b([a-z]+)\s+(?:licen[cs](?:e|es|ing)|permits?|tax(?:es)?|benefits?)\b/g)].map(m=>m[1]).filter(term=>!tokenize(term).length?false:!/^(?:renew|renewal|replace|replacement|online|standard|current|existing|new|original|required|government|state|federal|apply|application|obtain|get|a|the)$/.test(term));
     if(serviceModifiers.length&&!serviceModifiers.some(term=>new RegExp('\\b'+term+"(?:s|['’]s)?\\s+(?:licen[cs](?:e|es|ing)|permits?|tax(?:es)?|benefits?)\\b",'i').test(`${item.title} ${item.snippet}`)))return Number.NEGATIVE_INFINITY;
     const matched = subject.filter(term => surfaceTerms.has(term)).length;
     if (matched < Math.min(2, subject.length)) return Number.NEGATIVE_INFINITY;

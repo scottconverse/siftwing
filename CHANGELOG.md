@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### 0.1.0-dev.57 (October 21, 2026)
+
+- Ship the existing console help corrections for optional OCR review, pinned Codex support and exact subscription model names.
+- Preserve explicit planner site scopes when acquiring proposed URL leads, and derive public-service modifiers from natural question context rather than keyword adjacency. Prompts, budgets and evidence admission are unchanged.
+- Refresh the generated operations reference and repair clean-checkout and cancellation-test setup. See the completion record for executed delivery and lifecycle results.
+
 ### 0.1.0-dev.28 (October 20, 2026)
 
 - Preserve completed embedded PDF passages after a physically settled enrichment timeout, with original-hash and page-offset validation; keep missing OCR/layout explicit.

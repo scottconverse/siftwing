@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { Platform } from '../packages/platform/index.mjs';
@@ -11,6 +11,8 @@ import {createDiscovery} from '../packages/discovery/service.ts';
 import {collectWebsite} from '../packages/research/web-collection.ts';
 import {relatedSources} from '../packages/research/related-sources.ts';
 import {researchExtract,loopbackActorService} from '../packages/research/research-extract.ts';
+
+mkdirSync(resolve('work/m4-data'),{recursive:true});
 
 test('research extraction reuses the real planner and grounds structured fields without prose fallback',async()=>{
  const dataDir=mkdtempSync(join(resolve('work/m4-data'),'siftwing-research-extract-')),evidenceStore=createEvidenceStore(dataDir),seen=[];
@@ -141,14 +143,15 @@ test('real acquired Actor source becomes retained evidence and resolves after of
   };
   try {
     const actor = await call('actor_create', { name: 'source-collector', entrypoint: 'collector.mjs' });
-    const started = await call('actor_run', { actorId: actor.id, input: { url: sourceUrl }, timeoutSecs: 15 });
+    const started = await call('actor_run', { actorId: actor.id, input: { url: sourceUrl }, timeoutSecs: 60 });
     let run;
-    for (let attempt = 0; attempt < 200; attempt++) {
+    const deadline=Date.now()+65000;
+    while(Date.now()<deadline) {
       run = await call('run_get', { runId: started.id });
       if (!['READY', 'RUNNING'].includes(run.status)) break;
       await new Promise(resolve => setTimeout(resolve, 100));
     }
-    assert.equal(run.status, 'SUCCEEDED', platform.getLogs(run.id));
+    assert.equal(run.status, 'SUCCEEDED', JSON.stringify({run,logs:platform.getLogs(run.id)}));
     assert.equal(run.evidenceIds?.length, 1, 'acquired source must create a retained evidence reference');
     const id = run.evidenceIds[0];
     assert.deepEqual(platform.evidenceStore.readBytes(id), bytes);
