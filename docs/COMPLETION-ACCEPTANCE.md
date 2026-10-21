@@ -1,5 +1,45 @@
 # Siftwing completion acceptance — October 20, 2026
 
+## Current delivered candidate and unresolved work — October20,21:03MDT
+
+**Dev43 is actually installed and locally delivered. Whole-plan completion is NOT established.** Earlier blanket completion claims are retracted; a partial question is not promoted to PASS by this closeout. Actual current answer coverage: `partly-answered`; helper `answerQualityMet:false`. The remaining source/answer-quality result is explicitly incomplete, rather than renamed a product limit.
+
+Real root: `C:\Users\scott\AppData\Local\Siftwing`. Branch `redesign`; immutable runtime/package source `bdc31c0d60b0ec42710d7295e6503c8cb1991ea5`. Installer: `C:\Users\scott\Documents\Codex\2026-10-11\lo\outputs\Siftwing-Completion-2026-10-20\Siftwing-Setup-0.1.0-dev.43.exe`; 1169724409bytes; SHA256 `2a6c7d74d69b6beec87bf52784e99d9a5109c4ba1ee305cf7a71e41c9f15ea77`. Closing documentation/sidecar metadata do not alter or rebuild that runtime.
+
+| Approved slice | Current outcome |
+|---|---|
+|1 Authoritative discovery|Improved; full source coverage remains unproven. Actual Normal console acquisition now used4of4searches/8fetches. Retained official evidence supports the known requested facts; office rules for every other online-excluded group are not established.|
+|2 Acquisition recovery|Representative JS/blocked-source evidence reused by its recorded version. Current native PDF timer failure is fixed; embedded checkpoint recovery retained page1 while exposing enrichment timeout and a second timed-out read.|
+|3 Question coverage|Verified disclosure. Latest document part is answered, office part partly-answered. Job SUCCEEDED is not presented as complete evidence; no coverage status was overridden.|
+|4 Faithful answers|Four admitted sentences, zero withheld, all exact API citations and console highlights. Conditional address proof, age65 office vision test and explicit REAL ID office service survive. The helper complete-answer criterion remains FALSE; full office-category answer is not verified.|
+|5 Normal PDF and optional OCR|Exact installed fractional-timer regression corrected. Latest first PDF SUCCEEDED/PARTIAL with one embedded page; second TIMED-OUT under its remaining2.454seconds. Earlier installed normal-PDF page2 and optional-OCR date/amount/pending-status evidence reused; not a fresh OCR suite or complete read of these PDFs.|
+|6 Wigolo replacement coverage|Actual-code capability map retained. Installed Actor/structured/semantic/crawl/map/sitemap/watch/diff evidence reused by exact version. Ordinary Ask still has lexical retry planning rather than the existing model-planned Actor path; broader source/answer quality is not declared complete.|
+|7 Existing model routes|Current approved gateway reports gpt-6.1-sol. Earlier installed exact DeepSeek1017 LOW/native Claude/pinned native Codex/explicit LM Studio qualifications reused. Gemini setup and API-key routes are owner-deferred. Native Codex provider-returned identity remains unavailable; requested pin is distinct.|
+|8 Clean Windows setup|Composed earlier independent dev30 OAuth/setup/answer and fresh32->33 upgrade/reopen/uninstall evidence reused with unchanged installer/auth code and current real-host delivery. No fresh authenticated43 guest sequence was executed or claimed. Unsigned installer; approved guest-only Smart App Control exception, host security unchanged.|
+|9 Documentation|README, manual, CLI, landing-page source and packaged operation reference identify43 and actual behavior. This closing evidence record is post-build metadata. Public landing-page publication was not performed and remains a separate authorized action.|
+|10 Candidate/recovery/delivery|Local delivery verified; whole-plan completion NOT DECLARED. Immutable runtime source bdc31c0d60b0ec42710d7295e6503c8cb1991ea5, 32critical installed hashes, config/all3146preexisting data files/dev16 dependency preserved, actual Start Menu and physical shutdown verified. No push.|
+
+Actual installed Normal answer (74words):
+
+> To renew online, upload proof of your current residence address if your address has changed in the last nine (9) years. Online renewal also requires answering security and medical questions. Applicants who are 65 years or older are not able to renew online and must visit a DMV office for an in-person vision test. Applicants switching to a REAL ID-compliant license need to make an appointment or visit a DMV office for standby service.
+
+What changed in code during this extension: actual Wigolo retained-HTML anchor discovery connected to existing guarded acquisition/checkpoints; publisher-declared same-origin case aliases preserve fetch allowance; complete heading/checklist and required-action passages retain exact offsets; existing official relevance ranking precedes prompt trimming; per-question answer planning preserves requested actions; normal quote-JSON allowance matches1800tokens; conditional optional-method admission remains guarded; refined searches get acquisition turns before queued navigation; fractional document deadlines are floored to integer milliseconds. Evidence/byte hashes, offsets, quote/fact/name/context admission and DeepSeek LOW were not weakened.
+
+Remaining executable product work: improve ordinary Ask's missing-part query planning/source selection (the existing actual Wigolo model-planned Actor code has not been integrated into that default path), then demonstrate an ordinary installed answer that establishes the unresolved office categories or a specifically evidenced reason they cannot be determined. The current retry queries remain lexical; four searches and eight official sources do not establish complete coverage. No further prompt relaxation or fabricated office inference is authorized. Exact final-version authenticated clean-guest sequence and native Codex returned model identity remain unverified as disclosed above; stock Smart App Control trust is not supplied by this unsigned installer. Gemini/API-key deferrals are the only model-route owner deferrals.
+
+The two-hour extension began19:14MDT and ends21:14MDT. Approximately11minutes remain at closeout; another substantive planning integration plus affected checks, measured packaging/real upgrade/live verification cannot reliably fit that window. No new runtime change is started or represented as delivered. Next action is the ordinary-Ask discovery/coverage correction; no sign-in, Sandbox or passing-suite replay is queued.
+
+Checks: original required177-test suite (176PASS/0FAIL/1local fixture skip, separately corrected fixture PASS) reused, not rerun. Changed answer-plan/research30PASS; changed acquisition30PASS after its reproduced regression; exact fractional-PDF and checkpoint safety2PASS after reproduced installed failure; generated109-operation reference1PASS. Initial failures and partial outcomes remain in their receipts.
+
+Final process proof `2026-10-21T02:59:59.363063Z`: apps/server.mjs=`[]`; installed runtime=`[]`; owned recorded PIDs=`[]`; document workers=`[]`; task result0. Get-Process by every recorded final PID fails with NoProcessFoundForGivenId. Townlight was consulted before each machine-use slice and notified of release. Shared gateway/Ollama untouched; no Sandbox or sign-in used. Scratch: `C:\Users\scott\Documents\Codex\2026-10-11\lo\siftwing-redesign\work\m4-data`, 76936283899regular-file logical bytes/56893files (71.65GiB), measured2026-10-21T03:01:53.054561+00:00, no read errors and nothing deleted.
+
+Proofs under `work/m4-data/finish-app/approved-finish`: dev43-candidate.json, dev43-host-install.json, dev43-host-start-menu.json, dev43-host-retention.json, dev43-installed-acceptance.json, dev43-installed-source-answer/result.json and answer/citation screenshots, dev43-native-document-results.json, dev43-host-stop.json, dev43-final-processes.json and dev43-scratch-size.json.
+
+## Historical execution records below
+
+These preserve prior evidence and decisions; their older “current”, “final” or PASS wording does not override the current outcome above.
+
+
 ## Dev43 observed normal-PDF timer correction — October20,20:50MDT
 
 Dev42 is actually installed and Start Menu/console-verified:31critical source hashes were checked, configuration and all3128preexisting data files preserved. The actual Normal20MB acquisition used4searches/8fetches, leaving34267ms. Four admitted sentences/78words, zero withheld, every exact API reference and display-normalized console quote verified. Coverage remains partly-answered and the helper complete-answer criterion false; no whole-plan PASS. Runtime39868 stopped with physical absence in its receipt; browser56264 closure recorded; final native process verification follows. No further question-specific prompt changes.
