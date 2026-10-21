@@ -1,4 +1,5 @@
 import {test} from 'node:test';
+import {watch} from 'node:fs';
 import assert from 'node:assert/strict';
 import {mkdir,mkdtemp,readFile} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
@@ -117,6 +118,7 @@ test('collection retrieval retains exact lexical results and a named gap when lo
 
 test('local search cold startup obeys caller cancellation and closes its recorded process',{skip:process.platform!=='win32'||process.arch!=='x64'},async()=>{
  const dataDir=await mkdtemp(resolve('work/m4-data/xerj-startup-cancel-')),runtime=createSearchRuntime({dataDir,mode:'neural'}),controller=new AbortController(),started=Date.now();
- const timer=setTimeout(()=>controller.abort(Error('COLD_START_CANCELLED')),1000);
- try{await assert.rejects(()=>runtime.ready({signal:controller.signal}),error=>error===controller.signal.reason||error.cause===controller.signal.reason);assert.ok(Date.now()-started<8000,'cancelled startup must not consume the 30-second readiness loop');}finally{clearTimeout(timer);await runtime.close();}
+ // Cancel at the recorded native-spawn boundary; fast machines can finish before a wall-clock timer.
+ const watcher=watch(dataDir,{recursive:true},(_event,file)=>{if(String(file).endsWith('processes.jsonl'))controller.abort(Error('COLD_START_CANCELLED'));});
+ try{await assert.rejects(()=>runtime.ready({signal:controller.signal}),error=>error===controller.signal.reason||error.cause===controller.signal.reason);assert.ok(Date.now()-started<8000,'cancelled startup must not consume the 30-second readiness loop');const journal=(await readFile(join(dataDir,'local-search-neural/processes.jsonl'),'utf8')).trim().split(/\r?\n/).map(JSON.parse);assert.equal(journal[0].event,'started');assert.equal(journal.at(-1).verifiedAbsent,true);assert.throws(()=>process.kill(journal[0].pid,0),{code:'ESRCH'});}finally{watcher.close();await runtime.close();}
 });

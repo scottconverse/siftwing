@@ -1,5 +1,13 @@
 # Siftwing completion acceptance — October 21, 2026
 
+## Dev57 delivery in progress — October 21, 2026
+
+Single immutable installer built from main032fbb59e5410e5c470cde14f2125e1f671db494;1169754213bytes;SHA25610f738c22a0197ee5a4473d205a87bb1077f8673bdad1276ae8042b1c2e17d99. Application archive SHA2567bea8f9eeb04bfaa8bf1631df564923648d64794e3ef5d34323be05463b0a595;12057packaged ledger entries. Critical packaged/source checks passed. Existing runtime archives reused. Installer remains unsigned under the previously approved guest-only security exception; host security unchanged. Publication is separate from the approved local-delivery outcome; published installer remains dev56.
+
+Clean CI39645641699: Linux PASSED; Windows220PASS/1FAIL/7SKIP. Its sole failure assumed native startup lasted longer than a1second cancellation timer; actual startup completed first. The test now cancels at its existing process-journal spawn boundary and verifies physical PID absence. Affected native test PASS and public-tree633files/zero findings/syntaxPASS. Test-only correction and state bookkeeping do not change the built application. No rebuild or replay of unaffected local native suites.
+
+Owned work: quiet real-user host upgrade in taskSiftwing-Dev57-Install-20261021, helperPID41368(created11:45:24MDT), installerPID52632(created11:46:27MDT). Baseline config and3977data files recorded before installation. Final install/preservation result pending. No owned guest or app service. Another Sandbox exists and remains untouched. Next: required clean CI for the test correction; finish host preservation/Start Menu verification and independent clean-Windows lifecycle once resources are available. Original source-case closeout is saved in the current task output Original-Source-Cases.json with exact evidence receipt hashes; council final decision and Colorado substantive requirements remain not established, with specific acquisition/evidence reasons.
+
 ## Active remaining-item delivery — October 21, 2026
 
 Owner authorization: finish only the remaining Siftwing items, serially with one candidate, reuse passing evidence, and keep completed work closed. ALL previous execution time limits are removed. Product cancellation/resource safeguards remain. Gemini setup/API-key routes remain owner-deferred; no new sign-in or credential search. Prompts and evidence admission remain unchanged.
