@@ -47,6 +47,15 @@ export function selectPassages(
   const overlap = Math.min(180, Math.floor(chunkChars / 4));
   const queryTerms = terms(query);
   const requestedActions=requestedRequiredActions(query);
+  // Some HTML converters retain an empty heading marker followed by its label.
+  // Respect the publisher's sibling sections before ranking local windows.
+  const sections=[...body.matchAll(/^(#{1,6})[ \t]*([^\n]*)\n/gm)].map(m=>{
+    const tail=m[2].trim();const label=tail||body.slice(m.index!+m[0].length).match(/^\s*([^\n]+)\n/)?.[1]?.trim()||'';
+    const tokens=terms(label.replace(/[*_`]/g,''));return{start:m.index!,level:m[1].length,label,tokens};
+  });
+  const compact=sections.filter(h=>h.tokens.length>0&&h.tokens.length<=3&&!/^(?:information|requirements?|overview|documentation|contents|summary|introduction|details|rules|faq|questions)$/i.test(h.label));
+  const scoped=compact.filter(h=>h.tokens.every(t=>queryTerms.includes(t))&&compact.some(other=>other.level===h.level&&!other.tokens.some(t=>h.tokens.includes(t))));
+  const sectionBonus=(start:number)=>scoped.some(h=>start>=h.start&&start<(sections.find(next=>next.start>h.start&&next.level<=h.level)?.start??body.length))?50:0;
   const paragraphs = splitIntoPassages(body);
   // Keep bounded, complete inline links together without changing source offsets.
   // Long or nested Markdown is left to the existing fixed-size chunk behavior.
@@ -67,7 +76,7 @@ export function selectPassages(
     const candidate={start:p.charStart,end:p.charEnd,page:pageAt(p.charStart,p.charEnd,pageReferences),text:p.text,matchedTerms,score:matchedTerms.length*5+55};
     // Distinct conditions can require the same action. Deduplicate repeated
     // source wording, never all applicants sharing an action such as an office visit.
-    chunks.push(candidate);actionContentKeys.set(candidate,visible.replace(/\s+/g,' ').trim());
+    chunks.push(candidate);actionContentKeys.set(candidate,visible.replace(/[\u200b-\u200d\ufeff]/g,'').replace(/\s+/g,' ').trim());
   }
   // Reuse exact paragraph boundaries for complete heading/checklist sections.
   // Fixed windows can rank a heading but cut off the answers immediately below
@@ -83,7 +92,8 @@ export function selectPassages(
     const visible=text.replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').toLowerCase();
     const matchedTerms=queryTerms.filter(term=>visible.includes(term));
     const linkCount=(text.match(/\[[^\]]*\]\([^)]*\)/g)??[]).length;
-    const score=matchedTerms.length*5+headingTerms.length*8+50-Math.min(30,linkCount*8);
+    const procedure=/^(?:to|how to)\b.*\b(?:need|required|must|steps)\b/i.test(headingText.replace(/^[#*\s]+/,''))?80:0;
+    const score=matchedTerms.length*5+headingTerms.length*8+50+procedure-Math.min(30,linkCount*8);
     if(score>0)chunks.push({start,end:start+text.length,page:pageAt(start,start+text.length,pageReferences),text,matchedTerms,score});
   }
   for (let start = 0; start < body.length; start += chunkChars - overlap) {
@@ -131,7 +141,7 @@ export function selectPassages(
       .filter((chunk) => !consumed.has(chunk)&&!coveredActionContent.has(actionContentKeys.get(chunk)??''))
       .map((chunk) => ({
         chunk,
-        adjusted: chunk.score + chunk.matchedTerms.filter((term) => !covered.has(term)).length * 7
+        adjusted: chunk.score + sectionBonus(chunk.start) + chunk.matchedTerms.filter((term) => !covered.has(term)).length * 7
           - Math.max(0,...selected.map(p=>Math.max(0,Math.min(p.end,chunk.end)-Math.max(p.start,chunk.start))/Math.min(p.text.length,chunk.text.length)))*chunk.score,
       }))
       .filter(({ chunk }) => used === 0 || chunk.text.length <= maxChars - used || maxChars - used >= 180)

@@ -1,5 +1,11 @@
 # Siftwing completion acceptance — October 21, 2026
 
+## Active source selection correction after installed dev55
+
+Dev55 source02c31f454a7869c7ebb60e42d657d853407b2906 installed into the real user root, started through the real Start Menu, preserved configuration and all3756preexisting data files. Buffered checksum verification completed before extraction. The actual Normal Ask returned10admitted claims, zero withheld, with working exact citations/highlights, but both document and office parts remained partly-answered. This is FAIL. No further test or diagnostic runs were launched after Scott stopped those loops.
+
+Actual retained-page inspection establishes the online checklist was already at offsets7069–7467 but absent from selected passages; repeated REAL ID and replacement instructions consumed its slots. Selection now recognizes converted empty-heading/label sections, favors the queried sibling section and complete procedure instructions, and deduplicates zero-width/spacing variants of repeated action paragraphs. Retained-link discovery follows explicit same-site documentation/proof references even when the anchor uses implicit wording. No question-specific URL, model-prompt change, admission relaxation or new test file. Dev55 owned processes are physically absent; native process proof is empty and its one-shot task removed. Dev56 is the single next candidate for real installed use, not a completion claim.
+
 ## Active dev55 correction; installed answer still unverified
 
 Dev54 timed out before activation. All eight recorded installer/helper PIDs are physically absent; current remains dev52. No dev54 Start Menu or answer ran. The 1.16 GB Python archive checksum stalled with default 4 KB reads; one existing native Node diagnostic verified its exact pinned SHA256 in seven seconds with 1 MB reads. The extractor now opens its stream with a 1 MB buffer and sequential access, preserving complete SHA256 and every ZIP guard. No additional timeout expansion.

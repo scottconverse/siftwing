@@ -317,11 +317,12 @@ export function researchEvidenceCandidates(
         const samePrimaryHost = isLikelyPrimarySource(baseUrl) && url.hostname === baseHost;
         if (!primary && !samePrimaryHost) return [];
         const primaryCitation=primary && asksForGovernmentPolicyAuthority(query) && /\b(?:original source|official source|source of (?:this|the) (?:rule|law|regulation)|original (?:rule|law|regulation))\b/i.test(label);
+        const documentReference=samePrimaryHost&&/\b(?:documents?|documentation|proof|requirements?)\b/i.test(query)&&/\b(?:proof|identity|documents?|documentation)\b/i.test(label);
         const overlap = queryTerms.filter((term) => haystack.includes(term)).length;
         let score = Math.min(overlap, 4) * 2;
         const recentDay = samePrimaryHost ? recentPublicationDay(label, new Date()) : null;
         const legalIntent=/\b(?:settlement|consent|order|judgment|decision|complaint|docket|decree|agreement|statute|law|case|motion)\b/i.test(query);
-        if(!overlap&&recentDay===null&&!(legal&&legalIntent)&&!primaryCitation)return [];
+        if(!overlap&&recentDay===null&&!(legal&&legalIntent)&&!primaryCitation&&!documentReference)return [];
         if (genericTemporal && recentDay !== null) score += 20 - recentDay * 2;
         if (legal && legalIntent) score += 8;
         if (/\.pdf$/i.test(url.pathname)) score += 5;
@@ -333,9 +334,10 @@ export function researchEvidenceCandidates(
         if (/\/press-releases?\//i.test(url.pathname)) score -= 8;
         if (/\b(?:faq|library|publications?|report|about)\b/i.test(url.pathname)) score -= 6;
         if (primaryCitation) score += 12;
+        if (documentReference) score += 12;
         if (primary) score += 4;
         if (samePrimaryHost) score += 2;
-        if (url.href === baseUrl || score < 10) return [];
+        if (url.href === baseUrl || score < (samePrimaryHost?8:10)) return [];
         const blockStart=linkView.lastIndexOf('\n\n',match.index!);
         const blockEnd=linkView.indexOf('\n\n',match.index!+match[0].length);
         const context=linkView.slice(Math.max(blockStart+2,match.index!-220),Math.min(blockEnd<0?linkView.length:blockEnd,match.index!+match[0].length+220));
