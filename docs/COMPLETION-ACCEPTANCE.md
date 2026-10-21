@@ -1,6 +1,24 @@
 # Siftwing completion acceptance — October 20, 2026
 
-## Current delivered candidate and unresolved work — October20,21:03MDT
+## Current authorized continuation — dev44 prepared, installed verification pending
+
+Scott authorized connecting Wigolo's actual planner to ordinary Ask, finishing source/answer gaps and verifying installed behavior without sign-ins or rerunning passing tests. **This work does not yet establish whole-plan completion. Dev43 is still installed until the prepared dev44 candidate is activated and verified.** Source/build identity is recorded in the dev44 candidate receipt; branch redesign. No push, Sandbox, new provider or sign-in.
+
+| Requested outcome | Evidence and current status |
+|---|---|
+|Actual Wigolo planner in ordinary Ask|Implemented through imported planExecution/sampling, same frozen broker route and existing research deadline. Actual gateway planner receipt and dispatched model queries recorded in source-answer-wigolo-planner/focused/retained.json. One existing search slot uses the original Wigolo keyword fallback.|
+|Source authority and acquisition|Reproduced and corrected ignored site scopes and other-state government collisions. Existing physical request, fetch, domain/robots and byte limits remain. Up to four relevant retained URLs use the existing Related sources recall pattern as leads and require guarded reacquisition; old text is not silently new evidence. Warm recovery verified through real services with no seeded Ask URLs or reduced budgets.|
+|Answer faithfulness|Exact quote/fact/name/context rules, 150-word limit and support admission unchanged. Drafting treats requested eligibility conditions as material and distinguishes inability to renew online from a required office visit. Warm live answer had five exact-cited admitted sentences, zero withheld; office-visit coverage remains partly-answered. **Full answer quality remains incomplete.**|
+|Cold source discovery|**Incomplete, externally blocked in measured runs.** Three current cold runs ended with no eligible retained evidence after strict filtering. DDG yielded no usable results; Bing returned off-scope results. One explicit existing independent Mojeek probe returned ENGINE_CHALLENGE (result in wigolo-independent-engine-probe/result.json). No challenge was bypassed and no empty-source answer was fabricated.|
+|Meaningful affected checks|22 original affected criteria passed in aggregate, then narrow planner/fallback/cancel, site-operator, other-state authority, scoped fallback and retained-reacquisition checks passed after their changes. The newly generated 109-operation reference passes its drift check. No passing full suite or route qualification was rerun.|
+|Documentation|README, manual, CLI, landing-page source, source attribution and coverage map updated for44 and actual planning/recovery behavior. Public landing-page source is not published.|
+|Installed delivery|Pending one dev44 package/real-user upgrade, actual Start Menu and installed normal console Ask/all highlighted citations; then exact PID shutdown. Do not call source checks installed acceptance.|
+
+Source evidence is under work/m4-data/finish-app/approved-finish. source-answer-wigolo-retained-history.txt records that the recovery check copied the complete earlier public evidence directory; it is a warm-history measurement, not a fresh-install claim. No source URL was supplied in its Ask input. Its result is still partly-answered: address-proof part answered; the retained restrictions do not explicitly establish an office visit for every online-excluded category. This criterion was not changed or relabelled PASS.
+
+Townlight explicitly confirmed shell-only Z1 work, no desktop/browser/Sandbox resources held or planned and no conflict with our headless/Start Menu checks. Owned jobs/ports/data directories are recorded in work/m4-processes.txt. The latest source jobs and Mojeek probe have settled; next is one build and installed delivery/verification, then physical PID/list proof and updated final evidence. Existing unrelated data, pinned dev16 dependency and mixed outputs remain preserved. Passing prior OCR, local collection, model-route and clean-guest evidence remains version-labelled in the historical record below; no new authenticated guest sequence is claimed.
+
+## Previous delivered candidate and unresolved work — October20,21:03MDT
 
 **Dev43 is actually installed and locally delivered. Whole-plan completion is NOT established.** Earlier blanket completion claims are retracted; a partial question is not promoted to PASS by this closeout. Actual current answer coverage: `partly-answered`; helper `answerQualityMet:false`. The remaining source/answer-quality result is explicitly incomplete, rather than renamed a product limit.
 

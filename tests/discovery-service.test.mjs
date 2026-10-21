@@ -165,3 +165,14 @@ test('policy search requests official evidence even when a relevant secondary su
   assert.ok(found.searchMeta.engineRequests<=16);
  }finally{d.close();evidence.close();await rm(dir,{recursive:true,force:true});}
 });
+
+test('planned site queries reject engines ignoring the domain and relax quoted terms within the same authority',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'siftwing-site-plan-')),evidence=createEvidenceStore(dir),queries=[];
+ const d=createDiscovery({dataDir:dir,evidenceStore:evidence,minIntervalMs:0,testResolveHost:async()=>['8.8.8.8'],testTransport:async(url)=>{
+  if(url.hostname.includes('wikipedia'))return new Response(JSON.stringify(['',[],[],[]]));
+  if(!url.hostname.includes('bing'))return new Response('<html><body></body></html>');
+  const query=url.searchParams.get('q');queries.push(query);const relaxed=!query.includes('"');
+  return new Response(`<ol><li class="b_algo"><h2><a href="${relaxed?'https://agency.example.gov/driver/renew':'https://other.example.gov/renew'}">Driver license renewal documents</a></h2><div class="b_caption"><p>Required documents for online driver license renewal eligibility</p></div></li></ol>`);
+ }});
+ try{const found=await d.search({query:'site:agency.example.gov/driver "renew" "online" driver license documents eligibility'});assert.deepEqual(found.items.map(x=>x.url),['https://agency.example.gov/driver/renew']);assert.ok(queries.some(q=>!q.includes('"')&&q.includes('site:agency.example.gov/driver')));assert.ok(found.searchMeta.engineRequests<=16);}finally{d.close();evidence.close();await rm(dir,{recursive:true,force:true});}
+});

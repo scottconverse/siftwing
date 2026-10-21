@@ -1,4 +1,7 @@
 import {reasoningBudgetDefaults} from '../broker/limits.ts';
+import {rankResearchCandidates} from '../research/requirements.ts';
+import {selectPassages} from '../research/passage.ts';
+import {planExecution} from '../research/vendor/wigolo/agent/planner.ts';
 import {usableResearchPacket} from '../research/usable-packet.ts';
 // Lifecycle/storage glue adapted from documents/jobs.ts and synthesis/jobs.ts.
 // All acquisition, extraction, citation validation and model dispatch stay in
@@ -112,8 +115,38 @@ export function createQuestionJobs({platform,research,localSearch,documentJobs,s
      if(!synthesis.ok){gaps.push({stage:'synthesis',runId:child.id,code:synthesis.error?.code??'SYNTHESIS_FAILED'});const out={...brief('SYNTHESIS_FAILED'),ok:false,status:'FAILED',synthesis,error:synthesis.error??{code:'SYNTHESIS_FAILED',message:'Synthesis failed'}};saveOutput(get(id),out);patch(id,{status:'FAILED',outcome:'FAILED',gaps,invocationReceiptId:receiptId,error:out.error,finishedAt:new Date().toISOString(),progress:{stage:'finished'}});return;}
      await assessAndAdmit(synthesis,input.routeId,{collectionId:input.collectionId,evidencePacketId:packet.id,packet,documents,gaps,synthesisRunId:child.id,synthesis,receiptId});return;
     }
-    const researchMs=Math.floor(Math.min(input.researchDeadlineMs,remaining()));if(researchMs<1000)throw Error('INSUFFICIENT_RESEARCH_BUDGET');
-    const r=research.create({question:input.question,...(input.browser?{browser:input.browser}:{}),...(input.requirements?{requirements:input.requirements}:{}),...(input.seedUrls?{seedUrls:input.seedUrls}:{}),maxSearches:input.maxSearches,maxFetches:input.maxFetches,maxDownloadBytes:input.maxDownloadBytes,deadlineMs:researchMs});patch(id,{researchRunId:r.id});
+    // Reuse Wigolo's actual planner, through the frozen selected route. Planning
+    // spends the existing research deadline; cancellation also reaches the broker.
+    const researchExpires=Date.now()+Math.min(input.researchDeadlineMs,remaining()),planningStarted=Date.now();
+    patch(id,{progress:{stage:'research',step:'planning'}});
+    let planningReceiptId:string|null=null,planningFailure:string|null=null;
+    // Reuse Related sources' bounded retained recall as URL leads, not stale
+    // answer evidence. Every selected URL still spends guarded acquisition.
+    const retainedCandidates=(evidenceStore?.list?.()??[]).filter((s:any)=>s.text?.trim()&&!/pdf/i.test(s.contentType)).slice(-100).map((s:any)=>({url:s.finalUrl,title:s.title,snippet:selectPassages(s.text,input.question).map((p:any)=>p.text).join('\n'),evidenceId:s.id,textHash:s.textHash,retrievedAt:s.retrievedAt,rrf:0}));
+    const retainedLeads=[...new Map(rankResearchCandidates(input.question,input.question,retainedCandidates).map((s:any)=>[s.url,s])).values()].slice(0,Math.min(4,input.maxFetches));
+    for(const lead of retainedLeads)evidenceStore.readBytes(lead.evidenceId);
+    const executionPlan=await planExecution(input.question,[...(input.seedUrls??[]),...retainedLeads.map((s:any)=>s.url)],{
+     getClientCapabilities:()=>({sampling:{}}),
+     createMessage:async({messages,maxTokens}:any)=>{
+      try{const generated=await broker.generate({routeId:route.id,prompt:messages.map((m:any)=>m.content.text).join('\n')+'\nAvailable search allowance: '+input.maxSearches+' searches; choose complementary queries within it.',maxTokens,timeoutMs:Math.max(1,Math.floor(Math.min(15000,(researchExpires-Date.now())/4,remaining())))},{signal:state.controller.signal});
+       planningReceiptId=generated.receipt?.id??null;
+       return {model:generated.receipt?.actual?.modelId??'unknown',content:{type:'text',text:generated.text}};
+      }catch(error:any){planningFailure=typeof error.code==='string'?error.code:error.name==='TimeoutError'?'MODEL_PLAN_TIMEOUT':'MODEL_PLAN_FAILED';throw error;}
+     }
+    });
+    remaining();
+    // A model may overconstrain every query to a site that an engine cannot
+    // search. Reserve one existing search slot for Wigolo's actual keyword
+    // fallback; this is query diversity, never an extra request or provider.
+    const keywordPlan=await planExecution(input.question);
+    const modelQueries=[...new Set(executionPlan.searches.map(q=>q.trim().slice(0,250)).filter(Boolean))];
+    const recovery=keywordPlan.searches[0];
+    const plannedQueries=executionPlan.samplingUsed&&input.maxSearches>1&&recovery?[...modelQueries.slice(0,input.maxSearches-1),recovery]:modelQueries.slice(0,input.maxSearches);
+    const planning={...executionPlan,retainedLeads,modelSearches:executionPlan.samplingUsed?modelQueries:[],queryStrategy:executionPlan.samplingUsed?'wigolo-model-with-keyword-recovery':'wigolo-keyword-fallback',searches:[...new Set(plannedQueries)],urls:executionPlan.urls.filter(value=>{try{const u=new URL(value);return ['http:','https:'].includes(u.protocol)&&!u.username&&!u.password;}catch{return false;}}).slice(0,20),routeId:route.id,receiptId:planningReceiptId,durationMs:Date.now()-planningStarted,...(!executionPlan.samplingUsed?{failureCode:planningFailure??'MODEL_PLAN_FALLBACK'}:{})};
+    patch(id,{planning,progress:{stage:'research',step:'acquiring'}});
+    if(!planning.samplingUsed)gaps.push({stage:'plan',code:planning.failureCode});
+    const researchMs=Math.floor(Math.min(researchExpires-Date.now(),remaining()));if(researchMs<1000)throw Error('INSUFFICIENT_RESEARCH_BUDGET');
+    const r=research.create({question:input.question,executionPlan:planning,...(input.browser?{browser:input.browser}:{}),...(input.requirements?{requirements:input.requirements}:{}),...(input.seedUrls?{seedUrls:input.seedUrls}:{}),maxSearches:input.maxSearches,maxFetches:input.maxFetches,maxDownloadBytes:input.maxDownloadBytes,deadlineMs:researchMs});patch(id,{researchRunId:r.id});
     const researchRun=await waitChild(state,research,r.id);packet=research.result(r.id);remaining();
     if(researchRun.status!=='SUCCEEDED'&&!usableResearchPacket(researchRun,packet)||!packet.evidenceIds.length){const code=researchRun.status==='SUCCEEDED'?'NO_RETAINED_EVIDENCE':'RESEARCH_INCOMPLETE';gaps.push({stage:'research',runId:r.id,code,executionStatus:researchRun.status});const out={...brief(code),error:{code,message:'Research has no eligible settled evidence packet; inspect its retained sources and access gaps.'}};saveOutput(get(id),out);patch(id,{status:out.ok?'SUCCEEDED':'FAILED',outcome:out.status,error:out.error,gaps,finishedAt:new Date().toISOString(),progress:{stage:'finished'}});return;}
     if(researchRun.status==='TIMED-OUT')gaps.push({stage:'research',runId:r.id,code:'RESEARCH_DEADLINE_PARTIAL',executionStatus:'TIMED-OUT'});
