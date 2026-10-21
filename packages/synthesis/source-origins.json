@@ -37,14 +37,14 @@
       "adaptation": "Untrusted evidence instruction and cited JSON contract extended with exact passage IDs. Eligible official sources use existing relevance order before prompt trimming. Invisible NBSP/zero-width characters are represented with lossless JSON escapes; exact quote admission and evidence remain unchanged.",
       "target": "packages/synthesis/service.ts",
       "project": "wagalo",
-      "targetSha256": "37f42ab328a2c9b9614629e3bff4fefcfcb72f73b6a0d74d782320da272367ee"
+      "targetSha256": "588f1035880842e8b9c8fa0dca6eff581e488f141f7176868f113d82a2423f8a"
     },
     {
       "source": "src/research/synthesis-local.ts",
       "adaptation": "Source-count and per-source character budgets retained. Validated embedded PDF pages exceeding the source allowance reuse the existing Wagalo passage selector and Wigolo paragraph boundaries; exact subspan offsets/page identities are preserved and context-selection omissions are explicit. OCR admission spans remain unchanged. First embedded-page headings supplement filename-only scholarly identity using the existing publisher/title gate. Eligible official sources use existing relevance order before prompt trimming. Invisible NBSP/zero-width characters are represented with lossless JSON escapes; exact quote admission and evidence remain unchanged.",
       "target": "packages/synthesis/service.ts",
       "project": "wigolo",
-      "targetSha256": "37f42ab328a2c9b9614629e3bff4fefcfcb72f73b6a0d74d782320da272367ee"
+      "targetSha256": "588f1035880842e8b9c8fa0dca6eff581e488f141f7176868f113d82a2423f8a"
     },
     {
       "project": "siftwing",

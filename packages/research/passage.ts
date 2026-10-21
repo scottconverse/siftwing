@@ -22,6 +22,10 @@ export type EvidencePassage = {
 
 function terms(value: string) { return [...new Set(tokenize(value))]; }
 
+export function requestedRequiredActions(query:string){
+ return [...query.matchAll(/\b(?:must|required to|need to|have to)\s+([a-z]+)(?:\s+(?:a|an|the))?\s+([a-z]+)/gi)].map(m=>[m[1].toLowerCase(),m[2].toLowerCase()]);
+}
+
 function pageAt(start: number, end: number, refs: PageReference[]) {
   const containing = refs.find((ref) =>
     (start >= ref.offset && start < ref.offset + ref.chars) ||
@@ -42,7 +46,7 @@ export function selectPassages(
   const chunkChars = Math.min(Math.max(options.chunkChars ?? 550, 400), 2_000);
   const overlap = Math.min(180, Math.floor(chunkChars / 4));
   const queryTerms = terms(query);
-  const requestedActions=[...query.matchAll(/\b(?:must|required to|need to|have to)\s+([a-z]+)(?:\s+(?:a|an|the))?\s+([a-z]+)/gi)].map(m=>[m[1].toLowerCase(),m[2].toLowerCase()]);
+  const requestedActions=requestedRequiredActions(query);
   const paragraphs = splitIntoPassages(body);
   // Keep bounded, complete inline links together without changing source offsets.
   // Long or nested Markdown is left to the existing fixed-size chunk behavior.
