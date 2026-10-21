@@ -54,7 +54,7 @@ export function selectPassages(
     .map((match) => ({ start: match.index!, end: match.index! + match[0].length }))
     .filter((link) => link.end - link.start <= chunkChars);
   const chunks: EvidencePassage[] = [];
-  const actionCandidateKeys=new Map<EvidencePassage,string[]>(),coveredActions=new Set<string>();
+  const actionContentKeys=new Map<EvidencePassage,string>(),coveredActionContent=new Set<string>();
   // A requested required action can be answered in a paragraph beneath an
   // unexpected heading. Keep the whole conditional paragraph, not just the
   // familiar eligibility list that happens to repeat the question's nouns.
@@ -65,7 +65,9 @@ export function selectPassages(
     const matchedTerms=queryTerms.filter(term=>visible.includes(term));
     if(matchedTerms.length<2)continue;
     const candidate={start:p.charStart,end:p.charEnd,page:pageAt(p.charStart,p.charEnd,pageReferences),text:p.text,matchedTerms,score:matchedTerms.length*5+55};
-    chunks.push(candidate);actionCandidateKeys.set(candidate,requestedActions.filter(action=>action.every(term=>visible.includes(term))).map(action=>action.join(' ')));
+    // Distinct conditions can require the same action. Deduplicate repeated
+    // source wording, never all applicants sharing an action such as an office visit.
+    chunks.push(candidate);actionContentKeys.set(candidate,visible.replace(/\s+/g,' ').trim());
   }
   // Reuse exact paragraph boundaries for complete heading/checklist sections.
   // Fixed windows can rank a heading but cut off the answers immediately below
@@ -126,7 +128,7 @@ export function selectPassages(
   let used = 0;
   while (selected.length < maxPassages) {
     const candidate = chunks
-      .filter((chunk) => !consumed.has(chunk)&&!(actionCandidateKeys.get(chunk)?.every(key=>coveredActions.has(key))))
+      .filter((chunk) => !consumed.has(chunk)&&!coveredActionContent.has(actionContentKeys.get(chunk)??''))
       .map((chunk) => ({
         chunk,
         adjusted: chunk.score + chunk.matchedTerms.filter((term) => !covered.has(term)).length * 7
@@ -146,7 +148,7 @@ export function selectPassages(
     const clipped = body.slice(candidate.start, clippedEnd).trimEnd();
     if (!clipped || (clippedLink && clipped.length < 180)) continue;
     selected.push({ ...candidate, end: candidate.start + clipped.length, text: clipped });
-    for(const key of actionCandidateKeys.get(candidate)??[])coveredActions.add(key);
+    const actionContentKey=actionContentKeys.get(candidate);if(actionContentKey)coveredActionContent.add(actionContentKey);
     for (const term of candidate.matchedTerms) covered.add(term);
     used += clipped.length + (selected.length > 1 ? 2 : 0);
   }
