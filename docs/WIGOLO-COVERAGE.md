@@ -1,6 +1,6 @@
 # Wigolo replacement coverage
 
-Current source comparison, October20 2026, against actual Wigolo commit e82007e69100ebd4c9e8e406de86848f4b664f20. Current installed release is dev36 from64877444f74765269203a85cdc2e41e68fc31c9f. It has unchanged runtime from installed dev35: actual map/fallback, current MCP retained-answer retrieval and earlier installed collection/semantic/structured/watch/diff workflows passed. Successful strict sitemap traversal also passed on installed dev36:71 discovered URLs, one retained/resolved sitemap-selected page,70 unvisited URLs explicit; source sitemap/index checks cover ordering. This maps relevant workflow replacements and does not claim complete upstream option parity. Final receipts and remaining acceptance are recorded at the top of COMPLETION-ACCEPTANCE.md.
+Current source comparison against actual Wigolo commit e82007e69100ebd4c9e8e406de86848f4b664f20. Dev39 is the current source candidate, pending installed answer acceptance. Dev38 is the latest installed version. Dev39 adapts the actual mapper extractLinks traversal to recover relevant same-origin links from retained HTML and connects them to the existing guarded collector/checkpoint. Unchanged installed Actor/map/sitemap/watch/structured/model evidence below is reused by its recorded version. This does not declare whole-plan completion; current failures and acceptance are recorded at the top of COMPLETION-ACCEPTANCE.md.
 
 | Actual Wigolo tool / code | Siftwing replacement and evidence | Remaining gap |
 |---|---|---|

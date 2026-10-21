@@ -1,5 +1,9 @@
 # Siftwing completion acceptance — October 20, 2026
 
+## Authorized correction — October 20, 19:14 MDT
+
+Scott authorized two additional hours; current execution ceiling is 21:14 MDT. Fix retained-HTML link acquisition, affected verification, then one rebuilt real installed answer. Whole-plan completion remains unproven. The queued-HTML regression reproduced the old defect and now passes; 35 affected research checks pass. Live default Ask is running as recorded PID35676, port4311, data work/m4-data/finish-app/approved-finish/source-answer-html-data, owned by Scheduled Task Siftwing-SourceAnswer-Html; expected terminal result is one cited answer followed by service close, bounded to five minutes. Townlight cleared the forthcoming brief real Start Menu/headless browser check; no Sandbox requested. Next action: inspect live source/answer result before packaging. No sign-in, provider change or admission-rule weakening.
+
 ## Current delivery and unresolved failure — October 20, 17:04 MDT
 
 **Whole-plan completion remains INCOMPLETE. Dev38 is installed; the answer-quality acceptance failed.** This supersedes every earlier blanket PASS decision. No failing result has been converted to a product limit.

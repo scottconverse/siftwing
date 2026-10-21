@@ -1,6 +1,6 @@
 // Selected bounded collector from Wagalo specialty.ts; AGPL-3.0-or-later.
 import { assessRequirements, asksForGovernmentPolicyAuthority, isGovernmentPolicySource, deriveRequirements, findPotentialContradictions, isLikelyPrimarySource, rankResearchCandidates, relevantExcerpt, researchEvidenceLinks, type RequirementEvidence } from './requirements.ts';
-import { closeUnresolvedRequirements, createResearchRun, getResearchRun, inspectResearchFetch, inspectResearchSearch, markRequirement, recordResearchFetch, recordResearchSearch, researchPacket, nextResearchTrack, persist, researchTrackFetchAllowance, type ResearchRun } from './research-state.ts';
+import { canonicalUrl, closeUnresolvedRequirements, createResearchRun, getResearchRun, inspectResearchFetch, inspectResearchSearch, markRequirement, recordResearchFetch, recordResearchSearch, researchPacket, nextResearchTrack, persist, researchTrackFetchAllowance, type ResearchRun } from './research-state.ts';
 import { anchorQueries, classifySourceAuthority, clusterResearchMatters, extractLegalAnchors, extractDocumentRelations, fallbackQuery } from './research-planner.ts';
 import { loadSnapshot } from './store.ts';
 import { passageText, selectEvidencePassages } from './passage.ts';
@@ -71,6 +71,22 @@ export async function deepResearch(
   const documentEdges: { fromEvidenceId: string; toUrl: string; relation: string }[] = [...(checkpoint?.documentEdges ?? [])];
   const remainingCandidateGroups: NonNullable<NonNullable<ResearchRun['collectorCheckpoint']>['remainingCandidates']> = [...(checkpoint?.remainingCandidates ?? [])];
   const checkpointCollector = () => { const latest = getResearchRun(run!.id)!; (latest as any).collectorCheckpoint = {attempts:Object.fromEntries(attempts),pendingAnchorQueries:[...pendingAnchorQueries],documentEdges:[...documentEdges],remainingCandidates:remainingCandidateGroups}; persist(latest); run = latest; };
+  const retainedLinks = (page:any, label:string) => {
+    const id=page.evidenceId??page.citationId, acquired=loadSnapshot(id);
+    const text=acquired?.kind==='page'?acquired.body:page.text;
+    const relations=extractDocumentRelations(text,page.url);
+    const legalIntent=/\b(?:settlement|consent|order|judgment|decision|complaint|docket|decree|agreement|statute|law|case|motion)\b/i.test(`${question} ${label}`);
+    const relevantRelations=relations.filter(r=>legalIntent||!['complaint','final-order','disposition','docket'].includes(r.relation));
+    const links=[...new Set([...researchEvidenceLinks(`${text}\n${acquired?.extra?.discoveryLinks??''}`,page.url,`${question}\n${label}`,Math.min(run!.maxFetches,20)),...relevantRelations.map(r=>r.url)])];
+    for(const url of links)if(!documentEdges.some(e=>e.fromEvidenceId===id&&e.toUrl===url))documentEdges.push({fromEvidenceId:id,toUrl:url,relation:relations.find(r=>r.url===url)?.relation??'related'});
+    return links;
+  };
+  const queueLinks = (links:string[],trackId:string,parentId:string) => {
+    const items=links.filter(url=>!run!.fetches.some(f=>f.canonicalUrl===canonicalUrl(url))&&!remainingCandidateGroups.some(g=>g.items.some(i=>canonicalUrl(i.url)===canonicalUrl(url)))).map(url=>({url,title:'Retained source link',snippet:question,citationId:parentId,source:'retained-html',engines:['retained-source-link'],rrf:0,rank:0}));
+    // Wigolo's breadth-first queue: siblings get a turn before a specialized
+    // child's descendants can consume the remaining acquisition allowance.
+    if(items.length)remainingCandidateGroups.push({query:`retained-links:${parentId}`,trackId,items});
+  };
   // Rehydrate pre-pause evidence rather than assessing only this invocation's pages.
   for (const entry of run.fetches) {
     if (entry.evidenceId.startsWith('ERROR:')) continue;
@@ -86,7 +102,7 @@ export async function deepResearch(
     // search. Drain them before spending another search, but never reopen a
     // completed fetch budget or exceed the elapsed deadline.
     while (remainingCandidateGroups.some((group) => group.items.length) && run.fetchesUsed < run.maxFetches && Date.now() - started < deadlineMs) {
-      const group = remainingCandidateGroups.find((candidate) => candidate.items.length);
+      const group = remainingCandidateGroups.find((candidate) => candidate.items.length && researchTrackFetchAllowance(run!,candidate.trackId,1)>0);
       if (!group) break;
       const queuedTrack = run.tracks.find((candidate) => candidate.id === group.trackId);
       const requirement = queuedTrack && run.requirements[queuedTrack.requirementIndex];
@@ -118,6 +134,7 @@ export async function deepResearch(
       for (const relation of extractDocumentRelations(acquiredText, page.url))
         if (!documentEdges.some((edge) => edge.fromEvidenceId === (page.evidenceId ?? page.citationId) && edge.toUrl === relation.url)) documentEdges.push({ fromEvidenceId: page.evidenceId ?? page.citationId, toUrl: relation.url, relation: relation.relation });
       run = getResearchRun(run.id)!;
+      queueLinks(retainedLinks(page,requirement.label),queuedTrack.id,page.evidenceId??page.citationId);
       checkpointCollector();
     }
     if (run.searchesUsed >= run.maxSearches) break;
@@ -283,15 +300,7 @@ export async function deepResearch(
       for (const relation of relations)
         if (!documentEdges.some((edge) => edge.fromEvidenceId === (page.evidenceId ?? page.citationId) && edge.toUrl === relation.url))
           documentEdges.push({ fromEvidenceId: page.evidenceId ?? page.citationId, toUrl: relation.url, relation: relation.relation });
-      const linkedEvidence = [...new Set([
-        ...relations.map((relation) => relation.url),
-        ...researchEvidenceLinks(
-        acquiredText,
-        page.url,
-        `${question}\n${unresolved.label}`,
-        fetchLimit - fetchedThisSearch,
-        ),
-      ])];
+      const linkedEvidence = retainedLinks(page,unresolved.label);
       // Selection establishes a source relation even if acquisition later
       // fails. Keep the exact current parent version and any specific type.
       for (const linkedUrl of linkedEvidence)
@@ -354,8 +363,10 @@ export async function deepResearch(
         for (const relation of extractDocumentRelations(linkedFullText, linkedPage.url)) {
           if (!documentEdges.some(edge => edge.fromEvidenceId === (linkedPage.evidenceId ?? linkedPage.citationId) && edge.toUrl === relation.url))
             documentEdges.push({fromEvidenceId: linkedPage.evidenceId ?? linkedPage.citationId, toUrl: relation.url, relation: relation.relation});
-          if (!linkedEvidence.includes(relation.url)) linkedEvidence.push(relation.url);
         }
+        const childLinks=retainedLinks(linkedPage,unresolved.label);
+        for(const url of childLinks)if(!linkedEvidence.includes(url))linkedEvidence.push(url);
+        queueLinks(childLinks,track.id,linkedPage.evidenceId??linkedPage.citationId);
         pages.push({
           ...linkedPage,
           text: linkedExcerpt,
@@ -375,6 +386,7 @@ export async function deepResearch(
         run = getResearchRun(run.id)!;
       }
       if (linkedEvidence.some(url => !attemptedLinks.has(url))) warnings.add('DOCUMENT_LINKS_NOT_ATTEMPTED_WITHIN_BUDGET');
+      queueLinks(linkedEvidence.filter(url=>!attemptedLinks.has(url)),track.id,page.evidenceId??page.citationId);
       checkpointCollector();
       if (fetchedThisSearch >= fetchLimit) break;
     }

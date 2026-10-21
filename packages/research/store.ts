@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { retainedHtmlLinks } from './html-links.ts';
 const scope = new AsyncLocalStorage<any>();
 export const withResearchStore = (context: any, work: any) => scope.run(context, work);
 export const context = () => { const value=scope.getStore(); if(!value)throw Error('RESEARCH_STORE_CONTEXT_REQUIRED'); return value; };
@@ -11,7 +12,7 @@ export function saveSnapshot(row: any, _retention?: number) {
 export function loadSnapshot(id: string) {
  const {platform,evidenceStore}=context();
  try {const run=platform.getRun(id);if(run.kind==='research')return {id,kind:'research-run',body:JSON.stringify(run.research)};}catch{}
- try {const record=evidenceStore.get(id);return {id,kind:'page',body:record.text,extra:{},url:record.finalUrl,title:record.title};}catch(error:any){if(error.message.startsWith('EVIDENCE_INTEGRITY_ERROR'))throw error;}
+ try {const record=evidenceStore.get(id);const discoveryLinks=/html/i.test(record.contentType??'')?retainedHtmlLinks(evidenceStore.readBytes(id).toString('utf8'),record.finalUrl):'';return {id,kind:'page',body:record.text,extra:{discoveryLinks},url:record.finalUrl,title:record.title};}catch(error:any){if(error.message.startsWith('EVIDENCE_INTEGRITY_ERROR'))throw error;}
  try{return platform.get('research-snapshot',id);}catch{return null;}
 }
 export function openDb(){return {prepare(){return {all(){return context().platform.listRuns().filter((run:any)=>run.kind==='research').reverse().slice(0,100).map((run:any)=>({id:run.id}));}};}};}

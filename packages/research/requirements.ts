@@ -310,8 +310,10 @@ export function researchEvidenceLinks(
         const overlap = queryTerms.filter((term) => haystack.includes(term)).length;
         let score = Math.min(overlap, 4) * 2;
         const recentDay = samePrimaryHost ? recentPublicationDay(label, new Date()) : null;
+        const legalIntent=/\b(?:settlement|consent|order|judgment|decision|complaint|docket|decree|agreement|statute|law|case|motion)\b/i.test(query);
+        if(!overlap&&recentDay===null&&!(legal&&legalIntent))return [];
         if (genericTemporal && recentDay !== null) score += 20 - recentDay * 2;
-        if (legal) score += 8;
+        if (legal && legalIntent) score += 8;
         if (/\.pdf$/i.test(url.pathname)) score += 5;
         if (
           /\b(?:stipulat\w*|consent|final)\b/i.test(haystack) &&

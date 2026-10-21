@@ -56,6 +56,18 @@ test('generic research query preserves custom requirement after a long question 
  assert.match(legal.tracks[0].query,/statute law effective date/);
 });
 async function settle(service, id) { for(let i=0;i<300;i++){const r=service.get(id);if(!['READY','RUNNING'].includes(r.status))return r;await delay(10);}throw Error('Research did not settle'); }
+test('queued official HTML links outside extracted text use remaining fetch allowance',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'siftwing-retained-html-')),evidence=createEvidenceStore(dir),platform=new Platform({dataDir:dir,actorRoot:resolve('fixtures/actors')}),fetched=[];
+ const question='What documents are required to renew a driver license online?';
+ const home='https://agency.example.gov/driver/index',target='https://agency.example.gov/driver/license-renewal';let searches=0;
+ const discovery={async search(){searches++;return{ok:true,items:searches===1?['https://agency.example.gov/driver/idproof','https://agency.example.gov/driver/fees',home].map(url=>({url,title:'Driver license renewal documents',snippet:question,rrf:1,engines:['fixture']})):[]};},async fetch({url},{runId}){fetched.push(url);const text=url===target?'To renew a driver license online, required documents include your current driver license number and identity information.':'General agency information.';
+  const bytes=Buffer.from(url===home?'<html><nav><a href="/driver/license-renewal#online">Renew Your Driver License</a><a href="/complaint">File a complaint</a><a href="https://other.example.gov/driver/license-renewal">Renew elsewhere</a><a href="javascript:alert(1)">Renew license</a></nav><main>'+text+'</main></html>':text);
+  const row=evidence.acquire({sourceUrl:url,bytes,text,contentType:url===home?'text/html':'text/plain',runId});return{ok:true,evidenceId:row.id};}};
+ const service=createResearchService({platform,evidenceStore:evidence,discovery});try{const run=service.create({question,maxSearches:2,maxFetches:6});await settle(service,run.id);const result=service.result(run.id);
+  assert.ok(fetched.includes(home),'homepage must exercise the queued acquisition path');assert.ok(fetched.includes(target),'retained HTML lead must be fetched before stopping');assert.ok(!fetched.some(url=>url.includes('/complaint')||url.includes('other.example.gov')),'irrelevant and off-origin navigation must not consume budget');assert.ok(result.budget.fetchesUsed<=6);assert.ok(result.budget.searchesUsed<=2);
+  const parent=result.sources.find(s=>s.finalUrl===home);assert.equal(evidence.get(parent.evidenceId).text,'General agency information.');assert.ok(result.documentGraph.edges.some(e=>e.fromEvidenceId===parent.evidenceId&&e.toUrl===target));
+ }finally{await service.close();await platform.close();evidence.close();rmSync(dir,{recursive:true});}
+});
 test('research surface tokens prevent substring navigation from consuming the only acquisition', async () => {
  const question='Which annual museum collection report documents its provenance?';
  const direct={citationId:'S1',title:'Annual museum collection report',url:'https://museum.gov/report',snippet:'Documents provenance for the museum collection.',rrf:0.02,rank:1,engines:['fixture']};
