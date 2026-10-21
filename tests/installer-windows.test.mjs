@@ -53,3 +53,12 @@ test('PowerShell manager creates three shortcuts in explicit test folder and rem
   const linkPath=join(shortcuts,'Siftwing.lnk').replaceAll("'","''");const target=execFileSync('powershell.exe',['-NoProfile','-Command',`$l=(New-Object -ComObject WScript.Shell).CreateShortcut('${linkPath}');$l.TargetPath`],{encoding:'utf8'}).trim();assert.equal(existsSync(target),true,'Start Menu target must exist after reinstall');
  }finally{assert.ok(temp.startsWith(scratch+sep));rmSync(temp,{recursive:true});}
 });
+
+
+test('explicit extraction timeout leaves the prior installed pointer and user data untouched',async()=>{
+ const temp=mkdtempSync(join(tmpdir(),'siftwing-extraction-deadline-')),root=join(temp,'install'),zip=join(temp,'tiny.zip'),ledger=JSON.stringify({files:[{path:'model.dat',bytes:1,sha256:sha('x')}]});
+ execFileSync('python',['-c','import zipfile,json,sys\nwith zipfile.ZipFile(sys.argv[1],"w") as z:\n for name,text in json.loads(sys.argv[2]).items():z.writestr(name,text)',zip,JSON.stringify({'node.exe':'fixture','python.exe':'fixture','apps/server.mjs':'fixture','manifest.json':ledger,'model.dat':'x'})]);
+ const bytes=readFileSync(zip),pin=role=>({id:'fixture-'+role,source:{type:'local-archive',path:zip},bytes:bytes.length,sha256:sha(bytes),format:'zip'}),manifest={schemaVersion:1,version:'deadline-v2',qualification:'developer-reviewed-local-install',platform:'win32',architecture:'x64',assets:Object.fromEntries(['node','python','application','documents'].map(role=>[role,pin(role)])),baseline:{device:'cpu',cpuWorkers:1,optionalEngines:false},layout:{nodeExecutable:'node/node.exe',pythonExecutable:'python/python.exe',serverEntry:'application/apps/server.mjs',documentArtifacts:'documents',documentArtifactManifest:'application/manifest.json'},documentArtifactManifestSha256:sha(ledger)};
+ mkdirSync(root);writeFileSync(join(root,'siftwing-install.json'),JSON.stringify({owner:'siftwing',schemaVersion:1}));writeFileSync(join(root,'current.json'),JSON.stringify({version:'prior'}));writeFileSync(join(root,'config.json'),'retained settings');
+ try{await assert.rejects(manageWindowsInstall({mode:'upgrade',manifest,installRoot:root,offline:true,timeoutMs:200}),error=>error.code==='INSTALL_EXTRACTION_TIMEOUT');assert.equal(JSON.parse(readFileSync(join(root,'current.json'))).version,'prior');assert.equal(readFileSync(join(root,'config.json'),'utf8'),'retained settings');assert.equal(existsSync(join(root,'releases','deadline-v2')),false);}finally{rmSync(temp,{recursive:true});}
+});
