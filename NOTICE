@@ -1,0 +1,34 @@
+Siftwing — answers about public records, with every sentence cited
+Copyright (C) 2026 Siftwing contributors
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License version 3,
+as published by the Free Software Foundation.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+Siftwing reuses code from other projects. Each reused file keeps its
+original copyright and license. The file third-party/imports.json lists
+every reused file with its source repository, commit and license. The
+full license texts are in third-party/licenses/.
+
+  - Wigolo (https://github.com/KnockOutEZ/wigolo)
+    Copyright (C) 2026 Towhid Khan. AGPL-3.0-only.
+    "wigolo" is a trademark of its maintainer. Siftwing uses the name
+    only to credit the source of reused code.
+  - Wagalo (https://github.com/scottconverse/wagalo)
+    AGPL-3.0-or-later. See third-party/licenses/Wagalo-NOTICE.txt.
+  - Crawlee Cloud (https://github.com/crawlee-cloud/crawlee-cloud)
+    Copyright (c) 2025 Crawlee Cloud. MIT.
+  - RapidOCR (https://github.com/RapidAI/RapidOCR). Apache-2.0.
+  - Docling (https://github.com/docling-project/docling). MIT.
+
+The combined work is distributed under AGPL-3.0-only.
+
+----------------------------------------------------------------------
